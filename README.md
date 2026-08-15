@@ -1,29 +1,8 @@
-# README #
+**Eigen is a C++ template library for linear algebra: matrices, vectors, numerical solvers, and related algorithms.**
 
-This README would normally document whatever steps are necessary to get your application up and running.
+For more information go to http://eigen.tuxfamily.org/.
 
-### What is this repository for? ###
+For ***pull request***, ***bug reports***, and ***feature requests***, go to https://gitlab.com/libeigen/eigen.
 
-* Quick summary
-* Version
-* [Learn Markdown](https://bitbucket.org/tutorials/markdowndemo)
+Thie version of eigen is based off of 3.4.0 https://gitlab.com/libeigen/eigen/-/commit/3147391d946bb4b6c68edd901f2add6ac1f31f8c
 
-### How do I get set up? ###
-
-* Summary of set up
-* Configuration
-* Dependencies
-* Database configuration
-* How to run tests
-* Deployment instructions
-
-### Contribution guidelines ###
-
-* Writing tests
-* Code review
-* Other guidelines
-
-### Who do I talk to? ###
-
-* Repo owner or admin
-* Other community or team contact
