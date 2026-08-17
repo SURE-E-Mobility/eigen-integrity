@@ -510,7 +510,6 @@ class PermutationWrapper : public PermutationBase<PermutationWrapper<_IndicesTyp
 /** \returns the matrix with the permutation applied to the columns.
   */
 template<typename MatrixDerived, typename PermutationDerived>
-EIGEN_DEVICE_FUNC
 const Product<MatrixDerived, PermutationDerived, AliasFreeProduct>
 operator*(const MatrixBase<MatrixDerived> &matrix,
           const PermutationBase<PermutationDerived>& permutation)
@@ -522,7 +521,6 @@ operator*(const MatrixBase<MatrixDerived> &matrix,
 /** \returns the matrix with the permutation applied to the rows.
   */
 template<typename PermutationDerived, typename MatrixDerived>
-EIGEN_DEVICE_FUNC
 const Product<PermutationDerived, MatrixDerived, AliasFreeProduct>
 operator*(const PermutationBase<PermutationDerived> &permutation,
           const MatrixBase<MatrixDerived>& matrix)

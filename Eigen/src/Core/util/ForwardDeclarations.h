@@ -52,14 +52,6 @@ template<typename Derived, int Level> class DenseCoeffsBase;
 template<typename _Scalar, int _Rows, int _Cols,
          int _Options = AutoAlign |
 #if EIGEN_GNUC_AT(3,4)
-    // workaround a bug in at least gcc 3.4.6
-    // the innermost ?: ternary operator is misparsed. We write it slightly
-    // differently and this makes gcc 3.4.6 happy, but it's ugly.
-    // The error would only show up with EIGEN_DEFAULT_TO_ROW_MAJOR is defined
-    // (when EIGEN_DEFAULT_MATRIX_STORAGE_ORDER_OPTION is RowMajor)
-                          ( (_Rows==1 && _Cols!=1) ? Eigen::RowMajor
-                          : !(_Cols==1 && _Rows!=1) ?  EIGEN_DEFAULT_MATRIX_STORAGE_ORDER_OPTION
-                          : Eigen::ColMajor ),
 #else
                           ( (_Rows==1 && _Cols!=1) ? Eigen::RowMajor
                           : (_Cols==1 && _Rows!=1) ? Eigen::ColMajor
@@ -239,20 +231,10 @@ template<typename Scalar> struct scalar_bessel_k1e_op;
 
 } // end namespace internal
 
-struct IOFormat;
-
 // Array module
 template<typename _Scalar, int _Rows, int _Cols,
          int _Options = AutoAlign |
 #if EIGEN_GNUC_AT(3,4)
-    // workaround a bug in at least gcc 3.4.6
-    // the innermost ?: ternary operator is misparsed. We write it slightly
-    // differently and this makes gcc 3.4.6 happy, but it's ugly.
-    // The error would only show up with EIGEN_DEFAULT_TO_ROW_MAJOR is defined
-    // (when EIGEN_DEFAULT_MATRIX_STORAGE_ORDER_OPTION is RowMajor)
-                          ( (_Rows==1 && _Cols!=1) ? Eigen::RowMajor
-                          : !(_Cols==1 && _Rows!=1) ?  EIGEN_DEFAULT_MATRIX_STORAGE_ORDER_OPTION
-                          : Eigen::ColMajor ),
 #else
                           ( (_Rows==1 && _Cols!=1) ? Eigen::RowMajor
                           : (_Cols==1 && _Rows!=1) ? Eigen::ColMajor

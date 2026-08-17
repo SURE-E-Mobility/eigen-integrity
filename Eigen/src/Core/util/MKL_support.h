@@ -126,7 +126,6 @@ typedef std::complex<double> dcomplex;
 typedef std::complex<float>  scomplex;
 
 #if defined(EIGEN_USE_MKL)
-typedef MKL_INT BlasIndex;
 #else
 typedef int BlasIndex;
 #endif

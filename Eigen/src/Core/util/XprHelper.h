@@ -27,7 +27,6 @@ namespace Eigen {
 namespace internal {
 
 template<typename IndexDest, typename IndexSrc>
-EIGEN_DEVICE_FUNC
 inline IndexDest convert_index(const IndexSrc& idx) {
   // for sizeof(IndexDest)>=sizeof(IndexSrc) compilers should be able to optimize this away:
   eigen_internal_assert(idx <= NumTraits<IndexDest>::highest() && "Index value to big for target type");
@@ -41,10 +40,7 @@ template<typename T> struct is_valid_index_type
 #if EIGEN_HAS_TYPE_TRAITS
     internal::is_integral<T>::value || std::is_enum<T>::value
 #elif EIGEN_COMP_MSVC
-    internal::is_integral<T>::value || __is_enum(T)
 #else
-    // without C++11, we use is_convertible to Index instead of is_integral in order to treat enums as Index.
-    internal::is_convertible<T,Index>::value && !internal::is_same<T,float>::value && !is_same<T,double>::value
 #endif
   };
 };
@@ -230,13 +226,6 @@ struct compute_default_alignment_helper<ArrayBytes, AlignmentBytes, false, true>
   enum { value = compute_default_alignment_helper<ArrayBytes, AlignmentBytes/2>::value };
 };
 #else
-// If static alignment is disabled, no need to bother.
-// This also avoids a division by zero in "bool Match =  bool((ArrayBytes%AlignmentBytes)==0)"
-template<int ArrayBytes, int AlignmentBytes>
-struct compute_default_alignment_helper
-{
-  enum { value = 0 };
-};
 #endif
 
 template<typename T, int Size> struct compute_default_alignment {
@@ -473,7 +462,6 @@ template<typename T, int n, typename PlainObject = typename plain_object_eval<T>
 };
 
 template<typename T>
-EIGEN_DEVICE_FUNC
 inline T* const_cast_ptr(const T* ptr)
 {
   return const_cast<T*>(ptr);
@@ -691,14 +679,12 @@ struct possibly_same_dense {
 };
 
 template<typename T1, typename T2>
-EIGEN_DEVICE_FUNC
 bool is_same_dense(const T1 &mat1, const T2 &mat2, typename enable_if<possibly_same_dense<T1,T2>::value>::type * = 0)
 {
   return (mat1.data()==mat2.data()) && (mat1.innerStride()==mat2.innerStride()) && (mat1.outerStride()==mat2.outerStride());
 }
 
 template<typename T1, typename T2>
-EIGEN_DEVICE_FUNC
 bool is_same_dense(const T1 &, const T2 &, typename enable_if<!possibly_same_dense<T1,T2>::value>::type * = 0)
 {
   return false;
@@ -726,37 +712,6 @@ template<bool Vectorized>
 struct scalar_div_cost<unsigned long,Vectorized,typename conditional<sizeof(long)==8,void,false_type>::type> { enum { value = 21 }; };
 
 
-#ifdef EIGEN_DEBUG_ASSIGN
-std::string demangle_traversal(int t)
-{
-  if(t==DefaultTraversal) return "DefaultTraversal";
-  if(t==LinearTraversal) return "LinearTraversal";
-  if(t==InnerVectorizedTraversal) return "InnerVectorizedTraversal";
-  if(t==LinearVectorizedTraversal) return "LinearVectorizedTraversal";
-  if(t==SliceVectorizedTraversal) return "SliceVectorizedTraversal";
-  return "?";
-}
-std::string demangle_unrolling(int t)
-{
-  if(t==NoUnrolling) return "NoUnrolling";
-  if(t==InnerUnrolling) return "InnerUnrolling";
-  if(t==CompleteUnrolling) return "CompleteUnrolling";
-  return "?";
-}
-std::string demangle_flags(int f)
-{
-  std::string res;
-  if(f&RowMajorBit)                 res += " | RowMajor";
-  if(f&PacketAccessBit)             res += " | Packet";
-  if(f&LinearAccessBit)             res += " | Linear";
-  if(f&LvalueBit)                   res += " | Lvalue";
-  if(f&DirectAccessBit)             res += " | Direct";
-  if(f&NestByRefBit)                res += " | NestByRef";
-  if(f&NoPreferredStorageOrderBit)  res += " | NoPreferredStorageOrderBit";
-
-  return res;
-}
-#endif
 
 } // end namespace internal
 

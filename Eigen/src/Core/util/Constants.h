@@ -104,7 +104,6 @@ const unsigned int PacketAccessBit = 0x8;
   */
 const unsigned int ActualPacketAccessBit = PacketAccessBit;
 #else
-const unsigned int ActualPacketAccessBit = 0x0;
 #endif
 
 /** \ingroup flags
@@ -239,19 +238,13 @@ enum AlignmentType {
   AlignedMask=255,
   Aligned=16,         /**< \deprecated Synonym for Aligned16. */
 #if EIGEN_MAX_ALIGN_BYTES==128
-  AlignedMax = Aligned128
 #elif EIGEN_MAX_ALIGN_BYTES==64
-  AlignedMax = Aligned64
 #elif EIGEN_MAX_ALIGN_BYTES==32
-  AlignedMax = Aligned32
 #elif EIGEN_MAX_ALIGN_BYTES==16
   AlignedMax = Aligned16
 #elif EIGEN_MAX_ALIGN_BYTES==8
-  AlignedMax = Aligned8
 #elif EIGEN_MAX_ALIGN_BYTES==0
-  AlignedMax = Unaligned
 #else
-#error Invalid value for EIGEN_MAX_ALIGN_BYTES
 #endif
 };
 
@@ -477,19 +470,13 @@ namespace Architecture
     MSA = 0x5,
     SVE = 0x6,
 #if defined EIGEN_VECTORIZE_SSE
-    Target = SSE
 #elif defined EIGEN_VECTORIZE_ALTIVEC
-    Target = AltiVec
 #elif defined EIGEN_VECTORIZE_VSX
-    Target = VSX
 #elif defined EIGEN_VECTORIZE_NEON
     Target = NEON
 #elif defined EIGEN_VECTORIZE_SVE
-    Target = SVE
 #elif defined EIGEN_VECTORIZE_MSA
-    Target = MSA
 #else
-    Target = Generic
 #endif
   };
 }

@@ -137,7 +137,6 @@ template<typename Derived>
 inline bool DenseBase<Derived>::hasNaN() const
 {
 #if EIGEN_COMP_MSVC || (defined __FAST_MATH__)
-  return derived().array().isNaN().any();
 #else
   return !((derived().array()==derived().array()).all());
 #endif
@@ -151,7 +150,6 @@ template<typename Derived>
 inline bool DenseBase<Derived>::allFinite() const
 {
 #if EIGEN_COMP_MSVC || (defined __FAST_MATH__)
-  return derived().array().isFinite().all();
 #else
   return !((derived()-derived()).hasNaN());
 #endif

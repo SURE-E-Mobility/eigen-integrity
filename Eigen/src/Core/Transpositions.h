@@ -23,9 +23,7 @@ class TranspositionsBase
     typedef typename IndicesType::Scalar StorageIndex;
     typedef Eigen::Index Index; ///< \deprecated since Eigen 3.3
 
-    EIGEN_DEVICE_FUNC
     Derived& derived() { return *static_cast<Derived*>(this); }
-    EIGEN_DEVICE_FUNC
     const Derived& derived() const { return *static_cast<const Derived*>(this); }
 
     /** Copies the \a other transpositions into \c *this */
@@ -36,18 +34,10 @@ class TranspositionsBase
       return derived();
     }
 
-    /** \returns the number of transpositions */
-    EIGEN_DEVICE_FUNC
     Index size() const { return indices().size(); }
-    /** \returns the number of rows of the equivalent permutation matrix */
-    EIGEN_DEVICE_FUNC
     Index rows() const { return indices().size(); }
-    /** \returns the number of columns of the equivalent permutation matrix */
-    EIGEN_DEVICE_FUNC
     Index cols() const { return indices().size(); }
 
-    /** Direct access to the underlying index vector */
-    EIGEN_DEVICE_FUNC
     inline const StorageIndex& coeff(Index i) const { return indices().coeff(i); }
     /** Direct access to the underlying index vector */
     inline StorageIndex& coeffRef(Index i) { return indices().coeffRef(i); }
@@ -60,11 +50,7 @@ class TranspositionsBase
     /** Direct access to the underlying index vector */
     inline StorageIndex& operator[](Index i) { return indices()(i); }
 
-    /** const version of indices(). */
-    EIGEN_DEVICE_FUNC
     const IndicesType& indices() const { return derived().indices(); }
-    /** \returns a reference to the stored array representing the transpositions. */
-    EIGEN_DEVICE_FUNC
     IndicesType& indices() { return derived().indices(); }
 
     /** Resizes to given size. */
@@ -185,11 +171,7 @@ class Transpositions : public TranspositionsBase<Transpositions<SizeAtCompileTim
     inline Transpositions(Index size) : m_indices(size)
     {}
 
-    /** const version of indices(). */
-    EIGEN_DEVICE_FUNC
     const IndicesType& indices() const { return m_indices; }
-    /** \returns a reference to the stored array representing the transpositions. */
-    EIGEN_DEVICE_FUNC
     IndicesType& indices() { return m_indices; }
 
   protected:
@@ -246,12 +228,8 @@ class Map<Transpositions<SizeAtCompileTime,MaxSizeAtCompileTime,_StorageIndex>,P
     }
     #endif
 
-    /** const version of indices(). */
-    EIGEN_DEVICE_FUNC
     const IndicesType& indices() const { return m_indices; }
 
-    /** \returns a reference to the stored array representing the transpositions. */
-    EIGEN_DEVICE_FUNC
     IndicesType& indices() { return m_indices; }
 
   protected:
@@ -290,12 +268,8 @@ class TranspositionsWrapper
       return Base::operator=(other);
     }
 
-    /** const version of indices(). */
-    EIGEN_DEVICE_FUNC
     const IndicesType& indices() const { return m_indices; }
 
-    /** \returns a reference to the stored array representing the transpositions. */
-    EIGEN_DEVICE_FUNC
     IndicesType& indices() { return m_indices; }
 
   protected:
@@ -308,7 +282,6 @@ class TranspositionsWrapper
 /** \returns the \a matrix with the \a transpositions applied to the columns.
   */
 template<typename MatrixDerived, typename TranspositionsDerived>
-EIGEN_DEVICE_FUNC
 const Product<MatrixDerived, TranspositionsDerived, AliasFreeProduct>
 operator*(const MatrixBase<MatrixDerived> &matrix,
           const TranspositionsBase<TranspositionsDerived>& transpositions)
@@ -320,7 +293,6 @@ operator*(const MatrixBase<MatrixDerived> &matrix,
 /** \returns the \a matrix with the \a transpositions applied to the rows.
   */
 template<typename TranspositionsDerived, typename MatrixDerived>
-EIGEN_DEVICE_FUNC
 const Product<TranspositionsDerived, MatrixDerived, AliasFreeProduct>
 operator*(const TranspositionsBase<TranspositionsDerived> &transpositions,
           const MatrixBase<MatrixDerived>& matrix)
@@ -374,7 +346,6 @@ class Transpose<TranspositionsBase<TranspositionsDerived> >
       return Product<Transpose, OtherDerived, AliasFreeProduct>(*this, matrix.derived());
     }
 
-    EIGEN_DEVICE_FUNC
     const TranspositionType& nestedExpression() const { return m_transpositions; }
 
   protected:

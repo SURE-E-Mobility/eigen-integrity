@@ -1,7 +1,13 @@
 #include "Core"
-#include "LU"
 #include "Cholesky"
-#include "QR"
-#include "SVD"
-#include "Geometry"
-#include "Eigenvalues"
+
+// essential by sst
+#include "Householder"
+#include "src/QR/ColPivHouseholderQR.h"
+#include "src/Geometry/Homogeneous.h"
+#include "src/misc/RealSvd2x2.h"
+#include "src/SVD/SVDBase.h"
+#include "src/SVD/JacobiSVD.h"
+#include "src/LU/InverseImpl.h"
+#include "src/LU/arch/InverseSize4.h"
+#include "src/LU/PartialPivLU.h"

@@ -52,16 +52,6 @@ EIGEN_STRONG_INLINE Packet2ul pcast<Packet4f, Packet2ul>(const Packet4f& a) {
   return vcvtq_u64_f64(vcvt_f64_f32(vget_low_f32(a)));
 }
 #else
-template <>
-EIGEN_STRONG_INLINE Packet2l pcast<Packet4f, Packet2l>(const Packet4f& a) {
-  // Discard second half of input.
-  return vmovl_s32(vget_low_s32(vcvtq_s32_f32(a)));
-}
-template <>
-EIGEN_STRONG_INLINE Packet2ul pcast<Packet4f, Packet2ul>(const Packet4f& a) {
-  // Discard second half of input.
-  return vmovl_u32(vget_low_u32(vcvtq_u32_f32(a)));
-}
 #endif  // EIGEN_ARCH_ARM64
 
 template <>

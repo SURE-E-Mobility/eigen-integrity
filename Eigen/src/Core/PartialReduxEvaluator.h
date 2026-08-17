@@ -53,12 +53,10 @@ struct packetwise_redux_traits
 
 /* Value to be returned when size==0 , by default let's return 0 */
 template<typename PacketType,typename Func>
-EIGEN_DEVICE_FUNC
 PacketType packetwise_redux_empty_value(const Func& ) { return pset1<PacketType>(0); }
 
 /* For products the default is 1 */
 template<typename PacketType,typename Scalar>
-EIGEN_DEVICE_FUNC
 PacketType packetwise_redux_empty_value(const scalar_product_op<Scalar,Scalar>& ) { return pset1<PacketType>(1); }
 
 /* Perform the actual reduction */
@@ -90,7 +88,6 @@ template<typename Func, typename Evaluator, int Start>
 struct redux_vec_unroller<Func, Evaluator, Start, 0>
 {
   template<typename PacketType>
-  EIGEN_DEVICE_FUNC
   static EIGEN_STRONG_INLINE PacketType run(const Evaluator &, const Func& f)
   {
     return packetwise_redux_empty_value<PacketType>(f);
@@ -105,7 +102,6 @@ struct packetwise_redux_impl<Func, Evaluator, NoUnrolling>
   typedef typename redux_traits<Func, Evaluator>::PacketType PacketScalar;
 
   template<typename PacketType>
-  EIGEN_DEVICE_FUNC
   static PacketType run(const Evaluator &eval, const Func& func, Index size)
   {
     if(size==0)

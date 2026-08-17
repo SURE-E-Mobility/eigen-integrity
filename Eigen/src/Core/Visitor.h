@@ -22,7 +22,6 @@ struct visitor_impl
     row = (UnrollCount-1) % Derived::RowsAtCompileTime
   };
 
-  EIGEN_DEVICE_FUNC
   static inline void run(const Derived &mat, Visitor& visitor)
   {
     visitor_impl<Visitor, Derived, UnrollCount-1>::run(mat, visitor);
@@ -33,7 +32,6 @@ struct visitor_impl
 template<typename Visitor, typename Derived>
 struct visitor_impl<Visitor, Derived, 1>
 {
-  EIGEN_DEVICE_FUNC
   static inline void run(const Derived &mat, Visitor& visitor)
   {
     return visitor.init(mat.coeff(0, 0), 0, 0);
@@ -43,7 +41,6 @@ struct visitor_impl<Visitor, Derived, 1>
 // This specialization enables visitors on empty matrices at compile-time
 template<typename Visitor, typename Derived>
 struct visitor_impl<Visitor, Derived, 0> {
-  EIGEN_DEVICE_FUNC
   static inline void run(const Derived &/*mat*/, Visitor& /*visitor*/)
   {}
 };
@@ -51,7 +48,6 @@ struct visitor_impl<Visitor, Derived, 0> {
 template<typename Visitor, typename Derived>
 struct visitor_impl<Visitor, Derived, Dynamic>
 {
-  EIGEN_DEVICE_FUNC
   static inline void run(const Derived& mat, Visitor& visitor)
   {
     visitor.init(mat.coeff(0,0), 0, 0);
@@ -68,7 +64,6 @@ template<typename XprType>
 class visitor_evaluator
 {
 public:
-  EIGEN_DEVICE_FUNC
   explicit visitor_evaluator(const XprType &xpr) : m_evaluator(xpr), m_xpr(xpr) {}
 
   typedef typename XprType::Scalar Scalar;
@@ -113,7 +108,6 @@ protected:
   */
 template<typename Derived>
 template<typename Visitor>
-EIGEN_DEVICE_FUNC
 void DenseBase<Derived>::visit(Visitor& visitor) const
 {
   if(size()==0)
@@ -137,13 +131,10 @@ namespace internal {
 template <typename Derived>
 struct coeff_visitor
 {
-  // default initialization to avoid countless invalid maybe-uninitialized warnings by gcc
-  EIGEN_DEVICE_FUNC
   coeff_visitor() : row(-1), col(-1), res(0) {}
   typedef typename Derived::Scalar Scalar;
   Index row, col;
   Scalar res;
-  EIGEN_DEVICE_FUNC
   inline void init(const Scalar& value, Index i, Index j)
   {
     res = value;
@@ -161,7 +152,6 @@ template <typename Derived, int NaNPropagation>
 struct min_coeff_visitor : coeff_visitor<Derived>
 {
   typedef typename Derived::Scalar Scalar;
-  EIGEN_DEVICE_FUNC
   void operator() (const Scalar& value, Index i, Index j)
   {
     if(value < this->res)
@@ -177,7 +167,6 @@ template <typename Derived>
 struct min_coeff_visitor<Derived, PropagateNumbers> : coeff_visitor<Derived>
 {
   typedef typename Derived::Scalar Scalar;
-  EIGEN_DEVICE_FUNC
   void operator() (const Scalar& value, Index i, Index j)
   {
     if((numext::isnan)(this->res) || (!(numext::isnan)(value) && value < this->res))
@@ -193,7 +182,6 @@ template <typename Derived>
 struct min_coeff_visitor<Derived, PropagateNaN> : coeff_visitor<Derived>
 {
   typedef typename Derived::Scalar Scalar;
-  EIGEN_DEVICE_FUNC
   void operator() (const Scalar& value, Index i, Index j)
   {
     if((numext::isnan)(value) || value < this->res)
@@ -221,7 +209,6 @@ template <typename Derived, int NaNPropagation>
 struct max_coeff_visitor : coeff_visitor<Derived>
 {
   typedef typename Derived::Scalar Scalar;
-  EIGEN_DEVICE_FUNC
   void operator() (const Scalar& value, Index i, Index j)
   {
     if(value > this->res)
@@ -237,7 +224,6 @@ template <typename Derived>
 struct max_coeff_visitor<Derived, PropagateNumbers> : coeff_visitor<Derived>
 {
   typedef typename Derived::Scalar Scalar;
-  EIGEN_DEVICE_FUNC
   void operator() (const Scalar& value, Index i, Index j)
   {
     if((numext::isnan)(this->res) || (!(numext::isnan)(value) && value > this->res))
@@ -253,7 +239,6 @@ template <typename Derived>
 struct max_coeff_visitor<Derived, PropagateNaN> : coeff_visitor<Derived>
 {
   typedef typename Derived::Scalar Scalar;
-  EIGEN_DEVICE_FUNC
   void operator() (const Scalar& value, Index i, Index j)
   {
     if((numext::isnan)(value) || value > this->res)
@@ -287,7 +272,6 @@ struct functor_traits<max_coeff_visitor<Scalar, NaNPropagation> > {
   */
 template<typename Derived>
 template<int NaNPropagation, typename IndexType>
-EIGEN_DEVICE_FUNC
 typename internal::traits<Derived>::Scalar
 DenseBase<Derived>::minCoeff(IndexType* rowId, IndexType* colId) const
 {
@@ -312,7 +296,6 @@ DenseBase<Derived>::minCoeff(IndexType* rowId, IndexType* colId) const
   */
 template<typename Derived>
 template<int NaNPropagation, typename IndexType>
-EIGEN_DEVICE_FUNC
 typename internal::traits<Derived>::Scalar
 DenseBase<Derived>::minCoeff(IndexType* index) const
 {
@@ -338,7 +321,6 @@ DenseBase<Derived>::minCoeff(IndexType* index) const
   */
 template<typename Derived>
 template<int NaNPropagation, typename IndexType>
-EIGEN_DEVICE_FUNC
 typename internal::traits<Derived>::Scalar
 DenseBase<Derived>::maxCoeff(IndexType* rowPtr, IndexType* colPtr) const
 {
@@ -363,7 +345,6 @@ DenseBase<Derived>::maxCoeff(IndexType* rowPtr, IndexType* colPtr) const
   */
 template<typename Derived>
 template<int NaNPropagation, typename IndexType>
-EIGEN_DEVICE_FUNC
 typename internal::traits<Derived>::Scalar
 DenseBase<Derived>::maxCoeff(IndexType* index) const
 {
