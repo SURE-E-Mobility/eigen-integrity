@@ -11,3 +11,4 @@
 #include "src/LU/InverseImpl.h"
 #include "src/LU/arch/InverseSize4.h"
 #include "src/LU/PartialPivLU.h"
+#include "src/LU/Determinant.h"
