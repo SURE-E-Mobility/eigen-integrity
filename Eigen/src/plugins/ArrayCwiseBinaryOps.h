@@ -1,3 +1,5 @@
+#ifndef EIGEN_PLUGINS_ARRAYCWISEBINARYOPS_H // MISRA 19.2.1
+#define EIGEN_PLUGINS_ARRAYCWISEBINARYOPS_H // MISRA 19.2.1
 
 /** \returns an expression of the coefficient wise product of \c *this and \a other
   *
@@ -260,3 +262,5 @@ zeta(const EIGEN_CURRENT_STORAGE_BASE_CLASS<DerivedQ> &q) const
 {
   return CwiseBinaryOp<internal::scalar_zeta_op<Scalar>, const Derived, const DerivedQ>(this->derived(), q.derived());
 }
+
+#endif /* MISRA 19.2.1 */ // EIGEN_PLUGINS_ARRAYCWISEBINARYOPS_H

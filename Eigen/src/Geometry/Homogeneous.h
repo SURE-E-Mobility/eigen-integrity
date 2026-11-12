@@ -36,7 +36,7 @@ struct traits<Homogeneous<MatrixType,Direction> >
   typedef typename traits<MatrixType>::StorageKind StorageKind;
   typedef typename ref_selector<MatrixType>::type MatrixTypeNested;
   typedef typename remove_reference<MatrixTypeNested>::type _MatrixTypeNested;
-  enum {
+  enum : int { // MISRA 10.2.1
     RowsPlusOne = (MatrixType::RowsAtCompileTime != Dynamic) ?
                   int(MatrixType::RowsAtCompileTime) + 1 : Dynamic,
     ColsPlusOne = (MatrixType::ColsAtCompileTime != Dynamic) ?
@@ -63,13 +63,13 @@ template<typename MatrixType,int _Direction> class Homogeneous
   public:
 
     typedef MatrixType NestedExpression;
-    enum { Direction = _Direction };
+    enum : int { Direction = _Direction }; // MISRA 10.2.1
 
     typedef MatrixBase<Homogeneous> Base;
     EIGEN_DENSE_PUBLIC_INTERFACE(Homogeneous)
 
     EIGEN_DEVICE_FUNC explicit inline Homogeneous(const MatrixType& matrix)
-      : m_matrix(matrix)
+      : Base(), internal::no_assignment_operator(), m_matrix(matrix) // MISRA 15.1.2
     {}
 
     EIGEN_DEVICE_FUNC EIGEN_CONSTEXPR
@@ -175,8 +175,8 @@ MatrixBase<Derived>::hnormalized() const
 {
   EIGEN_STATIC_ASSERT_VECTOR_ONLY(Derived);
   return ConstStartMinusOne(derived(),0,0,
-    ColsAtCompileTime==1?size()-1:1,
-    ColsAtCompileTime==1?1:size()-1) / coeff(size()-1);
+    ColsAtCompileTime==1?(size()-1):1, // MISRA 8.0.1
+    ColsAtCompileTime==1?1:(size()-1)) / coeff(size()-1); // MISRA 8.0.1
 }
 
 /** \geometry_module \ingroup Geometry_Module
@@ -198,18 +198,18 @@ EIGEN_DEVICE_FUNC inline const typename VectorwiseOp<ExpressionType,Direction>::
 VectorwiseOp<ExpressionType,Direction>::hnormalized() const
 {
   return HNormalized_Block(_expression(),0,0,
-      Direction==Vertical   ? _expression().rows()-1 : _expression().rows(),
-      Direction==Horizontal ? _expression().cols()-1 : _expression().cols()).cwiseQuotient(
+      Direction==Vertical   ? (_expression().rows()-1) : _expression().rows(), // MISRA 8.0.1
+      Direction==Horizontal ? (_expression().cols()-1) : _expression().cols()).cwiseQuotient( // MISRA 8.0.1
       Replicate<HNormalized_Factors,
                 Direction==Vertical   ? HNormalized_SizeMinusOne : 1,
                 Direction==Horizontal ? HNormalized_SizeMinusOne : 1>
         (HNormalized_Factors(_expression(),
-          Direction==Vertical    ? _expression().rows()-1:0,
-          Direction==Horizontal  ? _expression().cols()-1:0,
+          Direction==Vertical    ? (_expression().rows()-1):0, // MISRA 8.0.1
+          Direction==Horizontal  ? (_expression().cols()-1):0, // MISRA 8.0.1
           Direction==Vertical    ? 1 : _expression().rows(),
           Direction==Horizontal  ? 1 : _expression().cols()),
-         Direction==Vertical   ? _expression().rows()-1 : 1,
-         Direction==Horizontal ? _expression().cols()-1 : 1));
+         Direction==Vertical   ? (_expression().rows()-1) : 1, // MISRA 8.0.1
+         Direction==Horizontal ? (_expression().cols()-1) : 1)); // MISRA 8.0.1
 }
 
 namespace internal {
@@ -274,8 +274,8 @@ struct homogeneous_left_product_impl<Homogeneous<MatrixType,Vertical>,Lhs>
     // FIXME investigate how to allow lazy evaluation of this product when possible
     dst = Block<const LhsMatrixTypeNested,
               LhsMatrixTypeNested::RowsAtCompileTime,
-              LhsMatrixTypeNested::ColsAtCompileTime==Dynamic?Dynamic:LhsMatrixTypeNested::ColsAtCompileTime-1>
-            (m_lhs,0,0,m_lhs.rows(),m_lhs.cols()-1) * m_rhs;
+              LhsMatrixTypeNested::ColsAtCompileTime==Dynamic?Dynamic:(LhsMatrixTypeNested::ColsAtCompileTime-1)> // MISRA 8.0.1
+            (m_lhs,0,0,m_lhs.rows(),(m_lhs.cols()-1)) * m_rhs; // MISRA 8.0.1
     dst += m_lhs.col(m_lhs.cols()-1).rowwise()
             .template replicate<MatrixType::ColsAtCompileTime>(m_rhs.cols());
   }
@@ -311,9 +311,9 @@ struct homogeneous_right_product_impl<Homogeneous<MatrixType,Horizontal>,Rhs>
   {
     // FIXME investigate how to allow lazy evaluation of this product when possible
     dst = m_lhs * Block<const RhsNested,
-                        RhsNested::RowsAtCompileTime==Dynamic?Dynamic:RhsNested::RowsAtCompileTime-1,
+                        RhsNested::RowsAtCompileTime==Dynamic?Dynamic:(RhsNested::RowsAtCompileTime-1), // MISRA 8.0.1
                         RhsNested::ColsAtCompileTime>
-            (m_rhs,0,0,m_rhs.rows()-1,m_rhs.cols());
+            (m_rhs,0,0,(m_rhs.rows()-1),m_rhs.cols()); // MISRA 8.0.1
     dst += m_rhs.row(m_rhs.rows()-1).colwise()
             .template replicate<MatrixType::RowsAtCompileTime>(m_lhs.rows());
   }
@@ -346,7 +346,7 @@ struct unary_evaluator<Homogeneous<ArgType,Direction>, IndexBased>
     ::new (static_cast<Base*>(this)) Base(m_temp);
   }
 
-protected:
+private: // MISRA 14.1.1
   PlainObject m_temp;
 };
 
@@ -397,7 +397,7 @@ struct generic_product_impl<Homogeneous<LhsArg,Horizontal>, Rhs, HomogeneousShap
 template<typename Lhs,typename Rhs>
 struct homogeneous_right_product_refactoring_helper
 {
-  enum {
+  enum : int { // MISRA 10.2.1
     Dim  = Lhs::ColsAtCompileTime,
     Rows = Lhs::RowsAtCompileTime
   };
@@ -450,7 +450,7 @@ struct generic_product_impl<Lhs, Homogeneous<RhsArg,Vertical>, TriangularShape, 
 template<typename Lhs,typename Rhs>
 struct homogeneous_left_product_refactoring_helper
 {
-  enum {
+  enum : int { // MISRA 10.2.1
     Dim = Rhs::RowsAtCompileTime,
     Cols = Rhs::ColsAtCompileTime
   };

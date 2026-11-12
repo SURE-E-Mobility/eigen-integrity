@@ -23,7 +23,7 @@ struct traits<CwiseUnaryOp<UnaryOp, XprType> >
                    >::type Scalar;
   typedef typename XprType::Nested XprTypeNested;
   typedef typename remove_reference<XprTypeNested>::type _XprTypeNested;
-  enum {
+  enum : int { // MISRA 10.2.1
     Flags = _XprTypeNested::Flags & RowMajorBit
   };
 };
@@ -63,7 +63,8 @@ class CwiseUnaryOp : public CwiseUnaryOpImpl<UnaryOp, XprType, typename internal
 
     EIGEN_DEVICE_FUNC EIGEN_STRONG_INLINE
     explicit CwiseUnaryOp(const XprType& xpr, const UnaryOp& func = UnaryOp())
-      : m_xpr(xpr), m_functor(func) {}
+      : CwiseUnaryOpImpl<UnaryOp, XprType, typename internal::traits<XprType>::StorageKind>(), internal::no_assignment_operator(), // MISRA 15.1.2
+        m_xpr(xpr), m_functor(func) {}
 
     EIGEN_DEVICE_FUNC EIGEN_STRONG_INLINE EIGEN_CONSTEXPR
     Index rows() const EIGEN_NOEXCEPT { return m_xpr.rows(); }

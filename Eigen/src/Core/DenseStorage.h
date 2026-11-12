@@ -49,7 +49,7 @@ struct plain_array
     check_static_allocation_size<T,Size>();
   }
 
-  plain_array(constructor_without_unaligned_array_assert)
+  explicit plain_array(constructor_without_unaligned_array_assert) // MISRA 15.1.3
   {
     check_static_allocation_size<T,Size>();
   }
@@ -81,7 +81,7 @@ struct plain_array<T, Size, MatrixOrArrayOptions, 8>
     check_static_allocation_size<T,Size>();
   }
 
-  plain_array(constructor_without_unaligned_array_assert)
+  explicit plain_array(constructor_without_unaligned_array_assert) // MISRA 15.1.3
   {
     check_static_allocation_size<T,Size>();
   }
@@ -98,7 +98,7 @@ struct plain_array<T, Size, MatrixOrArrayOptions, 16>
     check_static_allocation_size<T,Size>();
   }
 
-  plain_array(constructor_without_unaligned_array_assert)
+  explicit plain_array(constructor_without_unaligned_array_assert) // MISRA 15.1.3
   {
     check_static_allocation_size<T,Size>();
   }
@@ -115,7 +115,7 @@ struct plain_array<T, Size, MatrixOrArrayOptions, 32>
     check_static_allocation_size<T,Size>();
   }
 
-  plain_array(constructor_without_unaligned_array_assert)
+  explicit plain_array(constructor_without_unaligned_array_assert) // MISRA 15.1.3
   {
     check_static_allocation_size<T,Size>();
   }
@@ -132,7 +132,7 @@ struct plain_array<T, Size, MatrixOrArrayOptions, 64>
     check_static_allocation_size<T,Size>();
   }
 
-  plain_array(constructor_without_unaligned_array_assert)
+  explicit plain_array(constructor_without_unaligned_array_assert) // MISRA 15.1.3
   {
     check_static_allocation_size<T,Size>();
   }
@@ -143,7 +143,7 @@ struct plain_array<T, 0, MatrixOrArrayOptions, Alignment>
 {
   T array[1];
   EIGEN_DEVICE_FUNC plain_array() {}
-  EIGEN_DEVICE_FUNC plain_array(constructor_without_unaligned_array_assert) {}
+  EIGEN_DEVICE_FUNC explicit plain_array(constructor_without_unaligned_array_assert) {} // MISRA 15.1.3
 };
 
 struct plain_array_helper {
@@ -270,7 +270,7 @@ template<typename T, int Size, int _Options> class DenseStorage<T, Size, Dynamic
     {
       internal::plain_array_helper::copy(other.m_data, m_rows * m_cols, m_data);
     }
-    EIGEN_DEVICE_FUNC DenseStorage& operator=(const DenseStorage& other)
+    EIGEN_DEVICE_FUNC DenseStorage& operator=(const DenseStorage& other) & // MISRA 15.0.2
     {
       if (this != &other)
       {
@@ -310,7 +310,7 @@ template<typename T, int Size, int _Cols, int _Options> class DenseStorage<T, Si
       internal::plain_array_helper::copy(other.m_data, m_rows * _Cols, m_data);
     }
     
-    EIGEN_DEVICE_FUNC DenseStorage& operator=(const DenseStorage& other)
+    EIGEN_DEVICE_FUNC DenseStorage& operator=(const DenseStorage& other) & // MISRA 15.0.2
     {
       if (this != &other)
       {
@@ -347,7 +347,7 @@ template<typename T, int Size, int _Rows, int _Options> class DenseStorage<T, Si
     {
       internal::plain_array_helper::copy(other.m_data, _Rows * m_cols, m_data);
     }
-    EIGEN_DEVICE_FUNC DenseStorage& operator=(const DenseStorage& other)
+    EIGEN_DEVICE_FUNC DenseStorage& operator=(const DenseStorage& other) & // MISRA 15.0.2
     {
       if (this != &other)
       {
@@ -389,9 +389,9 @@ template<typename T, int _Options> class DenseStorage<T, Dynamic, Dynamic, Dynam
       , m_rows(other.m_rows)
       , m_cols(other.m_cols)
     {
-      internal::smart_copy(other.m_data, other.m_data+other.m_rows*other.m_cols, m_data);
+      internal::smart_copy(other.m_data, other.m_data+(other.m_rows*other.m_cols), m_data); // MISRA 8.0.1
     }
-    EIGEN_DEVICE_FUNC DenseStorage& operator=(const DenseStorage& other)
+    EIGEN_DEVICE_FUNC DenseStorage& operator=(const DenseStorage& other) & // MISRA 15.0.2
     {
       if (this != &other)
       {
@@ -410,7 +410,7 @@ template<typename T, int _Options> class DenseStorage<T, Dynamic, Dynamic, Dynam
       other.m_rows = 0;
       other.m_cols = 0;
     }
-    DenseStorage& operator=(DenseStorage&& other) EIGEN_NOEXCEPT
+    DenseStorage& operator=(DenseStorage&& other) & EIGEN_NOEXCEPT // MISRA 15.0.2
     {
       numext::swap(m_data, other.m_data);
       numext::swap(m_rows, other.m_rows);
@@ -435,13 +435,13 @@ template<typename T, int _Options> class DenseStorage<T, Dynamic, Dynamic, Dynam
     }
     EIGEN_DEVICE_FUNC void resize(Index size, Index rows, Index cols)
     {
-      if(size != m_rows*m_cols)
+      if(size != (m_rows*m_cols)) // MISRA 8.0.1
       {
         internal::conditional_aligned_delete_auto<T,(_Options&DontAlign)==0>(m_data, m_rows*m_cols);
         if (size>0) // >0 and not simply !=0 to let the compiler knows that size cannot be negative
-          m_data = internal::conditional_aligned_new_auto<T,(_Options&DontAlign)==0>(size);
+          { m_data = internal::conditional_aligned_new_auto<T,(_Options&DontAlign)==0>(size); } // MISRA 9.3.1
         else
-          m_data = 0;
+          { m_data = 0; } // MISRA 9.3.1
       }
       m_rows = rows;
       m_cols = cols;
@@ -467,9 +467,9 @@ template<typename T, int _Rows, int _Options> class DenseStorage<T, Dynamic, _Ro
       : m_data(internal::conditional_aligned_new_auto<T,(_Options&DontAlign)==0>(_Rows*other.m_cols))
       , m_cols(other.m_cols)
     {
-      internal::smart_copy(other.m_data, other.m_data+_Rows*m_cols, m_data);
+      internal::smart_copy(other.m_data, other.m_data+(_Rows*m_cols), m_data); // MISRA 8.0.1
     }
-    EIGEN_DEVICE_FUNC DenseStorage& operator=(const DenseStorage& other)
+    EIGEN_DEVICE_FUNC DenseStorage& operator=(const DenseStorage& other) & // MISRA 15.0.2
     {
       if (this != &other)
       {
@@ -486,7 +486,7 @@ template<typename T, int _Rows, int _Options> class DenseStorage<T, Dynamic, _Ro
       other.m_data = nullptr;
       other.m_cols = 0;
     }
-    DenseStorage& operator=(DenseStorage&& other) EIGEN_NOEXCEPT
+    DenseStorage& operator=(DenseStorage&& other) & EIGEN_NOEXCEPT // MISRA 15.0.2
     {
       numext::swap(m_data, other.m_data);
       numext::swap(m_cols, other.m_cols);
@@ -507,13 +507,13 @@ template<typename T, int _Rows, int _Options> class DenseStorage<T, Dynamic, _Ro
     }
     EIGEN_DEVICE_FUNC EIGEN_STRONG_INLINE void resize(Index size, Index, Index cols)
     {
-      if(size != _Rows*m_cols)
+      if(size != (_Rows*m_cols)) // MISRA 8.0.1
       {
         internal::conditional_aligned_delete_auto<T,(_Options&DontAlign)==0>(m_data, _Rows*m_cols);
         if (size>0) // >0 and not simply !=0 to let the compiler knows that size cannot be negative
-          m_data = internal::conditional_aligned_new_auto<T,(_Options&DontAlign)==0>(size);
+          { m_data = internal::conditional_aligned_new_auto<T,(_Options&DontAlign)==0>(size); } // MISRA 9.3.1
         else
-          m_data = 0;
+          { m_data = 0; } // MISRA 9.3.1
       }
       m_cols = cols;
     }
@@ -538,9 +538,9 @@ template<typename T, int _Cols, int _Options> class DenseStorage<T, Dynamic, Dyn
       : m_data(internal::conditional_aligned_new_auto<T,(_Options&DontAlign)==0>(other.m_rows*_Cols))
       , m_rows(other.m_rows)
     {
-      internal::smart_copy(other.m_data, other.m_data+other.m_rows*_Cols, m_data);
+      internal::smart_copy(other.m_data, other.m_data+(other.m_rows*_Cols), m_data); // MISRA 8.0.1
     }
-    EIGEN_DEVICE_FUNC DenseStorage& operator=(const DenseStorage& other)
+    EIGEN_DEVICE_FUNC DenseStorage& operator=(const DenseStorage& other) & // MISRA 15.0.2
     {
       if (this != &other)
       {
@@ -557,7 +557,7 @@ template<typename T, int _Cols, int _Options> class DenseStorage<T, Dynamic, Dyn
       other.m_data = nullptr;
       other.m_rows = 0;
     }
-    DenseStorage& operator=(DenseStorage&& other) EIGEN_NOEXCEPT
+    DenseStorage& operator=(DenseStorage&& other) & EIGEN_NOEXCEPT // MISRA 15.0.2
     {
       numext::swap(m_data, other.m_data);
       numext::swap(m_rows, other.m_rows);
@@ -578,13 +578,13 @@ template<typename T, int _Cols, int _Options> class DenseStorage<T, Dynamic, Dyn
     }
     EIGEN_DEVICE_FUNC EIGEN_STRONG_INLINE void resize(Index size, Index rows, Index)
     {
-      if(size != m_rows*_Cols)
+      if(size != (m_rows*_Cols)) // MISRA 8.0.1
       {
         internal::conditional_aligned_delete_auto<T,(_Options&DontAlign)==0>(m_data, _Cols*m_rows);
         if (size>0) // >0 and not simply !=0 to let the compiler knows that size cannot be negative
-          m_data = internal::conditional_aligned_new_auto<T,(_Options&DontAlign)==0>(size);
+          { m_data = internal::conditional_aligned_new_auto<T,(_Options&DontAlign)==0>(size); } // MISRA 9.3.1
         else
-          m_data = 0;
+          { m_data = 0; } // MISRA 9.3.1
       }
       m_rows = rows;
     }

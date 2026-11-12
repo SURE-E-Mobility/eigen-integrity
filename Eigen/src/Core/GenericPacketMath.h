@@ -41,7 +41,7 @@ namespace internal {
 
 struct default_packet_traits
 {
-  enum {
+  enum : int { // MISRA 10.2.1
     HasHalfPacket = 0,
 
     HasAdd       = 1,
@@ -107,13 +107,13 @@ template<typename T> struct packet_traits : default_packet_traits
 {
   typedef T type;
   typedef T half;
-  enum {
+  enum : int { // MISRA 10.2.1
     Vectorizable = 0,
     size = 1,
     AlignedOnScalar = 0,
     HasHalfPacket = 0
   };
-  enum {
+  enum : int { // MISRA 10.2.1
     HasAdd    = 0,
     HasSub    = 0,
     HasMul    = 0,
@@ -133,7 +133,7 @@ template<typename T> struct unpacket_traits
 {
   typedef T type;
   typedef T half;
-  enum
+  enum : int // MISRA 10.2.1
   {
     size = 1,
     alignment = 1,
@@ -146,7 +146,7 @@ template<typename T> struct unpacket_traits
 template<typename T> struct unpacket_traits<const T> : unpacket_traits<T> { };
 
 template <typename Src, typename Tgt> struct type_casting_traits {
-  enum {
+  enum : int { // MISRA 10.2.1
     VectorizedCast = 0,
     SrcCoeffRatio = 1,
     TgtCoeffRatio = 1
@@ -158,7 +158,7 @@ template <typename Src, typename Tgt> struct type_casting_traits {
 template<typename T, int unique_id = 0>
 struct eigen_packet_wrapper
 {
-  EIGEN_ALWAYS_INLINE operator T&() { return m_val; }
+  EIGEN_ALWAYS_INLINE explicit operator T&() { return m_val; } // MISRA 15.1.3
   EIGEN_ALWAYS_INLINE operator const T&() const { return m_val; }
   EIGEN_ALWAYS_INLINE eigen_packet_wrapper() {}
   EIGEN_ALWAYS_INLINE eigen_packet_wrapper(const T &v) : m_val(v) {}
@@ -177,7 +177,7 @@ struct eigen_packet_wrapper
 template<typename Packet>
 struct is_scalar {
   typedef typename unpacket_traits<Packet>::type Scalar;
-  enum {
+  enum : int { // MISRA 10.2.1
     value = internal::is_same<Packet, Scalar>::value
   };
 };
@@ -208,7 +208,7 @@ pcast(const SrcPacket& a, const SrcPacket& /*b*/, const SrcPacket& /*c*/, const 
 /** \internal \returns reinterpret_cast<Target>(a) */
 template <typename Target, typename Packet>
 EIGEN_DEVICE_FUNC inline Target
-preinterpret(const Packet& a); /* { return reinterpret_cast<const Target&>(a); } */
+preinterpret(const Packet& a); // MISRA 5.7.2
 
 /** \internal \returns a + b (coeff-wise) */
 template<typename Packet> EIGEN_DEVICE_FUNC inline Packet
@@ -299,19 +299,19 @@ pzero(const Packet& a) {
 
 /** \internal \returns a <= b as a bit mask */
 template<typename Packet> EIGEN_DEVICE_FUNC inline Packet
-pcmp_le(const Packet& a, const Packet& b)  { return a<=b ? ptrue(a) : pzero(a); }
+pcmp_le(const Packet& a, const Packet& b)  { return (a<=b) ? ptrue(a) : pzero(a); } // MISRA 8.0.1
 
 /** \internal \returns a < b as a bit mask */
 template<typename Packet> EIGEN_DEVICE_FUNC inline Packet
-pcmp_lt(const Packet& a, const Packet& b)  { return a<b ? ptrue(a) : pzero(a); }
+pcmp_lt(const Packet& a, const Packet& b)  { return (a<b) ? ptrue(a) : pzero(a); } // MISRA 8.0.1
 
 /** \internal \returns a == b as a bit mask */
 template<typename Packet> EIGEN_DEVICE_FUNC inline Packet
-pcmp_eq(const Packet& a, const Packet& b) { return a==b ? ptrue(a) : pzero(a); }
+pcmp_eq(const Packet& a, const Packet& b) { return (a==b) ? ptrue(a) : pzero(a); } // MISRA 8.0.1
 
 /** \internal \returns a < b or a==NaN or b==NaN as a bit mask */
 template<typename Packet> EIGEN_DEVICE_FUNC inline Packet
-pcmp_lt_or_nan(const Packet& a, const Packet& b) { return a>=b ? pzero(a) : ptrue(a); }
+pcmp_lt_or_nan(const Packet& a, const Packet& b) { return (a>=b) ? pzero(a) : ptrue(a); } // MISRA 8.0.1
 
 template<typename T>
 struct bit_and {
@@ -684,11 +684,11 @@ template<typename Packet> EIGEN_DEVICE_FUNC inline Packet
 peven_mask(const Packet& /*a*/) {
   typedef typename unpacket_traits<Packet>::type Scalar;
   const size_t n = unpacket_traits<Packet>::size;
-  EIGEN_ALIGN_TO_BOUNDARY(sizeof(Packet)) Scalar elements[n];
+  EIGEN_ALIGN_TO_BOUNDARY(sizeof(Packet)) std::array<Scalar, n> elements; // MISRA 11.3.1
   for(size_t i = 0; i < n; ++i) {
-    memset(elements+i, ((i & 1) == 0 ? 0xff : 0), sizeof(Scalar));
+    memset(elements.data()+i, (((i & 1) == 0) ? 0xff : 0), sizeof(Scalar)); // MISRA 8.0.1, MISRA 11.3.1
   }
-  return ploadu<Packet>(elements);
+  return ploadu<Packet>(elements.data()); // MISRA 11.3.1
 }
 
 
@@ -851,8 +851,8 @@ EIGEN_DEVICE_FUNC inline typename unpacket_traits<Packet>::type
 predux_helper(const Packet& a, Op op) {
   typedef typename unpacket_traits<Packet>::type Scalar;
   const size_t n = unpacket_traits<Packet>::size;
-  EIGEN_ALIGN_TO_BOUNDARY(sizeof(Packet)) Scalar elements[n];
-  pstoreu<Scalar>(elements, a);
+  EIGEN_ALIGN_TO_BOUNDARY(sizeof(Packet)) std::array<Scalar, n> elements; // MISRA 11.3.1
+  pstoreu<Scalar>(elements.data(), a); // MISRA 11.3.1
   for(size_t k = n / 2; k > 0; k /= 2)  {
     for(size_t i = 0; i < k; ++i) {
       elements[i] = op(elements[i], elements[i + k]);
@@ -909,12 +909,7 @@ EIGEN_DEVICE_FUNC inline typename unpacket_traits<Packet>::type predux_max(
 
 #undef EIGEN_BINARY_OP_NAN_PROPAGATION
 
-/** \internal \returns true if all coeffs of \a a means "true"
-  * It is supposed to be called on values returned by pcmp_*.
-  */
-// not needed yet
-// template<typename Packet> EIGEN_DEVICE_FUNC inline bool predux_all(const Packet& a)
-// { return bool(a); }
+// MISRA 5.7.2: commented-out code removed
 
 /** \internal \returns true if any coeffs of \a a means "true"
   * It is supposed to be called on values returned by pcmp_*.
@@ -956,9 +951,9 @@ template<typename Packet, int Alignment>
 EIGEN_DEVICE_FUNC EIGEN_ALWAYS_INLINE Packet ploadt(const typename unpacket_traits<Packet>::type* from)
 {
   if(Alignment >= unpacket_traits<Packet>::alignment)
-    return pload<Packet>(from);
+    { return pload<Packet>(from); } // MISRA 9.3.1
   else
-    return ploadu<Packet>(from);
+    { return ploadu<Packet>(from); } // MISRA 9.3.1
 }
 
 /** \internal copy the packet \a from to \a *to.
@@ -967,9 +962,9 @@ template<typename Scalar, typename Packet, int Alignment>
 EIGEN_DEVICE_FUNC EIGEN_ALWAYS_INLINE void pstoret(Scalar* to, const Packet& from)
 {
   if(Alignment >= unpacket_traits<Packet>::alignment)
-    pstore(to, from);
+    { pstore(to, from); } // MISRA 9.3.1
   else
-    pstoreu(to, from);
+    { pstoreu(to, from); } // MISRA 9.3.1
 }
 
 /** \internal \returns a packet version of \a *from.

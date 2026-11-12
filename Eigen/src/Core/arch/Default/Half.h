@@ -106,8 +106,8 @@ EIGEN_STRONG_INLINE EIGEN_DEVICE_FUNC __half_raw float_to_half_rtne(float ff);
 EIGEN_STRONG_INLINE EIGEN_DEVICE_FUNC float half_to_float(__half_raw h);
 
 struct half_base : public __half_raw {
-  EIGEN_DEVICE_FUNC EIGEN_CONSTEXPR half_base() {}
-  EIGEN_DEVICE_FUNC EIGEN_CONSTEXPR half_base(const __half_raw& h) : __half_raw(h) {}
+  EIGEN_DEVICE_FUNC EIGEN_CONSTEXPR half_base() : __half_raw() {} // MISRA 15.1.2
+  EIGEN_DEVICE_FUNC EIGEN_CONSTEXPR explicit half_base(const __half_raw& h) : __half_raw(h) {} // MISRA 15.1.3
 
 #if defined(EIGEN_HAS_GPU_FP16)
  #if defined(EIGEN_HAS_HIP_FP16)
@@ -132,7 +132,7 @@ struct half : public half_impl::half_base {
 #elif defined(EIGEN_HAS_CUDA_FP16)
 #endif
 
-  EIGEN_DEVICE_FUNC EIGEN_CONSTEXPR half() {}
+  EIGEN_DEVICE_FUNC EIGEN_CONSTEXPR half() : half_impl::half_base() {} // MISRA 15.1.2
 
   EIGEN_DEVICE_FUNC EIGEN_CONSTEXPR half(const __half_raw& h) : half_impl::half_base(h) {}
 
@@ -251,55 +251,55 @@ namespace half_impl {
 // Definitions for CPUs and older HIP+CUDA, mostly working through conversion
 // to/from fp32.
 EIGEN_STRONG_INLINE EIGEN_DEVICE_FUNC half operator + (const half& a, const half& b) {
-  return half(float(a) + float(b));
+  return half(static_cast<float>(a) + static_cast<float>(b)); // MISRA 8.2.2
 }
 EIGEN_STRONG_INLINE EIGEN_DEVICE_FUNC half operator * (const half& a, const half& b) {
-  return half(float(a) * float(b));
+  return half(static_cast<float>(a) * static_cast<float>(b)); // MISRA 8.2.2
 }
 EIGEN_STRONG_INLINE EIGEN_DEVICE_FUNC half operator - (const half& a, const half& b) {
-  return half(float(a) - float(b));
+  return half(static_cast<float>(a) - static_cast<float>(b)); // MISRA 8.2.2
 }
 EIGEN_STRONG_INLINE EIGEN_DEVICE_FUNC half operator / (const half& a, const half& b) {
-  return half(float(a) / float(b));
+  return half(static_cast<float>(a) / static_cast<float>(b)); // MISRA 8.2.2
 }
 EIGEN_STRONG_INLINE EIGEN_DEVICE_FUNC half operator - (const half& a) {
   half result;
-  result.x = a.x ^ 0x8000;
+  result.x = static_cast<numext::uint16_t>(static_cast<unsigned int>(a.x) ^ 0x8000U); // MISRA 7.0.5, MISRA 7.0.6
   return result;
 }
 EIGEN_STRONG_INLINE EIGEN_DEVICE_FUNC half& operator += (half& a, const half& b) {
-  a = half(float(a) + float(b));
+  a = half(static_cast<float>(a) + static_cast<float>(b)); // MISRA 8.2.2
   return a;
 }
 EIGEN_STRONG_INLINE EIGEN_DEVICE_FUNC half& operator *= (half& a, const half& b) {
-  a = half(float(a) * float(b));
+  a = half(static_cast<float>(a) * static_cast<float>(b)); // MISRA 8.2.2
   return a;
 }
 EIGEN_STRONG_INLINE EIGEN_DEVICE_FUNC half& operator -= (half& a, const half& b) {
-  a = half(float(a) - float(b));
+  a = half(static_cast<float>(a) - static_cast<float>(b)); // MISRA 8.2.2
   return a;
 }
 EIGEN_STRONG_INLINE EIGEN_DEVICE_FUNC half& operator /= (half& a, const half& b) {
-  a = half(float(a) / float(b));
+  a = half(static_cast<float>(a) / static_cast<float>(b)); // MISRA 8.2.2
   return a;
 }
 EIGEN_STRONG_INLINE EIGEN_DEVICE_FUNC bool operator == (const half& a, const half& b) {
-  return numext::equal_strict(float(a),float(b));
+  return numext::equal_strict(static_cast<float>(a),static_cast<float>(b)); // MISRA 8.2.2
 }
 EIGEN_STRONG_INLINE EIGEN_DEVICE_FUNC bool operator != (const half& a, const half& b) {
-  return numext::not_equal_strict(float(a), float(b));
+  return numext::not_equal_strict(static_cast<float>(a), static_cast<float>(b)); // MISRA 8.2.2
 }
 EIGEN_STRONG_INLINE EIGEN_DEVICE_FUNC bool operator < (const half& a, const half& b) {
-  return float(a) < float(b);
+  return static_cast<float>(a) < static_cast<float>(b); // MISRA 8.2.2
 }
 EIGEN_STRONG_INLINE EIGEN_DEVICE_FUNC bool operator <= (const half& a, const half& b) {
-  return float(a) <= float(b);
+  return static_cast<float>(a) <= static_cast<float>(b); // MISRA 8.2.2
 }
 EIGEN_STRONG_INLINE EIGEN_DEVICE_FUNC bool operator > (const half& a, const half& b) {
-  return float(a) > float(b);
+  return static_cast<float>(a) > static_cast<float>(b); // MISRA 8.2.2
 }
 EIGEN_STRONG_INLINE EIGEN_DEVICE_FUNC bool operator >= (const half& a, const half& b) {
-  return float(a) >= float(b);
+  return static_cast<float>(a) >= static_cast<float>(b); // MISRA 8.2.2
 }
 
 #if defined(__clang__) && defined(__CUDA__)
@@ -364,10 +364,7 @@ EIGEN_STRONG_INLINE EIGEN_DEVICE_FUNC numext::uint16_t raw_half_as_uint16(const 
 #endif
 }
 
-union float32_bits {
-  unsigned int u;
-  float f;
-};
+// MISRA 12.3.1, RTE_Access_Using_Incompatible_Type: union float32_bits removed (bits are copied with numext::bit_cast)
 
 EIGEN_STRONG_INLINE EIGEN_DEVICE_FUNC __half_raw float_to_half_rtne(float ff) {
 #if (defined(EIGEN_HAS_CUDA_FP16) && defined(EIGEN_CUDA_ARCH) && EIGEN_CUDA_ARCH >= 300) || \
@@ -375,45 +372,45 @@ EIGEN_STRONG_INLINE EIGEN_DEVICE_FUNC __half_raw float_to_half_rtne(float ff) {
 #elif defined(EIGEN_HAS_FP16_C)
 #elif defined(EIGEN_HAS_ARM64_FP16_SCALAR_ARITHMETIC)
 #else
-  float32_bits f; f.f = ff;
+  uint32_t f_u = numext::bit_cast<uint32_t>(ff); // MISRA 12.3.1
 
-  const float32_bits f32infty = { 255 << 23 };
-  const float32_bits f16max = { (127 + 16) << 23 };
-  const float32_bits denorm_magic = { ((127 - 15) + (23 - 10) + 1) << 23 };
-  unsigned int sign_mask = 0x80000000u;
+  const uint32_t f32infty_u = 255 << 23; // MISRA 12.3.1
+  const uint32_t f16max_u = (127 + 16) << 23; // MISRA 12.3.1
+  const uint32_t denorm_magic_u = ((127 - 15) + (23 - 10) + 1) << 23; // MISRA 12.3.1
+  uint32_t sign_mask = 0x80000000u; // MISRA 6.9.2
   __half_raw o;
   o.x = static_cast<numext::uint16_t>(0x0u);
 
-  unsigned int sign = f.u & sign_mask;
-  f.u ^= sign;
+  uint32_t sign = f_u & sign_mask; // MISRA 6.9.2, MISRA 12.3.1
+  f_u ^= sign; // MISRA 12.3.1
 
   // NOTE all the integer compares in this function can be safely
   // compiled into signed compares since all operands are below
   // 0x80000000. Important if you want fast straight SSE2 code
   // (since there's no unsigned PCMPGTD).
 
-  if (f.u >= f16max.u) {  // result is Inf or NaN (all exponent bits set)
-    o.x = (f.u > f32infty.u) ? 0x7e00 : 0x7c00; // NaN->qNaN and Inf->Inf
+  if (f_u >= f16max_u) { /* MISRA 12.3.1 */ // result is Inf or NaN (all exponent bits set)
+    o.x = (f_u > f32infty_u) ? 0x7e00 : 0x7c00; /* MISRA 12.3.1 */ // NaN->qNaN and Inf->Inf
   } else {  // (De)normalized number or zero
-    if (f.u < (113 << 23)) {  // resulting FP16 is subnormal or zero
+    if (f_u < (113 << 23)) { /* MISRA 12.3.1 */ // resulting FP16 is subnormal or zero
       // use a magic value to align our 10 mantissa bits at the bottom of
       // the float. as long as FP addition is round-to-nearest-even this
       // just works.
-      f.f += denorm_magic.f;
+      const float f_f = numext::bit_cast<float>(f_u) + numext::bit_cast<float>(denorm_magic_u); // MISRA 12.3.1
 
       // and one integer subtract of the bias later, we have our final float!
-      o.x = static_cast<numext::uint16_t>(f.u - denorm_magic.u);
+      o.x = static_cast<numext::uint16_t>(numext::bit_cast<uint32_t>(f_f) - denorm_magic_u); // MISRA 12.3.1
     } else {
-      unsigned int mant_odd = (f.u >> 13) & 1; // resulting mantissa is odd
+      uint32_t mant_odd = (f_u >> 13) & 1; /* MISRA 6.9.2, MISRA 12.3.1 */ // resulting mantissa is odd
 
       // update exponent, rounding bias part 1
       // Equivalent to `f.u += ((unsigned int)(15 - 127) << 23) + 0xfff`, but
       // without arithmetic overflow.
-      f.u += 0xc8000fffU;
+      f_u += 0xc8000fffU; // MISRA 12.3.1
       // rounding bias part 2
-      f.u += mant_odd;
+      f_u += mant_odd; // MISRA 12.3.1
       // take the bits!
-      o.x = static_cast<numext::uint16_t>(f.u >> 13);
+      o.x = static_cast<numext::uint16_t>(f_u >> 13); // MISRA 12.3.1
     }
   }
 
@@ -428,24 +425,24 @@ EIGEN_STRONG_INLINE EIGEN_DEVICE_FUNC float half_to_float(__half_raw h) {
 #elif defined(EIGEN_HAS_FP16_C)
 #elif defined(EIGEN_HAS_ARM64_FP16_SCALAR_ARITHMETIC)
 #else
-  const float32_bits magic = { 113 << 23 };
-  const unsigned int shifted_exp = 0x7c00 << 13; // exponent mask after shift
-  float32_bits o;
+  const uint32_t magic_u = 113 << 23; // MISRA 12.3.1
+  const uint32_t shifted_exp = 0x7c00 << 13; /* MISRA 6.9.2 */ // exponent mask after shift
+  uint32_t o_u; // MISRA 12.3.1
 
-  o.u = (h.x & 0x7fff) << 13;             // exponent/mantissa bits
-  unsigned int exp = shifted_exp & o.u;   // just the exponent
-  o.u += (127 - 15) << 23;                // exponent adjust
+  o_u = (static_cast<unsigned int>(h.x) & 0x7fffU) << 13U; /* MISRA 7.0.4, MISRA 7.0.5, MISRA 7.0.6, MISRA 12.3.1 */ // exponent/mantissa bits
+  uint32_t exp = shifted_exp & o_u; /* MISRA 6.9.2, MISRA 12.3.1 */ // just the exponent
+  o_u += (127 - 15) << 23; /* MISRA 12.3.1 */ // exponent adjust
 
   // handle exponent special cases
   if (exp == shifted_exp) {     // Inf/NaN?
-    o.u += (128 - 16) << 23;    // extra exp adjust
+    o_u += (128 - 16) << 23; /* MISRA 12.3.1 */ // extra exp adjust
   } else if (exp == 0) {        // Zero/Denormal?
-    o.u += 1 << 23;             // extra exp adjust
-    o.f -= magic.f;             // renormalize
-  }
+    o_u += 1 << 23; /* MISRA 12.3.1 */ // extra exp adjust
+    o_u = numext::bit_cast<uint32_t>(numext::bit_cast<float>(o_u) - numext::bit_cast<float>(magic_u)); /* MISRA 12.3.1 */ // renormalize
+  } else { /* No action required. */ } // MISRA 9.4.1
 
-  o.u |= (h.x & 0x8000) << 16;    // sign bit
-  return o.f;
+  o_u |= (static_cast<unsigned int>(h.x) & 0x8000U) << 16U; /* MISRA 7.0.4, MISRA 7.0.5, MISRA 12.3.1 */ // sign bit
+  return numext::bit_cast<float>(o_u); // MISRA 12.3.1
 #endif
 }
 
@@ -473,7 +470,7 @@ EIGEN_STRONG_INLINE EIGEN_DEVICE_FUNC half abs(const half& a) {
 #if defined(EIGEN_HAS_ARM64_FP16_SCALAR_ARITHMETIC)
 #else
   half result;
-  result.x = a.x & 0x7FFF;
+  result.x = static_cast<numext::uint16_t>(static_cast<unsigned int>(a.x) & 0x7FFFU); // MISRA 7.0.5, MISRA 7.0.6
   return result;
 #endif
 }
@@ -481,79 +478,79 @@ EIGEN_STRONG_INLINE EIGEN_DEVICE_FUNC half exp(const half& a) {
 #if (EIGEN_CUDA_SDK_VER >= 80000 && defined EIGEN_CUDA_ARCH && EIGEN_CUDA_ARCH >= 530) || \
   defined(EIGEN_HIP_DEVICE_COMPILE)
 #else
-   return half(::expf(float(a)));
+   return half(::expf(static_cast<float>(a))); // MISRA 8.2.2
 #endif
 }
 EIGEN_STRONG_INLINE EIGEN_DEVICE_FUNC half expm1(const half& a) {
-  return half(numext::expm1(float(a)));
+  return half(numext::expm1(static_cast<float>(a))); // MISRA 8.2.2
 }
 EIGEN_STRONG_INLINE EIGEN_DEVICE_FUNC half log(const half& a) {
 #if (defined(EIGEN_HAS_CUDA_FP16) && EIGEN_CUDA_SDK_VER >= 80000 && defined(EIGEN_CUDA_ARCH) && EIGEN_CUDA_ARCH >= 530) || \
   (defined(EIGEN_HAS_HIP_FP16) && defined(EIGEN_HIP_DEVICE_COMPILE))
 #else
-  return half(::logf(float(a)));
+  return half(::logf(static_cast<float>(a))); // MISRA 8.2.2
 #endif
 }
 EIGEN_STRONG_INLINE EIGEN_DEVICE_FUNC half log1p(const half& a) {
-  return half(numext::log1p(float(a)));
+  return half(numext::log1p(static_cast<float>(a))); // MISRA 8.2.2
 }
 EIGEN_STRONG_INLINE EIGEN_DEVICE_FUNC half log10(const half& a) {
-  return half(::log10f(float(a)));
+  return half(::log10f(static_cast<float>(a))); // MISRA 8.2.2
 }
 EIGEN_STRONG_INLINE EIGEN_DEVICE_FUNC half log2(const half& a) {
-  return half(static_cast<float>(EIGEN_LOG2E) * ::logf(float(a)));
+  return half(static_cast<float>(EIGEN_LOG2E) * ::logf(static_cast<float>(a))); // MISRA 8.2.2
 }
 
 EIGEN_STRONG_INLINE EIGEN_DEVICE_FUNC half sqrt(const half& a) {
 #if (EIGEN_CUDA_SDK_VER >= 80000 && defined EIGEN_CUDA_ARCH && EIGEN_CUDA_ARCH >= 530) || \
   defined(EIGEN_HIP_DEVICE_COMPILE)
 #else
-    return half(::sqrtf(float(a)));
+    return half(::sqrtf(static_cast<float>(a))); // MISRA 8.2.2
 #endif
 }
 EIGEN_STRONG_INLINE EIGEN_DEVICE_FUNC half pow(const half& a, const half& b) {
-  return half(::powf(float(a), float(b)));
+  return half(::powf(static_cast<float>(a), static_cast<float>(b))); // MISRA 8.2.2
 }
 EIGEN_STRONG_INLINE EIGEN_DEVICE_FUNC half sin(const half& a) {
-  return half(::sinf(float(a)));
+  return half(::sinf(static_cast<float>(a))); // MISRA 8.2.2
 }
 EIGEN_STRONG_INLINE EIGEN_DEVICE_FUNC half cos(const half& a) {
-  return half(::cosf(float(a)));
+  return half(::cosf(static_cast<float>(a))); // MISRA 8.2.2
 }
 EIGEN_STRONG_INLINE EIGEN_DEVICE_FUNC half tan(const half& a) {
-  return half(::tanf(float(a)));
+  return half(::tanf(static_cast<float>(a))); // MISRA 8.2.2
 }
 EIGEN_STRONG_INLINE EIGEN_DEVICE_FUNC half tanh(const half& a) {
-  return half(::tanhf(float(a)));
+  return half(::tanhf(static_cast<float>(a))); // MISRA 8.2.2
 }
 EIGEN_STRONG_INLINE EIGEN_DEVICE_FUNC half asin(const half& a) {
-  return half(::asinf(float(a)));
+  return half(::asinf(static_cast<float>(a))); // MISRA 8.2.2
 }
 EIGEN_STRONG_INLINE EIGEN_DEVICE_FUNC half acos(const half& a) {
-  return half(::acosf(float(a)));
+  return half(::acosf(static_cast<float>(a))); // MISRA 8.2.2
 }
 EIGEN_STRONG_INLINE EIGEN_DEVICE_FUNC half floor(const half& a) {
 #if (EIGEN_CUDA_SDK_VER >= 80000 && defined EIGEN_CUDA_ARCH && EIGEN_CUDA_ARCH >= 300) || \
   defined(EIGEN_HIP_DEVICE_COMPILE)
 #else
-  return half(::floorf(float(a)));
+  return half(::floorf(static_cast<float>(a))); // MISRA 8.2.2
 #endif
 }
 EIGEN_STRONG_INLINE EIGEN_DEVICE_FUNC half ceil(const half& a) {
 #if (EIGEN_CUDA_SDK_VER >= 80000 && defined EIGEN_CUDA_ARCH && EIGEN_CUDA_ARCH >= 300) || \
   defined(EIGEN_HIP_DEVICE_COMPILE)
 #else
-  return half(::ceilf(float(a)));
+  return half(::ceilf(static_cast<float>(a))); // MISRA 8.2.2
 #endif
 }
 EIGEN_STRONG_INLINE EIGEN_DEVICE_FUNC half rint(const half& a) {
-  return half(::rintf(float(a)));
+  return half(::rintf(static_cast<float>(a))); // MISRA 8.2.2
 }
 EIGEN_STRONG_INLINE EIGEN_DEVICE_FUNC half round(const half& a) {
-  return half(::roundf(float(a)));
+  return half(::roundf(static_cast<float>(a))); // MISRA 8.2.2
 }
 EIGEN_STRONG_INLINE EIGEN_DEVICE_FUNC half fmod(const half& a, const half& b) {
-  return half(::fmodf(float(a), float(b)));
+  return half(::fmodf(static_cast<float>(a), static_cast<float>(b))); // MISRA 8.2.2
 }
 
 EIGEN_STRONG_INLINE EIGEN_DEVICE_FUNC half (min)(const half& a, const half& b) {
@@ -562,7 +559,7 @@ EIGEN_STRONG_INLINE EIGEN_DEVICE_FUNC half (min)(const half& a, const half& b) {
 #else
   const float f1 = static_cast<float>(a);
   const float f2 = static_cast<float>(b);
-  return f2 < f1 ? b : a;
+  return (f2 < f1) ? b : a; // MISRA 8.0.1
 #endif
 }
 EIGEN_STRONG_INLINE EIGEN_DEVICE_FUNC half (max)(const half& a, const half& b) {
@@ -571,7 +568,7 @@ EIGEN_STRONG_INLINE EIGEN_DEVICE_FUNC half (max)(const half& a, const half& b) {
 #else
   const float f1 = static_cast<float>(a);
   const float f2 = static_cast<float>(b);
-  return f1 < f2 ? b : a;
+  return (f1 < f2) ? b : a; // MISRA 8.0.1
 #endif
 }
 
@@ -584,8 +581,7 @@ EIGEN_ALWAYS_INLINE std::ostream& operator << (std::ostream& os, const half& v) 
 
 } // end namespace half_impl
 
-// import Eigen::half_impl::half into Eigen namespace
-// using half_impl::half;
+// MISRA 5.7.2: commented-out code removed
 
 namespace internal {
 
@@ -594,7 +590,7 @@ struct random_default_impl<half, false, false>
 {
   static inline half run(const half& x, const half& y)
   {
-    return x + (y-x) * half(float(std::rand()) / float(RAND_MAX));
+    return x + (y-x) * half(static_cast<float>(std::rand()) / static_cast<float>(RAND_MAX)); // MISRA 8.2.2
   }
   static inline half run()
   {
@@ -602,14 +598,14 @@ struct random_default_impl<half, false, false>
   }
 };
 
-template<> struct is_arithmetic<half> { enum { value = true }; };
+template<> struct is_arithmetic<half> { enum : int { value = true }; }; // MISRA 10.2.1
 
 } // end namespace internal
 
 template<> struct NumTraits<Eigen::half>
     : GenericNumTraits<Eigen::half>
 {
-  enum {
+  enum : int { // MISRA 10.2.1
     IsSigned = true,
     IsInteger = false,
     IsComplex = false,

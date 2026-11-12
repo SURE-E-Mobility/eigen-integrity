@@ -49,7 +49,7 @@ class Stride
 {
   public:
     typedef Eigen::Index Index; ///< \deprecated since Eigen 3.3
-    enum {
+    enum : int { // MISRA 10.2.1
       InnerStrideAtCompileTime = _InnerStrideAtCompileTime,
       OuterStrideAtCompileTime = _OuterStrideAtCompileTime
     };

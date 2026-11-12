@@ -20,7 +20,7 @@ template<typename _MatrixType> struct traits<ColPivHouseholderQR<_MatrixType> >
   typedef MatrixXpr XprKind;
   typedef SolverStorage StorageKind;
   typedef int StorageIndex;
-  enum { Flags = 0 };
+  enum : int { Flags = 0 }; // MISRA 10.2.1
 };
 
 } // end namespace internal
@@ -58,7 +58,7 @@ template<typename _MatrixType> class ColPivHouseholderQR
     friend class SolverBase<ColPivHouseholderQR>;
 
     EIGEN_GENERIC_PUBLIC_INTERFACE(ColPivHouseholderQR)
-    enum {
+    enum : int { // MISRA 10.2.1
       MaxRowsAtCompileTime = MatrixType::MaxRowsAtCompileTime,
       MaxColsAtCompileTime = MatrixType::MaxColsAtCompileTime
     };
@@ -132,7 +132,8 @@ template<typename _MatrixType> class ColPivHouseholderQR
         m_colNormsUpdated(matrix.cols()),
         m_colNormsDirect(matrix.cols()),
         m_isInitialized(false),
-        m_usePrescribedThreshold(false)
+        m_usePrescribedThreshold(false),
+        m_prescribedThreshold(0), m_maxpivot(0), m_nonzero_pivots(0), m_det_pq(0) // MISRA 15.1.4
     {
       compute(matrix.derived());
     }
@@ -153,7 +154,8 @@ template<typename _MatrixType> class ColPivHouseholderQR
         m_colNormsUpdated(matrix.cols()),
         m_colNormsDirect(matrix.cols()),
         m_isInitialized(false),
-        m_usePrescribedThreshold(false)
+        m_usePrescribedThreshold(false),
+        m_prescribedThreshold(0), m_maxpivot(0), m_nonzero_pivots(0), m_det_pq(0) // MISRA 15.1.4
     {
       computeInPlace();
     }
@@ -240,7 +242,7 @@ template<typename _MatrixType> class ColPivHouseholderQR
       RealScalar premultiplied_threshold = abs(m_maxpivot) * threshold();
       Index result = 0;
       for(Index i = 0; i < m_nonzero_pivots; ++i)
-        result += (abs(m_qr.coeff(i,i)) > premultiplied_threshold);
+        { result += (abs(m_qr.coeff(i,i)) > premultiplied_threshold); } // MISRA 9.3.1
       return result;
     }
 
@@ -489,7 +491,7 @@ void ColPivHouseholderQR<MatrixType>::computeInPlace()
     m_colNormsUpdated.coeffRef(k) = m_colNormsDirect.coeffRef(k);
   }
 
-  RealScalar threshold_helper =  numext::abs2<RealScalar>(m_colNormsUpdated.maxCoeff() * NumTraits<RealScalar>::epsilon()) / RealScalar(rows);
+  RealScalar threshold_helper =  numext::abs2<RealScalar>(m_colNormsUpdated.maxCoeff() * NumTraits<RealScalar>::epsilon()) / static_cast<RealScalar>(rows); // MISRA 8.2.2
   RealScalar norm_downdate_threshold = numext::sqrt(NumTraits<RealScalar>::epsilon());
 
   m_nonzero_pivots = size; // the generic case is that in which all pivots are nonzero (invertible case)
@@ -504,8 +506,8 @@ void ColPivHouseholderQR<MatrixType>::computeInPlace()
 
     // Track the number of meaningful pivots but do not stop the decomposition to make
     // sure that the initial matrix is properly reproduced. See bug 941.
-    if(m_nonzero_pivots==size && biggest_col_sq_norm < threshold_helper * RealScalar(rows-k))
-      m_nonzero_pivots = k;
+    if((m_nonzero_pivots==size) && (biggest_col_sq_norm < (threshold_helper * RealScalar(rows-k)))) // MISRA 8.0.1
+      { m_nonzero_pivots = k; } // MISRA 9.3.1
 
     // apply the transposition to the columns
     m_colsTranspositions.coeffRef(k) = biggest_col_index;
@@ -556,9 +558,9 @@ void ColPivHouseholderQR<MatrixType>::computeInPlace()
 
   m_colsPermutation.setIdentity(PermIndexType(cols));
   for(PermIndexType k = 0; k < size/*m_nonzero_pivots*/; ++k)
-    m_colsPermutation.applyTranspositionOnTheRight(k, PermIndexType(m_colsTranspositions.coeff(k)));
+    { m_colsPermutation.applyTranspositionOnTheRight(k, PermIndexType(m_colsTranspositions.coeff(k))); } // MISRA 9.3.1
 
-  m_det_pq = (number_of_transpositions%2) ? -1 : 1;
+  m_det_pq = ((number_of_transpositions%2) != 0) ? -1 : 1; // MISRA 7.0.2
   m_isInitialized = true;
 }
 
@@ -571,7 +573,7 @@ void ColPivHouseholderQR<_MatrixType>::_solve_impl(const RhsType &rhs, DstType &
 
   if(nonzero_pivots == 0)
   {
-    dst.setZero();
+    (void)dst.setZero(); // MISRA 0.1.2
     return;
   }
 
@@ -583,8 +585,8 @@ void ColPivHouseholderQR<_MatrixType>::_solve_impl(const RhsType &rhs, DstType &
       .template triangularView<Upper>()
       .solveInPlace(c.topRows(nonzero_pivots));
 
-  for(Index i = 0; i < nonzero_pivots; ++i) dst.row(m_colsPermutation.indices().coeff(i)) = c.row(i);
-  for(Index i = nonzero_pivots; i < cols(); ++i) dst.row(m_colsPermutation.indices().coeff(i)).setZero();
+  for(Index i = 0; i < nonzero_pivots; ++i) { dst.row(m_colsPermutation.indices().coeff(i)) = c.row(i); } // MISRA 9.3.1
+  for(Index i = nonzero_pivots; i < cols(); ++i) { (void)dst.row(m_colsPermutation.indices().coeff(i)).setZero(); } // MISRA 0.1.2, MISRA 9.3.1
 }
 
 template<typename _MatrixType>

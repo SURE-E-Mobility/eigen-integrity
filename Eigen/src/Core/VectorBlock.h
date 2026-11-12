@@ -61,7 +61,7 @@ template<typename VectorType, int Size> class VectorBlock
     typedef Block<VectorType,
                      internal::traits<VectorType>::Flags & RowMajorBit ? 1 : Size,
                      internal::traits<VectorType>::Flags & RowMajorBit ? Size : 1> Base;
-    enum {
+    enum : int { // MISRA 10.2.1
       IsColVector = !(internal::traits<VectorType>::Flags & RowMajorBit)
     };
   public:

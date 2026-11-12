@@ -28,7 +28,7 @@ template<typename Scalar> struct scalar_opposite_op {
 };
 template<typename Scalar>
 struct functor_traits<scalar_opposite_op<Scalar> >
-{ enum {
+{ enum : int { // MISRA 10.2.1
     Cost = NumTraits<Scalar>::AddCost,
     PacketAccess = packet_traits<Scalar>::HasNegate };
 };
@@ -49,7 +49,7 @@ template<typename Scalar> struct scalar_abs_op {
 template<typename Scalar>
 struct functor_traits<scalar_abs_op<Scalar> >
 {
-  enum {
+  enum : int { // MISRA 10.2.1
     Cost = NumTraits<Scalar>::AddCost,
     PacketAccess = packet_traits<Scalar>::HasAbs
   };
@@ -98,7 +98,7 @@ template<typename Scalar> struct scalar_abs2_op {
 };
 template<typename Scalar>
 struct functor_traits<scalar_abs2_op<Scalar> >
-{ enum { Cost = NumTraits<Scalar>::MulCost, PacketAccess = packet_traits<Scalar>::HasAbs2 }; };
+{ enum : int { Cost = NumTraits<Scalar>::MulCost, PacketAccess = packet_traits<Scalar>::HasAbs2 }; }; // MISRA 10.2.1
 
 /** \internal
   * \brief Template functor to compute the conjugate of a complex value
@@ -114,7 +114,7 @@ template<typename Scalar> struct scalar_conjugate_op {
 template<typename Scalar>
 struct functor_traits<scalar_conjugate_op<Scalar> >
 {
-  enum {
+  enum : int { // MISRA 10.2.1
     Cost = 0,
     // Yes the cost is zero even for complexes because in most cases for which
     // the cost is used, conjugation turns to be a no-op. Some examples:
@@ -144,7 +144,7 @@ template<typename Scalar> struct scalar_arg_op {
 template<typename Scalar>
 struct functor_traits<scalar_arg_op<Scalar> >
 {
-  enum {
+  enum : int { // MISRA 10.2.1
     Cost = NumTraits<Scalar>::IsComplex ? 5 * NumTraits<Scalar>::MulCost : NumTraits<Scalar>::AddCost,
     PacketAccess = packet_traits<Scalar>::HasArg
   };
@@ -162,7 +162,7 @@ struct scalar_cast_op {
 };
 template<typename Scalar, typename NewType>
 struct functor_traits<scalar_cast_op<Scalar,NewType> >
-{ enum { Cost = is_same<Scalar, NewType>::value ? 0 : NumTraits<NewType>::AddCost, PacketAccess = false }; };
+{ enum : int { Cost = is_same<Scalar, NewType>::value ? 0 : NumTraits<NewType>::AddCost, PacketAccess = false }; }; // MISRA 10.2.1
 
 /** \internal
   * \brief Template functor to arithmetically shift a scalar right by a number of bits
@@ -181,7 +181,7 @@ struct scalar_shift_right_op {
 };
 template<typename Scalar, int N>
 struct functor_traits<scalar_shift_right_op<Scalar,N> >
-{ enum { Cost = NumTraits<Scalar>::AddCost, PacketAccess = packet_traits<Scalar>::HasShift }; };
+{ enum : int { Cost = NumTraits<Scalar>::AddCost, PacketAccess = packet_traits<Scalar>::HasShift }; }; // MISRA 10.2.1
 
 /** \internal
   * \brief Template functor to logically shift a scalar left by a number of bits
@@ -200,7 +200,7 @@ struct scalar_shift_left_op {
 };
 template<typename Scalar, int N>
 struct functor_traits<scalar_shift_left_op<Scalar,N> >
-{ enum { Cost = NumTraits<Scalar>::AddCost, PacketAccess = packet_traits<Scalar>::HasShift }; };
+{ enum : int { Cost = NumTraits<Scalar>::AddCost, PacketAccess = packet_traits<Scalar>::HasShift }; }; // MISRA 10.2.1
 
 /** \internal
   * \brief Template functor to extract the real part of a complex
@@ -215,7 +215,7 @@ struct scalar_real_op {
 };
 template<typename Scalar>
 struct functor_traits<scalar_real_op<Scalar> >
-{ enum { Cost = 0, PacketAccess = false }; };
+{ enum : int { Cost = 0, PacketAccess = false }; }; // MISRA 10.2.1
 
 /** \internal
   * \brief Template functor to extract the imaginary part of a complex
@@ -230,7 +230,7 @@ struct scalar_imag_op {
 };
 template<typename Scalar>
 struct functor_traits<scalar_imag_op<Scalar> >
-{ enum { Cost = 0, PacketAccess = false }; };
+{ enum : int { Cost = 0, PacketAccess = false }; }; // MISRA 10.2.1
 
 /** \internal
   * \brief Template functor to extract the real part of a complex as a reference
@@ -245,7 +245,7 @@ struct scalar_real_ref_op {
 };
 template<typename Scalar>
 struct functor_traits<scalar_real_ref_op<Scalar> >
-{ enum { Cost = 0, PacketAccess = false }; };
+{ enum : int { Cost = 0, PacketAccess = false }; }; // MISRA 10.2.1
 
 /** \internal
   * \brief Template functor to extract the imaginary part of a complex as a reference
@@ -260,7 +260,7 @@ struct scalar_imag_ref_op {
 };
 template<typename Scalar>
 struct functor_traits<scalar_imag_ref_op<Scalar> >
-{ enum { Cost = 0, PacketAccess = false }; };
+{ enum : int { Cost = 0, PacketAccess = false }; }; // MISRA 10.2.1
 
 /** \internal
   *
@@ -276,7 +276,7 @@ template<typename Scalar> struct scalar_exp_op {
 };
 template <typename Scalar>
 struct functor_traits<scalar_exp_op<Scalar> > {
-  enum {
+  enum : int { // MISRA 10.2.1
     PacketAccess = packet_traits<Scalar>::HasExp,
     // The following numbers are based on the AVX implementation.
 #ifdef EIGEN_VECTORIZE_FMA
@@ -307,7 +307,7 @@ template<typename Scalar> struct scalar_expm1_op {
 };
 template <typename Scalar>
 struct functor_traits<scalar_expm1_op<Scalar> > {
-  enum {
+  enum : int { // MISRA 10.2.1
     PacketAccess = packet_traits<Scalar>::HasExpm1,
     Cost = functor_traits<scalar_exp_op<Scalar> >::Cost // TODO measure cost of expm1
   };
@@ -327,7 +327,7 @@ template<typename Scalar> struct scalar_log_op {
 };
 template <typename Scalar>
 struct functor_traits<scalar_log_op<Scalar> > {
-  enum {
+  enum : int { // MISRA 10.2.1
     PacketAccess = packet_traits<Scalar>::HasLog,
     Cost =
     (PacketAccess
@@ -356,7 +356,7 @@ template<typename Scalar> struct scalar_log1p_op {
 };
 template <typename Scalar>
 struct functor_traits<scalar_log1p_op<Scalar> > {
-  enum {
+  enum : int { // MISRA 10.2.1
     PacketAccess = packet_traits<Scalar>::HasLog1p,
     Cost = functor_traits<scalar_log_op<Scalar> >::Cost // TODO measure cost of log1p
   };
@@ -376,7 +376,7 @@ template<typename Scalar> struct scalar_log10_op {
 };
 template<typename Scalar>
 struct functor_traits<scalar_log10_op<Scalar> >
-{ enum { Cost = 5 * NumTraits<Scalar>::MulCost, PacketAccess = packet_traits<Scalar>::HasLog10 }; };
+{ enum : int { Cost = 5 * NumTraits<Scalar>::MulCost, PacketAccess = packet_traits<Scalar>::HasLog10 }; }; // MISRA 10.2.1
 
 /** \internal
   *
@@ -392,7 +392,7 @@ template<typename Scalar> struct scalar_log2_op {
 };
 template<typename Scalar>
 struct functor_traits<scalar_log2_op<Scalar> >
-{ enum { Cost = 5 * NumTraits<Scalar>::MulCost, PacketAccess = packet_traits<Scalar>::HasLog }; };
+{ enum : int { Cost = 5 * NumTraits<Scalar>::MulCost, PacketAccess = packet_traits<Scalar>::HasLog }; }; // MISRA 10.2.1
 
 /** \internal
   * \brief Template functor to compute the square root of a scalar
@@ -406,7 +406,7 @@ template<typename Scalar> struct scalar_sqrt_op {
 };
 template <typename Scalar>
 struct functor_traits<scalar_sqrt_op<Scalar> > {
-  enum {
+  enum : int { // MISRA 10.2.1
 #if EIGEN_FAST_MATH
     // The following numbers are based on the AVX implementation.
     Cost = (sizeof(Scalar) == 8 ? 28
@@ -428,7 +428,7 @@ template<> struct scalar_sqrt_op<bool> {
 };
 template <>
 struct functor_traits<scalar_sqrt_op<bool> > {
-  enum { Cost = 1, PacketAccess = packet_traits<bool>::Vectorizable };
+  enum : int { Cost = 1, PacketAccess = packet_traits<bool>::Vectorizable }; // MISRA 10.2.1
 };
 
 /** \internal
@@ -444,7 +444,7 @@ template<typename Scalar> struct scalar_rsqrt_op {
 
 template<typename Scalar>
 struct functor_traits<scalar_rsqrt_op<Scalar> >
-{ enum {
+{ enum : int { // MISRA 10.2.1
     Cost = 5 * NumTraits<Scalar>::MulCost,
     PacketAccess = packet_traits<Scalar>::HasRsqrt
   };
@@ -463,7 +463,7 @@ template<typename Scalar> struct scalar_cos_op {
 template<typename Scalar>
 struct functor_traits<scalar_cos_op<Scalar> >
 {
-  enum {
+  enum : int { // MISRA 10.2.1
     Cost = 5 * NumTraits<Scalar>::MulCost,
     PacketAccess = packet_traits<Scalar>::HasCos
   };
@@ -482,7 +482,7 @@ template<typename Scalar> struct scalar_sin_op {
 template<typename Scalar>
 struct functor_traits<scalar_sin_op<Scalar> >
 {
-  enum {
+  enum : int { // MISRA 10.2.1
     Cost = 5 * NumTraits<Scalar>::MulCost,
     PacketAccess = packet_traits<Scalar>::HasSin
   };
@@ -502,7 +502,7 @@ template<typename Scalar> struct scalar_tan_op {
 template<typename Scalar>
 struct functor_traits<scalar_tan_op<Scalar> >
 {
-  enum {
+  enum : int { // MISRA 10.2.1
     Cost = 5 * NumTraits<Scalar>::MulCost,
     PacketAccess = packet_traits<Scalar>::HasTan
   };
@@ -521,7 +521,7 @@ template<typename Scalar> struct scalar_acos_op {
 template<typename Scalar>
 struct functor_traits<scalar_acos_op<Scalar> >
 {
-  enum {
+  enum : int { // MISRA 10.2.1
     Cost = 5 * NumTraits<Scalar>::MulCost,
     PacketAccess = packet_traits<Scalar>::HasACos
   };
@@ -540,7 +540,7 @@ template<typename Scalar> struct scalar_asin_op {
 template<typename Scalar>
 struct functor_traits<scalar_asin_op<Scalar> >
 {
-  enum {
+  enum : int { // MISRA 10.2.1
     Cost = 5 * NumTraits<Scalar>::MulCost,
     PacketAccess = packet_traits<Scalar>::HasASin
   };
@@ -560,7 +560,7 @@ template<typename Scalar> struct scalar_atan_op {
 template<typename Scalar>
 struct functor_traits<scalar_atan_op<Scalar> >
 {
-  enum {
+  enum : int { // MISRA 10.2.1
     Cost = 5 * NumTraits<Scalar>::MulCost,
     PacketAccess = packet_traits<Scalar>::HasATan
   };
@@ -580,7 +580,7 @@ struct scalar_tanh_op {
 
 template <typename Scalar>
 struct functor_traits<scalar_tanh_op<Scalar> > {
-  enum {
+  enum : int { // MISRA 10.2.1
     PacketAccess = packet_traits<Scalar>::HasTanh,
     Cost = ( (EIGEN_FAST_MATH && is_same<Scalar,float>::value)
 // The following numbers are based on the AVX implementation,
@@ -611,7 +611,7 @@ struct scalar_atanh_op {
 
 template <typename Scalar>
 struct functor_traits<scalar_atanh_op<Scalar> > {
-  enum { Cost = 5 * NumTraits<Scalar>::MulCost, PacketAccess = false };
+  enum : int { Cost = 5 * NumTraits<Scalar>::MulCost, PacketAccess = false }; // MISRA 10.2.1
 };
 #endif
 
@@ -628,7 +628,7 @@ template<typename Scalar> struct scalar_sinh_op {
 template<typename Scalar>
 struct functor_traits<scalar_sinh_op<Scalar> >
 {
-  enum {
+  enum : int { // MISRA 10.2.1
     Cost = 5 * NumTraits<Scalar>::MulCost,
     PacketAccess = packet_traits<Scalar>::HasSinh
   };
@@ -647,7 +647,7 @@ struct scalar_asinh_op {
 
 template <typename Scalar>
 struct functor_traits<scalar_asinh_op<Scalar> > {
-  enum { Cost = 5 * NumTraits<Scalar>::MulCost, PacketAccess = false };
+  enum : int { Cost = 5 * NumTraits<Scalar>::MulCost, PacketAccess = false }; // MISRA 10.2.1
 };
 #endif
 
@@ -664,7 +664,7 @@ template<typename Scalar> struct scalar_cosh_op {
 template<typename Scalar>
 struct functor_traits<scalar_cosh_op<Scalar> >
 {
-  enum {
+  enum : int { // MISRA 10.2.1
     Cost = 5 * NumTraits<Scalar>::MulCost,
     PacketAccess = packet_traits<Scalar>::HasCosh
   };
@@ -683,7 +683,7 @@ struct scalar_acosh_op {
 
 template <typename Scalar>
 struct functor_traits<scalar_acosh_op<Scalar> > {
-  enum { Cost = 5 * NumTraits<Scalar>::MulCost, PacketAccess = false };
+  enum : int { Cost = 5 * NumTraits<Scalar>::MulCost, PacketAccess = false }; // MISRA 10.2.1
 };
 #endif
 
@@ -701,7 +701,7 @@ struct scalar_inverse_op {
 };
 template <typename Scalar>
 struct functor_traits<scalar_inverse_op<Scalar> > {
-  enum {
+  enum : int { // MISRA 10.2.1
     PacketAccess = packet_traits<Scalar>::HasDiv,
     Cost = scalar_div_cost<Scalar, PacketAccess>::value
   };
@@ -721,7 +721,7 @@ struct scalar_square_op {
 };
 template<typename Scalar>
 struct functor_traits<scalar_square_op<Scalar> >
-{ enum { Cost = NumTraits<Scalar>::MulCost, PacketAccess = packet_traits<Scalar>::HasMul }; };
+{ enum : int { Cost = NumTraits<Scalar>::MulCost, PacketAccess = packet_traits<Scalar>::HasMul }; }; // MISRA 10.2.1
 
 // Boolean specialization to avoid -Wint-in-bool-context warnings on GCC.
 template<>
@@ -734,7 +734,7 @@ struct scalar_square_op<bool> {
 };
 template<>
 struct functor_traits<scalar_square_op<bool> >
-{ enum { Cost = 0, PacketAccess = packet_traits<bool>::Vectorizable }; };
+{ enum : int { Cost = 0, PacketAccess = packet_traits<bool>::Vectorizable }; }; // MISRA 10.2.1
 
 /** \internal
   * \brief Template functor to compute the cube of a scalar
@@ -750,7 +750,7 @@ struct scalar_cube_op {
 };
 template<typename Scalar>
 struct functor_traits<scalar_cube_op<Scalar> >
-{ enum { Cost = 2*NumTraits<Scalar>::MulCost, PacketAccess = packet_traits<Scalar>::HasMul }; };
+{ enum : int { Cost = 2*NumTraits<Scalar>::MulCost, PacketAccess = packet_traits<Scalar>::HasMul }; }; // MISRA 10.2.1
 
 // Boolean specialization to avoid -Wint-in-bool-context warnings on GCC.
 template<>
@@ -763,7 +763,7 @@ struct scalar_cube_op<bool> {
 };
 template<>
 struct functor_traits<scalar_cube_op<bool> >
-{ enum { Cost = 0, PacketAccess = packet_traits<bool>::Vectorizable }; };
+{ enum : int { Cost = 0, PacketAccess = packet_traits<bool>::Vectorizable }; }; // MISRA 10.2.1
 
 /** \internal
   * \brief Template functor to compute the rounded value of a scalar
@@ -778,7 +778,7 @@ template<typename Scalar> struct scalar_round_op {
 template<typename Scalar>
 struct functor_traits<scalar_round_op<Scalar> >
 {
-  enum {
+  enum : int { // MISRA 10.2.1
     Cost = NumTraits<Scalar>::MulCost,
     PacketAccess = packet_traits<Scalar>::HasRound
   };
@@ -797,7 +797,7 @@ template<typename Scalar> struct scalar_floor_op {
 template<typename Scalar>
 struct functor_traits<scalar_floor_op<Scalar> >
 {
-  enum {
+  enum : int { // MISRA 10.2.1
     Cost = NumTraits<Scalar>::MulCost,
     PacketAccess = packet_traits<Scalar>::HasFloor
   };
@@ -816,7 +816,7 @@ template<typename Scalar> struct scalar_rint_op {
 template<typename Scalar>
 struct functor_traits<scalar_rint_op<Scalar> >
 {
-  enum {
+  enum : int { // MISRA 10.2.1
     Cost = NumTraits<Scalar>::MulCost,
     PacketAccess = packet_traits<Scalar>::HasRint
   };
@@ -835,7 +835,7 @@ template<typename Scalar> struct scalar_ceil_op {
 template<typename Scalar>
 struct functor_traits<scalar_ceil_op<Scalar> >
 {
-  enum {
+  enum : int { // MISRA 10.2.1
     Cost = NumTraits<Scalar>::MulCost,
     PacketAccess = packet_traits<Scalar>::HasCeil
   };
@@ -858,7 +858,7 @@ template<typename Scalar> struct scalar_isnan_op {
 template<typename Scalar>
 struct functor_traits<scalar_isnan_op<Scalar> >
 {
-  enum {
+  enum : int { // MISRA 10.2.1
     Cost = NumTraits<Scalar>::MulCost,
     PacketAccess = false
   };
@@ -881,7 +881,7 @@ template<typename Scalar> struct scalar_isinf_op {
 template<typename Scalar>
 struct functor_traits<scalar_isinf_op<Scalar> >
 {
-  enum {
+  enum : int { // MISRA 10.2.1
     Cost = NumTraits<Scalar>::MulCost,
     PacketAccess = false
   };
@@ -904,7 +904,7 @@ template<typename Scalar> struct scalar_isfinite_op {
 template<typename Scalar>
 struct functor_traits<scalar_isfinite_op<Scalar> >
 {
-  enum {
+  enum : int { // MISRA 10.2.1
     Cost = NumTraits<Scalar>::MulCost,
     PacketAccess = false
   };
@@ -921,7 +921,7 @@ template<typename Scalar> struct scalar_boolean_not_op {
 };
 template<typename Scalar>
 struct functor_traits<scalar_boolean_not_op<Scalar> > {
-  enum {
+  enum : int { // MISRA 10.2.1
     Cost = NumTraits<bool>::AddCost,
     PacketAccess = false
   };
@@ -939,9 +939,7 @@ struct scalar_sign_op<Scalar, false, true> {
   {
       return Scalar( (a>Scalar(0)) - (a<Scalar(0)) );
   }
-  //TODO
-  //template <typename Packet>
-  //EIGEN_DEVICE_FUNC inline Packet packetOp(const Packet& a) const { return internal::psign(a); }
+  // MISRA 5.7.2: commented-out code removed
 };
 
 template<typename Scalar>
@@ -951,9 +949,7 @@ struct scalar_sign_op<Scalar, false, false> {
   {
     return (numext::isnan)(a) ? a : Scalar( (a>Scalar(0)) - (a<Scalar(0)) );
   }
-  //TODO
-  //template <typename Packet>
-  //EIGEN_DEVICE_FUNC inline Packet packetOp(const Packet& a) const { return internal::psign(a); }
+  // MISRA 5.7.2: commented-out code removed
 };
 
 template<typename Scalar, bool is_integer>
@@ -968,13 +964,11 @@ struct scalar_sign_op<Scalar,true, is_integer> {
     aa = real_type(1)/aa;
     return Scalar(a.real()*aa, a.imag()*aa );
   }
-  //TODO
-  //template <typename Packet>
-  //EIGEN_DEVICE_FUNC inline Packet packetOp(const Packet& a) const { return internal::psign(a); }
+  // MISRA 5.7.2: commented-out code removed
 };
 template<typename Scalar>
 struct functor_traits<scalar_sign_op<Scalar> >
-{ enum {
+{ enum : int { // MISRA 10.2.1
     Cost =
         NumTraits<Scalar>::IsComplex
         ? ( 8*NumTraits<Scalar>::MulCost  ) // roughly
@@ -1079,7 +1073,7 @@ struct scalar_logistic_op<float> {
 
 template <typename T>
 struct functor_traits<scalar_logistic_op<T> > {
-  enum {
+  enum : int { // MISRA 10.2.1
     // The cost estimate for float here here is for the common(?) case where
     // all arguments are greater than -9.
     Cost = scalar_div_cost<T, packet_traits<T>::HasDiv>::value +

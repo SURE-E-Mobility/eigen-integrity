@@ -19,7 +19,7 @@ template<typename Derived>
 struct traits<ReturnByValue<Derived> >
   : public traits<typename traits<Derived>::ReturnType>
 {
-  enum {
+  enum : int { // MISRA 10.2.1
     // We're disabling the DirectAccess because e.g. the constructor of
     // the Block-with-DirectAccess expression requires to have a coeffRef method.
     // Also, we don't want to have to implement the stride stuff.
@@ -65,16 +65,16 @@ template<typename Derived> class ReturnByValue
     inline Index cols() const EIGEN_NOEXCEPT { return static_cast<const Derived*>(this)->cols(); }
 
 #ifndef EIGEN_PARSED_BY_DOXYGEN
-#define Unusable YOU_ARE_TRYING_TO_ACCESS_A_SINGLE_COEFFICIENT_IN_A_SPECIAL_EXPRESSION_WHERE_THAT_IS_NOT_ALLOWED_BECAUSE_THAT_WOULD_BE_INEFFICIENT
-    class Unusable{
-      Unusable(const Unusable&) {}
-      Unusable& operator=(const Unusable&) {return *this;}
+#define RETURN_BY_VALUE_UNUSABLE YOU_ARE_TRYING_TO_ACCESS_A_SINGLE_COEFFICIENT_IN_A_SPECIAL_EXPRESSION_WHERE_THAT_IS_NOT_ALLOWED_BECAUSE_THAT_WOULD_BE_INEFFICIENT // MISRA 5.10.1
+    class RETURN_BY_VALUE_UNUSABLE{ // MISRA 5.10.1
+      RETURN_BY_VALUE_UNUSABLE(const RETURN_BY_VALUE_UNUSABLE&) {} // MISRA 5.10.1
+      RETURN_BY_VALUE_UNUSABLE& operator=(const RETURN_BY_VALUE_UNUSABLE&) {return *this;} // MISRA 5.10.1
     };
-    const Unusable& coeff(Index) const { return *reinterpret_cast<const Unusable*>(this); }
-    const Unusable& coeff(Index,Index) const { return *reinterpret_cast<const Unusable*>(this); }
-    Unusable& coeffRef(Index) { return *reinterpret_cast<Unusable*>(this); }
-    Unusable& coeffRef(Index,Index) { return *reinterpret_cast<Unusable*>(this); }
-#undef Unusable
+    const RETURN_BY_VALUE_UNUSABLE& coeff(Index) const { return *reinterpret_cast<const RETURN_BY_VALUE_UNUSABLE*>(this); } // MISRA 5.10.1
+    const RETURN_BY_VALUE_UNUSABLE& coeff(Index,Index) const { return *reinterpret_cast<const RETURN_BY_VALUE_UNUSABLE*>(this); } // MISRA 5.10.1
+    RETURN_BY_VALUE_UNUSABLE& coeffRef(Index) { return *reinterpret_cast<RETURN_BY_VALUE_UNUSABLE*>(this); } // MISRA 5.10.1
+    RETURN_BY_VALUE_UNUSABLE& coeffRef(Index,Index) { return *reinterpret_cast<RETURN_BY_VALUE_UNUSABLE*>(this); } // MISRA 5.10.1
+#undef RETURN_BY_VALUE_UNUSABLE // MISRA 5.10.1
 #endif
 };
 
@@ -107,7 +107,7 @@ struct evaluator<ReturnByValue<Derived> >
     xpr.evalTo(m_result);
   }
 
-protected:
+private: // MISRA 14.1.1
   PlainObject m_result;
 };
 

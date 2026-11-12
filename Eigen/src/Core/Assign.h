@@ -19,7 +19,7 @@ template<typename OtherDerived>
 EIGEN_DEVICE_FUNC EIGEN_STRONG_INLINE Derived& DenseBase<Derived>
   ::lazyAssign(const DenseBase<OtherDerived>& other)
 {
-  enum{
+  enum : int { // MISRA 10.2.1
     SameType = internal::is_same<typename Derived::Scalar,typename OtherDerived::Scalar>::value
   };
 

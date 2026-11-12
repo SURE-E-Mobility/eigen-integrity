@@ -22,22 +22,22 @@ struct traits<Block<XprType, BlockRows, BlockCols, InnerPanel> > : traits<XprTyp
   typedef typename traits<XprType>::XprKind XprKind;
   typedef typename ref_selector<XprType>::type XprTypeNested;
   typedef typename remove_reference<XprTypeNested>::type _XprTypeNested;
-  enum{
+  enum : int { // MISRA 10.2.1
     MatrixRows = traits<XprType>::RowsAtCompileTime,
     MatrixCols = traits<XprType>::ColsAtCompileTime,
-    RowsAtCompileTime = MatrixRows == 0 ? 0 : BlockRows,
-    ColsAtCompileTime = MatrixCols == 0 ? 0 : BlockCols,
-    MaxRowsAtCompileTime = BlockRows==0 ? 0
-                         : RowsAtCompileTime != Dynamic ? int(RowsAtCompileTime)
-                         : int(traits<XprType>::MaxRowsAtCompileTime),
-    MaxColsAtCompileTime = BlockCols==0 ? 0
-                         : ColsAtCompileTime != Dynamic ? int(ColsAtCompileTime)
-                         : int(traits<XprType>::MaxColsAtCompileTime),
+    RowsAtCompileTime = (MatrixRows == 0) ? 0 : BlockRows, // MISRA 8.0.1, RTE_Operator_Precedence_Logic_Error
+    ColsAtCompileTime = (MatrixCols == 0) ? 0 : BlockCols, // MISRA 8.0.1, RTE_Operator_Precedence_Logic_Error
+    MaxRowsAtCompileTime = (BlockRows==0) ? 0 // MISRA 8.0.1, RTE_Operator_Precedence_Logic_Error
+                         : ((RowsAtCompileTime != Dynamic) ? static_cast<int>(RowsAtCompileTime) // MISRA 8.0.1, MISRA 8.2.2, RTE_Operator_Precedence_Logic_Error
+                         : int(traits<XprType>::MaxRowsAtCompileTime)), // MISRA 8.0.1, RTE_Operator_Precedence_Logic_Error
+    MaxColsAtCompileTime = (BlockCols==0) ? 0 // MISRA 8.0.1, RTE_Operator_Precedence_Logic_Error
+                         : ((ColsAtCompileTime != Dynamic) ? static_cast<int>(ColsAtCompileTime) // MISRA 8.0.1, MISRA 8.2.2, RTE_Operator_Precedence_Logic_Error
+                         : int(traits<XprType>::MaxColsAtCompileTime)), // MISRA 8.0.1, RTE_Operator_Precedence_Logic_Error
 
-    XprTypeIsRowMajor = (int(traits<XprType>::Flags)&RowMajorBit) != 0,
-    IsRowMajor = (MaxRowsAtCompileTime==1&&MaxColsAtCompileTime!=1) ? 1
-               : (MaxColsAtCompileTime==1&&MaxRowsAtCompileTime!=1) ? 0
-               : XprTypeIsRowMajor,
+    XprTypeIsRowMajor = (static_cast<int>(traits<XprType>::Flags)&RowMajorBit) != 0, // MISRA 8.2.2
+    IsRowMajor = ((MaxRowsAtCompileTime==1)&&(MaxColsAtCompileTime!=1)) ? 1 // MISRA 8.0.1, RTE_Operator_Precedence_Logic_Error
+               : (((MaxColsAtCompileTime==1)&&(MaxRowsAtCompileTime!=1)) ? 0 // MISRA 8.0.1, RTE_Operator_Precedence_Logic_Error
+               : XprTypeIsRowMajor), // RTE_Operator_Precedence_Logic_Error
     HasSameStorageOrderAsXprType = (IsRowMajor == XprTypeIsRowMajor),
     InnerSize = IsRowMajor ? int(ColsAtCompileTime) : int(RowsAtCompileTime),
     InnerStrideAtCompileTime = HasSameStorageOrderAsXprType
@@ -105,7 +105,7 @@ template<typename XprType, int BlockRows, int BlockCols, bool InnerPanel> class 
 {
     typedef BlockImpl<XprType, BlockRows, BlockCols, InnerPanel, typename internal::traits<XprType>::StorageKind> Impl;
   public:
-    //typedef typename Impl::Base Base;
+    // MISRA 5.7.2: commented-out code removed
     typedef Impl Base;
     EIGEN_GENERIC_PUBLIC_INTERFACE(Block)
     EIGEN_INHERIT_ASSIGNMENT_OPERATORS(Block)
@@ -179,7 +179,7 @@ template<typename XprType, int BlockRows, int BlockCols, bool InnerPanel, bool H
     EIGEN_DENSE_PUBLIC_INTERFACE(BlockType)
     EIGEN_INHERIT_ASSIGNMENT_OPERATORS(BlockImpl_dense)
 
-    // class InnerIterator; // FIXME apparently never used
+    // MISRA 5.7.2: commented-out code removed
 
     inline BlockImpl_dense(XprType& xpr, Index i)
       : m_xpr(xpr),
@@ -293,7 +293,7 @@ template<typename XprType, int BlockRows, int BlockCols, bool InnerPanel, bool H
       return m_startCol.value();
     }
 
-  protected:
+  private: // MISRA 14.1.1
 
     XprTypeNested m_xpr;
     const internal::variable_if_dynamic<StorageIndex, (XprType::RowsAtCompileTime == 1 && BlockRows==1) ? 0 : Dynamic> m_startRow;
@@ -309,7 +309,7 @@ class BlockImpl_dense<XprType,BlockRows,BlockCols, InnerPanel,true>
 {
     typedef Block<XprType, BlockRows, BlockCols, InnerPanel> BlockType;
     typedef typename internal::ref_selector<XprType>::non_const_type XprTypeNested;
-    enum {
+    enum : int { // MISRA 10.2.1
       XprTypeIsRowMajor = (int(traits<XprType>::Flags)&RowMajorBit) != 0
     };
   public:
@@ -328,7 +328,8 @@ class BlockImpl_dense<XprType,BlockRows,BlockCols, InnerPanel,true>
              BlockCols==1 ? 1 : xpr.cols()),
         m_xpr(xpr),
         m_startRow( (BlockRows==1) && (BlockCols==XprType::ColsAtCompileTime) ? i : 0),
-        m_startCol( (BlockRows==XprType::RowsAtCompileTime) && (BlockCols==1) ? i : 0)
+        m_startCol( (BlockRows==XprType::RowsAtCompileTime) && (BlockCols==1) ? i : 0), // MISRA 15.1.4
+        m_outerStride(0) // MISRA 15.1.4
     {
       init();
     }
@@ -338,7 +339,7 @@ class BlockImpl_dense<XprType,BlockRows,BlockCols, InnerPanel,true>
     EIGEN_DEVICE_FUNC EIGEN_STRONG_INLINE
     BlockImpl_dense(XprType& xpr, Index startRow, Index startCol)
       : Base(xpr.data()+xpr.innerStride()*(XprTypeIsRowMajor?startCol:startRow) + xpr.outerStride()*(XprTypeIsRowMajor?startRow:startCol)),
-        m_xpr(xpr), m_startRow(startRow), m_startCol(startCol)
+        m_xpr(xpr), m_startRow(startRow), m_startCol(startCol), m_outerStride(0) // MISRA 15.1.4
     {
       init();
     }
@@ -350,7 +351,7 @@ class BlockImpl_dense<XprType,BlockRows,BlockCols, InnerPanel,true>
           Index startRow, Index startCol,
           Index blockRows, Index blockCols)
       : Base(xpr.data()+xpr.innerStride()*(XprTypeIsRowMajor?startCol:startRow) + xpr.outerStride()*(XprTypeIsRowMajor?startRow:startCol), blockRows, blockCols),
-        m_xpr(xpr), m_startRow(startRow), m_startCol(startCol)
+        m_xpr(xpr), m_startRow(startRow), m_startCol(startCol), m_outerStride(0) // MISRA 15.1.4
     {
       init();
     }
@@ -413,6 +414,7 @@ class BlockImpl_dense<XprType,BlockRows,BlockCols, InnerPanel,true>
                     : m_xpr.innerStride();
     }
 
+  private: // MISRA 14.1.1
     XprTypeNested m_xpr;
     const internal::variable_if_dynamic<StorageIndex, (XprType::RowsAtCompileTime == 1 && BlockRows==1) ? 0 : Dynamic> m_startRow;
     const internal::variable_if_dynamic<StorageIndex, (XprType::ColsAtCompileTime == 1 && BlockCols==1) ? 0 : Dynamic> m_startCol;

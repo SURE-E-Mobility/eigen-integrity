@@ -24,7 +24,7 @@ class DiagonalBase : public EigenBase<Derived>
     typedef typename internal::traits<Derived>::StorageKind StorageKind;
     typedef typename internal::traits<Derived>::StorageIndex StorageIndex;
 
-    enum {
+    enum : int { // MISRA 10.2.1
       RowsAtCompileTime = DiagonalVectorType::SizeAtCompileTime,
       ColsAtCompileTime = DiagonalVectorType::SizeAtCompileTime,
       MaxRowsAtCompileTime = DiagonalVectorType::MaxSizeAtCompileTime,
@@ -116,7 +116,7 @@ struct traits<DiagonalMatrix<_Scalar,SizeAtCompileTime,MaxSizeAtCompileTime> >
 {
   typedef Matrix<_Scalar,SizeAtCompileTime,1,0,MaxSizeAtCompileTime,1> DiagonalVectorType;
   typedef DiagonalShape StorageKind;
-  enum {
+  enum : int { // MISRA 10.2.1
     Flags = LvalueBit | NoPreferredStorageOrderBit
   };
 };
@@ -231,7 +231,7 @@ struct traits<DiagonalWrapper<_DiagonalVectorType> >
   typedef typename DiagonalVectorType::StorageIndex StorageIndex;
   typedef DiagonalShape StorageKind;
   typedef typename traits<DiagonalVectorType>::XprKind XprKind;
-  enum {
+  enum : int { // MISRA 10.2.1
     RowsAtCompileTime = DiagonalVectorType::SizeAtCompileTime,
     ColsAtCompileTime = DiagonalVectorType::SizeAtCompileTime,
     MaxRowsAtCompileTime = DiagonalVectorType::MaxSizeAtCompileTime,
@@ -251,7 +251,7 @@ class DiagonalWrapper
     typedef DiagonalWrapper Nested;
     #endif
 
-    explicit inline DiagonalWrapper(DiagonalVectorType& a_diagonal) : m_diagonal(a_diagonal) {}
+    explicit inline DiagonalWrapper(DiagonalVectorType& a_diagonal) : DiagonalBase<DiagonalWrapper<_DiagonalVectorType> >(), internal::no_assignment_operator(), m_diagonal(a_diagonal) {} // MISRA 15.1.2
 
     const DiagonalVectorType& diagonal() const { return m_diagonal; }
 
@@ -294,11 +294,13 @@ bool MatrixBase<Derived>::isDiagonal(const RealScalar& prec) const
     if(absOnDiagonal > maxAbsOnDiagonal) maxAbsOnDiagonal = absOnDiagonal;
   }
   for(Index j = 0; j < cols(); ++j)
+  { // MISRA 9.3.1
     for(Index i = 0; i < j; ++i)
     {
       if(!internal::isMuchSmallerThan(coeff(i, j), maxAbsOnDiagonal, prec)) return false;
       if(!internal::isMuchSmallerThan(coeff(j, i), maxAbsOnDiagonal, prec)) return false;
     }
+  } // MISRA 9.3.1
   return true;
 }
 
@@ -319,7 +321,7 @@ struct Assignment<DstXprType, SrcXprType, Functor, Diagonal2Dense>
     Index dstRows = src.rows();
     Index dstCols = src.cols();
     if((dst.rows()!=dstRows) || (dst.cols()!=dstCols))
-      dst.resize(dstRows, dstCols);
+      { dst.resize(dstRows, dstCols); } // MISRA 9.3.1
     
     dst.setZero();
     dst.diagonal() = src.diagonal();

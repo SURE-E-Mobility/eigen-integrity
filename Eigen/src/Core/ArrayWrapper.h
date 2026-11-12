@@ -30,7 +30,7 @@ struct traits<ArrayWrapper<ExpressionType> >
 {
   typedef ArrayXpr XprKind;
   // Let's remove NestByRefBit
-  enum {
+  enum : int { // MISRA 10.2.1
     Flags0 = traits<typename remove_all<typename ExpressionType::Nested>::type >::Flags,
     LvalueBitFlag = is_lvalue<ExpressionType>::value ? LvalueBit : 0,
     Flags = (Flags0 & ~(NestByRefBit | LvalueBit)) | LvalueBitFlag
@@ -115,7 +115,7 @@ struct traits<MatrixWrapper<ExpressionType> >
 {
   typedef MatrixXpr XprKind;
   // Let's remove NestByRefBit
-  enum {
+  enum : int { // MISRA 10.2.1
     Flags0 = traits<typename remove_all<typename ExpressionType::Nested>::type >::Flags,
     LvalueBitFlag = is_lvalue<ExpressionType>::value ? LvalueBit : 0,
     Flags = (Flags0 & ~(NestByRefBit | LvalueBit)) | LvalueBitFlag

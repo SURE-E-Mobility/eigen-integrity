@@ -42,7 +42,7 @@ namespace internal {
 template<typename Func, typename Evaluator>
 struct packetwise_redux_traits
 {
-  enum {
+  enum : int { // MISRA 10.2.1
     OuterSize = int(Evaluator::IsRowMajor) ? Evaluator::RowsAtCompileTime : Evaluator::ColsAtCompileTime,
     Cost = OuterSize == Dynamic ? HugeCost
          : OuterSize * Evaluator::CoeffReadCost + (OuterSize-1) * functor_traits<Func>::Cost,
@@ -105,21 +105,23 @@ struct packetwise_redux_impl<Func, Evaluator, NoUnrolling>
   static PacketType run(const Evaluator &eval, const Func& func, Index size)
   {
     if(size==0)
-      return packetwise_redux_empty_value<PacketType>(func);
+      { return packetwise_redux_empty_value<PacketType>(func); } // MISRA 9.3.1
     
-    const Index size4 = (size-1)&(~3);
+    const Index size4 = static_cast<Index>(static_cast<std::size_t>(size-1) & ~static_cast<std::size_t>(3)); // MISRA 7.0.4
     PacketType p = eval.template packetByOuterInner<Unaligned,PacketType>(0,0);
     Index i = 1;
     // This loop is optimized for instruction pipelining:
     // - each iteration generates two independent instructions
     // - thanks to branch prediction and out-of-order execution we have independent instructions across loops
     for(; i<size4; i+=4)
+    { // MISRA 9.3.1
       p = func.packetOp(p,
             func.packetOp(
               func.packetOp(eval.template packetByOuterInner<Unaligned,PacketType>(i+0,0),eval.template packetByOuterInner<Unaligned,PacketType>(i+1,0)),
               func.packetOp(eval.template packetByOuterInner<Unaligned,PacketType>(i+2,0),eval.template packetByOuterInner<Unaligned,PacketType>(i+3,0))));
+    } // MISRA 9.3.1
     for(; i<size; ++i)
-      p = func.packetOp(p, eval.template packetByOuterInner<Unaligned,PacketType>(i,0));
+      { p = func.packetOp(p, eval.template packetByOuterInner<Unaligned,PacketType>(i,0)); } // MISRA 9.3.1
     return p;
   }
 };
@@ -134,11 +136,11 @@ struct evaluator<PartialReduxExpr<ArgType, MemberOp, Direction> >
   typedef typename internal::remove_all<ArgTypeNested>::type ArgTypeNestedCleaned;
   typedef typename ArgType::Scalar InputScalar;
   typedef typename XprType::Scalar Scalar;
-  enum {
+  enum : int { // MISRA 10.2.1
     TraversalSize = Direction==int(Vertical) ? int(ArgType::RowsAtCompileTime) :  int(ArgType::ColsAtCompileTime)
   };
   typedef typename MemberOp::template Cost<int(TraversalSize)> CostOpType;
-  enum {
+  enum : int { // MISRA 10.2.1
     CoeffReadCost = TraversalSize==Dynamic ? HugeCost
                   : TraversalSize==0 ? 1
                   : int(TraversalSize) * int(evaluator<ArgType>::CoeffReadCost) + int(CostOpType::value),
@@ -190,7 +192,7 @@ struct evaluator<PartialReduxExpr<ArgType, MemberOp, Direction> >
   EIGEN_STRONG_INLINE EIGEN_DEVICE_FUNC
   PacketType packet(Index idx) const
   {
-    enum { PacketSize = internal::unpacket_traits<PacketType>::size };
+    enum : int { PacketSize = internal::unpacket_traits<PacketType>::size }; // MISRA 10.2.1
     typedef Block<const ArgTypeNestedCleaned,
                   Direction==Vertical ? int(ArgType::RowsAtCompileTime) : int(PacketSize),
                   Direction==Vertical ? int(PacketSize) : int(ArgType::ColsAtCompileTime),
@@ -207,7 +209,7 @@ struct evaluator<PartialReduxExpr<ArgType, MemberOp, Direction> >
     // and methods like packetByOuterInner do not make sense anymore in this context.
     // So let's just by pass "vectorization" in this case:
     if(PacketSize==1)
-      return internal::pset1<PacketType>(coeff(idx));
+      { return internal::pset1<PacketType>(coeff(idx)); } // MISRA 9.3.1
     
     typedef typename internal::redux_evaluator<PanelType> PanelEvaluator;
     PanelEvaluator panel_eval(panel);
@@ -216,7 +218,7 @@ struct evaluator<PartialReduxExpr<ArgType, MemberOp, Direction> >
     return p;
   }
 
-protected:
+private: // MISRA 14.1.1
   ConstArgTypeNested m_arg;
   const MemberOp m_functor;
 };

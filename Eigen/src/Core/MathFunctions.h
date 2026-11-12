@@ -633,7 +633,7 @@ struct log1p_retval
 template<typename ScalarX,typename ScalarY, bool IsInteger = NumTraits<ScalarX>::IsInteger&&NumTraits<ScalarY>::IsInteger>
 struct pow_impl
 {
-  //typedef Scalar retval;
+  // MISRA 5.7.2: commented-out code removed
   typedef typename ScalarBinaryOpTraits<ScalarX,ScalarY,internal::scalar_pow_op<ScalarX,ScalarY> >::ReturnType result_type;
   static EIGEN_DEVICE_FUNC inline result_type run(const ScalarX& x, const ScalarY& y)
   {
@@ -688,7 +688,7 @@ struct random_default_impl<Scalar, false, false>
 {
   static inline Scalar run(const Scalar& x, const Scalar& y)
   {
-    return x + (y-x) * Scalar(std::rand()) / Scalar(RAND_MAX);
+    return x + ((y-x) * Scalar(std::rand()) / Scalar(RAND_MAX)); // MISRA 8.0.1
   }
   static inline Scalar run()
   {
@@ -696,16 +696,14 @@ struct random_default_impl<Scalar, false, false>
   }
 };
 
-enum {
-  meta_floor_log2_terminate,
-  meta_floor_log2_move_up,
-  meta_floor_log2_move_down,
-  meta_floor_log2_bogus
-};
+constexpr int meta_floor_log2_terminate = 0; // MISRA 10.2.2
+constexpr int meta_floor_log2_move_up = 1; // MISRA 10.2.2
+constexpr int meta_floor_log2_move_down = 2; // MISRA 10.2.2
+constexpr int meta_floor_log2_bogus = 3; // MISRA 10.2.2
 
 template<unsigned int n, int lower, int upper> struct meta_floor_log2_selector
 {
-  enum { middle = (lower + upper) / 2,
+  enum : int { middle = (lower + upper) / 2, // MISRA 10.2.1
          value = (upper <= lower + 1) ? int(meta_floor_log2_terminate)
                : (n < (1 << middle)) ? int(meta_floor_log2_move_down)
                : (n==0) ? int(meta_floor_log2_bogus)
@@ -722,19 +720,19 @@ struct meta_floor_log2 {};
 template<unsigned int n, int lower, int upper>
 struct meta_floor_log2<n, lower, upper, meta_floor_log2_move_down>
 {
-  enum { value = meta_floor_log2<n, lower, meta_floor_log2_selector<n, lower, upper>::middle>::value };
+  enum : int { value = meta_floor_log2<n, lower, meta_floor_log2_selector<n, lower, upper>::middle>::value }; // MISRA 10.2.1
 };
 
 template<unsigned int n, int lower, int upper>
 struct meta_floor_log2<n, lower, upper, meta_floor_log2_move_up>
 {
-  enum { value = meta_floor_log2<n, meta_floor_log2_selector<n, lower, upper>::middle, upper>::value };
+  enum : int { value = meta_floor_log2<n, meta_floor_log2_selector<n, lower, upper>::middle, upper>::value }; // MISRA 10.2.1
 };
 
 template<unsigned int n, int lower, int upper>
 struct meta_floor_log2<n, lower, upper, meta_floor_log2_terminate>
 {
-  enum { value = (n >= ((unsigned int)(1) << (lower+1))) ? lower+1 : lower };
+  enum : int { value = (n >= ((unsigned int)(1) << (lower+1))) ? lower+1 : lower }; // MISRA 10.2.1
 };
 
 template<unsigned int n, int lower, int upper>
@@ -749,7 +747,7 @@ struct random_default_impl<Scalar, false, true>
   static inline Scalar run(const Scalar& x, const Scalar& y)
   {
     if (y <= x)
-      return x;
+      { return x; } // MISRA 9.3.1
     // ScalarU is the unsigned counterpart of Scalar, possibly Scalar itself.
     typedef typename make_unsigned<Scalar>::type ScalarU;
     // ScalarX is the widest of ScalarU and unsigned int.
@@ -759,13 +757,13 @@ struct random_default_impl<Scalar, false, true>
     // The following difference doesn't overflow, provided our integer types are two's
     // complement and have the same number of padding bits in signed and unsigned variants.
     // This is the case in most modern implementations of C++.
-    ScalarX range = ScalarX(y) - ScalarX(x);
+    ScalarX range = static_cast<ScalarX>(y) - static_cast<ScalarX>(x); // MISRA 8.2.2
     ScalarX offset = 0;
     ScalarX divisor = 1;
     ScalarX multiplier = 1;
-    const unsigned rand_max = RAND_MAX;
+    const uint32_t rand_max = RAND_MAX; // MISRA 6.9.2
     if (range <= rand_max) divisor = (rand_max + 1) / (range + 1);
-    else                   multiplier = 1 + range / (rand_max + 1);
+    else                   multiplier = 1 + (range / (rand_max + 1)); // MISRA 8.0.1
     // Rejection sampling.
     do {
       offset = (unsigned(std::rand()) * multiplier) / divisor;
@@ -777,7 +775,7 @@ struct random_default_impl<Scalar, false, true>
   {
 #ifdef EIGEN_MAKING_DOCS
 #else
-    enum { rand_bits = meta_floor_log2<(unsigned int)(RAND_MAX)+1>::value,
+    enum : int { rand_bits = meta_floor_log2<(unsigned int)(RAND_MAX)+1>::value, // MISRA 10.2.1
            scalar_bits = sizeof(Scalar) * CHAR_BIT,
            shift = EIGEN_PLAIN_ENUM_MAX(0, int(rand_bits) - int(scalar_bits)),
            offset = NumTraits<Scalar>::IsSigned ? (1 << (EIGEN_PLAIN_ENUM_MIN(rand_bits,scalar_bits)-1)) : 0
@@ -968,7 +966,7 @@ inline bool abs2(bool x) { return x; }
 template<typename T>
 EIGEN_ALWAYS_INLINE T absdiff(const T& x, const T& y)
 {
-  return x > y ? x - y : y - x;
+  return (x > y) ? x - y : y - x; // MISRA 8.0.1
 }
 template<>
 EIGEN_ALWAYS_INLINE float absdiff(const float& x, const float& y)
@@ -1059,8 +1057,8 @@ T (ceil)(const T& x)
 inline int log2(int x)
 {
   eigen_assert(x>=0);
-  unsigned int v(x);
-  static const int table[32] = { 0, 9, 1, 10, 13, 21, 2, 29, 11, 14, 16, 18, 22, 25, 3, 30, 8, 12, 20, 28, 15, 17, 24, 7, 19, 27, 23, 6, 26, 5, 4, 31 };
+  uint32_t v(x); // MISRA 6.9.2
+  static const std::array<int, 32> table = { 0, 9, 1, 10, 13, 21, 2, 29, 11, 14, 16, 18, 22, 25, 3, 30, 8, 12, 20, 28, 15, 17, 24, 7, 19, 27, 23, 6, 26, 5, 4, 31 }; // MISRA 11.3.1
   v |= v >> 1;
   v |= v >> 2;
   v |= v >> 4;
@@ -1397,12 +1395,12 @@ template<> struct random_impl<bool>
 {
   static inline bool run()
   {
-    return random<int>(0,1)==0 ? false : true;
+    return (random<int>(0,1)==0) ? false : true; // MISRA 8.0.1
   }
 
   static inline bool run(const bool& a, const bool& b)
   {
-    return random<int>(a, b)==0 ? false : true;
+    return (random<int>(a, b)==0) ? false : true; // MISRA 8.0.1
   }
 };
 

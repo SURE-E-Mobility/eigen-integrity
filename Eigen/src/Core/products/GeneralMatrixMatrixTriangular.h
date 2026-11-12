@@ -47,9 +47,9 @@ struct general_matrix_matrix_triangular_product<Index,LhsScalar,LhsStorageOrder,
                                       const ResScalar& alpha, level3_blocking<RhsScalar,LhsScalar>& blocking)
   {
     general_matrix_matrix_triangular_product<Index,
-        RhsScalar, RhsStorageOrder==RowMajor ? ColMajor : RowMajor, ConjugateRhs,
-        LhsScalar, LhsStorageOrder==RowMajor ? ColMajor : RowMajor, ConjugateLhs,
-        ColMajor, ResInnerStride, UpLo==Lower?Upper:Lower>
+        RhsScalar, (RhsStorageOrder==RowMajor) ? ColMajor : RowMajor, ConjugateRhs, // MISRA 8.0.1
+        LhsScalar, (LhsStorageOrder==RowMajor) ? ColMajor : RowMajor, ConjugateLhs, // MISRA 8.0.1
+        ColMajor, ResInnerStride, (UpLo==Lower)?Upper:Lower> // MISRA 8.0.1
       ::run(size,depth,rhs,rhsStride,lhs,lhsStride,res,resIncr,resStride,alpha,blocking);
   }
 };
@@ -79,7 +79,7 @@ struct general_matrix_matrix_triangular_product<Index,LhsScalar,LhsStorageOrder,
 
     // !!! mc must be a multiple of nr:
     if(mc > Traits::nr)
-      mc = (mc/Traits::nr)*Traits::nr;
+      { mc = (mc/Traits::nr)*Traits::nr; } // MISRA 9.3.1
 
     std::size_t sizeA = kc*mc;
     std::size_t sizeB = kc*size;
@@ -110,15 +110,17 @@ struct general_matrix_matrix_triangular_product<Index,LhsScalar,LhsStorageOrder,
         //  2 - the actual_mc x actual_mc symmetric block => processed with a special kernel
         //  3 - after the diagonal => processed with gebp or skipped
         if (UpLo==Lower)
+        { // MISRA 9.3.1
           gebp(res.getSubMapper(i2, 0), blockA, blockB, actual_mc, actual_kc,
                (std::min)(size,i2), alpha, -1, -1, 0, 0);
+        } // MISRA 9.3.1
 
-        sybb(_res+resStride*i2 + resIncr*i2, resIncr, resStride, blockA, blockB + actual_kc*i2, actual_mc, actual_kc, alpha);
+        sybb(_res+(resStride*i2) + (resIncr*i2), resIncr, resStride, blockA, blockB + (actual_kc*i2), actual_mc, actual_kc, alpha); // MISRA 8.0.1
 
         if (UpLo==Upper)
         {
           Index j2 = i2+actual_mc;
-          gebp(res.getSubMapper(i2, j2), blockA, blockB+actual_kc*j2, actual_mc,
+          gebp(res.getSubMapper(i2, j2), blockA, blockB+(actual_kc*j2), actual_mc, // MISRA 8.0.1
                actual_kc, (std::max)(Index(0), size-j2), alpha, -1, -1, 0, 0);
         }
       }
@@ -141,7 +143,7 @@ struct tribb_kernel
   typedef gebp_traits<LhsScalar,RhsScalar,ConjLhs,ConjRhs> Traits;
   typedef typename Traits::ResScalar ResScalar;
 
-  enum {
+  enum : int { // MISRA 10.2.1
     BlockSize  = meta_least_common_multiple<EIGEN_PLAIN_ENUM_MAX(mr,nr),EIGEN_PLAIN_ENUM_MIN(mr,nr)>::ret
   };
   void operator()(ResScalar* _res, Index resIncr, Index resStride, const LhsScalar* blockA, const RhsScalar* blockB, Index size, Index depth, const ResScalar& alpha)
@@ -159,34 +161,36 @@ struct tribb_kernel
     for (Index j=0; j<size; j+=BlockSize)
     {
       Index actualBlockSize = std::min<Index>(BlockSize,size - j);
-      const RhsScalar* actual_b = blockB+j*depth;
+      const RhsScalar* actual_b = blockB+(j*depth); // MISRA 8.0.1
 
       if(UpLo==Upper)
+      { // MISRA 9.3.1
         gebp_kernel1(res.getSubMapper(0, j), blockA, actual_b, j, depth, actualBlockSize, alpha,
                      -1, -1, 0, 0);
+      } // MISRA 9.3.1
       
       // selfadjoint micro block
       {
         Index i = j;
         buffer.setZero();
         // 1 - apply the kernel on the temporary buffer
-        gebp_kernel2(BufferMapper(buffer.data(), BlockSize), blockA+depth*i, actual_b, actualBlockSize, depth, actualBlockSize, alpha,
+        gebp_kernel2(BufferMapper(buffer.data(), BlockSize), blockA+(depth*i), actual_b, actualBlockSize, depth, actualBlockSize, alpha, // MISRA 8.0.1
                      -1, -1, 0, 0);
 
         // 2 - triangular accumulation
         for(Index j1=0; j1<actualBlockSize; ++j1)
         {
           typename ResMapper::LinearMapper r = res.getLinearMapper(i,j+j1);
-          for(Index i1=UpLo==Lower ? j1 : 0;
-              UpLo==Lower ? i1<actualBlockSize : i1<=j1; ++i1)
-            r(i1) += buffer(i1,j1);
+          for(Index i1=(UpLo==Lower) ? j1 : 0; // MISRA 8.0.1
+              (UpLo==Lower) ? (i1<actualBlockSize) : (i1<=j1); ++i1) // MISRA 8.0.1
+            { r(i1) += buffer(i1,j1); } // MISRA 9.3.1
         }
       }
 
       if(UpLo==Lower)
       {
         Index i = j+actualBlockSize;
-        gebp_kernel1(res.getSubMapper(i, j), blockA+depth*i, actual_b, size-i, 
+        gebp_kernel1(res.getSubMapper(i, j), blockA+(depth*i), actual_b, size-i, // MISRA 8.0.1
                      depth, actualBlockSize, alpha, -1, -1, 0, 0);
       }
     }
@@ -223,9 +227,9 @@ struct general_product_to_triangular_selector<MatrixType,ProductType,UpLo,true>
     Scalar actualAlpha = alpha * LhsBlasTraits::extractScalarFactor(prod.lhs().derived()) * RhsBlasTraits::extractScalarFactor(prod.rhs().derived());
 
     if(!beta)
-      mat.template triangularView<UpLo>().setZero();
+      { mat.template triangularView<UpLo>().setZero(); } // MISRA 9.3.1
 
-    enum {
+    enum : int { // MISRA 10.2.1
       StorageOrder = (internal::traits<MatrixType>::Flags&RowMajorBit) ? RowMajor : ColMajor,
       UseLhsDirectly = _ActualLhs::InnerStrideAtCompileTime==1,
       UseRhsDirectly = _ActualRhs::InnerStrideAtCompileTime==1
@@ -269,9 +273,9 @@ struct general_product_to_triangular_selector<MatrixType,ProductType,UpLo,false>
     typename ProductType::Scalar actualAlpha = alpha * LhsBlasTraits::extractScalarFactor(prod.lhs().derived()) * RhsBlasTraits::extractScalarFactor(prod.rhs().derived());
 
     if(!beta)
-      mat.template triangularView<UpLo>().setZero();
+      { mat.template triangularView<UpLo>().setZero(); } // MISRA 9.3.1
 
-    enum {
+    enum : int { // MISRA 10.2.1
       IsRowMajor = (internal::traits<MatrixType>::Flags&RowMajorBit) ? 1 : 0,
       LhsIsRowMajor = _ActualLhs::Flags&RowMajorBit ? 1 : 0,
       RhsIsRowMajor = _ActualRhs::Flags&RowMajorBit ? 1 : 0,
@@ -280,7 +284,7 @@ struct general_product_to_triangular_selector<MatrixType,ProductType,UpLo,false>
 
     Index size = mat.cols();
     if(SkipDiag)
-      size--;
+      { size--; } // MISRA 9.3.1
     Index depth = actualLhs.cols();
 
     typedef internal::gemm_blocking_space<IsRowMajor ? RowMajor : ColMajor,typename Lhs::Scalar,typename Rhs::Scalar,
@@ -293,9 +297,9 @@ struct general_product_to_triangular_selector<MatrixType,ProductType,UpLo,false>
       typename Rhs::Scalar, RhsIsRowMajor ? RowMajor : ColMajor, RhsBlasTraits::NeedToConjugate,
       IsRowMajor ? RowMajor : ColMajor, MatrixType::InnerStrideAtCompileTime, UpLo&(Lower|Upper)>
       ::run(size, depth,
-            &actualLhs.coeffRef(SkipDiag&&(UpLo&Lower)==Lower ? 1 : 0,0), actualLhs.outerStride(),
-            &actualRhs.coeffRef(0,SkipDiag&&(UpLo&Upper)==Upper ? 1 : 0), actualRhs.outerStride(),
-            mat.data() + (SkipDiag ? (bool(IsRowMajor) != ((UpLo&Lower)==Lower) ? mat.innerStride() : mat.outerStride() ) : 0),
+            &actualLhs.coeffRef((SkipDiag&&((UpLo&Lower)==Lower)) ? 1 : 0,0), actualLhs.outerStride(), // MISRA 8.0.1
+            &actualRhs.coeffRef(0,(SkipDiag&&((UpLo&Upper)==Upper)) ? 1 : 0), actualRhs.outerStride(), // MISRA 8.0.1
+            mat.data() + (SkipDiag ? ((bool(IsRowMajor) != ((UpLo&Lower)==Lower)) ? mat.innerStride() : mat.outerStride() ) : 0), // MISRA 8.0.1
             mat.innerStride(), mat.outerStride(), actualAlpha, blocking);
   }
 };

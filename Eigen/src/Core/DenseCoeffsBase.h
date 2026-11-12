@@ -588,7 +588,7 @@ struct first_aligned_impl<Alignment, Derived, false>
 template<int Alignment, typename Derived>
 static inline Index first_aligned(const DenseBase<Derived>& m)
 {
-  enum { ReturnZero = (int(evaluator<Derived>::Alignment) >= Alignment) || !(Derived::Flags & DirectAccessBit) };
+  enum : int { ReturnZero = (int(evaluator<Derived>::Alignment) >= Alignment) || !(Derived::Flags & DirectAccessBit) }; // MISRA 10.2.1
   return first_aligned_impl<Alignment, Derived, ReturnZero>::run(m.derived());
 }
 
@@ -603,25 +603,25 @@ static inline Index first_default_aligned(const DenseBase<Derived>& m)
 template<typename Derived, bool HasDirectAccess = has_direct_access<Derived>::ret>
 struct inner_stride_at_compile_time
 {
-  enum { ret = traits<Derived>::InnerStrideAtCompileTime };
+  enum : int { ret = traits<Derived>::InnerStrideAtCompileTime }; // MISRA 10.2.1
 };
 
 template<typename Derived>
 struct inner_stride_at_compile_time<Derived, false>
 {
-  enum { ret = 0 };
+  enum : int { ret = 0 }; // MISRA 10.2.1
 };
 
 template<typename Derived, bool HasDirectAccess = has_direct_access<Derived>::ret>
 struct outer_stride_at_compile_time
 {
-  enum { ret = traits<Derived>::OuterStrideAtCompileTime };
+  enum : int { ret = traits<Derived>::OuterStrideAtCompileTime }; // MISRA 10.2.1
 };
 
 template<typename Derived>
 struct outer_stride_at_compile_time<Derived, false>
 {
-  enum { ret = 0 };
+  enum : int { ret = 0 }; // MISRA 10.2.1
 };
 
 } // end namespace internal

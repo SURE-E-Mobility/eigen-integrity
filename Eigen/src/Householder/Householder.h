@@ -16,7 +16,7 @@ namespace Eigen {
 namespace internal {
 template<int n> struct decrement_size
 {
-  enum {
+  enum : int { // MISRA 10.2.1
     ret = n==Dynamic ? n : n-1
   };
 };
@@ -73,21 +73,21 @@ void MatrixBase<Derived>::makeHouseholder(
   EIGEN_STATIC_ASSERT_VECTOR_ONLY(EssentialPart)
   VectorBlock<const Derived, EssentialPart::SizeAtCompileTime> tail(derived(), 1, size()-1);
   
-  RealScalar tailSqNorm = size()==1 ? RealScalar(0) : tail.squaredNorm();
+  RealScalar tailSqNorm = (size()==1) ? RealScalar(0) : tail.squaredNorm(); // MISRA 8.0.1
   Scalar c0 = coeff(0);
   const RealScalar tol = (std::numeric_limits<RealScalar>::min)();
 
-  if(tailSqNorm <= tol && numext::abs2(numext::imag(c0))<=tol)
+  if((tailSqNorm <= tol) && (numext::abs2(numext::imag(c0))<=tol)) // MISRA 8.0.1
   {
     tau = RealScalar(0);
     beta = numext::real(c0);
-    essential.setZero();
+    (void)essential.setZero(); // MISRA 0.1.2
   }
   else
   {
     beta = sqrt(numext::abs2(c0) + tailSqNorm);
     if (numext::real(c0)>=RealScalar(0))
-      beta = -beta;
+      { beta = -beta; } // MISRA 9.3.1
     essential = tail / (c0 - beta);
     tau = conj((beta - c0) / beta);
   }
@@ -128,6 +128,10 @@ void MatrixBase<Derived>::applyHouseholderOnTheLeft(
     this->row(0) -= tau * tmp;
     bottom.noalias() -= tau * essential * tmp;
   }
+  else // MISRA 9.4.1
+  { // MISRA 9.4.1
+    /* No action required. */ // MISRA 9.4.1
+  } // MISRA 9.4.1
 }
 
 /** Apply the elementary reflector H given by
@@ -165,6 +169,10 @@ void MatrixBase<Derived>::applyHouseholderOnTheRight(
     this->col(0) -= tau * tmp;
     right.noalias() -= tau * tmp * essential.adjoint();
   }
+  else // MISRA 9.4.1
+  { // MISRA 9.4.1
+    /* No action required. */ // MISRA 9.4.1
+  } // MISRA 9.4.1
 }
 
 } // end namespace Eigen

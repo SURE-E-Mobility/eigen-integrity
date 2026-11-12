@@ -91,7 +91,7 @@ static void run(Index rows, Index cols, Index depth,
     ei_declare_aligned_stack_constructed_variable(LhsScalar, blockA, sizeA, blocking.blockA());
     ei_declare_aligned_stack_constructed_variable(RhsScalar, blockB, sizeB, blocking.blockB());
 
-    const bool pack_rhs_once = mc!=rows && kc==depth && nc==cols;
+    const bool pack_rhs_once = (mc!=rows) && (kc==depth) && (nc==cols); // MISRA 8.0.1
 
     // For each horizontal panel of the rhs, and corresponding panel of the lhs...
     for(Index i2=0; i2<rows; i2+=mc)
@@ -116,8 +116,8 @@ static void run(Index rows, Index cols, Index depth,
           // We pack the rhs's block into a sequential chunk of memory (L2 caching)
           // Note that this block will be read a very high number of times, which is equal to the number of
           // micro horizontal panel of the large rhs's panel (e.g., rows/12 times).
-          if((!pack_rhs_once) || i2==0)
-            pack_rhs(blockB, rhs.getSubMapper(k2,j2), actual_kc, actual_nc);
+          if((!pack_rhs_once) || (i2==0)) // MISRA 8.0.1
+            { pack_rhs(blockB, rhs.getSubMapper(k2,j2), actual_kc, actual_nc); } // MISRA 9.3.1
 
           // Everything is packed, we can now call the panel * block kernel:
           gebp(res.getSubMapper(i2, j2), blockA, blockB, actual_mc, actual_kc, actual_nc, alpha);
@@ -150,7 +150,7 @@ struct gemm_functor
   void operator() (Index row, Index rows, Index col=0, Index cols=-1, GemmParallelInfo<Index>* info=0) const
   {
     if(cols==-1)
-      cols = m_rhs.cols();
+      { cols = m_rhs.cols(); } // MISRA 9.3.1
 
     Gemm::run(rows, cols, m_lhs.cols(),
               &m_lhs.coeffRef(row,0), m_lhs.outerStride(),
@@ -161,7 +161,7 @@ struct gemm_functor
 
   typedef typename Gemm::Traits Traits;
 
-  protected:
+  private: // MISRA 14.1.1
     const Lhs& m_lhs;
     const Rhs& m_rhs;
     Dest& m_dest;
@@ -206,7 +206,7 @@ class gemm_blocking_space<StorageOrder,_LhsScalar,_RhsScalar,MaxRows, MaxCols, M
       typename conditional<StorageOrder==RowMajor,_RhsScalar,_LhsScalar>::type,
       typename conditional<StorageOrder==RowMajor,_LhsScalar,_RhsScalar>::type>
 {
-    enum {
+    enum : int { // MISRA 10.2.1
       Transpose = StorageOrder==RowMajor,
       ActualRows = Transpose ? MaxCols : MaxRows,
       ActualCols = Transpose ? MaxRows : MaxCols
@@ -214,7 +214,7 @@ class gemm_blocking_space<StorageOrder,_LhsScalar,_RhsScalar,MaxRows, MaxCols, M
     typedef typename conditional<Transpose,_RhsScalar,_LhsScalar>::type LhsScalar;
     typedef typename conditional<Transpose,_LhsScalar,_RhsScalar>::type RhsScalar;
     typedef gebp_traits<LhsScalar,RhsScalar> Traits;
-    enum {
+    enum : int { // MISRA 10.2.1
       SizeA = ActualRows * MaxDepth,
       SizeB = ActualCols * MaxDepth
     };
@@ -253,7 +253,7 @@ class gemm_blocking_space<StorageOrder,_LhsScalar,_RhsScalar,MaxRows, MaxCols, M
       typename conditional<StorageOrder==RowMajor,_RhsScalar,_LhsScalar>::type,
       typename conditional<StorageOrder==RowMajor,_LhsScalar,_RhsScalar>::type>
 {
-    enum {
+    enum : int { // MISRA 10.2.1
       Transpose = StorageOrder==RowMajor
     };
     typedef typename conditional<Transpose,_RhsScalar,_LhsScalar>::type LhsScalar;
@@ -266,6 +266,7 @@ class gemm_blocking_space<StorageOrder,_LhsScalar,_RhsScalar,MaxRows, MaxCols, M
   public:
 
     gemm_blocking_space(Index rows, Index cols, Index depth, Index num_threads, bool l3_blocking)
+      : m_sizeA(0), m_sizeB(0) // MISRA 15.1.4
     {
       this->m_mc = Transpose ? cols : rows;
       this->m_nc = Transpose ? rows : cols;
@@ -301,13 +302,13 @@ class gemm_blocking_space<StorageOrder,_LhsScalar,_RhsScalar,MaxRows, MaxCols, M
     void allocateA()
     {
       if(this->m_blockA==0)
-        this->m_blockA = aligned_new<LhsScalar>(m_sizeA);
+        { this->m_blockA = aligned_new<LhsScalar>(m_sizeA); } // MISRA 9.3.1
     }
 
     void allocateB()
     {
       if(this->m_blockB==0)
-        this->m_blockB = aligned_new<RhsScalar>(m_sizeB);
+        { this->m_blockB = aligned_new<RhsScalar>(m_sizeB); } // MISRA 9.3.1
     }
 
     void allocateAll()
@@ -343,7 +344,7 @@ struct generic_product_impl<Lhs,Rhs,DenseShape,DenseShape,GemmProduct>
   typedef typename RhsBlasTraits::DirectLinearAccessType ActualRhsType;
   typedef typename internal::remove_all<ActualRhsType>::type ActualRhsTypeCleaned;
 
-  enum {
+  enum : int { // MISRA 10.2.1
     MaxDepthAtCompileTime = EIGEN_SIZE_MIN_PREFER_FIXED(Lhs::MaxColsAtCompileTime,Rhs::MaxRowsAtCompileTime)
   };
 
@@ -358,8 +359,8 @@ struct generic_product_impl<Lhs,Rhs,DenseShape,DenseShape,GemmProduct>
     // unless it has been specialized by the user or for a given architecture.
     // Note that the condition rhs.rows()>0 was required because lazy product is (was?) not happy with empty inputs.
     // I'm not sure it is still required.
-    if((rhs.rows()+dst.rows()+dst.cols())<EIGEN_GEMM_TO_COEFFBASED_THRESHOLD && rhs.rows()>0)
-      lazyproduct::eval_dynamic(dst, lhs, rhs, internal::assign_op<typename Dst::Scalar,Scalar>());
+    if(((rhs.rows()+dst.rows()+dst.cols())<EIGEN_GEMM_TO_COEFFBASED_THRESHOLD) && (rhs.rows()>0)) // MISRA 8.0.1
+      { lazyproduct::eval_dynamic(dst, lhs, rhs, internal::assign_op<typename Dst::Scalar,Scalar>()); } // MISRA 9.3.1
     else
     {
       dst.setZero();
@@ -370,27 +371,27 @@ struct generic_product_impl<Lhs,Rhs,DenseShape,DenseShape,GemmProduct>
   template<typename Dst>
   static void addTo(Dst& dst, const Lhs& lhs, const Rhs& rhs)
   {
-    if((rhs.rows()+dst.rows()+dst.cols())<EIGEN_GEMM_TO_COEFFBASED_THRESHOLD && rhs.rows()>0)
-      lazyproduct::eval_dynamic(dst, lhs, rhs, internal::add_assign_op<typename Dst::Scalar,Scalar>());
+    if(((rhs.rows()+dst.rows()+dst.cols())<EIGEN_GEMM_TO_COEFFBASED_THRESHOLD) && (rhs.rows()>0)) // MISRA 8.0.1
+      { lazyproduct::eval_dynamic(dst, lhs, rhs, internal::add_assign_op<typename Dst::Scalar,Scalar>()); } // MISRA 9.3.1
     else
-      scaleAndAddTo(dst,lhs, rhs, Scalar(1));
+      { scaleAndAddTo(dst,lhs, rhs, Scalar(1)); } // MISRA 9.3.1
   }
 
   template<typename Dst>
   static void subTo(Dst& dst, const Lhs& lhs, const Rhs& rhs)
   {
-    if((rhs.rows()+dst.rows()+dst.cols())<EIGEN_GEMM_TO_COEFFBASED_THRESHOLD && rhs.rows()>0)
-      lazyproduct::eval_dynamic(dst, lhs, rhs, internal::sub_assign_op<typename Dst::Scalar,Scalar>());
+    if(((rhs.rows()+dst.rows()+dst.cols())<EIGEN_GEMM_TO_COEFFBASED_THRESHOLD) && (rhs.rows()>0)) // MISRA 8.0.1
+      { lazyproduct::eval_dynamic(dst, lhs, rhs, internal::sub_assign_op<typename Dst::Scalar,Scalar>()); } // MISRA 9.3.1
     else
-      scaleAndAddTo(dst, lhs, rhs, Scalar(-1));
+      { scaleAndAddTo(dst, lhs, rhs, Scalar(-1)); } // MISRA 9.3.1
   }
 
   template<typename Dest>
   static void scaleAndAddTo(Dest& dst, const Lhs& a_lhs, const Rhs& a_rhs, const Scalar& alpha)
   {
     eigen_assert(dst.rows()==a_lhs.rows() && dst.cols()==a_rhs.cols());
-    if(a_lhs.cols()==0 || a_lhs.rows()==0 || a_rhs.cols()==0)
-      return;
+    if((a_lhs.cols()==0) || (a_lhs.rows()==0) || (a_rhs.cols()==0)) // MISRA 8.0.1
+      { return; } // MISRA 9.3.1
 
     if (dst.cols() == 1)
     {
@@ -406,6 +407,10 @@ struct generic_product_impl<Lhs,Rhs,DenseShape,DenseShape,GemmProduct>
       return internal::generic_product_impl<typename Lhs::ConstRowXpr,Rhs,DenseShape,DenseShape,GemvProduct>
         ::scaleAndAddTo(dst_vec, a_lhs.row(0), a_rhs, alpha);
     }
+    else // MISRA 9.4.1
+    { // MISRA 9.4.1
+      /* No action required. */ // MISRA 9.4.1
+    } // MISRA 9.4.1
 
     typename internal::add_const_on_value_type<ActualLhsType>::type lhs = LhsBlasTraits::extract(a_lhs);
     typename internal::add_const_on_value_type<ActualRhsType>::type rhs = RhsBlasTraits::extract(a_rhs);

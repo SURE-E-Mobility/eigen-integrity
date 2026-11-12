@@ -13,10 +13,8 @@
 
 namespace Eigen {
 
-enum {
-  Large = 2,
-  Small = 3
-};
+constexpr int Large = 2; // MISRA 10.2.1, MISRA 10.2.2
+constexpr int Small = 3; // MISRA 10.2.1, MISRA 10.2.2
 
 // Define the threshold value to fallback from the generic matrix-matrix product
 // implementation (heavy) to the lightweight coeff-based product one.
@@ -34,7 +32,7 @@ template<int Rows, int Cols, int Depth> struct product_type_selector;
 
 template<int Size, int MaxSize> struct product_size_category
 {
-  enum {
+  enum : int { // MISRA 10.2.1
     #ifndef EIGEN_GPU_COMPILE_PHASE
     is_large = MaxSize == Dynamic ||
                Size >= EIGEN_CACHEFRIENDLY_PRODUCT_THRESHOLD ||
@@ -51,7 +49,7 @@ template<typename Lhs, typename Rhs> struct product_type
 {
   typedef typename remove_all<Lhs>::type _Lhs;
   typedef typename remove_all<Rhs>::type _Rhs;
-  enum {
+  enum : int { // MISRA 10.2.1
     MaxRows = traits<_Lhs>::MaxRowsAtCompileTime,
     Rows    = traits<_Lhs>::RowsAtCompileTime,
     MaxCols = traits<_Rhs>::MaxColsAtCompileTime,
@@ -65,7 +63,7 @@ template<typename Lhs, typename Rhs> struct product_type
   // the splitting into different lines of code here, introducing the _select enums and the typedef below,
   // is to work around an internal compiler error with gcc 4.1 and 4.2.
 private:
-  enum {
+  enum : int { // MISRA 10.2.1
     rows_select = product_size_category<Rows,MaxRows>::value,
     cols_select = product_size_category<Cols,MaxCols>::value,
     depth_select = product_size_category<Depth,MaxDepth>::value
@@ -73,7 +71,7 @@ private:
   typedef product_type_selector<rows_select, cols_select, depth_select> selector;
 
 public:
-  enum {
+  enum : int { // MISRA 10.2.1
     value = selector::ret,
     ret = selector::ret
   };
@@ -83,30 +81,30 @@ public:
  * based on the three dimensions of the product.
  * This is a compile time mapping from {1,Small,Large}^3 -> {product types} */
 // FIXME I'm not sure the current mapping is the ideal one.
-template<int M, int N>  struct product_type_selector<M,N,1>              { enum { ret = OuterProduct }; };
-template<int M>         struct product_type_selector<M, 1, 1>            { enum { ret = LazyCoeffBasedProductMode }; };
-template<int N>         struct product_type_selector<1, N, 1>            { enum { ret = LazyCoeffBasedProductMode }; };
-template<int Depth>     struct product_type_selector<1,    1,    Depth>  { enum { ret = InnerProduct }; };
-template<>              struct product_type_selector<1,    1,    1>      { enum { ret = InnerProduct }; };
-template<>              struct product_type_selector<Small,1,    Small>  { enum { ret = CoeffBasedProductMode }; };
-template<>              struct product_type_selector<1,    Small,Small>  { enum { ret = CoeffBasedProductMode }; };
-template<>              struct product_type_selector<Small,Small,Small>  { enum { ret = CoeffBasedProductMode }; };
-template<>              struct product_type_selector<Small, Small, 1>    { enum { ret = LazyCoeffBasedProductMode }; };
-template<>              struct product_type_selector<Small, Large, 1>    { enum { ret = LazyCoeffBasedProductMode }; };
-template<>              struct product_type_selector<Large, Small, 1>    { enum { ret = LazyCoeffBasedProductMode }; };
-template<>              struct product_type_selector<1,    Large,Small>  { enum { ret = CoeffBasedProductMode }; };
-template<>              struct product_type_selector<1,    Large,Large>  { enum { ret = GemvProduct }; };
-template<>              struct product_type_selector<1,    Small,Large>  { enum { ret = CoeffBasedProductMode }; };
-template<>              struct product_type_selector<Large,1,    Small>  { enum { ret = CoeffBasedProductMode }; };
-template<>              struct product_type_selector<Large,1,    Large>  { enum { ret = GemvProduct }; };
-template<>              struct product_type_selector<Small,1,    Large>  { enum { ret = CoeffBasedProductMode }; };
-template<>              struct product_type_selector<Small,Small,Large>  { enum { ret = GemmProduct }; };
-template<>              struct product_type_selector<Large,Small,Large>  { enum { ret = GemmProduct }; };
-template<>              struct product_type_selector<Small,Large,Large>  { enum { ret = GemmProduct }; };
-template<>              struct product_type_selector<Large,Large,Large>  { enum { ret = GemmProduct }; };
-template<>              struct product_type_selector<Large,Small,Small>  { enum { ret = CoeffBasedProductMode }; };
-template<>              struct product_type_selector<Small,Large,Small>  { enum { ret = CoeffBasedProductMode }; };
-template<>              struct product_type_selector<Large,Large,Small>  { enum { ret = GemmProduct }; };
+template<int M, int N>  struct product_type_selector<M,N,1>              { enum : int { ret = OuterProduct }; }; // MISRA 10.2.1
+template<int M>         struct product_type_selector<M, 1, 1>            { enum : int { ret = LazyCoeffBasedProductMode }; }; // MISRA 10.2.1
+template<int N>         struct product_type_selector<1, N, 1>            { enum : int { ret = LazyCoeffBasedProductMode }; }; // MISRA 10.2.1
+template<int Depth>     struct product_type_selector<1,    1,    Depth>  { enum : int { ret = InnerProduct }; }; // MISRA 10.2.1
+template<>              struct product_type_selector<1,    1,    1>      { enum : int { ret = InnerProduct }; }; // MISRA 10.2.1
+template<>              struct product_type_selector<Small,1,    Small>  { enum : int { ret = CoeffBasedProductMode }; }; // MISRA 10.2.1
+template<>              struct product_type_selector<1,    Small,Small>  { enum : int { ret = CoeffBasedProductMode }; }; // MISRA 10.2.1
+template<>              struct product_type_selector<Small,Small,Small>  { enum : int { ret = CoeffBasedProductMode }; }; // MISRA 10.2.1
+template<>              struct product_type_selector<Small, Small, 1>    { enum : int { ret = LazyCoeffBasedProductMode }; }; // MISRA 10.2.1
+template<>              struct product_type_selector<Small, Large, 1>    { enum : int { ret = LazyCoeffBasedProductMode }; }; // MISRA 10.2.1
+template<>              struct product_type_selector<Large, Small, 1>    { enum : int { ret = LazyCoeffBasedProductMode }; }; // MISRA 10.2.1
+template<>              struct product_type_selector<1,    Large,Small>  { enum : int { ret = CoeffBasedProductMode }; }; // MISRA 10.2.1
+template<>              struct product_type_selector<1,    Large,Large>  { enum : int { ret = GemvProduct }; }; // MISRA 10.2.1
+template<>              struct product_type_selector<1,    Small,Large>  { enum : int { ret = CoeffBasedProductMode }; }; // MISRA 10.2.1
+template<>              struct product_type_selector<Large,1,    Small>  { enum : int { ret = CoeffBasedProductMode }; }; // MISRA 10.2.1
+template<>              struct product_type_selector<Large,1,    Large>  { enum : int { ret = GemvProduct }; }; // MISRA 10.2.1
+template<>              struct product_type_selector<Small,1,    Large>  { enum : int { ret = CoeffBasedProductMode }; }; // MISRA 10.2.1
+template<>              struct product_type_selector<Small,Small,Large>  { enum : int { ret = GemmProduct }; }; // MISRA 10.2.1
+template<>              struct product_type_selector<Large,Small,Large>  { enum : int { ret = GemmProduct }; }; // MISRA 10.2.1
+template<>              struct product_type_selector<Small,Large,Large>  { enum : int { ret = GemmProduct }; }; // MISRA 10.2.1
+template<>              struct product_type_selector<Large,Large,Large>  { enum : int { ret = GemmProduct }; }; // MISRA 10.2.1
+template<>              struct product_type_selector<Large,Small,Small>  { enum : int { ret = CoeffBasedProductMode }; }; // MISRA 10.2.1
+template<>              struct product_type_selector<Small,Large,Small>  { enum : int { ret = CoeffBasedProductMode }; }; // MISRA 10.2.1
+template<>              struct product_type_selector<Large,Large,Small>  { enum : int { ret = GemmProduct }; }; // MISRA 10.2.1
 
 } // end namespace internal
 
@@ -162,7 +160,7 @@ struct gemv_static_vector_if<Scalar,Size,Dynamic,true>
 template<typename Scalar,int Size,int MaxSize>
 struct gemv_static_vector_if<Scalar,Size,MaxSize,true>
 {
-  enum {
+  enum : int { // MISRA 10.2.1
     ForceAlignment  = internal::packet_traits<Scalar>::Vectorizable,
     PacketSize      = internal::packet_traits<Scalar>::size
   };
@@ -181,7 +179,7 @@ struct gemv_dense_selector<OnTheLeft,StorageOrder,BlasCompatible>
   static void run(const Lhs &lhs, const Rhs &rhs, Dest& dest, const typename Dest::Scalar& alpha)
   {
     Transpose<Dest> destT(dest);
-    enum { OtherStorageOrder = StorageOrder == RowMajor ? ColMajor : RowMajor };
+    enum : int { OtherStorageOrder = StorageOrder == RowMajor ? ColMajor : RowMajor }; // MISRA 10.2.1
     gemv_dense_selector<OnTheRight,OtherStorageOrder,BlasCompatible>
       ::run(rhs.transpose(), lhs.transpose(), destT, alpha);
   }
@@ -212,7 +210,7 @@ template<> struct gemv_dense_selector<OnTheRight,ColMajor,true>
     // make sure Dest is a compile-time vector type (bug 1166)
     typedef typename conditional<Dest::IsVectorAtCompileTime, Dest, typename Dest::ColXpr>::type ActualDest;
 
-    enum {
+    enum : int { // MISRA 10.2.1
       // FIXME find a way to allow an inner stride on the result if packet_traits<Scalar>::size==1
       // on, the other hand it is good for the cache to pack the vector anyways...
       EvalToDestAtCompileTime = (ActualDest::InnerStrideAtCompileTime==1),
@@ -224,7 +222,7 @@ template<> struct gemv_dense_selector<OnTheRight,ColMajor,true>
     typedef const_blas_data_mapper<RhsScalar,Index,RowMajor> RhsMapper;
     RhsScalar compatibleAlpha = get_factor<ResScalar,RhsScalar>::run(actualAlpha);
 
-    if(!MightCannotUseDest)
+    if(MightCannotUseDest == 0) // MISRA 7.0.2
     {
       // shortcut if we are sure to be able to use dest directly,
       // this ease the compiler to generate cleaner and more optimzized code for most common cases
@@ -240,8 +238,8 @@ template<> struct gemv_dense_selector<OnTheRight,ColMajor,true>
     {
       gemv_static_vector_if<ResScalar,ActualDest::SizeAtCompileTime,ActualDest::MaxSizeAtCompileTime,MightCannotUseDest> static_dest;
 
-      const bool alphaIsCompatible = (!ComplexByReal) || (numext::imag(actualAlpha)==RealScalar(0));
-      const bool evalToDest = EvalToDestAtCompileTime && alphaIsCompatible;
+      const bool alphaIsCompatible = (ComplexByReal == 0) || (numext::imag(actualAlpha)==RealScalar(0)); // MISRA 7.0.2
+      const bool evalToDest = (EvalToDestAtCompileTime != 0) && alphaIsCompatible; // MISRA 7.0.2
 
       ei_declare_aligned_stack_constructed_variable(ResScalar,actualDestPtr,dest.size(),
                                                     evalToDest ? dest.data() : static_dest.data());
@@ -254,7 +252,7 @@ template<> struct gemv_dense_selector<OnTheRight,ColMajor,true>
           compatibleAlpha = RhsScalar(1);
         }
         else
-          MappedDest(actualDestPtr, dest.size()) = dest;
+          { MappedDest(actualDestPtr, dest.size()) = dest; } // MISRA 9.3.1
       }
 
       general_matrix_vector_product
@@ -268,9 +266,9 @@ template<> struct gemv_dense_selector<OnTheRight,ColMajor,true>
       if (!evalToDest)
       {
         if(!alphaIsCompatible)
-          dest.matrix() += actualAlpha * MappedDest(actualDestPtr, dest.size());
+          { dest.matrix() += actualAlpha * MappedDest(actualDestPtr, dest.size()); } // MISRA 9.3.1
         else
-          dest = MappedDest(actualDestPtr, dest.size());
+          { dest = MappedDest(actualDestPtr, dest.size()); } // MISRA 9.3.1
       }
     }
   }
@@ -296,7 +294,7 @@ template<> struct gemv_dense_selector<OnTheRight,RowMajor,true>
 
     ResScalar actualAlpha = combine_scalar_factors(alpha, lhs, rhs);
 
-    enum {
+    enum : int { // MISRA 10.2.1
       // FIXME find a way to allow an inner stride on the result if packet_traits<Scalar>::size==1
       // on, the other hand it is good for the cache to pack the vector anyways...
       DirectlyUseRhs = ActualRhsTypeCleaned::InnerStrideAtCompileTime==1 || ActualRhsTypeCleaned::MaxSizeAtCompileTime==0
@@ -307,7 +305,7 @@ template<> struct gemv_dense_selector<OnTheRight,RowMajor,true>
     ei_declare_aligned_stack_constructed_variable(RhsScalar,actualRhsPtr,actualRhs.size(),
         DirectlyUseRhs ? const_cast<RhsScalar*>(actualRhs.data()) : static_rhs.data());
 
-    if(!DirectlyUseRhs)
+    if(DirectlyUseRhs == 0) // MISRA 7.0.2
     {
       Map<typename ActualRhsTypeCleaned::PlainObject>(actualRhsPtr, actualRhs.size()) = actualRhs;
     }
@@ -334,7 +332,7 @@ template<> struct gemv_dense_selector<OnTheRight,ColMajor,false>
     typename nested_eval<Rhs,1>::type actual_rhs(rhs);
     const Index size = rhs.rows();
     for(Index k=0; k<size; ++k)
-      dest += (alpha*actual_rhs.coeff(k)) * lhs.col(k);
+      { dest += (alpha*actual_rhs.coeff(k)) * lhs.col(k); } // MISRA 9.3.1
   }
 };
 
@@ -347,7 +345,7 @@ template<> struct gemv_dense_selector<OnTheRight,RowMajor,false>
     typename nested_eval<Rhs,Lhs::RowsAtCompileTime>::type actual_rhs(rhs);
     const Index rows = dest.rows();
     for(Index i=0; i<rows; ++i)
-      dest.coeffRef(i) += alpha * (lhs.row(i).cwiseProduct(actual_rhs.transpose())).sum();
+      { dest.coeffRef(i) += alpha * (lhs.row(i).cwiseProduct(actual_rhs.transpose())).sum(); } // MISRA 9.3.1
   }
 };
 
@@ -373,7 +371,7 @@ MatrixBase<Derived>::operator*(const MatrixBase<OtherDerived> &other) const
   // not be inlined since DenseStorage is an unwindable object for dynamic
   // matrices and product types are holding a member to store the result.
   // Thus it does not help tagging this function with EIGEN_STRONG_INLINE.
-  enum {
+  enum : int { // MISRA 10.2.1
     ProductIsValid =  Derived::ColsAtCompileTime==Dynamic
                    || OtherDerived::RowsAtCompileTime==Dynamic
                    || int(Derived::ColsAtCompileTime)==int(OtherDerived::RowsAtCompileTime),
@@ -409,7 +407,7 @@ EIGEN_DEVICE_FUNC EIGEN_STRONG_INLINE
 const Product<Derived,OtherDerived,LazyProduct>
 MatrixBase<Derived>::lazyProduct(const MatrixBase<OtherDerived> &other) const
 {
-  enum {
+  enum : int { // MISRA 10.2.1
     ProductIsValid =  Derived::ColsAtCompileTime==Dynamic
                    || OtherDerived::RowsAtCompileTime==Dynamic
                    || int(Derived::ColsAtCompileTime)==int(OtherDerived::RowsAtCompileTime),

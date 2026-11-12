@@ -112,7 +112,7 @@ struct evaluator_base
   // TODO that's not very nice to have to propagate all these traits. They are currently only needed to handle outer,inner indices.
   typedef traits<ExpressionType> ExpressionTraits;
 
-  enum {
+  enum : int { // MISRA 10.2.1
     Alignment = 0
   };
   // noncopyable:
@@ -121,8 +121,8 @@ struct evaluator_base
   EIGEN_DEVICE_FUNC EIGEN_STRONG_INLINE evaluator_base() {}
   EIGEN_DEVICE_FUNC EIGEN_STRONG_INLINE ~evaluator_base() {}
 private:
-  EIGEN_DEVICE_FUNC evaluator_base(const evaluator_base&);
-  EIGEN_DEVICE_FUNC const evaluator_base& operator=(const evaluator_base&);
+  EIGEN_DEVICE_FUNC evaluator_base(const evaluator_base&) = delete; // MISRA 15.0.2
+  EIGEN_DEVICE_FUNC const evaluator_base& operator=(const evaluator_base&) = delete; // MISRA 15.0.2
 };
 
 // -------------------- Matrix and Array --------------------
@@ -155,7 +155,7 @@ public:
   EIGEN_DEVICE_FUNC EIGEN_STRONG_INLINE
   Index outerStride() const { return m_outerStride; }
   const Scalar *data;
-protected:
+public: // MISRA 14.1.1
   Index m_outerStride;
 };
 
@@ -167,7 +167,7 @@ struct evaluator<PlainObjectBase<Derived> >
   typedef typename PlainObjectType::Scalar Scalar;
   typedef typename PlainObjectType::CoeffReturnType CoeffReturnType;
 
-  enum {
+  enum : int { // MISRA 10.2.1
     IsRowMajor = PlainObjectType::IsRowMajor,
     IsVectorAtCompileTime = PlainObjectType::IsVectorAtCompileTime,
     RowsAtCompileTime = PlainObjectType::RowsAtCompileTime,
@@ -177,7 +177,7 @@ struct evaluator<PlainObjectBase<Derived> >
     Flags = traits<Derived>::EvaluatorFlags,
     Alignment = traits<Derived>::Alignment
   };
-  enum {
+  enum : int { // MISRA 10.2.1
     // We do not need to know the outer stride for vectors
     OuterStrideAtCompileTime = IsVectorAtCompileTime  ? 0
                                                       : int(IsRowMajor) ? ColsAtCompileTime
@@ -202,9 +202,9 @@ struct evaluator<PlainObjectBase<Derived> >
   CoeffReturnType coeff(Index row, Index col) const
   {
     if (IsRowMajor)
-      return m_d.data[row * m_d.outerStride() + col];
+      { return m_d.data[(row * m_d.outerStride()) + col]; } // MISRA 8.0.1, MISRA 9.3.1
     else
-      return m_d.data[row + col * m_d.outerStride()];
+      { return m_d.data[row + (col * m_d.outerStride())]; } // MISRA 8.0.1, MISRA 9.3.1
   }
 
   EIGEN_DEVICE_FUNC EIGEN_STRONG_INLINE
@@ -217,9 +217,9 @@ struct evaluator<PlainObjectBase<Derived> >
   Scalar& coeffRef(Index row, Index col)
   {
     if (IsRowMajor)
-      return const_cast<Scalar*>(m_d.data)[row * m_d.outerStride() + col];
+      { return const_cast<Scalar*>(m_d.data)[(row * m_d.outerStride()) + col]; } // MISRA 8.0.1, MISRA 9.3.1
     else
-      return const_cast<Scalar*>(m_d.data)[row + col * m_d.outerStride()];
+      { return const_cast<Scalar*>(m_d.data)[row + (col * m_d.outerStride())]; } // MISRA 8.0.1, MISRA 9.3.1
   }
 
   EIGEN_DEVICE_FUNC EIGEN_STRONG_INLINE
@@ -233,9 +233,9 @@ struct evaluator<PlainObjectBase<Derived> >
   PacketType packet(Index row, Index col) const
   {
     if (IsRowMajor)
-      return ploadt<PacketType, LoadMode>(m_d.data + row * m_d.outerStride() + col);
+      { return ploadt<PacketType, LoadMode>(m_d.data + (row * m_d.outerStride()) + col); } // MISRA 8.0.1, MISRA 9.3.1
     else
-      return ploadt<PacketType, LoadMode>(m_d.data + row + col * m_d.outerStride());
+      { return ploadt<PacketType, LoadMode>(m_d.data + row + (col * m_d.outerStride())); } // MISRA 8.0.1, MISRA 9.3.1
   }
 
   template<int LoadMode, typename PacketType>
@@ -250,11 +250,15 @@ struct evaluator<PlainObjectBase<Derived> >
   void writePacket(Index row, Index col, const PacketType& x)
   {
     if (IsRowMajor)
+    { // MISRA 9.3.1
       return pstoret<Scalar, PacketType, StoreMode>
-	            (const_cast<Scalar*>(m_d.data) + row * m_d.outerStride() + col, x);
+	            (const_cast<Scalar*>(m_d.data) + (row * m_d.outerStride()) + col, x); // MISRA 8.0.1
+    } // MISRA 9.3.1
     else
+    { // MISRA 9.3.1
       return pstoret<Scalar, PacketType, StoreMode>
-                    (const_cast<Scalar*>(m_d.data) + row + col * m_d.outerStride(), x);
+                    (const_cast<Scalar*>(m_d.data) + row + (col * m_d.outerStride()), x); // MISRA 8.0.1
+    } // MISRA 9.3.1
   }
 
   template<int StoreMode, typename PacketType>
@@ -264,7 +268,7 @@ struct evaluator<PlainObjectBase<Derived> >
     return pstoret<Scalar, PacketType, StoreMode>(const_cast<Scalar*>(m_d.data) + index, x);
   }
 
-protected:
+private: // MISRA 14.1.1
 
   plainobjectbase_evaluator_data<Scalar,OuterStrideAtCompileTime> m_d;
 };
@@ -307,7 +311,7 @@ struct unary_evaluator<Transpose<ArgType>, IndexBased>
 {
   typedef Transpose<ArgType> XprType;
 
-  enum {
+  enum : int { // MISRA 10.2.1
     CoeffReadCost = evaluator<ArgType>::CoeffReadCost,
     Flags = evaluator<ArgType>::Flags ^ RowMajorBit,
     Alignment = evaluator<ArgType>::Alignment
@@ -371,7 +375,7 @@ struct unary_evaluator<Transpose<ArgType>, IndexBased>
     m_argImpl.template writePacket<StoreMode,PacketType>(index, x);
   }
 
-protected:
+private: // MISRA 14.1.1
   evaluator<ArgType> m_argImpl;
 };
 
@@ -443,7 +447,7 @@ struct evaluator<CwiseNullaryOp<NullaryOp,PlainObjectType> >
   typedef CwiseNullaryOp<NullaryOp,PlainObjectType> XprType;
   typedef typename internal::remove_all<PlainObjectType>::type PlainObjectTypeCleaned;
 
-  enum {
+  enum : int { // MISRA 10.2.1
     CoeffReadCost = internal::functor_traits<NullaryOp>::Cost,
 
     Flags = (evaluator<PlainObjectTypeCleaned>::Flags
@@ -490,7 +494,7 @@ struct evaluator<CwiseNullaryOp<NullaryOp,PlainObjectType> >
     return m_wrapper.template packetOp<PacketType>(m_functor, index);
   }
 
-protected:
+private: // MISRA 14.1.1
   const NullaryOp m_functor;
   const internal::nullary_wrapper<CoeffReturnType,NullaryOp> m_wrapper;
 };
@@ -503,7 +507,7 @@ struct unary_evaluator<CwiseUnaryOp<UnaryOp, ArgType>, IndexBased >
 {
   typedef CwiseUnaryOp<UnaryOp, ArgType> XprType;
 
-  enum {
+  enum : int { // MISRA 10.2.1
     CoeffReadCost = int(evaluator<ArgType>::CoeffReadCost) + int(functor_traits<UnaryOp>::Cost),
 
     Flags = evaluator<ArgType>::Flags
@@ -552,13 +556,14 @@ protected:
   struct Data
   {
     EIGEN_DEVICE_FUNC EIGEN_STRONG_INLINE
-    Data(const XprType& xpr) : op(xpr.functor()), argImpl(xpr.nestedExpression()) {}
+    explicit Data(const XprType& xpr) : op(xpr.functor()), argImpl(xpr.nestedExpression()) {} // MISRA 15.1.3
     EIGEN_DEVICE_FUNC EIGEN_STRONG_INLINE
     const UnaryOp& func() const { return op; }
     UnaryOp op;
     evaluator<ArgType> argImpl;
   };
 
+private: // MISRA 14.1.1
   Data m_d;
 };
 
@@ -581,7 +586,7 @@ struct ternary_evaluator<CwiseTernaryOp<TernaryOp, Arg1, Arg2, Arg3>, IndexBased
 {
   typedef CwiseTernaryOp<TernaryOp, Arg1, Arg2, Arg3> XprType;
 
-  enum {
+  enum : int { // MISRA 10.2.1
     CoeffReadCost = int(evaluator<Arg1>::CoeffReadCost) + int(evaluator<Arg2>::CoeffReadCost) + int(evaluator<Arg3>::CoeffReadCost) + int(functor_traits<TernaryOp>::Cost),
 
     Arg1Flags = evaluator<Arg1>::Flags,
@@ -646,7 +651,7 @@ protected:
   struct Data
   {
     EIGEN_DEVICE_FUNC EIGEN_STRONG_INLINE
-    Data(const XprType& xpr) : op(xpr.functor()), arg1Impl(xpr.arg1()), arg2Impl(xpr.arg2()), arg3Impl(xpr.arg3()) {}
+    explicit Data(const XprType& xpr) : op(xpr.functor()), arg1Impl(xpr.arg1()), arg2Impl(xpr.arg2()), arg3Impl(xpr.arg3()) {} // MISRA 15.1.3
     EIGEN_DEVICE_FUNC EIGEN_STRONG_INLINE
     const TernaryOp& func() const { return op; }
     TernaryOp op;
@@ -655,6 +660,7 @@ protected:
     evaluator<Arg3> arg3Impl;
   };
 
+private: // MISRA 14.1.1
   Data m_d;
 };
 
@@ -678,7 +684,7 @@ struct binary_evaluator<CwiseBinaryOp<BinaryOp, Lhs, Rhs>, IndexBased, IndexBase
 {
   typedef CwiseBinaryOp<BinaryOp, Lhs, Rhs> XprType;
 
-  enum {
+  enum : int { // MISRA 10.2.1
     CoeffReadCost = int(evaluator<Lhs>::CoeffReadCost) + int(evaluator<Rhs>::CoeffReadCost) + int(functor_traits<BinaryOp>::Cost),
 
     LhsFlags = evaluator<Lhs>::Flags,
@@ -740,7 +746,7 @@ protected:
   struct Data
   {
     EIGEN_DEVICE_FUNC EIGEN_STRONG_INLINE
-    Data(const XprType& xpr) : op(xpr.functor()), lhsImpl(xpr.lhs()), rhsImpl(xpr.rhs()) {}
+    explicit Data(const XprType& xpr) : op(xpr.functor()), lhsImpl(xpr.lhs()), rhsImpl(xpr.rhs()) {} // MISRA 15.1.3
     EIGEN_DEVICE_FUNC EIGEN_STRONG_INLINE
     const BinaryOp& func() const { return op; }
     BinaryOp op;
@@ -748,6 +754,7 @@ protected:
     evaluator<Rhs> rhsImpl;
   };
 
+private: // MISRA 14.1.1
   Data m_d;
 };
 
@@ -759,7 +766,7 @@ struct unary_evaluator<CwiseUnaryView<UnaryOp, ArgType>, IndexBased>
 {
   typedef CwiseUnaryView<UnaryOp, ArgType> XprType;
 
-  enum {
+  enum : int { // MISRA 10.2.1
     CoeffReadCost = int(evaluator<ArgType>::CoeffReadCost) + int(functor_traits<UnaryOp>::Cost),
 
     Flags = (evaluator<ArgType>::Flags & (HereditaryBits | LinearAccessBit | DirectAccessBit)),
@@ -806,13 +813,14 @@ protected:
   struct Data
   {
     EIGEN_DEVICE_FUNC EIGEN_STRONG_INLINE
-    Data(const XprType& xpr) : op(xpr.functor()), argImpl(xpr.nestedExpression()) {}
+    explicit Data(const XprType& xpr) : op(xpr.functor()), argImpl(xpr.nestedExpression()) {} // MISRA 15.1.3
     EIGEN_DEVICE_FUNC EIGEN_STRONG_INLINE
     const UnaryOp& func() const { return op; }
     UnaryOp op;
     evaluator<ArgType> argImpl;
   };
 
+private: // MISRA 14.1.1
   Data m_d;
 };
 
@@ -831,7 +839,7 @@ struct mapbase_evaluator : evaluator_base<Derived>
   typedef typename XprType::Scalar Scalar;
   typedef typename XprType::CoeffReturnType CoeffReturnType;
 
-  enum {
+  enum : int { // MISRA 10.2.1
     IsRowMajor = XprType::RowsAtCompileTime,
     ColsAtCompileTime = XprType::ColsAtCompileTime,
     CoeffReadCost = NumTraits<Scalar>::ReadCost
@@ -851,7 +859,7 @@ struct mapbase_evaluator : evaluator_base<Derived>
   EIGEN_DEVICE_FUNC EIGEN_STRONG_INLINE
   CoeffReturnType coeff(Index row, Index col) const
   {
-    return m_data[col * colStride() + row * rowStride()];
+    return m_data[(col * colStride()) + (row * rowStride())]; // MISRA 8.0.1
   }
 
   EIGEN_DEVICE_FUNC EIGEN_STRONG_INLINE
@@ -863,7 +871,7 @@ struct mapbase_evaluator : evaluator_base<Derived>
   EIGEN_DEVICE_FUNC EIGEN_STRONG_INLINE
   Scalar& coeffRef(Index row, Index col)
   {
-    return m_data[col * colStride() + row * rowStride()];
+    return m_data[(col * colStride()) + (row * rowStride())]; // MISRA 8.0.1
   }
 
   EIGEN_DEVICE_FUNC EIGEN_STRONG_INLINE
@@ -876,7 +884,7 @@ struct mapbase_evaluator : evaluator_base<Derived>
   EIGEN_STRONG_INLINE
   PacketType packet(Index row, Index col) const
   {
-    PointerType ptr = m_data + row * rowStride() + col * colStride();
+    PointerType ptr = m_data + (row * rowStride()) + (col * colStride()); // MISRA 8.0.1
     return internal::ploadt<PacketType, LoadMode>(ptr);
   }
 
@@ -884,14 +892,14 @@ struct mapbase_evaluator : evaluator_base<Derived>
   EIGEN_STRONG_INLINE
   PacketType packet(Index index) const
   {
-    return internal::ploadt<PacketType, LoadMode>(m_data + index * m_innerStride.value());
+    return internal::ploadt<PacketType, LoadMode>(m_data + (index * m_innerStride.value())); // MISRA 8.0.1
   }
 
   template<int StoreMode, typename PacketType>
   EIGEN_STRONG_INLINE
   void writePacket(Index row, Index col, const PacketType& x)
   {
-    PointerType ptr = m_data + row * rowStride() + col * colStride();
+    PointerType ptr = m_data + (row * rowStride()) + (col * colStride()); // MISRA 8.0.1
     return internal::pstoret<Scalar, PacketType, StoreMode>(ptr, x);
   }
 
@@ -899,7 +907,7 @@ struct mapbase_evaluator : evaluator_base<Derived>
   EIGEN_STRONG_INLINE
   void writePacket(Index index, const PacketType& x)
   {
-    internal::pstoret<Scalar, PacketType, StoreMode>(m_data + index * m_innerStride.value(), x);
+    internal::pstoret<Scalar, PacketType, StoreMode>(m_data + (index * m_innerStride.value()), x); // MISRA 8.0.1
   }
 protected:
   EIGEN_DEVICE_FUNC EIGEN_STRONG_INLINE EIGEN_CONSTEXPR
@@ -911,6 +919,7 @@ protected:
      return XprType::IsRowMajor ? m_innerStride.value() : m_outerStride.value();
   }
 
+private: // MISRA 14.1.1
   PointerType m_data;
   const internal::variable_if_dynamic<Index, XprType::InnerStrideAtCompileTime> m_innerStride;
   const internal::variable_if_dynamic<Index, XprType::OuterStrideAtCompileTime> m_outerStride;
@@ -925,7 +934,7 @@ struct evaluator<Map<PlainObjectType, MapOptions, StrideType> >
   // TODO: should check for smaller packet types once we can handle multi-sized packet types
   typedef typename packet_traits<Scalar>::type PacketScalar;
 
-  enum {
+  enum : int { // MISRA 10.2.1
     InnerStrideAtCompileTime = StrideType::InnerStrideAtCompileTime == 0
                              ? int(PlainObjectType::InnerStrideAtCompileTime)
                              : int(StrideType::InnerStrideAtCompileTime),
@@ -957,7 +966,7 @@ struct evaluator<Ref<PlainObjectType, RefOptions, StrideType> >
 {
   typedef Ref<PlainObjectType, RefOptions, StrideType> XprType;
 
-  enum {
+  enum : int { // MISRA 10.2.1
     Flags = evaluator<Map<PlainObjectType, RefOptions, StrideType> >::Flags,
     Alignment = evaluator<Map<PlainObjectType, RefOptions, StrideType> >::Alignment
   };
@@ -982,7 +991,7 @@ struct evaluator<Block<ArgType, BlockRows, BlockCols, InnerPanel> >
   // TODO: should check for smaller packet types once we can handle multi-sized packet types
   typedef typename packet_traits<Scalar>::type PacketScalar;
 
-  enum {
+  enum : int { // MISRA 10.2.1
     CoeffReadCost = evaluator<ArgType>::CoeffReadCost,
 
     RowsAtCompileTime = traits<XprType>::RowsAtCompileTime,
@@ -1049,13 +1058,13 @@ struct unary_evaluator<Block<ArgType, BlockRows, BlockCols, InnerPanel>, IndexBa
     : m_argImpl(block.nestedExpression()),
       m_startRow(block.startRow()),
       m_startCol(block.startCol()),
-      m_linear_offset(ForwardLinearAccess?(ArgType::IsRowMajor ? block.startRow()*block.nestedExpression().cols() + block.startCol() : block.startCol()*block.nestedExpression().rows() + block.startRow()):0)
+      m_linear_offset(ForwardLinearAccess?(ArgType::IsRowMajor ? (block.startRow()*block.nestedExpression().cols()) + block.startCol() : (block.startCol()*block.nestedExpression().rows()) + block.startRow()):0) // MISRA 8.0.1
   { }
 
   typedef typename XprType::Scalar Scalar;
   typedef typename XprType::CoeffReturnType CoeffReturnType;
 
-  enum {
+  enum : int { // MISRA 10.2.1
     RowsAtCompileTime = XprType::RowsAtCompileTime,
     ForwardLinearAccess = (InnerPanel || int(XprType::IsRowMajor)==int(ArgType::IsRowMajor)) && bool(evaluator<ArgType>::Flags&LinearAccessBit)
   };
@@ -1096,10 +1105,12 @@ struct unary_evaluator<Block<ArgType, BlockRows, BlockCols, InnerPanel>, IndexBa
   PacketType packet(Index index) const
   {
     if (ForwardLinearAccess)
-      return m_argImpl.template packet<LoadMode,PacketType>(m_linear_offset.value() + index);
+      { return m_argImpl.template packet<LoadMode,PacketType>(m_linear_offset.value() + index); } // MISRA 9.3.1
     else
-      return packet<LoadMode,PacketType>(RowsAtCompileTime == 1 ? 0 : index,
-                                         RowsAtCompileTime == 1 ? index : 0);
+    { // MISRA 9.3.1
+      return packet<LoadMode,PacketType>((RowsAtCompileTime == 1) ? 0 : index, // MISRA 8.0.1
+                                         (RowsAtCompileTime == 1) ? index : 0); // MISRA 8.0.1
+    } // MISRA 9.3.1
   }
 
   template<int StoreMode, typename PacketType>
@@ -1114,11 +1125,13 @@ struct unary_evaluator<Block<ArgType, BlockRows, BlockCols, InnerPanel>, IndexBa
   void writePacket(Index index, const PacketType& x)
   {
     if (ForwardLinearAccess)
-      return m_argImpl.template writePacket<StoreMode,PacketType>(m_linear_offset.value() + index, x);
+      { return m_argImpl.template writePacket<StoreMode,PacketType>(m_linear_offset.value() + index, x); } // MISRA 9.3.1
     else
-      return writePacket<StoreMode,PacketType>(RowsAtCompileTime == 1 ? 0 : index,
-                                              RowsAtCompileTime == 1 ? index : 0,
+    { // MISRA 9.3.1
+      return writePacket<StoreMode,PacketType>((RowsAtCompileTime == 1) ? 0 : index, // MISRA 8.0.1
+                                              (RowsAtCompileTime == 1) ? index : 0, // MISRA 8.0.1
                                               x);
+    } // MISRA 9.3.1
   }
 
 protected:
@@ -1130,7 +1143,7 @@ protected:
   EIGEN_DEVICE_FUNC EIGEN_STRONG_INLINE
   CoeffReturnType linear_coeff_impl(Index index, internal::false_type /* not ForwardLinearAccess */) const
   {
-    return coeff(RowsAtCompileTime == 1 ? 0 : index, RowsAtCompileTime == 1 ? index : 0);
+    return coeff((RowsAtCompileTime == 1) ? 0 : index, (RowsAtCompileTime == 1) ? index : 0); // MISRA 8.0.1
   }
 
   EIGEN_DEVICE_FUNC EIGEN_STRONG_INLINE
@@ -1141,9 +1154,10 @@ protected:
   EIGEN_DEVICE_FUNC EIGEN_STRONG_INLINE
   Scalar& linear_coeffRef_impl(Index index, internal::false_type /* not ForwardLinearAccess */)
   {
-    return coeffRef(RowsAtCompileTime == 1 ? 0 : index, RowsAtCompileTime == 1 ? index : 0);
+    return coeffRef((RowsAtCompileTime == 1) ? 0 : index, (RowsAtCompileTime == 1) ? index : 0); // MISRA 8.0.1
   }
 
+private: // MISRA 14.1.1
   evaluator<ArgType> m_argImpl;
   const variable_if_dynamic<Index, (ArgType::RowsAtCompileTime == 1 && BlockRows==1) ? 0 : Dynamic> m_startRow;
   const variable_if_dynamic<Index, (ArgType::ColsAtCompileTime == 1 && BlockCols==1) ? 0 : Dynamic> m_startCol;
@@ -1180,7 +1194,7 @@ struct evaluator<Select<ConditionMatrixType, ThenMatrixType, ElseMatrixType> >
   : evaluator_base<Select<ConditionMatrixType, ThenMatrixType, ElseMatrixType> >
 {
   typedef Select<ConditionMatrixType, ThenMatrixType, ElseMatrixType> XprType;
-  enum {
+  enum : int { // MISRA 10.2.1
     CoeffReadCost = evaluator<ConditionMatrixType>::CoeffReadCost
                   + EIGEN_PLAIN_ENUM_MAX(evaluator<ThenMatrixType>::CoeffReadCost,
                                          evaluator<ElseMatrixType>::CoeffReadCost),
@@ -1205,21 +1219,21 @@ struct evaluator<Select<ConditionMatrixType, ThenMatrixType, ElseMatrixType> >
   CoeffReturnType coeff(Index row, Index col) const
   {
     if (m_conditionImpl.coeff(row, col))
-      return m_thenImpl.coeff(row, col);
+      { return m_thenImpl.coeff(row, col); } // MISRA 9.3.1
     else
-      return m_elseImpl.coeff(row, col);
+      { return m_elseImpl.coeff(row, col); } // MISRA 9.3.1
   }
 
   EIGEN_DEVICE_FUNC EIGEN_STRONG_INLINE
   CoeffReturnType coeff(Index index) const
   {
     if (m_conditionImpl.coeff(index))
-      return m_thenImpl.coeff(index);
+      { return m_thenImpl.coeff(index); } // MISRA 9.3.1
     else
-      return m_elseImpl.coeff(index);
+      { return m_elseImpl.coeff(index); } // MISRA 9.3.1
   }
 
-protected:
+private: // MISRA 14.1.1
   evaluator<ConditionMatrixType> m_conditionImpl;
   evaluator<ThenMatrixType> m_thenImpl;
   evaluator<ElseMatrixType> m_elseImpl;
@@ -1234,13 +1248,13 @@ struct unary_evaluator<Replicate<ArgType, RowFactor, ColFactor> >
 {
   typedef Replicate<ArgType, RowFactor, ColFactor> XprType;
   typedef typename XprType::CoeffReturnType CoeffReturnType;
-  enum {
+  enum : int { // MISRA 10.2.1
     Factor = (RowFactor==Dynamic || ColFactor==Dynamic) ? Dynamic : RowFactor*ColFactor
   };
   typedef typename internal::nested_eval<ArgType,Factor>::type ArgTypeNested;
   typedef typename internal::remove_all<ArgTypeNested>::type ArgTypeNestedCleaned;
 
-  enum {
+  enum : int { // MISRA 10.2.1
     CoeffReadCost = evaluator<ArgTypeNestedCleaned>::CoeffReadCost,
     LinearAccessMask = XprType::IsVectorAtCompileTime ? LinearAccessBit : 0,
     Flags = (evaluator<ArgTypeNestedCleaned>::Flags & (HereditaryBits|LinearAccessMask) & ~RowMajorBit) | (traits<XprType>::Flags & RowMajorBit),
@@ -1260,12 +1274,12 @@ struct unary_evaluator<Replicate<ArgType, RowFactor, ColFactor> >
   CoeffReturnType coeff(Index row, Index col) const
   {
     // try to avoid using modulo; this is a pure optimization strategy
-    const Index actual_row = internal::traits<XprType>::RowsAtCompileTime==1 ? 0
-                           : RowFactor==1 ? row
-                           : row % m_rows.value();
-    const Index actual_col = internal::traits<XprType>::ColsAtCompileTime==1 ? 0
-                           : ColFactor==1 ? col
-                           : col % m_cols.value();
+    const Index actual_row = (internal::traits<XprType>::RowsAtCompileTime==1) ? 0 // MISRA 8.0.1
+                           : (RowFactor==1) ? row // MISRA 8.0.1
+                           : (row % m_rows.value()); // MISRA 8.0.1
+    const Index actual_col = (internal::traits<XprType>::ColsAtCompileTime==1) ? 0 // MISRA 8.0.1
+                           : (ColFactor==1) ? col // MISRA 8.0.1
+                           : (col % m_cols.value()); // MISRA 8.0.1
 
     return m_argImpl.coeff(actual_row, actual_col);
   }
@@ -1274,9 +1288,9 @@ struct unary_evaluator<Replicate<ArgType, RowFactor, ColFactor> >
   CoeffReturnType coeff(Index index) const
   {
     // try to avoid using modulo; this is a pure optimization strategy
-    const Index actual_index = internal::traits<XprType>::RowsAtCompileTime==1
-                                  ? (ColFactor==1 ?  index : index%m_cols.value())
-                                  : (RowFactor==1 ?  index : index%m_rows.value());
+    const Index actual_index = (internal::traits<XprType>::RowsAtCompileTime==1) // MISRA 8.0.1
+                                  ? ((ColFactor==1) ?  index : (index%m_cols.value())) // MISRA 8.0.1
+                                  : ((RowFactor==1) ?  index : (index%m_rows.value())); // MISRA 8.0.1
 
     return m_argImpl.coeff(actual_index);
   }
@@ -1285,12 +1299,12 @@ struct unary_evaluator<Replicate<ArgType, RowFactor, ColFactor> >
   EIGEN_STRONG_INLINE
   PacketType packet(Index row, Index col) const
   {
-    const Index actual_row = internal::traits<XprType>::RowsAtCompileTime==1 ? 0
-                           : RowFactor==1 ? row
-                           : row % m_rows.value();
-    const Index actual_col = internal::traits<XprType>::ColsAtCompileTime==1 ? 0
-                           : ColFactor==1 ? col
-                           : col % m_cols.value();
+    const Index actual_row = (internal::traits<XprType>::RowsAtCompileTime==1) ? 0 // MISRA 8.0.1
+                           : (RowFactor==1) ? row // MISRA 8.0.1
+                           : (row % m_rows.value()); // MISRA 8.0.1
+    const Index actual_col = (internal::traits<XprType>::ColsAtCompileTime==1) ? 0 // MISRA 8.0.1
+                           : (ColFactor==1) ? col // MISRA 8.0.1
+                           : (col % m_cols.value()); // MISRA 8.0.1
 
     return m_argImpl.template packet<LoadMode,PacketType>(actual_row, actual_col);
   }
@@ -1299,14 +1313,14 @@ struct unary_evaluator<Replicate<ArgType, RowFactor, ColFactor> >
   EIGEN_STRONG_INLINE
   PacketType packet(Index index) const
   {
-    const Index actual_index = internal::traits<XprType>::RowsAtCompileTime==1
-                                  ? (ColFactor==1 ?  index : index%m_cols.value())
-                                  : (RowFactor==1 ?  index : index%m_rows.value());
+    const Index actual_index = (internal::traits<XprType>::RowsAtCompileTime==1) // MISRA 8.0.1
+                                  ? ((ColFactor==1) ?  index : (index%m_cols.value())) // MISRA 8.0.1
+                                  : ((RowFactor==1) ?  index : (index%m_rows.value())); // MISRA 8.0.1
 
     return m_argImpl.template packet<LoadMode,PacketType>(actual_index);
   }
 
-protected:
+private: // MISRA 14.1.1
   const ArgTypeNested m_arg;
   evaluator<ArgTypeNestedCleaned> m_argImpl;
   const variable_if_dynamic<Index, ArgType::RowsAtCompileTime> m_rows;
@@ -1323,7 +1337,7 @@ struct evaluator_wrapper_base
   : evaluator_base<XprType>
 {
   typedef typename remove_all<typename XprType::NestedExpressionType>::type ArgType;
-  enum {
+  enum : int { // MISRA 10.2.1
     CoeffReadCost = evaluator<ArgType>::CoeffReadCost,
     Flags = evaluator<ArgType>::Flags,
     Alignment = evaluator<ArgType>::Alignment
@@ -1387,7 +1401,7 @@ struct evaluator_wrapper_base
     m_argImpl.template writePacket<StoreMode>(index, x);
   }
 
-protected:
+private: // MISRA 14.1.1
   evaluator<ArgType> m_argImpl;
 };
 
@@ -1429,7 +1443,7 @@ struct unary_evaluator<Reverse<ArgType, Direction> >
   typedef typename XprType::Scalar Scalar;
   typedef typename XprType::CoeffReturnType CoeffReturnType;
 
-  enum {
+  enum : int { // MISRA 10.2.1
     IsRowMajor = XprType::IsRowMajor,
     IsColMajor = !IsRowMajor,
     ReverseRow = (Direction == Vertical)   || (Direction == BothDirections),
@@ -1469,7 +1483,7 @@ struct unary_evaluator<Reverse<ArgType, Direction> >
   EIGEN_DEVICE_FUNC EIGEN_STRONG_INLINE
   CoeffReturnType coeff(Index index) const
   {
-    return m_argImpl.coeff(m_rows.value() * m_cols.value() - index - 1);
+    return m_argImpl.coeff((m_rows.value() * m_cols.value()) - index - 1); // MISRA 8.0.1
   }
 
   EIGEN_DEVICE_FUNC EIGEN_STRONG_INLINE
@@ -1482,14 +1496,14 @@ struct unary_evaluator<Reverse<ArgType, Direction> >
   EIGEN_DEVICE_FUNC EIGEN_STRONG_INLINE
   Scalar& coeffRef(Index index)
   {
-    return m_argImpl.coeffRef(m_rows.value() * m_cols.value() - index - 1);
+    return m_argImpl.coeffRef((m_rows.value() * m_cols.value()) - index - 1); // MISRA 8.0.1
   }
 
   template<int LoadMode, typename PacketType>
   EIGEN_STRONG_INLINE
   PacketType packet(Index row, Index col) const
   {
-    enum {
+    enum : int { // MISRA 10.2.1
       PacketSize = unpacket_traits<PacketType>::size,
       OffsetRow  = ReverseRow && IsColMajor ? PacketSize : 1,
       OffsetCol  = ReverseCol && IsRowMajor ? PacketSize : 1
@@ -1504,8 +1518,8 @@ struct unary_evaluator<Reverse<ArgType, Direction> >
   EIGEN_STRONG_INLINE
   PacketType packet(Index index) const
   {
-    enum { PacketSize = unpacket_traits<PacketType>::size };
-    return preverse(m_argImpl.template packet<LoadMode,PacketType>(m_rows.value() * m_cols.value() - index - PacketSize));
+    enum : int { PacketSize = unpacket_traits<PacketType>::size }; // MISRA 10.2.1
+    return preverse(m_argImpl.template packet<LoadMode,PacketType>((m_rows.value() * m_cols.value()) - index - PacketSize)); // MISRA 8.0.1
   }
 
   template<int LoadMode, typename PacketType>
@@ -1513,7 +1527,7 @@ struct unary_evaluator<Reverse<ArgType, Direction> >
   void writePacket(Index row, Index col, const PacketType& x)
   {
     // FIXME we could factorize some code with packet(i,j)
-    enum {
+    enum : int { // MISRA 10.2.1
       PacketSize = unpacket_traits<PacketType>::size,
       OffsetRow  = ReverseRow && IsColMajor ? PacketSize : 1,
       OffsetCol  = ReverseCol && IsRowMajor ? PacketSize : 1
@@ -1529,12 +1543,12 @@ struct unary_evaluator<Reverse<ArgType, Direction> >
   EIGEN_STRONG_INLINE
   void writePacket(Index index, const PacketType& x)
   {
-    enum { PacketSize = unpacket_traits<PacketType>::size };
+    enum : int { PacketSize = unpacket_traits<PacketType>::size }; // MISRA 10.2.1
     m_argImpl.template writePacket<LoadMode>
-      (m_rows.value() * m_cols.value() - index - PacketSize, preverse(x));
+      ((m_rows.value() * m_cols.value()) - index - PacketSize, preverse(x)); // MISRA 8.0.1
   }
 
-protected:
+private: // MISRA 14.1.1
   evaluator<ArgType> m_argImpl;
 
   // If we do not reverse rows, then we do not need to know the number of rows; same for columns
@@ -1552,7 +1566,7 @@ struct evaluator<Diagonal<ArgType, DiagIndex> >
 {
   typedef Diagonal<ArgType, DiagIndex> XprType;
 
-  enum {
+  enum : int { // MISRA 10.2.1
     CoeffReadCost = evaluator<ArgType>::CoeffReadCost,
 
     Flags = (unsigned int)(evaluator<ArgType>::Flags & (HereditaryBits | DirectAccessBit) & ~RowMajorBit) | LinearAccessBit,
@@ -1593,15 +1607,15 @@ struct evaluator<Diagonal<ArgType, DiagIndex> >
     return m_argImpl.coeffRef(index + rowOffset(), index + colOffset());
   }
 
-protected:
+private: // MISRA 14.1.1
   evaluator<ArgType> m_argImpl;
   const internal::variable_if_dynamicindex<Index, XprType::DiagIndex> m_index;
 
 private:
   EIGEN_DEVICE_FUNC EIGEN_STRONG_INLINE EIGEN_CONSTEXPR
-  Index rowOffset() const { return m_index.value() > 0 ? 0 : -m_index.value(); }
+  Index rowOffset() const { return (m_index.value() > 0) ? 0 : -m_index.value(); } // MISRA 8.0.1
   EIGEN_DEVICE_FUNC EIGEN_STRONG_INLINE EIGEN_CONSTEXPR
-  Index colOffset() const { return m_index.value() > 0 ? m_index.value() : 0; }
+  Index colOffset() const { return (m_index.value() > 0) ? m_index.value() : 0; } // MISRA 8.0.1
 };
 
 
@@ -1667,13 +1681,13 @@ struct evaluator<EvalToTemp<ArgType> >
   }
 
   // This constructor is used when nesting an EvalTo evaluator in another evaluator
-  EIGEN_DEVICE_FUNC evaluator(const ArgType& arg)
+  EIGEN_DEVICE_FUNC explicit evaluator(const ArgType& arg) // MISRA 15.1.3
     : m_result(arg)
   {
     ::new (static_cast<Base*>(this)) Base(m_result);
   }
 
-protected:
+private: // MISRA 14.1.1
   PlainObject m_result;
 };
 

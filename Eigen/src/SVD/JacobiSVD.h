@@ -27,12 +27,13 @@ struct svd_precondition_2x2_block_to_be_real {};
  *** JacobiSVD which by itself is only able to work on square matrices.
  ***/
 
-enum { PreconditionIfMoreColsThanRows, PreconditionIfMoreRowsThanCols };
+constexpr int PreconditionIfMoreColsThanRows = 0; // MISRA 10.2.2
+constexpr int PreconditionIfMoreRowsThanCols = 1; // MISRA 10.2.2
 
 template<typename MatrixType, int QRPreconditioner, int Case>
 struct qr_preconditioner_should_do_anything
 {
-  enum { a = MatrixType::RowsAtCompileTime != Dynamic &&
+  enum : int { a = MatrixType::RowsAtCompileTime != Dynamic && // MISRA 10.2.1
              MatrixType::ColsAtCompileTime != Dynamic &&
              MatrixType::ColsAtCompileTime <= MatrixType::RowsAtCompileTime,
          b = MatrixType::RowsAtCompileTime != Dynamic &&
@@ -66,7 +67,7 @@ class qr_preconditioner_impl<MatrixType, FullPivHouseholderQRPreconditioner, Pre
 {
 public:
   typedef typename MatrixType::Scalar Scalar;
-  enum
+  enum : int // MISRA 10.2.1
   {
     RowsAtCompileTime = MatrixType::RowsAtCompileTime,
     MaxRowsAtCompileTime = MatrixType::MaxRowsAtCompileTime
@@ -75,7 +76,7 @@ public:
 
   void allocate(const JacobiSVD<MatrixType, FullPivHouseholderQRPreconditioner>& svd)
   {
-    if (svd.rows() != m_qr.rows() || svd.cols() != m_qr.cols())
+    if ((svd.rows() != m_qr.rows()) || (svd.cols() != m_qr.cols())) // MISRA 8.0.1
     {
       m_qr.~QRType();
       ::new (&m_qr) QRType(svd.rows(), svd.cols());
@@ -106,7 +107,7 @@ class qr_preconditioner_impl<MatrixType, FullPivHouseholderQRPreconditioner, Pre
 {
 public:
   typedef typename MatrixType::Scalar Scalar;
-  enum
+  enum : int // MISRA 10.2.1
   {
     RowsAtCompileTime = MatrixType::RowsAtCompileTime,
     ColsAtCompileTime = MatrixType::ColsAtCompileTime,
@@ -121,7 +122,7 @@ public:
 
   void allocate(const JacobiSVD<MatrixType, FullPivHouseholderQRPreconditioner>& svd)
   {
-    if (svd.cols() != m_qr.rows() || svd.rows() != m_qr.cols())
+    if ((svd.cols() != m_qr.rows()) || (svd.rows() != m_qr.cols())) // MISRA 8.0.1
     {
       m_qr.~QRType();
       ::new (&m_qr) QRType(svd.cols(), svd.rows());
@@ -158,7 +159,7 @@ class qr_preconditioner_impl<MatrixType, ColPivHouseholderQRPreconditioner, Prec
 public:
   void allocate(const JacobiSVD<MatrixType, ColPivHouseholderQRPreconditioner>& svd)
   {
-    if (svd.rows() != m_qr.rows() || svd.cols() != m_qr.cols())
+    if ((svd.rows() != m_qr.rows()) || (svd.cols() != m_qr.cols())) // MISRA 8.0.1
     {
       m_qr.~QRType();
       ::new (&m_qr) QRType(svd.rows(), svd.cols());
@@ -196,7 +197,7 @@ class qr_preconditioner_impl<MatrixType, ColPivHouseholderQRPreconditioner, Prec
 {
 public:
   typedef typename MatrixType::Scalar Scalar;
-  enum
+  enum : int // MISRA 10.2.1
   {
     RowsAtCompileTime = MatrixType::RowsAtCompileTime,
     ColsAtCompileTime = MatrixType::ColsAtCompileTime,
@@ -211,7 +212,7 @@ public:
 
   void allocate(const JacobiSVD<MatrixType, ColPivHouseholderQRPreconditioner>& svd)
   {
-    if (svd.cols() != m_qr.rows() || svd.rows() != m_qr.cols())
+    if ((svd.cols() != m_qr.rows()) || (svd.rows() != m_qr.cols())) // MISRA 8.0.1
     {
       m_qr.~QRType();
       ::new (&m_qr) QRType(svd.cols(), svd.rows());
@@ -256,7 +257,7 @@ class qr_preconditioner_impl<MatrixType, HouseholderQRPreconditioner, Preconditi
 public:
   void allocate(const JacobiSVD<MatrixType, HouseholderQRPreconditioner>& svd)
   {
-    if (svd.rows() != m_qr.rows() || svd.cols() != m_qr.cols())
+    if ((svd.rows() != m_qr.rows()) || (svd.cols() != m_qr.cols())) // MISRA 8.0.1
     {
       m_qr.~QRType();
       ::new (&m_qr) QRType(svd.rows(), svd.cols());
@@ -293,7 +294,7 @@ class qr_preconditioner_impl<MatrixType, HouseholderQRPreconditioner, Preconditi
 {
 public:
   typedef typename MatrixType::Scalar Scalar;
-  enum
+  enum : int // MISRA 10.2.1
   {
     RowsAtCompileTime = MatrixType::RowsAtCompileTime,
     ColsAtCompileTime = MatrixType::ColsAtCompileTime,
@@ -308,7 +309,7 @@ public:
 
   void allocate(const JacobiSVD<MatrixType, HouseholderQRPreconditioner>& svd)
   {
-    if (svd.cols() != m_qr.rows() || svd.rows() != m_qr.cols())
+    if ((svd.cols() != m_qr.rows()) || (svd.rows() != m_qr.cols())) // MISRA 8.0.1
     {
       m_qr.~QRType();
       ::new (&m_qr) QRType(svd.cols(), svd.rows());
@@ -419,7 +420,7 @@ struct svd_precondition_2x2_block_to_be_real<MatrixType, QRPreconditioner, true>
     maxDiagEntry = numext::maxi<RealScalar>(maxDiagEntry,numext::maxi<RealScalar>(abs(work_matrix.coeff(p,p)), abs(work_matrix.coeff(q,q))));
     // and check whether the 2x2 block is already diagonal
     RealScalar threshold = numext::maxi<RealScalar>(considerAsZero, precision * maxDiagEntry);
-    return abs(work_matrix.coeff(p,q))>threshold || abs(work_matrix.coeff(q,p)) > threshold;
+    return (abs(work_matrix.coeff(p,q))>threshold) || (abs(work_matrix.coeff(q,p)) > threshold); // MISRA 8.0.1
   }
 };
 
@@ -494,7 +495,7 @@ template<typename _MatrixType, int QRPreconditioner> class JacobiSVD
     typedef _MatrixType MatrixType;
     typedef typename MatrixType::Scalar Scalar;
     typedef typename NumTraits<typename MatrixType::Scalar>::Real RealScalar;
-    enum {
+    enum : int { // MISRA 10.2.1
       RowsAtCompileTime = MatrixType::RowsAtCompileTime,
       ColsAtCompileTime = MatrixType::ColsAtCompileTime,
       DiagSizeAtCompileTime = EIGEN_SIZE_MIN_PREFER_DYNAMIC(RowsAtCompileTime,ColsAtCompileTime),
@@ -545,6 +546,7 @@ template<typename _MatrixType, int QRPreconditioner> class JacobiSVD
      * available with the (non-default) FullPivHouseholderQR preconditioner.
      */
     explicit JacobiSVD(const MatrixType& matrix, unsigned int computationOptions = 0)
+      : Base(), m_workMatrix(), m_qr_precond_morecols(), m_qr_precond_morerows(), m_scaledMatrix() // MISRA 15.1.4
     {
       compute(matrix, computationOptions);
     }
@@ -617,9 +619,9 @@ void JacobiSVD<MatrixType, QRPreconditioner>::allocate(Eigen::Index rows, Eigen:
   eigen_assert(rows >= 0 && cols >= 0);
 
   if (m_isAllocated &&
-      rows == m_rows &&
-      cols == m_cols &&
-      computationOptions == m_computationOptions)
+      (rows == m_rows) && // MISRA 8.0.1
+      (cols == m_cols) && // MISRA 8.0.1
+      (computationOptions == m_computationOptions)) // MISRA 8.0.1
   {
     return;
   }
@@ -647,13 +649,17 @@ void JacobiSVD<MatrixType, QRPreconditioner>::allocate(Eigen::Index rows, Eigen:
   m_diagSize = (std::min)(m_rows, m_cols);
   m_singularValues.resize(m_diagSize);
   if(RowsAtCompileTime==Dynamic)
+  { // MISRA 9.3.1
     m_matrixU.resize(m_rows, m_computeFullU ? m_rows
                             : m_computeThinU ? m_diagSize
                             : 0);
+  } // MISRA 9.3.1
   if(ColsAtCompileTime==Dynamic)
+  { // MISRA 9.3.1
     m_matrixV.resize(m_cols, m_computeFullV ? m_cols
                             : m_computeThinV ? m_diagSize
                             : 0);
+  } // MISRA 9.3.1
   m_workMatrix.resize(m_diagSize, m_diagSize);
   
   if(m_cols>m_rows)   m_qr_precond_morecols.allocate(*this);
@@ -719,14 +725,15 @@ JacobiSVD<MatrixType, QRPreconditioner>::compute(const MatrixType& matrix, unsig
         // notice that this comparison will evaluate to false if any NaN is involved, ensuring that NaN's don't
         // keep us iterating forever. Similarly, small denormal numbers are considered zero.
         RealScalar threshold = numext::maxi<RealScalar>(considerAsZero, precision * maxDiagEntry);
-        if(abs(m_workMatrix.coeff(p,q))>threshold || abs(m_workMatrix.coeff(q,p)) > threshold)
+        if((abs(m_workMatrix.coeff(p,q))>threshold) || (abs(m_workMatrix.coeff(q,p)) > threshold)) // MISRA 8.0.1
         {
           finished = false;
           // perform SVD decomposition of 2x2 sub-matrix corresponding to indices p,q to make it diagonal
           // the complex to real operation returns true if the updated 2x2 block is not already diagonal
           if(internal::svd_precondition_2x2_block_to_be_real<MatrixType, QRPreconditioner>::run(m_workMatrix, *this, p, q, maxDiagEntry))
           {
-            JacobiRotation<RealScalar> j_left, j_right;
+            JacobiRotation<RealScalar> j_left; // MISRA 10.0.1
+            JacobiRotation<RealScalar> j_right; // MISRA 10.0.1
             internal::real_2x2_jacobi_svd(m_workMatrix, p, q, &j_left, &j_right);
 
             // accumulate resulting Jacobi rotations
@@ -751,7 +758,7 @@ JacobiSVD<MatrixType, QRPreconditioner>::compute(const MatrixType& matrix, unsig
     // For a complex matrix, some diagonal coefficients might note have been
     // treated by svd_precondition_2x2_block_to_be_real, and the imaginary part
     // of some diagonal entry might not be null.
-    if(NumTraits<Scalar>::IsComplex && abs(numext::imag(m_workMatrix.coeff(i,i)))>considerAsZero)
+    if((NumTraits<Scalar>::IsComplex != 0) && (abs(numext::imag(m_workMatrix.coeff(i,i)))>considerAsZero)) // MISRA 7.0.2, MISRA 8.0.1
     {
       RealScalar a = abs(m_workMatrix.coeff(i,i));
       m_singularValues.coeffRef(i) = abs(a);
@@ -780,7 +787,7 @@ JacobiSVD<MatrixType, QRPreconditioner>::compute(const MatrixType& matrix, unsig
       m_nonzeroSingularValues = i;
       break;
     }
-    if(pos)
+    if(pos != 0) // MISRA 7.0.2
     {
       pos += i;
       std::swap(m_singularValues.coeffRef(i), m_singularValues.coeffRef(pos));

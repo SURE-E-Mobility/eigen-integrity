@@ -21,13 +21,17 @@ namespace internal {
 /** \internal */
 inline void manage_multi_threading(Action action, int* v)
 {
-  static int m_maxThreads = -1;
+#ifdef EIGEN_HAS_OPENMP // MISRA 0.1.1, MISRA 6.7.1
+  static int32_t m_maxThreads = -1; // MISRA 6.9.2
   EIGEN_UNUSED_VARIABLE(m_maxThreads)
+#endif
 
   if(action==SetAction)
   {
     eigen_internal_assert(v!=0);
+#ifdef EIGEN_HAS_OPENMP // MISRA 0.1.1, MISRA 6.7.1
     m_maxThreads = *v;
+#endif
   }
   else if(action==GetAction)
   {
@@ -48,9 +52,11 @@ inline void manage_multi_threading(Action action, int* v)
 /** Must be call first when calling Eigen from multiple threads */
 inline void initParallel()
 {
-  int nbt;
+  int32_t nbt; // MISRA 6.9.2
   internal::manage_multi_threading(GetAction, &nbt);
-  std::ptrdiff_t l1, l2, l3;
+  std::ptrdiff_t l1; // MISRA 10.0.1
+  std::ptrdiff_t l2; // MISRA 10.0.1
+  std::ptrdiff_t l3; // MISRA 10.0.1
   internal::manage_caching_sizes(GetAction, &l1, &l2, &l3);
 }
 
@@ -58,7 +64,7 @@ inline void initParallel()
   * \sa setNbThreads */
 inline int nbThreads()
 {
-  int ret;
+  int32_t ret; // MISRA 6.9.2
   internal::manage_multi_threading(GetAction, &ret);
   return ret;
 }

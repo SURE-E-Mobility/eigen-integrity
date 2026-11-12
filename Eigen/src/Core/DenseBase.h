@@ -16,10 +16,11 @@ namespace Eigen {
 namespace internal {
 
 // The index type defined by EIGEN_DEFAULT_DENSE_INDEX_TYPE must be a signed type.
-// This dummy function simply aims at checking that at compile time.
-static inline void check_DenseIndex_is_signed() {
-  EIGEN_STATIC_ASSERT(NumTraits<DenseIndex>::IsSigned,THE_INDEX_TYPE_MUST_BE_A_SIGNED_TYPE)
-}
+// Checked at compile time by a namespace-scope static assertion.
+// (EIGEN_NO_STATIC_ASSERT turns EIGEN_STATIC_ASSERT into a run-time eigen_assert, which is not valid at namespace scope.)
+#ifndef EIGEN_NO_STATIC_ASSERT // MISRA 0.2.4
+EIGEN_STATIC_ASSERT(NumTraits<DenseIndex>::IsSigned,THE_INDEX_TYPE_MUST_BE_A_SIGNED_TYPE) // MISRA 0.2.4
+#endif
 
 } // end namespace internal
 
@@ -94,7 +95,7 @@ template<typename Derived> class DenseBase
     using Base::colStride;
     typedef typename Base::CoeffReturnType CoeffReturnType;
 
-    enum {
+    enum : int { // MISRA 10.2.1
 
       RowsAtCompileTime = internal::traits<Derived>::RowsAtCompileTime,
         /**< The number of rows at compile-time. This is just a copy of the value provided
@@ -149,8 +150,8 @@ template<typename Derived> class DenseBase
           * \sa SizeAtCompileTime, MaxRowsAtCompileTime, MaxColsAtCompileTime
           */
 
-      IsVectorAtCompileTime = internal::traits<Derived>::RowsAtCompileTime == 1
-                           || internal::traits<Derived>::ColsAtCompileTime == 1,
+      IsVectorAtCompileTime = (internal::traits<Derived>::RowsAtCompileTime == 1) // MISRA 8.0.1
+                           || (internal::traits<Derived>::ColsAtCompileTime == 1), // MISRA 8.0.1
         /**< This is set to true if either the number of rows or the number of
           * columns is known at compile-time to be equal to 1. Indeed, in that case,
           * we are dealing with a column-vector (if there is only one column) or with
@@ -177,7 +178,7 @@ template<typename Derived> class DenseBase
 
     typedef typename internal::find_best_packet<Scalar,SizeAtCompileTime>::type PacketScalar;
 
-    enum { IsPlainObjectBase = 0 };
+    enum : int { IsPlainObjectBase = 0 }; // MISRA 10.2.1
 
     /** The plain matrix type corresponding to this expression.
       * \sa PlainObject */

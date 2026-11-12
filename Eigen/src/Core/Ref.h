@@ -20,14 +20,14 @@ struct traits<Ref<_PlainObjectType, _Options, _StrideType> >
 {
   typedef _PlainObjectType PlainObjectType;
   typedef _StrideType StrideType;
-  enum {
+  enum : int { // MISRA 10.2.1
     Options = _Options,
     Flags = traits<Map<_PlainObjectType, _Options, _StrideType> >::Flags | NestByRefBit,
     Alignment = traits<Map<_PlainObjectType, _Options, _StrideType> >::Alignment
   };
 
   template<typename Derived> struct match {
-    enum {
+    enum : int { // MISRA 10.2.1
       IsVectorAtCompileTime = PlainObjectType::IsVectorAtCompileTime || Derived::IsVectorAtCompileTime,
       HasDirectAccess = internal::has_direct_access<Derived>::ret,
       StorageOrderMatch = IsVectorAtCompileTime || ((PlainObjectType::Flags&RowMajorBit)==(Derived::Flags&RowMajorBit)),
@@ -69,22 +69,22 @@ public:
 
   EIGEN_DEVICE_FUNC EIGEN_CONSTEXPR inline Index innerStride() const
   {
-    return StrideType::InnerStrideAtCompileTime != 0 ? m_stride.inner() : 1;
+    return (StrideType::InnerStrideAtCompileTime != 0) ? m_stride.inner() : 1; // MISRA 8.0.1
   }
 
   EIGEN_DEVICE_FUNC EIGEN_CONSTEXPR inline Index outerStride() const
   {
-    return StrideType::OuterStrideAtCompileTime != 0 ? m_stride.outer()
-         : IsVectorAtCompileTime ? this->size()
-         : int(Flags)&RowMajorBit ? this->cols()
-         : this->rows();
+    return (StrideType::OuterStrideAtCompileTime != 0) ? m_stride.outer() // MISRA 8.0.1
+         : (IsVectorAtCompileTime ? this->size() // MISRA 8.0.1
+         : ((int(Flags)&RowMajorBit) ? this->cols() // MISRA 8.0.1
+         : this->rows())); // MISRA 8.0.1
   }
 
   EIGEN_DEVICE_FUNC RefBase()
-    : Base(0,RowsAtCompileTime==Dynamic?0:RowsAtCompileTime,ColsAtCompileTime==Dynamic?0:ColsAtCompileTime),
+    : Base(0,(RowsAtCompileTime==Dynamic)?0:RowsAtCompileTime,(ColsAtCompileTime==Dynamic)?0:ColsAtCompileTime), // MISRA 8.0.1
       // Stride<> does not allow default ctor for Dynamic strides, so let' initialize it with dummy values:
-      m_stride(StrideType::OuterStrideAtCompileTime==Dynamic?0:StrideType::OuterStrideAtCompileTime,
-               StrideType::InnerStrideAtCompileTime==Dynamic?0:StrideType::InnerStrideAtCompileTime)
+      m_stride((StrideType::OuterStrideAtCompileTime==Dynamic)?0:StrideType::OuterStrideAtCompileTime, // MISRA 8.0.1
+               (StrideType::InnerStrideAtCompileTime==Dynamic)?0:StrideType::InnerStrideAtCompileTime) // MISRA 8.0.1
   {}
 
   EIGEN_INHERIT_ASSIGNMENT_OPERATORS(RefBase)
@@ -95,12 +95,12 @@ protected:
 
   // Resolves inner stride if default 0.
   static EIGEN_DEVICE_FUNC EIGEN_CONSTEXPR Index resolveInnerStride(Index inner) {
-    return inner == 0 ? 1 : inner;
+    return (inner == 0) ? 1 : inner; // MISRA 8.0.1
   }
 
   // Resolves outer stride if default 0.
   static EIGEN_DEVICE_FUNC EIGEN_CONSTEXPR Index resolveOuterStride(Index inner, Index outer, Index rows, Index cols, bool isVectorAtCompileTime, bool isRowMajor) {
-    return outer == 0 ? isVectorAtCompileTime ? inner * rows * cols : isRowMajor ? inner * cols : inner * rows : outer;
+    return (outer == 0) ? (isVectorAtCompileTime ? (inner * rows * cols) : (isRowMajor ? (inner * cols) : (inner * rows))) : outer; // MISRA 8.0.1
   }
 
   // Returns true if construction is valid, false if there is a stride mismatch,
@@ -113,7 +113,7 @@ protected:
     EIGEN_STATIC_ASSERT(
       EIGEN_PREDICATE_SAME_MATRIX_SIZE(PlainObjectType, Expression)
       // If it is a vector, the transpose sizes might match.
-      || ( PlainObjectType::IsVectorAtCompileTime
+      || ( (PlainObjectType::IsVectorAtCompileTime != 0) // MISRA 7.0.2
             && ((int(PlainObjectType::RowsAtCompileTime)==Eigen::Dynamic
               || int(Expression::ColsAtCompileTime)==Eigen::Dynamic
               || int(PlainObjectType::RowsAtCompileTime)==int(Expression::ColsAtCompileTime))
@@ -138,6 +138,10 @@ protected:
       rows = expr.size();
       cols = 1;
     }
+    else // MISRA 9.4.1
+    { // MISRA 9.4.1
+      /* No action required. */ // MISRA 9.4.1
+    } // MISRA 9.4.1
     // Verify that the sizes are valid.
     eigen_assert(
       (PlainObjectType::RowsAtCompileTime == Dynamic) || (PlainObjectType::RowsAtCompileTime == rows));
@@ -146,7 +150,7 @@ protected:
 
 
     // If this is a vector, we might be transposing, which means that stride should swap.
-    const bool transpose = PlainObjectType::IsVectorAtCompileTime && (rows != expr.rows());
+    const bool transpose = (PlainObjectType::IsVectorAtCompileTime != 0) && (rows != expr.rows()); // MISRA 7.0.2
     // If the storage format differs, we also need to swap the stride.
     const bool row_major = ((PlainObjectType::Flags)&RowMajorBit) != 0;
     const bool expr_row_major = (Expression::Flags&RowMajorBit) != 0;
@@ -169,15 +173,15 @@ protected:
     const bool col_vector = (cols == 1);
     const Index inner_stride =
         ( (!row_major && row_vector) || (row_major && col_vector) ) ?
-            ( StrideType::InnerStrideAtCompileTime > 0 ? Index(StrideType::InnerStrideAtCompileTime) : 1)
-            : swap_stride ? expr_outer_actual : expr_inner_actual;
+            ( (StrideType::InnerStrideAtCompileTime > 0) ? Index(StrideType::InnerStrideAtCompileTime) : 1) // MISRA 8.0.1
+            : (swap_stride ? expr_outer_actual : expr_inner_actual); // MISRA 8.0.1
 
     // If this is a column-major column vector or row-major row vector, the outer-stride
     // is arbitrary, so set it to either the compile-time outer stride or vector size.
     const Index outer_stride =
       ( (!row_major && col_vector) || (row_major && row_vector) ) ?
-          ( StrideType::OuterStrideAtCompileTime > 0 ? Index(StrideType::OuterStrideAtCompileTime) : rows * cols * inner_stride)
-          : swap_stride ? expr_inner_actual : expr_outer_actual;
+          ( (StrideType::OuterStrideAtCompileTime > 0) ? Index(StrideType::OuterStrideAtCompileTime) : (rows * cols * inner_stride)) // MISRA 8.0.1
+          : (swap_stride ? expr_inner_actual : expr_outer_actual); // MISRA 8.0.1
 
     // Check if given inner/outer strides are compatible with compile-time strides.
     const bool inner_valid = (StrideType::InnerStrideAtCompileTime == Dynamic)
@@ -334,11 +338,9 @@ template<typename TPlainObjectType, int Options, typename StrideType> class Ref<
 
     template<typename Derived>
     EIGEN_DEVICE_FUNC inline Ref(const DenseBase<Derived>& expr,
-                                 typename internal::enable_if<bool(Traits::template match<Derived>::ScalarTypeMatch),Derived>::type* = 0)
+                                 typename internal::enable_if<bool(Traits::template match<Derived>::ScalarTypeMatch),Derived>::type* = nullptr) // MISRA 7.11.1
     {
-//      std::cout << match_helper<Derived>::HasDirectAccess << "," << match_helper<Derived>::OuterStrideMatch << "," << match_helper<Derived>::InnerStrideMatch << "\n";
-//      std::cout << int(StrideType::OuterStrideAtCompileTime) << " - " << int(Derived::OuterStrideAtCompileTime) << "\n";
-//      std::cout << int(StrideType::InnerStrideAtCompileTime) << " - " << int(Derived::InnerStrideAtCompileTime) << "\n";
+      // MISRA 5.7.2: commented-out code removed
       construct(expr.derived(), typename Traits::template match<Derived>::type());
     }
 

@@ -69,22 +69,22 @@ EIGEN_STRONG_INLINE Packet4f shuffle1(const Packet4f& m, int mask){
 template<bool interleave> 
 EIGEN_STRONG_INLINE Packet4f shuffle2(const Packet4f &m, const Packet4f &n, int mask)
 {
-  const float* a = reinterpret_cast<const float*>(&m);
-  const float* b = reinterpret_cast<const float*>(&n);
-  Packet4f res = {*(a + (mask & 3)), *(a + ((mask >> 2) & 3)), *(b + ((mask >> 4) & 3)), *(b + ((mask >> 6) & 3))};
-  return res;
+  if constexpr (interleave) { // MISRA 17.8.1
+    const float* a = reinterpret_cast<const float*>(&m);
+    const float* b = reinterpret_cast<const float*>(&n);
+    Packet4f res = {*(a + (mask & 3)), *(b + ((mask >> 2) & 3)), *(a + ((mask >> 4) & 3)), *(b + ((mask >> 6) & 3))};
+    return res;
+  } else { // MISRA 17.8.1
+    const float* a = reinterpret_cast<const float*>(&m);
+    const float* b = reinterpret_cast<const float*>(&n);
+    Packet4f res = {*(a + (mask & 3)), *(a + ((mask >> 2) & 3)), *(b + ((mask >> 4) & 3)), *(b + ((mask >> 6) & 3))};
+    return res;
+  }
 }
 
-template<> 
-EIGEN_STRONG_INLINE Packet4f shuffle2<true>(const Packet4f &m, const Packet4f &n, int mask) 
-{
-  const float* a = reinterpret_cast<const float*>(&m);
-  const float* b = reinterpret_cast<const float*>(&n);
-  Packet4f res = {*(a + (mask & 3)), *(b + ((mask >> 2) & 3)), *(a + ((mask >> 4) & 3)), *(b + ((mask >> 6) & 3))};
-  return res;
-}
+// MISRA 17.8.1: shuffle2<true> specialization merged into the primary template above (if constexpr branch)
 
-EIGEN_STRONG_INLINE static int eigen_neon_shuffle_mask(int p, int q, int r, int s) {return ((s)<<6|(r)<<4|(q)<<2|(p));}
+EIGEN_STRONG_INLINE static int eigen_neon_shuffle_mask(int p, int q, int r, int s) {return (((s)<<6)|((r)<<4)|((q)<<2)|(p));} // MISRA 8.0.1
 
 EIGEN_STRONG_INLINE Packet4f vec4f_swizzle1(const Packet4f& a, int p, int q, int r, int s)
 { 
@@ -113,14 +113,7 @@ EIGEN_STRONG_INLINE Packet4f vec4f_unpackhi(const Packet4f& a, const Packet4f& b
 #define vec4f_duplane(a, p) \
   vdupq_lane_f32(vget_low_f32(a), p)
 
-#define _EIGEN_DECLARE_CONST_Packet4f(NAME,X) \
-  const Packet4f p4f_##NAME = pset1<Packet4f>(X)
-
-#define _EIGEN_DECLARE_CONST_Packet4f_FROM_INT(NAME,X) \
-  const Packet4f p4f_##NAME = vreinterpretq_f32_u32(pset1<int32_t>(X))
-
-#define _EIGEN_DECLARE_CONST_Packet4i(NAME,X) \
-  const Packet4i p4i_##NAME = pset1<Packet4i>(X)
+// CERT DCL51-CPP, MISRA 19.3.1: unused reserved-name macros _EIGEN_DECLARE_CONST_* removed
 
 #if EIGEN_ARCH_ARM64
   // __builtin_prefetch tends to do nothing on ARM64 compilers because the
@@ -143,7 +136,7 @@ struct packet_traits<float> : default_packet_traits
 {
   typedef Packet4f type;
   typedef Packet2f half;
-  enum
+  enum : int // MISRA 10.2.1
   {
     Vectorizable = 1,
     AlignedOnScalar = 1,
@@ -188,7 +181,7 @@ struct packet_traits<int8_t> : default_packet_traits
 {
   typedef Packet16c type;
   typedef Packet8c half;
-  enum
+  enum : int // MISRA 10.2.1
   {
     Vectorizable = 1,
     AlignedOnScalar = 1,
@@ -217,7 +210,7 @@ struct packet_traits<uint8_t> : default_packet_traits
 {
   typedef Packet16uc type;
   typedef Packet8uc half;
-  enum
+  enum : int // MISRA 10.2.1
   {
     Vectorizable = 1,
     AlignedOnScalar = 1,
@@ -248,7 +241,7 @@ struct packet_traits<int16_t> : default_packet_traits
 {
   typedef Packet8s type;
   typedef Packet4s half;
-  enum
+  enum : int // MISRA 10.2.1
   {
     Vectorizable = 1,
     AlignedOnScalar = 1,
@@ -277,7 +270,7 @@ struct packet_traits<uint16_t> : default_packet_traits
 {
   typedef Packet8us type;
   typedef Packet4us half;
-  enum
+  enum : int // MISRA 10.2.1
   {
     Vectorizable = 1,
     AlignedOnScalar = 1,
@@ -307,7 +300,7 @@ struct packet_traits<int32_t> : default_packet_traits
 {
   typedef Packet4i type;
   typedef Packet2i half;
-  enum
+  enum : int // MISRA 10.2.1
   {
     Vectorizable = 1,
     AlignedOnScalar = 1,
@@ -336,7 +329,7 @@ struct packet_traits<uint32_t> : default_packet_traits
 {
   typedef Packet4ui type;
   typedef Packet2ui half;
-  enum
+  enum : int // MISRA 10.2.1
   {
     Vectorizable = 1,
     AlignedOnScalar = 1,
@@ -367,7 +360,7 @@ struct packet_traits<int64_t> : default_packet_traits
 {
   typedef Packet2l type;
   typedef Packet2l half;
-  enum
+  enum : int // MISRA 10.2.1
   {
     Vectorizable = 1,
     AlignedOnScalar = 1,
@@ -397,7 +390,7 @@ struct packet_traits<uint64_t> : default_packet_traits
 {
   typedef Packet2ul type;
   typedef Packet2ul half;
-  enum
+  enum : int // MISRA 10.2.1
   {
     Vectorizable = 1,
     AlignedOnScalar = 1,
@@ -428,7 +421,7 @@ template<> struct unpacket_traits<Packet2f>
   typedef float type;
   typedef Packet2f half;
   typedef Packet2i integer_packet;
-  enum
+  enum : int // MISRA 10.2.1
   {
     size = 2,
     alignment = Aligned16,
@@ -442,7 +435,7 @@ template<> struct unpacket_traits<Packet4f>
   typedef float type;
   typedef Packet2f half;
   typedef Packet4i integer_packet;
-  enum
+  enum : int // MISRA 10.2.1
   {
     size = 4,
     alignment = Aligned16,
@@ -455,7 +448,7 @@ template<> struct unpacket_traits<Packet4c>
 {
   typedef int8_t type;
   typedef Packet4c half;
-  enum
+  enum : int // MISRA 10.2.1
   {
     size = 4,
     alignment = Unaligned,
@@ -468,7 +461,7 @@ template<> struct unpacket_traits<Packet8c>
 {
   typedef int8_t type;
   typedef Packet4c half;
-  enum
+  enum : int // MISRA 10.2.1
   {
     size = 8,
     alignment = Aligned16,
@@ -481,7 +474,7 @@ template<> struct unpacket_traits<Packet16c>
 {
   typedef int8_t type;
   typedef Packet8c half;
-  enum
+  enum : int // MISRA 10.2.1
   {
     size = 16,
     alignment = Aligned16,
@@ -494,7 +487,7 @@ template<> struct unpacket_traits<Packet4uc>
 {
   typedef uint8_t type;
   typedef Packet4uc half;
-  enum
+  enum : int // MISRA 10.2.1
   {
     size = 4,
     alignment = Unaligned,
@@ -507,7 +500,7 @@ template<> struct unpacket_traits<Packet8uc>
 {
   typedef uint8_t type;
   typedef Packet4uc half;
-  enum
+  enum : int // MISRA 10.2.1
   {
     size = 8,
     alignment = Aligned16,
@@ -520,7 +513,7 @@ template<> struct unpacket_traits<Packet16uc>
 {
   typedef uint8_t type;
   typedef Packet8uc half;
-  enum
+  enum : int // MISRA 10.2.1
   {
     size = 16,
     alignment = Aligned16,
@@ -532,7 +525,7 @@ template<> struct unpacket_traits<Packet4s>
 {
   typedef int16_t type;
   typedef Packet4s half;
-  enum
+  enum : int // MISRA 10.2.1
   {
     size = 4,
     alignment = Aligned16,
@@ -545,7 +538,7 @@ template<> struct unpacket_traits<Packet8s>
 {
   typedef int16_t type;
   typedef Packet4s half;
-  enum
+  enum : int // MISRA 10.2.1
   {
     size = 8,
     alignment = Aligned16,
@@ -558,7 +551,7 @@ template<> struct unpacket_traits<Packet4us>
 {
   typedef uint16_t type;
   typedef Packet4us half;
-  enum
+  enum : int // MISRA 10.2.1
   {
     size = 4,
     alignment = Aligned16,
@@ -571,7 +564,7 @@ template<> struct unpacket_traits<Packet8us>
 {
   typedef uint16_t type;
   typedef Packet4us half;
-  enum
+  enum : int // MISRA 10.2.1
   {
     size = 8,
     alignment = Aligned16,
@@ -584,7 +577,7 @@ template<> struct unpacket_traits<Packet2i>
 {
   typedef int32_t type;
   typedef Packet2i half;
-  enum
+  enum : int // MISRA 10.2.1
   {
     size = 2,
     alignment = Aligned16,
@@ -597,7 +590,7 @@ template<> struct unpacket_traits<Packet4i>
 {
   typedef int32_t type;
   typedef Packet2i half;
-  enum
+  enum : int // MISRA 10.2.1
   {
     size = 4,
     alignment = Aligned16,
@@ -610,7 +603,7 @@ template<> struct unpacket_traits<Packet2ui>
 {
   typedef uint32_t type;
   typedef Packet2ui half;
-  enum
+  enum : int // MISRA 10.2.1
   {
     size = 2,
     alignment = Aligned16,
@@ -623,7 +616,7 @@ template<> struct unpacket_traits<Packet4ui>
 {
   typedef uint32_t type;
   typedef Packet2ui half;
-  enum
+  enum : int // MISRA 10.2.1
   {
     size = 4,
     alignment = Aligned16,
@@ -636,7 +629,7 @@ template<> struct unpacket_traits<Packet2l>
 {
   typedef int64_t type;
   typedef Packet2l half;
-  enum
+  enum : int // MISRA 10.2.1
   {
     size = 2,
     alignment = Aligned16,
@@ -649,7 +642,7 @@ template<> struct unpacket_traits<Packet2ul>
 {
   typedef uint64_t type;
   typedef Packet2ul half;
-  enum
+  enum : int // MISRA 10.2.1
   {
     size = 2,
     alignment = Aligned16,
@@ -687,86 +680,86 @@ template<> EIGEN_STRONG_INLINE Packet4f pset1frombits<Packet4f>(unsigned int fro
 
 template<> EIGEN_STRONG_INLINE Packet2f plset<Packet2f>(const float& a)
 {
-  const float c[] = {0.0f,1.0f};
-  return vadd_f32(pset1<Packet2f>(a), vld1_f32(c));
+  const std::array<float,2> c = {{0.0f,1.0f}}; // MISRA 11.3.1, CERT ARR02-C
+  return vadd_f32(pset1<Packet2f>(a), vld1_f32(c.data())); // MISRA 11.3.1
 }
 template<> EIGEN_STRONG_INLINE Packet4f plset<Packet4f>(const float& a)
 {
-  const float c[] = {0.0f,1.0f,2.0f,3.0f};
+  const float c[4] = {0.0f,1.0f,2.0f,3.0f}; // CERT ARR02-C
   return vaddq_f32(pset1<Packet4f>(a), vld1q_f32(c));
 }
 template<> EIGEN_STRONG_INLINE Packet4c plset<Packet4c>(const int8_t& a)
 { return vget_lane_s32(vreinterpret_s32_s8(vadd_s8(vreinterpret_s8_u32(vdup_n_u32(0x03020100)), vdup_n_s8(a))), 0); }
 template<> EIGEN_STRONG_INLINE Packet8c plset<Packet8c>(const int8_t& a)
 {
-  const int8_t c[] = {0,1,2,3,4,5,6,7};
+  const int8_t c[8] = {0,1,2,3,4,5,6,7}; // CERT ARR02-C
   return vadd_s8(pset1<Packet8c>(a), vld1_s8(c));
 }
 template<> EIGEN_STRONG_INLINE Packet16c plset<Packet16c>(const int8_t& a)
 {
-  const int8_t c[] = {0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15};
+  const int8_t c[16] = {0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15}; // CERT ARR02-C
   return vaddq_s8(pset1<Packet16c>(a), vld1q_s8(c));
 }
 template<> EIGEN_STRONG_INLINE Packet4uc plset<Packet4uc>(const uint8_t& a)
 { return vget_lane_u32(vreinterpret_u32_u8(vadd_u8(vreinterpret_u8_u32(vdup_n_u32(0x03020100)), vdup_n_u8(a))), 0); }
 template<> EIGEN_STRONG_INLINE Packet8uc plset<Packet8uc>(const uint8_t& a)
 {
-  const uint8_t c[] = {0,1,2,3,4,5,6,7};
+  const uint8_t c[8] = {0,1,2,3,4,5,6,7}; // CERT ARR02-C
   return vadd_u8(pset1<Packet8uc>(a), vld1_u8(c));
 }
 template<> EIGEN_STRONG_INLINE Packet16uc plset<Packet16uc>(const uint8_t& a)
 {
-  const uint8_t c[] = {0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15};
+  const uint8_t c[16] = {0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15}; // CERT ARR02-C
   return vaddq_u8(pset1<Packet16uc>(a), vld1q_u8(c));
 }
 template<> EIGEN_STRONG_INLINE Packet4s plset<Packet4s>(const int16_t& a)
 {
-  const int16_t c[] = {0,1,2,3};
+  const int16_t c[4] = {0,1,2,3}; // CERT ARR02-C
   return vadd_s16(pset1<Packet4s>(a), vld1_s16(c));
 }
 template<> EIGEN_STRONG_INLINE Packet4us plset<Packet4us>(const uint16_t& a)
 {
-  const uint16_t c[] = {0,1,2,3};
+  const uint16_t c[4] = {0,1,2,3}; // CERT ARR02-C
   return vadd_u16(pset1<Packet4us>(a), vld1_u16(c));
 }
 template<> EIGEN_STRONG_INLINE Packet8s plset<Packet8s>(const int16_t& a)
 {
-  const int16_t c[] = {0,1,2,3,4,5,6,7};
+  const int16_t c[8] = {0,1,2,3,4,5,6,7}; // CERT ARR02-C
   return vaddq_s16(pset1<Packet8s>(a), vld1q_s16(c));
 }
 template<> EIGEN_STRONG_INLINE Packet8us plset<Packet8us>(const uint16_t& a)
 {
-  const uint16_t c[] = {0,1,2,3,4,5,6,7};
+  const uint16_t c[8] = {0,1,2,3,4,5,6,7}; // CERT ARR02-C
   return vaddq_u16(pset1<Packet8us>(a), vld1q_u16(c));
 }
 template<> EIGEN_STRONG_INLINE Packet2i plset<Packet2i>(const int32_t& a)
 {
-  const int32_t c[] = {0,1};
+  const int32_t c[2] = {0,1}; // CERT ARR02-C
   return vadd_s32(pset1<Packet2i>(a), vld1_s32(c));
 }
 template<> EIGEN_STRONG_INLINE Packet4i plset<Packet4i>(const int32_t& a)
 {
-  const int32_t c[] = {0,1,2,3};
+  const int32_t c[4] = {0,1,2,3}; // CERT ARR02-C
   return vaddq_s32(pset1<Packet4i>(a), vld1q_s32(c));
 }
 template<> EIGEN_STRONG_INLINE Packet2ui plset<Packet2ui>(const uint32_t& a)
 {
-  const uint32_t c[] = {0,1};
+  const uint32_t c[2] = {0,1}; // CERT ARR02-C
   return vadd_u32(pset1<Packet2ui>(a), vld1_u32(c));
 }
 template<> EIGEN_STRONG_INLINE Packet4ui plset<Packet4ui>(const uint32_t& a)
 {
-  const uint32_t c[] = {0,1,2,3};
+  const uint32_t c[4] = {0,1,2,3}; // CERT ARR02-C
   return vaddq_u32(pset1<Packet4ui>(a), vld1q_u32(c));
 }
 template<> EIGEN_STRONG_INLINE Packet2l plset<Packet2l>(const int64_t& a)
 {
-  const int64_t c[] = {0,1};
+  const int64_t c[2] = {0,1}; // CERT ARR02-C
   return vaddq_s64(pset1<Packet2l>(a), vld1q_s64(c));
 }
 template<> EIGEN_STRONG_INLINE Packet2ul plset<Packet2ul>(const uint64_t& a)
 {
-  const uint64_t c[] = {0,1};
+  const uint64_t c[2] = {0,1}; // CERT ARR02-C
   return vaddq_u64(pset1<Packet2ul>(a), vld1q_u64(c));
 }
 
@@ -1852,327 +1845,327 @@ template<> EIGEN_STRONG_INLINE void pstoreu<uint64_t>(uint64_t* to, const Packet
 template<> EIGEN_DEVICE_FUNC EIGEN_STRONG_INLINE Packet2f pgather<float, Packet2f>(const float* from, Index stride)
 {
   Packet2f res = vld1_dup_f32(from);
-  res = vld1_lane_f32(from + 1*stride, res, 1);
+  res = vld1_lane_f32(from + (1*stride), res, 1); // MISRA 8.0.1
   return res;
 }
 template<> EIGEN_DEVICE_FUNC EIGEN_STRONG_INLINE Packet4f pgather<float, Packet4f>(const float* from, Index stride)
 {
   Packet4f res = vld1q_dup_f32(from);
-  res = vld1q_lane_f32(from + 1*stride, res, 1);
-  res = vld1q_lane_f32(from + 2*stride, res, 2);
-  res = vld1q_lane_f32(from + 3*stride, res, 3);
+  res = vld1q_lane_f32(from + (1*stride), res, 1); // MISRA 8.0.1
+  res = vld1q_lane_f32(from + (2*stride), res, 2); // MISRA 8.0.1
+  res = vld1q_lane_f32(from + (3*stride), res, 3); // MISRA 8.0.1
   return res;
 }
 template<> EIGEN_DEVICE_FUNC EIGEN_STRONG_INLINE Packet4c pgather<int8_t, Packet4c>(const int8_t* from, Index stride)
 {
   Packet4c res;
-  for (int i = 0; i != 4; i++)
-    reinterpret_cast<int8_t*>(&res)[i] = *(from + i * stride);
+  for (int32_t i = 0; i != 4; i++) // MISRA 6.9.2
+    reinterpret_cast<int8_t*>(&res)[i] = *(from + (i * stride)); // MISRA 8.0.1
   return res;
 }
 template<> EIGEN_DEVICE_FUNC EIGEN_STRONG_INLINE Packet8c pgather<int8_t, Packet8c>(const int8_t* from, Index stride)
 {
   Packet8c res = vld1_dup_s8(from);
-  res = vld1_lane_s8(from + 1*stride, res, 1);
-  res = vld1_lane_s8(from + 2*stride, res, 2);
-  res = vld1_lane_s8(from + 3*stride, res, 3);
-  res = vld1_lane_s8(from + 4*stride, res, 4);
-  res = vld1_lane_s8(from + 5*stride, res, 5);
-  res = vld1_lane_s8(from + 6*stride, res, 6);
-  res = vld1_lane_s8(from + 7*stride, res, 7);
+  res = vld1_lane_s8(from + (1*stride), res, 1); // MISRA 8.0.1
+  res = vld1_lane_s8(from + (2*stride), res, 2); // MISRA 8.0.1
+  res = vld1_lane_s8(from + (3*stride), res, 3); // MISRA 8.0.1
+  res = vld1_lane_s8(from + (4*stride), res, 4); // MISRA 8.0.1
+  res = vld1_lane_s8(from + (5*stride), res, 5); // MISRA 8.0.1
+  res = vld1_lane_s8(from + (6*stride), res, 6); // MISRA 8.0.1
+  res = vld1_lane_s8(from + (7*stride), res, 7); // MISRA 8.0.1
   return res;
 }
 template<> EIGEN_DEVICE_FUNC EIGEN_STRONG_INLINE Packet16c pgather<int8_t, Packet16c>(const int8_t* from, Index stride)
 {
   Packet16c res = vld1q_dup_s8(from);
-  res = vld1q_lane_s8(from + 1*stride, res, 1);
-  res = vld1q_lane_s8(from + 2*stride, res, 2);
-  res = vld1q_lane_s8(from + 3*stride, res, 3);
-  res = vld1q_lane_s8(from + 4*stride, res, 4);
-  res = vld1q_lane_s8(from + 5*stride, res, 5);
-  res = vld1q_lane_s8(from + 6*stride, res, 6);
-  res = vld1q_lane_s8(from + 7*stride, res, 7);
-  res = vld1q_lane_s8(from + 8*stride, res, 8);
-  res = vld1q_lane_s8(from + 9*stride, res, 9);
-  res = vld1q_lane_s8(from + 10*stride, res, 10);
-  res = vld1q_lane_s8(from + 11*stride, res, 11);
-  res = vld1q_lane_s8(from + 12*stride, res, 12);
-  res = vld1q_lane_s8(from + 13*stride, res, 13);
-  res = vld1q_lane_s8(from + 14*stride, res, 14);
-  res = vld1q_lane_s8(from + 15*stride, res, 15);
+  res = vld1q_lane_s8(from + (1*stride), res, 1); // MISRA 8.0.1
+  res = vld1q_lane_s8(from + (2*stride), res, 2); // MISRA 8.0.1
+  res = vld1q_lane_s8(from + (3*stride), res, 3); // MISRA 8.0.1
+  res = vld1q_lane_s8(from + (4*stride), res, 4); // MISRA 8.0.1
+  res = vld1q_lane_s8(from + (5*stride), res, 5); // MISRA 8.0.1
+  res = vld1q_lane_s8(from + (6*stride), res, 6); // MISRA 8.0.1
+  res = vld1q_lane_s8(from + (7*stride), res, 7); // MISRA 8.0.1
+  res = vld1q_lane_s8(from + (8*stride), res, 8); // MISRA 8.0.1
+  res = vld1q_lane_s8(from + (9*stride), res, 9); // MISRA 8.0.1
+  res = vld1q_lane_s8(from + (10*stride), res, 10); // MISRA 8.0.1
+  res = vld1q_lane_s8(from + (11*stride), res, 11); // MISRA 8.0.1
+  res = vld1q_lane_s8(from + (12*stride), res, 12); // MISRA 8.0.1
+  res = vld1q_lane_s8(from + (13*stride), res, 13); // MISRA 8.0.1
+  res = vld1q_lane_s8(from + (14*stride), res, 14); // MISRA 8.0.1
+  res = vld1q_lane_s8(from + (15*stride), res, 15); // MISRA 8.0.1
   return res;
 }
 template<> EIGEN_DEVICE_FUNC EIGEN_STRONG_INLINE Packet4uc pgather<uint8_t, Packet4uc>(const uint8_t* from, Index stride)
 {
   Packet4uc res;
-  for (int i = 0; i != 4; i++)
-    reinterpret_cast<uint8_t*>(&res)[i] = *(from + i * stride);
+  for (int32_t i = 0; i != 4; i++) // MISRA 6.9.2
+    reinterpret_cast<uint8_t*>(&res)[i] = *(from + (i * stride)); // MISRA 8.0.1
   return res;
 }
 template<> EIGEN_DEVICE_FUNC EIGEN_STRONG_INLINE Packet8uc pgather<uint8_t, Packet8uc>(const uint8_t* from, Index stride)
 {
   Packet8uc res = vld1_dup_u8(from);
-  res = vld1_lane_u8(from + 1*stride, res, 1);
-  res = vld1_lane_u8(from + 2*stride, res, 2);
-  res = vld1_lane_u8(from + 3*stride, res, 3);
-  res = vld1_lane_u8(from + 4*stride, res, 4);
-  res = vld1_lane_u8(from + 5*stride, res, 5);
-  res = vld1_lane_u8(from + 6*stride, res, 6);
-  res = vld1_lane_u8(from + 7*stride, res, 7);
+  res = vld1_lane_u8(from + (1*stride), res, 1); // MISRA 8.0.1
+  res = vld1_lane_u8(from + (2*stride), res, 2); // MISRA 8.0.1
+  res = vld1_lane_u8(from + (3*stride), res, 3); // MISRA 8.0.1
+  res = vld1_lane_u8(from + (4*stride), res, 4); // MISRA 8.0.1
+  res = vld1_lane_u8(from + (5*stride), res, 5); // MISRA 8.0.1
+  res = vld1_lane_u8(from + (6*stride), res, 6); // MISRA 8.0.1
+  res = vld1_lane_u8(from + (7*stride), res, 7); // MISRA 8.0.1
   return res;
 }
 template<> EIGEN_DEVICE_FUNC EIGEN_STRONG_INLINE Packet16uc pgather<uint8_t, Packet16uc>(const uint8_t* from, Index stride)
 {
   Packet16uc res = vld1q_dup_u8(from);
-  res = vld1q_lane_u8(from + 1*stride, res, 1);
-  res = vld1q_lane_u8(from + 2*stride, res, 2);
-  res = vld1q_lane_u8(from + 3*stride, res, 3);
-  res = vld1q_lane_u8(from + 4*stride, res, 4);
-  res = vld1q_lane_u8(from + 5*stride, res, 5);
-  res = vld1q_lane_u8(from + 6*stride, res, 6);
-  res = vld1q_lane_u8(from + 7*stride, res, 7);
-  res = vld1q_lane_u8(from + 8*stride, res, 8);
-  res = vld1q_lane_u8(from + 9*stride, res, 9);
-  res = vld1q_lane_u8(from + 10*stride, res, 10);
-  res = vld1q_lane_u8(from + 11*stride, res, 11);
-  res = vld1q_lane_u8(from + 12*stride, res, 12);
-  res = vld1q_lane_u8(from + 13*stride, res, 13);
-  res = vld1q_lane_u8(from + 14*stride, res, 14);
-  res = vld1q_lane_u8(from + 15*stride, res, 15);
+  res = vld1q_lane_u8(from + (1*stride), res, 1); // MISRA 8.0.1
+  res = vld1q_lane_u8(from + (2*stride), res, 2); // MISRA 8.0.1
+  res = vld1q_lane_u8(from + (3*stride), res, 3); // MISRA 8.0.1
+  res = vld1q_lane_u8(from + (4*stride), res, 4); // MISRA 8.0.1
+  res = vld1q_lane_u8(from + (5*stride), res, 5); // MISRA 8.0.1
+  res = vld1q_lane_u8(from + (6*stride), res, 6); // MISRA 8.0.1
+  res = vld1q_lane_u8(from + (7*stride), res, 7); // MISRA 8.0.1
+  res = vld1q_lane_u8(from + (8*stride), res, 8); // MISRA 8.0.1
+  res = vld1q_lane_u8(from + (9*stride), res, 9); // MISRA 8.0.1
+  res = vld1q_lane_u8(from + (10*stride), res, 10); // MISRA 8.0.1
+  res = vld1q_lane_u8(from + (11*stride), res, 11); // MISRA 8.0.1
+  res = vld1q_lane_u8(from + (12*stride), res, 12); // MISRA 8.0.1
+  res = vld1q_lane_u8(from + (13*stride), res, 13); // MISRA 8.0.1
+  res = vld1q_lane_u8(from + (14*stride), res, 14); // MISRA 8.0.1
+  res = vld1q_lane_u8(from + (15*stride), res, 15); // MISRA 8.0.1
   return res;
 }
 template<> EIGEN_DEVICE_FUNC EIGEN_STRONG_INLINE Packet4s pgather<int16_t, Packet4s>(const int16_t* from, Index stride)
 {
   Packet4s res = vld1_dup_s16(from);
-  res = vld1_lane_s16(from + 1*stride, res, 1);
-  res = vld1_lane_s16(from + 2*stride, res, 2);
-  res = vld1_lane_s16(from + 3*stride, res, 3);
+  res = vld1_lane_s16(from + (1*stride), res, 1); // MISRA 8.0.1
+  res = vld1_lane_s16(from + (2*stride), res, 2); // MISRA 8.0.1
+  res = vld1_lane_s16(from + (3*stride), res, 3); // MISRA 8.0.1
   return res;
 }
 template<> EIGEN_DEVICE_FUNC EIGEN_STRONG_INLINE Packet8s pgather<int16_t, Packet8s>(const int16_t* from, Index stride)
 {
   Packet8s res = vld1q_dup_s16(from);
-  res = vld1q_lane_s16(from + 1*stride, res, 1);
-  res = vld1q_lane_s16(from + 2*stride, res, 2);
-  res = vld1q_lane_s16(from + 3*stride, res, 3);
-  res = vld1q_lane_s16(from + 4*stride, res, 4);
-  res = vld1q_lane_s16(from + 5*stride, res, 5);
-  res = vld1q_lane_s16(from + 6*stride, res, 6);
-  res = vld1q_lane_s16(from + 7*stride, res, 7);
+  res = vld1q_lane_s16(from + (1*stride), res, 1); // MISRA 8.0.1
+  res = vld1q_lane_s16(from + (2*stride), res, 2); // MISRA 8.0.1
+  res = vld1q_lane_s16(from + (3*stride), res, 3); // MISRA 8.0.1
+  res = vld1q_lane_s16(from + (4*stride), res, 4); // MISRA 8.0.1
+  res = vld1q_lane_s16(from + (5*stride), res, 5); // MISRA 8.0.1
+  res = vld1q_lane_s16(from + (6*stride), res, 6); // MISRA 8.0.1
+  res = vld1q_lane_s16(from + (7*stride), res, 7); // MISRA 8.0.1
   return res;
 }
 template<> EIGEN_DEVICE_FUNC EIGEN_STRONG_INLINE Packet4us pgather<uint16_t, Packet4us>(const uint16_t* from, Index stride)
 {
   Packet4us res = vld1_dup_u16(from);
-  res = vld1_lane_u16(from + 1*stride, res, 1);
-  res = vld1_lane_u16(from + 2*stride, res, 2);
-  res = vld1_lane_u16(from + 3*stride, res, 3);
+  res = vld1_lane_u16(from + (1*stride), res, 1); // MISRA 8.0.1
+  res = vld1_lane_u16(from + (2*stride), res, 2); // MISRA 8.0.1
+  res = vld1_lane_u16(from + (3*stride), res, 3); // MISRA 8.0.1
   return res;
 }
 template<> EIGEN_DEVICE_FUNC EIGEN_STRONG_INLINE Packet8us pgather<uint16_t, Packet8us>(const uint16_t* from, Index stride)
 {
   Packet8us res = vld1q_dup_u16(from);
-  res = vld1q_lane_u16(from + 1*stride, res, 1);
-  res = vld1q_lane_u16(from + 2*stride, res, 2);
-  res = vld1q_lane_u16(from + 3*stride, res, 3);
-  res = vld1q_lane_u16(from + 4*stride, res, 4);
-  res = vld1q_lane_u16(from + 5*stride, res, 5);
-  res = vld1q_lane_u16(from + 6*stride, res, 6);
-  res = vld1q_lane_u16(from + 7*stride, res, 7);
+  res = vld1q_lane_u16(from + (1*stride), res, 1); // MISRA 8.0.1
+  res = vld1q_lane_u16(from + (2*stride), res, 2); // MISRA 8.0.1
+  res = vld1q_lane_u16(from + (3*stride), res, 3); // MISRA 8.0.1
+  res = vld1q_lane_u16(from + (4*stride), res, 4); // MISRA 8.0.1
+  res = vld1q_lane_u16(from + (5*stride), res, 5); // MISRA 8.0.1
+  res = vld1q_lane_u16(from + (6*stride), res, 6); // MISRA 8.0.1
+  res = vld1q_lane_u16(from + (7*stride), res, 7); // MISRA 8.0.1
   return res;
 }
 template<> EIGEN_DEVICE_FUNC EIGEN_STRONG_INLINE Packet2i pgather<int32_t, Packet2i>(const int32_t* from, Index stride)
 {
   Packet2i res = vld1_dup_s32(from);
-  res = vld1_lane_s32(from + 1*stride, res, 1);
+  res = vld1_lane_s32(from + (1*stride), res, 1); // MISRA 8.0.1
   return res;
 }
 template<> EIGEN_DEVICE_FUNC EIGEN_STRONG_INLINE Packet4i pgather<int32_t, Packet4i>(const int32_t* from, Index stride)
 {
   Packet4i res = vld1q_dup_s32(from);
-  res = vld1q_lane_s32(from + 1*stride, res, 1);
-  res = vld1q_lane_s32(from + 2*stride, res, 2);
-  res = vld1q_lane_s32(from + 3*stride, res, 3);
+  res = vld1q_lane_s32(from + (1*stride), res, 1); // MISRA 8.0.1
+  res = vld1q_lane_s32(from + (2*stride), res, 2); // MISRA 8.0.1
+  res = vld1q_lane_s32(from + (3*stride), res, 3); // MISRA 8.0.1
   return res;
 }
 template<> EIGEN_DEVICE_FUNC EIGEN_STRONG_INLINE Packet2ui pgather<uint32_t, Packet2ui>(const uint32_t* from, Index stride)
 {
   Packet2ui res = vld1_dup_u32(from);
-  res = vld1_lane_u32(from + 1*stride, res, 1);
+  res = vld1_lane_u32(from + (1*stride), res, 1); // MISRA 8.0.1
   return res;
 }
 template<> EIGEN_DEVICE_FUNC EIGEN_STRONG_INLINE Packet4ui pgather<uint32_t, Packet4ui>(const uint32_t* from, Index stride)
 {
   Packet4ui res = vld1q_dup_u32(from);
-  res = vld1q_lane_u32(from + 1*stride, res, 1);
-  res = vld1q_lane_u32(from + 2*stride, res, 2);
-  res = vld1q_lane_u32(from + 3*stride, res, 3);
+  res = vld1q_lane_u32(from + (1*stride), res, 1); // MISRA 8.0.1
+  res = vld1q_lane_u32(from + (2*stride), res, 2); // MISRA 8.0.1
+  res = vld1q_lane_u32(from + (3*stride), res, 3); // MISRA 8.0.1
   return res;
 }
 template<> EIGEN_DEVICE_FUNC EIGEN_STRONG_INLINE Packet2l pgather<int64_t, Packet2l>(const int64_t* from, Index stride)
 {
   Packet2l res = vld1q_dup_s64(from);
-  res = vld1q_lane_s64(from + 1*stride, res, 1);
+  res = vld1q_lane_s64(from + (1*stride), res, 1); // MISRA 8.0.1
   return res;
 }
 template<> EIGEN_DEVICE_FUNC EIGEN_STRONG_INLINE Packet2ul pgather<uint64_t, Packet2ul>(const uint64_t* from, Index stride)
 {
   Packet2ul res = vld1q_dup_u64(from);
-  res = vld1q_lane_u64(from + 1*stride, res, 1);
+  res = vld1q_lane_u64(from + (1*stride), res, 1); // MISRA 8.0.1
   return res;
 }
 
 template<> EIGEN_DEVICE_FUNC EIGEN_STRONG_INLINE void pscatter<float, Packet2f>(float* to, const Packet2f& from, Index stride)
 {
-  vst1_lane_f32(to + stride*0, from, 0);
-  vst1_lane_f32(to + stride*1, from, 1);
+  vst1_lane_f32(to + (stride*0), from, 0); // MISRA 8.0.1
+  vst1_lane_f32(to + (stride*1), from, 1); // MISRA 8.0.1
 }
 template<> EIGEN_DEVICE_FUNC EIGEN_STRONG_INLINE void pscatter<float, Packet4f>(float* to, const Packet4f& from, Index stride)
 {
-  vst1q_lane_f32(to + stride*0, from, 0);
-  vst1q_lane_f32(to + stride*1, from, 1);
-  vst1q_lane_f32(to + stride*2, from, 2);
-  vst1q_lane_f32(to + stride*3, from, 3);
+  vst1q_lane_f32(to + (stride*0), from, 0); // MISRA 8.0.1
+  vst1q_lane_f32(to + (stride*1), from, 1); // MISRA 8.0.1
+  vst1q_lane_f32(to + (stride*2), from, 2); // MISRA 8.0.1
+  vst1q_lane_f32(to + (stride*3), from, 3); // MISRA 8.0.1
 }
 template<> EIGEN_DEVICE_FUNC EIGEN_STRONG_INLINE void pscatter<int8_t, Packet4c>(int8_t* to, const Packet4c& from, Index stride)
 {
-  for (int i = 0; i != 4; i++)
-    *(to + i * stride) = reinterpret_cast<const int8_t*>(&from)[i];
+  for (int32_t i = 0; i != 4; i++) // MISRA 6.9.2
+    *(to + (i * stride)) = reinterpret_cast<const int8_t*>(&from)[i]; // MISRA 8.0.1
 }
 template<> EIGEN_DEVICE_FUNC EIGEN_STRONG_INLINE void pscatter<int8_t, Packet8c>(int8_t* to, const Packet8c& from, Index stride)
 {
-  vst1_lane_s8(to + stride*0, from, 0);
-  vst1_lane_s8(to + stride*1, from, 1);
-  vst1_lane_s8(to + stride*2, from, 2);
-  vst1_lane_s8(to + stride*3, from, 3);
-  vst1_lane_s8(to + stride*4, from, 4);
-  vst1_lane_s8(to + stride*5, from, 5);
-  vst1_lane_s8(to + stride*6, from, 6);
-  vst1_lane_s8(to + stride*7, from, 7);
+  vst1_lane_s8(to + (stride*0), from, 0); // MISRA 8.0.1
+  vst1_lane_s8(to + (stride*1), from, 1); // MISRA 8.0.1
+  vst1_lane_s8(to + (stride*2), from, 2); // MISRA 8.0.1
+  vst1_lane_s8(to + (stride*3), from, 3); // MISRA 8.0.1
+  vst1_lane_s8(to + (stride*4), from, 4); // MISRA 8.0.1
+  vst1_lane_s8(to + (stride*5), from, 5); // MISRA 8.0.1
+  vst1_lane_s8(to + (stride*6), from, 6); // MISRA 8.0.1
+  vst1_lane_s8(to + (stride*7), from, 7); // MISRA 8.0.1
 }
 template<> EIGEN_DEVICE_FUNC EIGEN_STRONG_INLINE void pscatter<int8_t, Packet16c>(int8_t* to, const Packet16c& from, Index stride)
 {
-  vst1q_lane_s8(to + stride*0, from, 0);
-  vst1q_lane_s8(to + stride*1, from, 1);
-  vst1q_lane_s8(to + stride*2, from, 2);
-  vst1q_lane_s8(to + stride*3, from, 3);
-  vst1q_lane_s8(to + stride*4, from, 4);
-  vst1q_lane_s8(to + stride*5, from, 5);
-  vst1q_lane_s8(to + stride*6, from, 6);
-  vst1q_lane_s8(to + stride*7, from, 7);
-  vst1q_lane_s8(to + stride*8, from, 8);
-  vst1q_lane_s8(to + stride*9, from, 9);
-  vst1q_lane_s8(to + stride*10, from, 10);
-  vst1q_lane_s8(to + stride*11, from, 11);
-  vst1q_lane_s8(to + stride*12, from, 12);
-  vst1q_lane_s8(to + stride*13, from, 13);
-  vst1q_lane_s8(to + stride*14, from, 14);
-  vst1q_lane_s8(to + stride*15, from, 15);
+  vst1q_lane_s8(to + (stride*0), from, 0); // MISRA 8.0.1
+  vst1q_lane_s8(to + (stride*1), from, 1); // MISRA 8.0.1
+  vst1q_lane_s8(to + (stride*2), from, 2); // MISRA 8.0.1
+  vst1q_lane_s8(to + (stride*3), from, 3); // MISRA 8.0.1
+  vst1q_lane_s8(to + (stride*4), from, 4); // MISRA 8.0.1
+  vst1q_lane_s8(to + (stride*5), from, 5); // MISRA 8.0.1
+  vst1q_lane_s8(to + (stride*6), from, 6); // MISRA 8.0.1
+  vst1q_lane_s8(to + (stride*7), from, 7); // MISRA 8.0.1
+  vst1q_lane_s8(to + (stride*8), from, 8); // MISRA 8.0.1
+  vst1q_lane_s8(to + (stride*9), from, 9); // MISRA 8.0.1
+  vst1q_lane_s8(to + (stride*10), from, 10); // MISRA 8.0.1
+  vst1q_lane_s8(to + (stride*11), from, 11); // MISRA 8.0.1
+  vst1q_lane_s8(to + (stride*12), from, 12); // MISRA 8.0.1
+  vst1q_lane_s8(to + (stride*13), from, 13); // MISRA 8.0.1
+  vst1q_lane_s8(to + (stride*14), from, 14); // MISRA 8.0.1
+  vst1q_lane_s8(to + (stride*15), from, 15); // MISRA 8.0.1
 }
 template<> EIGEN_DEVICE_FUNC EIGEN_STRONG_INLINE void pscatter<uint8_t, Packet4uc>(uint8_t* to, const Packet4uc& from, Index stride)
 {
-  for (int i = 0; i != 4; i++)
-    *(to + i * stride) = reinterpret_cast<const uint8_t*>(&from)[i];
+  for (int32_t i = 0; i != 4; i++) // MISRA 6.9.2
+    *(to + (i * stride)) = reinterpret_cast<const uint8_t*>(&from)[i]; // MISRA 8.0.1
 }
 template<> EIGEN_DEVICE_FUNC EIGEN_STRONG_INLINE void pscatter<uint8_t, Packet8uc>(uint8_t* to, const Packet8uc& from, Index stride)
 {
-  vst1_lane_u8(to + stride*0, from, 0);
-  vst1_lane_u8(to + stride*1, from, 1);
-  vst1_lane_u8(to + stride*2, from, 2);
-  vst1_lane_u8(to + stride*3, from, 3);
-  vst1_lane_u8(to + stride*4, from, 4);
-  vst1_lane_u8(to + stride*5, from, 5);
-  vst1_lane_u8(to + stride*6, from, 6);
-  vst1_lane_u8(to + stride*7, from, 7);
+  vst1_lane_u8(to + (stride*0), from, 0); // MISRA 8.0.1
+  vst1_lane_u8(to + (stride*1), from, 1); // MISRA 8.0.1
+  vst1_lane_u8(to + (stride*2), from, 2); // MISRA 8.0.1
+  vst1_lane_u8(to + (stride*3), from, 3); // MISRA 8.0.1
+  vst1_lane_u8(to + (stride*4), from, 4); // MISRA 8.0.1
+  vst1_lane_u8(to + (stride*5), from, 5); // MISRA 8.0.1
+  vst1_lane_u8(to + (stride*6), from, 6); // MISRA 8.0.1
+  vst1_lane_u8(to + (stride*7), from, 7); // MISRA 8.0.1
 }
 template<> EIGEN_DEVICE_FUNC EIGEN_STRONG_INLINE void pscatter<uint8_t, Packet16uc>(uint8_t* to, const Packet16uc& from, Index stride)
 {
-  vst1q_lane_u8(to + stride*0, from, 0);
-  vst1q_lane_u8(to + stride*1, from, 1);
-  vst1q_lane_u8(to + stride*2, from, 2);
-  vst1q_lane_u8(to + stride*3, from, 3);
-  vst1q_lane_u8(to + stride*4, from, 4);
-  vst1q_lane_u8(to + stride*5, from, 5);
-  vst1q_lane_u8(to + stride*6, from, 6);
-  vst1q_lane_u8(to + stride*7, from, 7);
-  vst1q_lane_u8(to + stride*8, from, 8);
-  vst1q_lane_u8(to + stride*9, from, 9);
-  vst1q_lane_u8(to + stride*10, from, 10);
-  vst1q_lane_u8(to + stride*11, from, 11);
-  vst1q_lane_u8(to + stride*12, from, 12);
-  vst1q_lane_u8(to + stride*13, from, 13);
-  vst1q_lane_u8(to + stride*14, from, 14);
-  vst1q_lane_u8(to + stride*15, from, 15);
+  vst1q_lane_u8(to + (stride*0), from, 0); // MISRA 8.0.1
+  vst1q_lane_u8(to + (stride*1), from, 1); // MISRA 8.0.1
+  vst1q_lane_u8(to + (stride*2), from, 2); // MISRA 8.0.1
+  vst1q_lane_u8(to + (stride*3), from, 3); // MISRA 8.0.1
+  vst1q_lane_u8(to + (stride*4), from, 4); // MISRA 8.0.1
+  vst1q_lane_u8(to + (stride*5), from, 5); // MISRA 8.0.1
+  vst1q_lane_u8(to + (stride*6), from, 6); // MISRA 8.0.1
+  vst1q_lane_u8(to + (stride*7), from, 7); // MISRA 8.0.1
+  vst1q_lane_u8(to + (stride*8), from, 8); // MISRA 8.0.1
+  vst1q_lane_u8(to + (stride*9), from, 9); // MISRA 8.0.1
+  vst1q_lane_u8(to + (stride*10), from, 10); // MISRA 8.0.1
+  vst1q_lane_u8(to + (stride*11), from, 11); // MISRA 8.0.1
+  vst1q_lane_u8(to + (stride*12), from, 12); // MISRA 8.0.1
+  vst1q_lane_u8(to + (stride*13), from, 13); // MISRA 8.0.1
+  vst1q_lane_u8(to + (stride*14), from, 14); // MISRA 8.0.1
+  vst1q_lane_u8(to + (stride*15), from, 15); // MISRA 8.0.1
 }
 template<> EIGEN_DEVICE_FUNC EIGEN_STRONG_INLINE void pscatter<int16_t, Packet4s>(int16_t* to, const Packet4s& from, Index stride)
 {
-  vst1_lane_s16(to + stride*0, from, 0);
-  vst1_lane_s16(to + stride*1, from, 1);
-  vst1_lane_s16(to + stride*2, from, 2);
-  vst1_lane_s16(to + stride*3, from, 3);
+  vst1_lane_s16(to + (stride*0), from, 0); // MISRA 8.0.1
+  vst1_lane_s16(to + (stride*1), from, 1); // MISRA 8.0.1
+  vst1_lane_s16(to + (stride*2), from, 2); // MISRA 8.0.1
+  vst1_lane_s16(to + (stride*3), from, 3); // MISRA 8.0.1
 }
 template<> EIGEN_DEVICE_FUNC EIGEN_STRONG_INLINE void pscatter<int16_t, Packet8s>(int16_t* to, const Packet8s& from, Index stride)
 {
-  vst1q_lane_s16(to + stride*0, from, 0);
-  vst1q_lane_s16(to + stride*1, from, 1);
-  vst1q_lane_s16(to + stride*2, from, 2);
-  vst1q_lane_s16(to + stride*3, from, 3);
-  vst1q_lane_s16(to + stride*4, from, 4);
-  vst1q_lane_s16(to + stride*5, from, 5);
-  vst1q_lane_s16(to + stride*6, from, 6);
-  vst1q_lane_s16(to + stride*7, from, 7);
+  vst1q_lane_s16(to + (stride*0), from, 0); // MISRA 8.0.1
+  vst1q_lane_s16(to + (stride*1), from, 1); // MISRA 8.0.1
+  vst1q_lane_s16(to + (stride*2), from, 2); // MISRA 8.0.1
+  vst1q_lane_s16(to + (stride*3), from, 3); // MISRA 8.0.1
+  vst1q_lane_s16(to + (stride*4), from, 4); // MISRA 8.0.1
+  vst1q_lane_s16(to + (stride*5), from, 5); // MISRA 8.0.1
+  vst1q_lane_s16(to + (stride*6), from, 6); // MISRA 8.0.1
+  vst1q_lane_s16(to + (stride*7), from, 7); // MISRA 8.0.1
 }
 template<> EIGEN_DEVICE_FUNC EIGEN_STRONG_INLINE void pscatter<uint16_t, Packet4us>(uint16_t* to, const Packet4us& from, Index stride)
 {
-  vst1_lane_u16(to + stride*0, from, 0);
-  vst1_lane_u16(to + stride*1, from, 1);
-  vst1_lane_u16(to + stride*2, from, 2);
-  vst1_lane_u16(to + stride*3, from, 3);
+  vst1_lane_u16(to + (stride*0), from, 0); // MISRA 8.0.1
+  vst1_lane_u16(to + (stride*1), from, 1); // MISRA 8.0.1
+  vst1_lane_u16(to + (stride*2), from, 2); // MISRA 8.0.1
+  vst1_lane_u16(to + (stride*3), from, 3); // MISRA 8.0.1
 }
 template<> EIGEN_DEVICE_FUNC EIGEN_STRONG_INLINE void pscatter<uint16_t, Packet8us>(uint16_t* to, const Packet8us& from, Index stride)
 {
-  vst1q_lane_u16(to + stride*0, from, 0);
-  vst1q_lane_u16(to + stride*1, from, 1);
-  vst1q_lane_u16(to + stride*2, from, 2);
-  vst1q_lane_u16(to + stride*3, from, 3);
-  vst1q_lane_u16(to + stride*4, from, 4);
-  vst1q_lane_u16(to + stride*5, from, 5);
-  vst1q_lane_u16(to + stride*6, from, 6);
-  vst1q_lane_u16(to + stride*7, from, 7);
+  vst1q_lane_u16(to + (stride*0), from, 0); // MISRA 8.0.1
+  vst1q_lane_u16(to + (stride*1), from, 1); // MISRA 8.0.1
+  vst1q_lane_u16(to + (stride*2), from, 2); // MISRA 8.0.1
+  vst1q_lane_u16(to + (stride*3), from, 3); // MISRA 8.0.1
+  vst1q_lane_u16(to + (stride*4), from, 4); // MISRA 8.0.1
+  vst1q_lane_u16(to + (stride*5), from, 5); // MISRA 8.0.1
+  vst1q_lane_u16(to + (stride*6), from, 6); // MISRA 8.0.1
+  vst1q_lane_u16(to + (stride*7), from, 7); // MISRA 8.0.1
 }
 template<> EIGEN_DEVICE_FUNC EIGEN_STRONG_INLINE void pscatter<int32_t, Packet2i>(int32_t* to, const Packet2i& from, Index stride)
 {
-  vst1_lane_s32(to + stride*0, from, 0);
-  vst1_lane_s32(to + stride*1, from, 1);
+  vst1_lane_s32(to + (stride*0), from, 0); // MISRA 8.0.1
+  vst1_lane_s32(to + (stride*1), from, 1); // MISRA 8.0.1
 }
 template<> EIGEN_DEVICE_FUNC EIGEN_STRONG_INLINE void pscatter<int32_t, Packet4i>(int32_t* to, const Packet4i& from, Index stride)
 {
-  vst1q_lane_s32(to + stride*0, from, 0);
-  vst1q_lane_s32(to + stride*1, from, 1);
-  vst1q_lane_s32(to + stride*2, from, 2);
-  vst1q_lane_s32(to + stride*3, from, 3);
+  vst1q_lane_s32(to + (stride*0), from, 0); // MISRA 8.0.1
+  vst1q_lane_s32(to + (stride*1), from, 1); // MISRA 8.0.1
+  vst1q_lane_s32(to + (stride*2), from, 2); // MISRA 8.0.1
+  vst1q_lane_s32(to + (stride*3), from, 3); // MISRA 8.0.1
 }
 template<> EIGEN_DEVICE_FUNC EIGEN_STRONG_INLINE void pscatter<uint32_t, Packet2ui>(uint32_t* to, const Packet2ui& from, Index stride)
 {
-  vst1_lane_u32(to + stride*0, from, 0);
-  vst1_lane_u32(to + stride*1, from, 1);
+  vst1_lane_u32(to + (stride*0), from, 0); // MISRA 8.0.1
+  vst1_lane_u32(to + (stride*1), from, 1); // MISRA 8.0.1
 }
 template<> EIGEN_DEVICE_FUNC EIGEN_STRONG_INLINE void pscatter<uint32_t, Packet4ui>(uint32_t* to, const Packet4ui& from, Index stride)
 {
-  vst1q_lane_u32(to + stride*0, from, 0);
-  vst1q_lane_u32(to + stride*1, from, 1);
-  vst1q_lane_u32(to + stride*2, from, 2);
-  vst1q_lane_u32(to + stride*3, from, 3);
+  vst1q_lane_u32(to + (stride*0), from, 0); // MISRA 8.0.1
+  vst1q_lane_u32(to + (stride*1), from, 1); // MISRA 8.0.1
+  vst1q_lane_u32(to + (stride*2), from, 2); // MISRA 8.0.1
+  vst1q_lane_u32(to + (stride*3), from, 3); // MISRA 8.0.1
 }
 template<> EIGEN_DEVICE_FUNC EIGEN_STRONG_INLINE void pscatter<int64_t, Packet2l>(int64_t* to, const Packet2l& from, Index stride)
 {
-  vst1q_lane_s64(to + stride*0, from, 0);
-  vst1q_lane_s64(to + stride*1, from, 1);
+  vst1q_lane_s64(to + (stride*0), from, 0); // MISRA 8.0.1
+  vst1q_lane_s64(to + (stride*1), from, 1); // MISRA 8.0.1
 }
 template<> EIGEN_DEVICE_FUNC EIGEN_STRONG_INLINE void pscatter<uint64_t, Packet2ul>(uint64_t* to, const Packet2ul& from, Index stride)
 {
-  vst1q_lane_u64(to + stride*0, from, 0);
-  vst1q_lane_u64(to + stride*1, from, 1);
+  vst1q_lane_u64(to + (stride*0), from, 0); // MISRA 8.0.1
+  vst1q_lane_u64(to + (stride*1), from, 1); // MISRA 8.0.1
 }
 
 template<> EIGEN_STRONG_INLINE void prefetch<float>(const float* addr) { EIGEN_ARM_PREFETCH(addr); }
@@ -2680,105 +2673,10 @@ template<> EIGEN_STRONG_INLINE bool predux_any(const Packet4f& x)
 namespace detail {
   
 template<typename Packet>
-void zip_in_place(Packet& p1, Packet& p2);
+EIGEN_ALWAYS_INLINE void zip_in_place(Packet& p1, Packet& p2); // MISRA 17.8.1
 
-template<>
-EIGEN_ALWAYS_INLINE void zip_in_place<Packet2f>(Packet2f& p1, Packet2f& p2) {
-  const float32x2x2_t tmp = vzip_f32(p1, p2);
-  p1 = tmp.val[0];
-  p2 = tmp.val[1];
-}
-
-template<>
-EIGEN_ALWAYS_INLINE void zip_in_place<Packet4f>(Packet4f& p1, Packet4f& p2) {
-  const float32x4x2_t tmp = vzipq_f32(p1, p2);
-  p1 = tmp.val[0];
-  p2 = tmp.val[1];
-}
-
-template<>
-EIGEN_ALWAYS_INLINE void zip_in_place<Packet8c>(Packet8c& p1, Packet8c& p2) {
-  const int8x8x2_t tmp = vzip_s8(p1, p2);
-  p1 = tmp.val[0];
-  p2 = tmp.val[1];
-}
-
-template<>
-EIGEN_ALWAYS_INLINE void zip_in_place<Packet16c>(Packet16c& p1, Packet16c& p2) {
-  const int8x16x2_t tmp = vzipq_s8(p1, p2);
-  p1 = tmp.val[0];
-  p2 = tmp.val[1];
-}
-
-template<>
-EIGEN_ALWAYS_INLINE void zip_in_place<Packet8uc>(Packet8uc& p1, Packet8uc& p2) {
-  const uint8x8x2_t tmp = vzip_u8(p1, p2);
-  p1 = tmp.val[0];
-  p2 = tmp.val[1];
-}
-
-template<>
-EIGEN_ALWAYS_INLINE void zip_in_place<Packet16uc>(Packet16uc& p1, Packet16uc& p2) {
-  const uint8x16x2_t tmp = vzipq_u8(p1, p2);
-  p1 = tmp.val[0];
-  p2 = tmp.val[1];
-}
-
-template<>
-EIGEN_ALWAYS_INLINE void zip_in_place<Packet2i>(Packet2i& p1, Packet2i& p2) {
-  const int32x2x2_t tmp = vzip_s32(p1, p2);
-  p1 = tmp.val[0];
-  p2 = tmp.val[1];
-}
-
-template<>
-EIGEN_ALWAYS_INLINE void zip_in_place<Packet4i>(Packet4i& p1, Packet4i& p2) {
-  const int32x4x2_t tmp = vzipq_s32(p1, p2);
-  p1 = tmp.val[0];
-  p2 = tmp.val[1];
-}
-
-template<>
-EIGEN_ALWAYS_INLINE void zip_in_place<Packet2ui>(Packet2ui& p1, Packet2ui& p2) {
-  const uint32x2x2_t tmp = vzip_u32(p1, p2);
-  p1 = tmp.val[0];
-  p2 = tmp.val[1];
-}
-
-template<>
-EIGEN_ALWAYS_INLINE void zip_in_place<Packet4ui>(Packet4ui& p1, Packet4ui& p2) {
-  const uint32x4x2_t tmp = vzipq_u32(p1, p2);
-  p1 = tmp.val[0];
-  p2 = tmp.val[1];
-}
-
-template<>
-EIGEN_ALWAYS_INLINE void zip_in_place<Packet4s>(Packet4s& p1, Packet4s& p2) {
-  const int16x4x2_t tmp = vzip_s16(p1, p2);
-  p1 = tmp.val[0];
-  p2 = tmp.val[1];
-}
-
-template<>
-EIGEN_ALWAYS_INLINE void zip_in_place<Packet8s>(Packet8s& p1, Packet8s& p2) {
-  const int16x8x2_t tmp = vzipq_s16(p1, p2);
-  p1 = tmp.val[0];
-  p2 = tmp.val[1];
-}
-
-template<>
-EIGEN_ALWAYS_INLINE void zip_in_place<Packet4us>(Packet4us& p1, Packet4us& p2) {
-  const uint16x4x2_t tmp = vzip_u16(p1, p2);
-  p1 = tmp.val[0];
-  p2 = tmp.val[1];
-}
-
-template<>
-EIGEN_ALWAYS_INLINE void zip_in_place<Packet8us>(Packet8us& p1, Packet8us& p2) {
-  const uint16x8x2_t tmp = vzipq_u16(p1, p2);
-  p1 = tmp.val[0];
-  p2 = tmp.val[1];
-}
+// MISRA 17.8.1: zip_in_place<Packet> explicit specializations merged into one primary template (if constexpr branches),
+// defined after the Packet4bf typedef below (detail::zip_in_place).
 
 template<typename Packet>
 EIGEN_ALWAYS_INLINE void ptranspose_impl(PacketBlock<Packet, 2>& kernel) {
@@ -2813,12 +2711,12 @@ EIGEN_ALWAYS_INLINE void ptranspose_impl(PacketBlock<Packet, 8>& kernel) {
 
 template<typename Packet>
 EIGEN_ALWAYS_INLINE void ptranspose_impl(PacketBlock<Packet, 16>& kernel) {
-  for (int i=0; i<4; ++i) {
-    const int m = (1 << i);
-    for (int j=0; j<m; ++j) {
-      const int n = (1 << (3-i));
-      for (int k=0; k<n; ++k) {
-        const int idx = 2*j*n+k;
+  for (int32_t i=0; i<4; ++i) { // MISRA 6.9.2
+    const int32_t m = (1 << i); // MISRA 6.9.2
+    for (int32_t j=0; j<m; ++j) { // MISRA 6.9.2
+      const int32_t n = (1 << (3-i)); // MISRA 6.9.2
+      for (int32_t k=0; k<n; ++k) { // MISRA 6.9.2
+        const int32_t idx = (2*j*n)+k; // MISRA 6.9.2, MISRA 8.0.1
         zip_in_place(kernel.packet[idx], kernel.packet[idx + n]);
       }
     }
@@ -3012,7 +2910,7 @@ template<> EIGEN_STRONG_INLINE Packet4uc psqrt(const Packet4uc& a) {
   uint8x8_t x = vreinterpret_u8_u32(vdup_n_u32(a));
   uint8x8_t res = vdup_n_u8(0);
   uint8x8_t add = vdup_n_u8(0x8);
-  for (int i = 0; i < 4; i++)
+  for (int32_t i = 0; i < 4; i++) // MISRA 6.9.2
   {
     const uint8x8_t temp = vorr_u8(res, add);
     res = vbsl_u8(vcge_u8(x, vmul_u8(temp, temp)), temp, res);
@@ -3024,7 +2922,7 @@ template<> EIGEN_STRONG_INLINE Packet4uc psqrt(const Packet4uc& a) {
 template<> EIGEN_STRONG_INLINE Packet8uc psqrt(const Packet8uc& a) {
   uint8x8_t res = vdup_n_u8(0);
   uint8x8_t add = vdup_n_u8(0x8);
-  for (int i = 0; i < 4; i++)
+  for (int32_t i = 0; i < 4; i++) // MISRA 6.9.2
   {
     const uint8x8_t temp = vorr_u8(res, add);
     res = vbsl_u8(vcge_u8(a, vmul_u8(temp, temp)), temp, res);
@@ -3036,7 +2934,7 @@ template<> EIGEN_STRONG_INLINE Packet8uc psqrt(const Packet8uc& a) {
 template<> EIGEN_STRONG_INLINE Packet16uc psqrt(const Packet16uc& a) {
   uint8x16_t res = vdupq_n_u8(0);
   uint8x16_t add = vdupq_n_u8(0x8);
-  for (int i = 0; i < 4; i++)
+  for (int32_t i = 0; i < 4; i++) // MISRA 6.9.2
   {
     const uint8x16_t temp = vorrq_u8(res, add);
     res = vbslq_u8(vcgeq_u8(a, vmulq_u8(temp, temp)), temp, res);
@@ -3048,7 +2946,7 @@ template<> EIGEN_STRONG_INLINE Packet16uc psqrt(const Packet16uc& a) {
 template<> EIGEN_STRONG_INLINE Packet4us psqrt(const Packet4us& a) {
   uint16x4_t res = vdup_n_u16(0);
   uint16x4_t add = vdup_n_u16(0x80);
-  for (int i = 0; i < 8; i++)
+  for (int32_t i = 0; i < 8; i++) // MISRA 6.9.2
   {
     const uint16x4_t temp = vorr_u16(res, add);
     res = vbsl_u16(vcge_u16(a, vmul_u16(temp, temp)), temp, res);
@@ -3060,7 +2958,7 @@ template<> EIGEN_STRONG_INLINE Packet4us psqrt(const Packet4us& a) {
 template<> EIGEN_STRONG_INLINE Packet8us psqrt(const Packet8us& a) {
   uint16x8_t res = vdupq_n_u16(0);
   uint16x8_t add = vdupq_n_u16(0x80);
-  for (int i = 0; i < 8; i++)
+  for (int32_t i = 0; i < 8; i++) // MISRA 6.9.2
   {
     const uint16x8_t temp = vorrq_u16(res, add);
     res = vbslq_u16(vcgeq_u16(a, vmulq_u16(temp, temp)), temp, res);
@@ -3072,7 +2970,7 @@ template<> EIGEN_STRONG_INLINE Packet8us psqrt(const Packet8us& a) {
 template<> EIGEN_STRONG_INLINE Packet2ui psqrt(const Packet2ui& a) {
   uint32x2_t res = vdup_n_u32(0);
   uint32x2_t add = vdup_n_u32(0x8000);
-  for (int i = 0; i < 16; i++)
+  for (int32_t i = 0; i < 16; i++) // MISRA 6.9.2
   {
     const uint32x2_t temp = vorr_u32(res, add);
     res = vbsl_u32(vcge_u32(a, vmul_u32(temp, temp)), temp, res);
@@ -3084,7 +2982,7 @@ template<> EIGEN_STRONG_INLINE Packet2ui psqrt(const Packet2ui& a) {
 template<> EIGEN_STRONG_INLINE Packet4ui psqrt(const Packet4ui& a) {
   uint32x4_t res = vdupq_n_u32(0);
   uint32x4_t add = vdupq_n_u32(0x8000);
-  for (int i = 0; i < 16; i++)
+  for (int32_t i = 0; i < 16; i++) // MISRA 6.9.2
   {
     const uint32x4_t temp = vorrq_u32(res, add);
     res = vbslq_u32(vcgeq_u32(a, vmulq_u32(temp, temp)), temp, res);
@@ -3126,13 +3024,13 @@ template<> EIGEN_STRONG_INLINE Packet2f psqrt(const Packet2f& _x){return vsqrt_f
 // TODO: Guard if we have native bfloat16 support
 typedef eigen_packet_wrapper<uint16x4_t, 19> Packet4bf;
 
-template<> struct is_arithmetic<Packet4bf> { enum { value = true }; };
+template<> struct is_arithmetic<Packet4bf> { enum : int { value = true }; }; // MISRA 10.2.1
 
 template<> struct packet_traits<bfloat16> : default_packet_traits
 {
   typedef Packet4bf type;
   typedef Packet4bf half;
-  enum
+  enum : int // MISRA 10.2.1
   {
     Vectorizable = 1,
     AlignedOnScalar = 1,
@@ -3175,7 +3073,7 @@ template<> struct unpacket_traits<Packet4bf>
 {
   typedef bfloat16 type;
   typedef Packet4bf half;
-  enum
+  enum : int // MISRA 10.2.1
   {
     size = 4,
     alignment = Aligned16,
@@ -3186,11 +3084,71 @@ template<> struct unpacket_traits<Packet4bf>
 };
 
 namespace detail {  
-template<>
-EIGEN_ALWAYS_INLINE void zip_in_place<Packet4bf>(Packet4bf& p1, Packet4bf& p2) {
-  const uint16x4x2_t tmp = vzip_u16(p1, p2);
-  p1 = tmp.val[0];
-  p2 = tmp.val[1];
+template<typename Packet> // MISRA 17.8.1
+EIGEN_ALWAYS_INLINE void zip_in_place(Packet& p1, Packet& p2) { // MISRA 17.8.1
+  if constexpr (std::is_same<Packet, Packet2f>::value) { // MISRA 17.8.1
+    const float32x2x2_t tmp = vzip_f32(p1, p2);
+    p1 = tmp.val[0];
+    p2 = tmp.val[1];
+  } else if constexpr (std::is_same<Packet, Packet4f>::value) { // MISRA 17.8.1
+    const float32x4x2_t tmp = vzipq_f32(p1, p2);
+    p1 = tmp.val[0];
+    p2 = tmp.val[1];
+  } else if constexpr (std::is_same<Packet, Packet8c>::value) { // MISRA 17.8.1
+    const int8x8x2_t tmp = vzip_s8(p1, p2);
+    p1 = tmp.val[0];
+    p2 = tmp.val[1];
+  } else if constexpr (std::is_same<Packet, Packet16c>::value) { // MISRA 17.8.1
+    const int8x16x2_t tmp = vzipq_s8(p1, p2);
+    p1 = tmp.val[0];
+    p2 = tmp.val[1];
+  } else if constexpr (std::is_same<Packet, Packet8uc>::value) { // MISRA 17.8.1
+    const uint8x8x2_t tmp = vzip_u8(p1, p2);
+    p1 = tmp.val[0];
+    p2 = tmp.val[1];
+  } else if constexpr (std::is_same<Packet, Packet16uc>::value) { // MISRA 17.8.1
+    const uint8x16x2_t tmp = vzipq_u8(p1, p2);
+    p1 = tmp.val[0];
+    p2 = tmp.val[1];
+  } else if constexpr (std::is_same<Packet, Packet2i>::value) { // MISRA 17.8.1
+    const int32x2x2_t tmp = vzip_s32(p1, p2);
+    p1 = tmp.val[0];
+    p2 = tmp.val[1];
+  } else if constexpr (std::is_same<Packet, Packet4i>::value) { // MISRA 17.8.1
+    const int32x4x2_t tmp = vzipq_s32(p1, p2);
+    p1 = tmp.val[0];
+    p2 = tmp.val[1];
+  } else if constexpr (std::is_same<Packet, Packet2ui>::value) { // MISRA 17.8.1
+    const uint32x2x2_t tmp = vzip_u32(p1, p2);
+    p1 = tmp.val[0];
+    p2 = tmp.val[1];
+  } else if constexpr (std::is_same<Packet, Packet4ui>::value) { // MISRA 17.8.1
+    const uint32x4x2_t tmp = vzipq_u32(p1, p2);
+    p1 = tmp.val[0];
+    p2 = tmp.val[1];
+  } else if constexpr (std::is_same<Packet, Packet4s>::value) { // MISRA 17.8.1
+    const int16x4x2_t tmp = vzip_s16(p1, p2);
+    p1 = tmp.val[0];
+    p2 = tmp.val[1];
+  } else if constexpr (std::is_same<Packet, Packet8s>::value) { // MISRA 17.8.1
+    const int16x8x2_t tmp = vzipq_s16(p1, p2);
+    p1 = tmp.val[0];
+    p2 = tmp.val[1];
+  } else if constexpr (std::is_same<Packet, Packet4us>::value) { // MISRA 17.8.1
+    const uint16x4x2_t tmp = vzip_u16(p1, p2);
+    p1 = tmp.val[0];
+    p2 = tmp.val[1];
+  } else if constexpr (std::is_same<Packet, Packet8us>::value) { // MISRA 17.8.1
+    const uint16x8x2_t tmp = vzipq_u16(p1, p2);
+    p1 = tmp.val[0];
+    p2 = tmp.val[1];
+  } else if constexpr (std::is_same<Packet, Packet4bf>::value) { // MISRA 17.8.1
+    const uint16x4x2_t tmp = vzip_u16(p1, p2);
+    p1 = tmp.val[0];
+    p2 = tmp.val[1];
+  } else { // MISRA 17.8.1
+    static_assert(sizeof(Packet) == 0, "zip_in_place: unsupported packet type"); // MISRA 17.8.1
+  }
 }
 } // namespace detail
 
@@ -3489,7 +3447,7 @@ template<> struct packet_traits<double>  : default_packet_traits
 {
   typedef Packet2d type;
   typedef Packet2d half;
-  enum
+  enum : int // MISRA 10.2.1
   {
     Vectorizable = 1,
     AlignedOnScalar = 1,
@@ -3533,7 +3491,7 @@ template<> struct unpacket_traits<Packet2d>
   typedef double type;
   typedef Packet2d half;
   typedef Packet2l integer_packet;
-  enum
+  enum : int // MISRA 10.2.1
   {
     size = 2,
     alignment = Aligned16,
@@ -3547,7 +3505,7 @@ template<> EIGEN_STRONG_INLINE Packet2d pset1<Packet2d>(const double&  from) { r
 
 template<> EIGEN_STRONG_INLINE Packet2d plset<Packet2d>(const double& a)
 {
-  const double c[] = {0.0,1.0};
+  const double c[2] = {0.0,1.0}; // CERT ARR02-C
   return vaddq_f64(pset1<Packet2d>(a), vld1q_f64(c));
 }
 
@@ -3633,15 +3591,15 @@ template<> EIGEN_STRONG_INLINE void pstoreu<double>(double* to, const Packet2d& 
 template<> EIGEN_DEVICE_FUNC EIGEN_STRONG_INLINE Packet2d pgather<double, Packet2d>(const double* from, Index stride)
 {
   Packet2d res = pset1<Packet2d>(0.0);
-  res = vld1q_lane_f64(from + 0*stride, res, 0);
-  res = vld1q_lane_f64(from + 1*stride, res, 1);
+  res = vld1q_lane_f64(from + (0*stride), res, 0); // MISRA 8.0.1
+  res = vld1q_lane_f64(from + (1*stride), res, 1); // MISRA 8.0.1
   return res;
 }
 
 template<> EIGEN_DEVICE_FUNC EIGEN_STRONG_INLINE void pscatter<double, Packet2d>(double* to, const Packet2d& from, Index stride)
 {
-  vst1q_lane_f64(to + stride*0, from, 0);
-  vst1q_lane_f64(to + stride*1, from, 1);
+  vst1q_lane_f64(to + (stride*0), from, 0); // MISRA 8.0.1
+  vst1q_lane_f64(to + (stride*1), from, 1); // MISRA 8.0.1
 }
 
 template<> EIGEN_STRONG_INLINE void prefetch<double>(const double* addr) { EIGEN_ARM_PREFETCH(addr); }

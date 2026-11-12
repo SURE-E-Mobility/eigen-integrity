@@ -8,6 +8,9 @@
 // Public License v. 2.0. If a copy of the MPL was not distributed
 // with this file, You can obtain one at http://mozilla.org/MPL/2.0/.
 
+#ifndef EIGEN_PLUGINS_BLOCKMETHODS_H // MISRA 19.2.1
+#define EIGEN_PLUGINS_BLOCKMETHODS_H // MISRA 19.2.1
+
 #ifndef EIGEN_PARSED_BY_DOXYGEN
 
 /// \internal expression type of a column */
@@ -1011,3 +1014,5 @@ template<DirectionType Direction>
 EIGEN_DEVICE_FUNC EIGEN_STRONG_INLINE EIGEN_CONSTEXPR
 Index subVectors() const
 { return (Direction==Vertical)?cols():rows(); }
+
+#endif /* MISRA 19.2.1 */ // EIGEN_PLUGINS_BLOCKMETHODS_H

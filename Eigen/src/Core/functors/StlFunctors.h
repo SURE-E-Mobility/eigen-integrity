@@ -40,55 +40,55 @@ namespace internal {
 
 template<typename T>
 struct functor_traits<std::multiplies<T> >
-{ enum { Cost = NumTraits<T>::MulCost, PacketAccess = false }; };
+{ enum : int { Cost = NumTraits<T>::MulCost, PacketAccess = false }; }; // MISRA 10.2.1
 
 template<typename T>
 struct functor_traits<std::divides<T> >
-{ enum { Cost = NumTraits<T>::MulCost, PacketAccess = false }; };
+{ enum : int { Cost = NumTraits<T>::MulCost, PacketAccess = false }; }; // MISRA 10.2.1
 
 template<typename T>
 struct functor_traits<std::plus<T> >
-{ enum { Cost = NumTraits<T>::AddCost, PacketAccess = false }; };
+{ enum : int { Cost = NumTraits<T>::AddCost, PacketAccess = false }; }; // MISRA 10.2.1
 
 template<typename T>
 struct functor_traits<std::minus<T> >
-{ enum { Cost = NumTraits<T>::AddCost, PacketAccess = false }; };
+{ enum : int { Cost = NumTraits<T>::AddCost, PacketAccess = false }; }; // MISRA 10.2.1
 
 template<typename T>
 struct functor_traits<std::negate<T> >
-{ enum { Cost = NumTraits<T>::AddCost, PacketAccess = false }; };
+{ enum : int { Cost = NumTraits<T>::AddCost, PacketAccess = false }; }; // MISRA 10.2.1
 
 template<typename T>
 struct functor_traits<std::logical_or<T> >
-{ enum { Cost = 1, PacketAccess = false }; };
+{ enum : int { Cost = 1, PacketAccess = false }; }; // MISRA 10.2.1
 
 template<typename T>
 struct functor_traits<std::logical_and<T> >
-{ enum { Cost = 1, PacketAccess = false }; };
+{ enum : int { Cost = 1, PacketAccess = false }; }; // MISRA 10.2.1
 
 template<typename T>
 struct functor_traits<std::logical_not<T> >
-{ enum { Cost = 1, PacketAccess = false }; };
+{ enum : int { Cost = 1, PacketAccess = false }; }; // MISRA 10.2.1
 
 template<typename T>
 struct functor_traits<std::greater<T> >
-{ enum { Cost = 1, PacketAccess = false }; };
+{ enum : int { Cost = 1, PacketAccess = false }; }; // MISRA 10.2.1
 
 template<typename T>
 struct functor_traits<std::less<T> >
-{ enum { Cost = 1, PacketAccess = false }; };
+{ enum : int { Cost = 1, PacketAccess = false }; }; // MISRA 10.2.1
 
 template<typename T>
 struct functor_traits<std::greater_equal<T> >
-{ enum { Cost = 1, PacketAccess = false }; };
+{ enum : int { Cost = 1, PacketAccess = false }; }; // MISRA 10.2.1
 
 template<typename T>
 struct functor_traits<std::less_equal<T> >
-{ enum { Cost = 1, PacketAccess = false }; };
+{ enum : int { Cost = 1, PacketAccess = false }; }; // MISRA 10.2.1
 
 template<typename T>
 struct functor_traits<std::equal_to<T> >
-{ enum { Cost = 1, PacketAccess = false }; };
+{ enum : int { Cost = 1, PacketAccess = false }; }; // MISRA 10.2.1
 
 template<typename T>
 struct functor_traits<numext::equal_to<T> >
@@ -96,7 +96,7 @@ struct functor_traits<numext::equal_to<T> >
 
 template<typename T>
 struct functor_traits<std::not_equal_to<T> >
-{ enum { Cost = 1, PacketAccess = false }; };
+{ enum : int { Cost = 1, PacketAccess = false }; }; // MISRA 10.2.1
 
 template<typename T>
 struct functor_traits<numext::not_equal_to<T> >

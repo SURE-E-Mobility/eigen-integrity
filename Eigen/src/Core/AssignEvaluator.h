@@ -30,13 +30,13 @@ struct copy_using_evaluator_traits
   typedef typename DstEvaluator::XprType Dst;
   typedef typename Dst::Scalar DstScalar;
 
-  enum {
+  enum : int { // MISRA 10.2.1
     DstFlags = DstEvaluator::Flags,
     SrcFlags = SrcEvaluator::Flags
   };
 
 public:
-  enum {
+  enum : int { // MISRA 10.2.1
     DstAlignment = DstEvaluator::Alignment,
     SrcAlignment = SrcEvaluator::Alignment,
     DstHasDirectAccess = (DstFlags & DirectAccessBit) == DirectAccessBit,
@@ -44,7 +44,7 @@ public:
   };
 
 private:
-  enum {
+  enum : int { // MISRA 10.2.1
     InnerSize = int(Dst::IsVectorAtCompileTime) ? int(Dst::SizeAtCompileTime)
               : int(DstFlags)&RowMajorBit ? int(Dst::ColsAtCompileTime)
               : int(Dst::RowsAtCompileTime),
@@ -61,19 +61,19 @@ private:
   typedef typename find_best_packet<DstScalar,RestrictedLinearSize>::type LinearPacketType;
   typedef typename find_best_packet<DstScalar,RestrictedInnerSize>::type InnerPacketType;
 
-  enum {
+  enum : int { // MISRA 10.2.1
     LinearPacketSize = unpacket_traits<LinearPacketType>::size,
     InnerPacketSize = unpacket_traits<InnerPacketType>::size
   };
 
 public:
-  enum {
+  enum : int { // MISRA 10.2.1
     LinearRequiredAlignment = unpacket_traits<LinearPacketType>::alignment,
     InnerRequiredAlignment = unpacket_traits<InnerPacketType>::alignment
   };
 
 private:
-  enum {
+  enum : int { // MISRA 10.2.1
     DstIsRowMajor = DstFlags&RowMajorBit,
     SrcIsRowMajor = SrcFlags&RowMajorBit,
     StorageOrdersAgree = (int(DstIsRowMajor) == int(SrcIsRowMajor)),
@@ -98,7 +98,7 @@ private:
   };
 
 public:
-  enum {
+  enum : int { // MISRA 10.2.1
     Traversal =  int(Dst::SizeAtCompileTime) == 0 ? int(AllAtOnceTraversal) // If compile-size is zero, traversing will fail at compile-time.
               : (int(MayLinearVectorize) && (LinearPacketSize>InnerPacketSize)) ? int(LinearVectorizedTraversal)
               : int(MayInnerVectorize)   ? int(InnerVectorizedTraversal)
@@ -114,7 +114,7 @@ public:
   typedef typename conditional<int(Traversal)==LinearVectorizedTraversal, LinearPacketType, InnerPacketType>::type PacketType;
 
 private:
-  enum {
+  enum : int { // MISRA 10.2.1
     ActualPacketSize    = int(Traversal)==LinearVectorizedTraversal ? LinearPacketSize
                         : Vectorized ? InnerPacketSize
                         : 1,
@@ -126,7 +126,7 @@ private:
   };
 
 public:
-  enum {
+  enum : int { // MISRA 10.2.1
     Unrolling = (int(Traversal) == int(InnerVectorizedTraversal) || int(Traversal) == int(DefaultTraversal))
                 ? (
                     int(MayUnrollCompletely) ? int(CompleteUnrolling)
@@ -165,7 +165,7 @@ struct copy_using_evaluator_DefaultTraversal_CompleteUnrolling
   typedef typename Kernel::DstEvaluatorType DstEvaluatorType;
   typedef typename DstEvaluatorType::XprType DstXprType;
 
-  enum {
+  enum : int { // MISRA 10.2.1
     outer = Index / DstXprType::InnerSizeAtCompileTime,
     inner = Index % DstXprType::InnerSizeAtCompileTime
   };
@@ -231,7 +231,7 @@ struct copy_using_evaluator_innervec_CompleteUnrolling
   typedef typename DstEvaluatorType::XprType DstXprType;
   typedef typename Kernel::PacketType PacketType;
 
-  enum {
+  enum : int { // MISRA 10.2.1
     outer = Index / DstXprType::InnerSizeAtCompileTime,
     inner = Index % DstXprType::InnerSizeAtCompileTime,
     SrcAlignment = Kernel::AssignmentTraits::SrcAlignment,
@@ -241,7 +241,7 @@ struct copy_using_evaluator_innervec_CompleteUnrolling
   EIGEN_DEVICE_FUNC static EIGEN_STRONG_INLINE void run(Kernel &kernel)
   {
     kernel.template assignPacketByOuterInner<DstAlignment, SrcAlignment, PacketType>(outer, inner);
-    enum { NextIndex = Index + unpacket_traits<PacketType>::size };
+    enum : int { NextIndex = Index + unpacket_traits<PacketType>::size }; // MISRA 10.2.1
     copy_using_evaluator_innervec_CompleteUnrolling<Kernel, NextIndex, Stop>::run(kernel);
   }
 };
@@ -259,7 +259,7 @@ struct copy_using_evaluator_innervec_InnerUnrolling
   EIGEN_DEVICE_FUNC static EIGEN_STRONG_INLINE void run(Kernel &kernel, Index outer)
   {
     kernel.template assignPacketByOuterInner<DstAlignment, SrcAlignment, PacketType>(outer, Index_);
-    enum { NextIndex = Index_ + unpacket_traits<PacketType>::size };
+    enum : int { NextIndex = Index_ + unpacket_traits<PacketType>::size }; // MISRA 10.2.1
     copy_using_evaluator_innervec_InnerUnrolling<Kernel, NextIndex, Stop, SrcAlignment, DstAlignment>::run(kernel, outer);
   }
 };
@@ -333,7 +333,7 @@ struct dense_assignment_loop<Kernel, DefaultTraversal, InnerUnrolling>
 
     const Index outerSize = kernel.outerSize();
     for(Index outer = 0; outer < outerSize; ++outer)
-      copy_using_evaluator_DefaultTraversal_InnerUnrolling<Kernel, 0, DstXprType::InnerSizeAtCompileTime>::run(kernel, outer);
+      { copy_using_evaluator_DefaultTraversal_InnerUnrolling<Kernel, 0, DstXprType::InnerSizeAtCompileTime>::run(kernel, outer); } // MISRA 9.3.1
   }
 };
 
@@ -368,7 +368,7 @@ struct unaligned_dense_assignment_loop<false>
 #endif
   {
     for (Index index = start; index < end; ++index)
-      kernel.assignCoeff(index);
+      { kernel.assignCoeff(index); } // MISRA 9.3.1
   }
 };
 
@@ -380,7 +380,7 @@ struct dense_assignment_loop<Kernel, LinearVectorizedTraversal, NoUnrolling>
     const Index size = kernel.size();
     typedef typename Kernel::Scalar Scalar;
     typedef typename Kernel::PacketType PacketType;
-    enum {
+    enum : int { // MISRA 10.2.1
       requestedAlignment = Kernel::AssignmentTraits::LinearRequiredAlignment,
       packetSize = unpacket_traits<PacketType>::size,
       dstIsAligned = int(Kernel::AssignmentTraits::DstAlignment)>=int(requestedAlignment),
@@ -389,12 +389,12 @@ struct dense_assignment_loop<Kernel, LinearVectorizedTraversal, NoUnrolling>
       srcAlignment = Kernel::AssignmentTraits::JointAlignment
     };
     const Index alignedStart = dstIsAligned ? 0 : internal::first_aligned<requestedAlignment>(kernel.dstDataPtr(), size);
-    const Index alignedEnd = alignedStart + ((size-alignedStart)/packetSize)*packetSize;
+    const Index alignedEnd = alignedStart + (((size-alignedStart)/packetSize)*packetSize); // MISRA 8.0.1
 
     unaligned_dense_assignment_loop<dstIsAligned!=0>::run(kernel, 0, alignedStart);
 
     for(Index index = alignedStart; index < alignedEnd; index += packetSize)
-      kernel.template assignPacket<dstAlignment, srcAlignment, PacketType>(index);
+      { kernel.template assignPacket<dstAlignment, srcAlignment, PacketType>(index); } // MISRA 9.3.1
 
     unaligned_dense_assignment_loop<>::run(kernel, alignedEnd, size);
   }
@@ -408,7 +408,7 @@ struct dense_assignment_loop<Kernel, LinearVectorizedTraversal, CompleteUnrollin
     typedef typename Kernel::DstEvaluatorType::XprType DstXprType;
     typedef typename Kernel::PacketType PacketType;
 
-    enum { size = DstXprType::SizeAtCompileTime,
+    enum : int { size = DstXprType::SizeAtCompileTime, // MISRA 10.2.1
            packetSize =unpacket_traits<PacketType>::size,
            alignedSize = (int(size)/packetSize)*packetSize };
 
@@ -425,7 +425,7 @@ template<typename Kernel>
 struct dense_assignment_loop<Kernel, InnerVectorizedTraversal, NoUnrolling>
 {
   typedef typename Kernel::PacketType PacketType;
-  enum {
+  enum : int { // MISRA 10.2.1
     SrcAlignment = Kernel::AssignmentTraits::SrcAlignment,
     DstAlignment = Kernel::AssignmentTraits::DstAlignment
   };
@@ -435,8 +435,10 @@ struct dense_assignment_loop<Kernel, InnerVectorizedTraversal, NoUnrolling>
     const Index outerSize = kernel.outerSize();
     const Index packetSize = unpacket_traits<PacketType>::size;
     for(Index outer = 0; outer < outerSize; ++outer)
+    { // MISRA 9.3.1
       for(Index inner = 0; inner < innerSize; inner+=packetSize)
-        kernel.template assignPacketByOuterInner<DstAlignment, SrcAlignment, PacketType>(outer, inner);
+        { kernel.template assignPacketByOuterInner<DstAlignment, SrcAlignment, PacketType>(outer, inner); } // MISRA 9.3.1
+    } // MISRA 9.3.1
   }
 };
 
@@ -459,8 +461,10 @@ struct dense_assignment_loop<Kernel, InnerVectorizedTraversal, InnerUnrolling>
     typedef typename Kernel::AssignmentTraits Traits;
     const Index outerSize = kernel.outerSize();
     for(Index outer = 0; outer < outerSize; ++outer)
+    { // MISRA 9.3.1
       copy_using_evaluator_innervec_InnerUnrolling<Kernel, 0, DstXprType::InnerSizeAtCompileTime,
                                                    Traits::SrcAlignment, Traits::DstAlignment>::run(kernel, outer);
+    } // MISRA 9.3.1
   }
 };
 
@@ -475,7 +479,7 @@ struct dense_assignment_loop<Kernel, LinearTraversal, NoUnrolling>
   {
     const Index size = kernel.size();
     for(Index i = 0; i < size; ++i)
-      kernel.assignCoeff(i);
+      { kernel.assignCoeff(i); } // MISRA 9.3.1
   }
 };
 
@@ -500,7 +504,7 @@ struct dense_assignment_loop<Kernel, SliceVectorizedTraversal, NoUnrolling>
   {
     typedef typename Kernel::Scalar Scalar;
     typedef typename Kernel::PacketType PacketType;
-    enum {
+    enum : int { // MISRA 10.2.1
       packetSize = unpacket_traits<PacketType>::size,
       requestedAlignment = int(Kernel::AssignmentTraits::InnerRequiredAlignment),
       alignable = packet_traits<Scalar>::AlignedOnScalar || int(Kernel::AssignmentTraits::DstAlignment)>=sizeof(Scalar),
@@ -509,7 +513,7 @@ struct dense_assignment_loop<Kernel, SliceVectorizedTraversal, NoUnrolling>
                                : int(Kernel::AssignmentTraits::DstAlignment)
     };
     const Scalar *dst_ptr = kernel.dstDataPtr();
-    if((!bool(dstIsAligned)) && (UIntPtr(dst_ptr) % sizeof(Scalar))>0)
+    if((!static_cast<bool>(dstIsAligned)) && ((reinterpret_cast<UIntPtr>(dst_ptr) % sizeof(Scalar))>0)) // MISRA 8.0.1, MISRA 8.2.2
     {
       // the pointer is not aligned-on scalar, so alignment is not possible
       return dense_assignment_loop<Kernel,DefaultTraversal,NoUnrolling>::run(kernel);
@@ -517,23 +521,23 @@ struct dense_assignment_loop<Kernel, SliceVectorizedTraversal, NoUnrolling>
     const Index packetAlignedMask = packetSize - 1;
     const Index innerSize = kernel.innerSize();
     const Index outerSize = kernel.outerSize();
-    const Index alignedStep = alignable ? (packetSize - kernel.outerStride() % packetSize) & packetAlignedMask : 0;
+    const Index alignedStep = alignable ? ((packetSize - (kernel.outerStride() % packetSize)) & packetAlignedMask) : 0; // MISRA 8.0.1
     Index alignedStart = ((!alignable) || bool(dstIsAligned)) ? 0 : internal::first_aligned<requestedAlignment>(dst_ptr, innerSize);
 
     for(Index outer = 0; outer < outerSize; ++outer)
     {
-      const Index alignedEnd = alignedStart + ((innerSize-alignedStart) & ~packetAlignedMask);
+      const Index alignedEnd = alignedStart + static_cast<Index>(static_cast<std::size_t>(innerSize-alignedStart) & ~static_cast<std::size_t>(packetAlignedMask)); // MISRA 7.0.4
       // do the non-vectorizable part of the assignment
       for(Index inner = 0; inner<alignedStart ; ++inner)
-        kernel.assignCoeffByOuterInner(outer, inner);
+        { kernel.assignCoeffByOuterInner(outer, inner); } // MISRA 9.3.1
 
       // do the vectorizable part of the assignment
       for(Index inner = alignedStart; inner<alignedEnd; inner+=packetSize)
-        kernel.template assignPacketByOuterInner<dstAlignment, Unaligned, PacketType>(outer, inner);
+        { kernel.template assignPacketByOuterInner<dstAlignment, Unaligned, PacketType>(outer, inner); } // MISRA 9.3.1
 
       // do the non-vectorizable part of the assignment
       for(Index inner = alignedEnd; inner<innerSize ; ++inner)
-        kernel.assignCoeffByOuterInner(outer, inner);
+        { kernel.assignCoeffByOuterInner(outer, inner); } // MISRA 9.3.1
 
       alignedStart = numext::mini((alignedStart+alignedStep)%packetSize, innerSize);
     }
@@ -549,7 +553,7 @@ struct dense_assignment_loop<Kernel, SliceVectorizedTraversal, InnerUnrolling>
     typedef typename Kernel::DstEvaluatorType::XprType DstXprType;
     typedef typename Kernel::PacketType PacketType;
 
-    enum { innerSize = DstXprType::InnerSizeAtCompileTime,
+    enum : int { innerSize = DstXprType::InnerSizeAtCompileTime, // MISRA 10.2.1
            packetSize =unpacket_traits<PacketType>::size,
            vectorizableSize = (int(innerSize) / int(packetSize)) * int(packetSize),
            size = DstXprType::SizeAtCompileTime };
@@ -718,7 +722,7 @@ void resize_if_allowed(DstXprType &dst, const SrcXprType& src, const internal::a
   Index dstRows = src.rows();
   Index dstCols = src.cols();
   if(((dst.rows()!=dstRows) || (dst.cols()!=dstCols)))
-    dst.resize(dstRows, dstCols);
+    { dst.resize(dstRows, dstCols); } // MISRA 9.3.1
   eigen_assert(dst.rows() == dstRows && dst.cols() == dstCols);
 }
 
@@ -810,7 +814,7 @@ void call_assignment(Dst& dst, const Src& src, const Func& func, typename enable
 
 template<typename Dst, typename Src, typename Func>
 EIGEN_DEVICE_FUNC EIGEN_STRONG_INLINE
-void call_assignment(Dst& dst, const Src& src, const Func& func, typename enable_if<!evaluator_assume_aliasing<Src>::value, void*>::type = 0)
+void call_assignment(Dst& dst, const Src& src, const Func& func, typename enable_if<!evaluator_assume_aliasing<Src>::value, void*>::type = nullptr) // MISRA 7.11.1
 {
   call_assignment_no_alias(dst, src, func);
 }
@@ -829,7 +833,7 @@ template<typename Dst, typename Src, typename Func>
 EIGEN_DEVICE_FUNC EIGEN_STRONG_INLINE
 void call_assignment_no_alias(Dst& dst, const Src& src, const Func& func)
 {
-  enum {
+  enum : int { // MISRA 10.2.1
     NeedToTranspose = (    (int(Dst::RowsAtCompileTime) == 1 && int(Src::ColsAtCompileTime) == 1)
                         || (int(Dst::ColsAtCompileTime) == 1 && int(Src::RowsAtCompileTime) == 1)
                       ) && int(Dst::SizeAtCompileTime) != 1
@@ -920,7 +924,7 @@ struct Assignment<DstXprType, SrcXprType, Functor, EigenBase2EigenBase, Weak>
     Index dstRows = src.rows();
     Index dstCols = src.cols();
     if((dst.rows()!=dstRows) || (dst.cols()!=dstCols))
-      dst.resize(dstRows, dstCols);
+      { dst.resize(dstRows, dstCols); } // MISRA 9.3.1
 
     eigen_assert(dst.rows() == src.rows() && dst.cols() == src.cols());
     src.evalTo(dst);
@@ -934,7 +938,7 @@ struct Assignment<DstXprType, SrcXprType, Functor, EigenBase2EigenBase, Weak>
     Index dstRows = src.rows();
     Index dstCols = src.cols();
     if((dst.rows()!=dstRows) || (dst.cols()!=dstCols))
-      dst.resize(dstRows, dstCols);
+      { dst.resize(dstRows, dstCols); } // MISRA 9.3.1
 
     eigen_assert(dst.rows() == src.rows() && dst.cols() == src.cols());
     src.addTo(dst);
@@ -946,7 +950,7 @@ struct Assignment<DstXprType, SrcXprType, Functor, EigenBase2EigenBase, Weak>
     Index dstRows = src.rows();
     Index dstCols = src.cols();
     if((dst.rows()!=dstRows) || (dst.cols()!=dstCols))
-      dst.resize(dstRows, dstCols);
+      { dst.resize(dstRows, dstCols); } // MISRA 9.3.1
 
     eigen_assert(dst.rows() == src.rows() && dst.cols() == src.cols());
     src.subTo(dst);

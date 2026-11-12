@@ -22,13 +22,13 @@ namespace internal {
     typedef MatrixXpr XprKind;
     typedef SolverStorage StorageKind;
     typedef int StorageIndex;
-    enum { Flags = 0 };
+    enum : int { Flags = 0 }; // MISRA 10.2.1
   };
 
   template<typename MatrixType, int UpLo> struct LDLT_Traits;
 
   // PositiveSemiDef means positive semi-definite and non-zero; same for NegativeSemiDef
-  enum SignMatrix { PositiveSemiDef, NegativeSemiDef, ZeroSign, Indefinite };
+  enum class SignMatrix { PositiveSemiDef, NegativeSemiDef, ZeroSign, Indefinite }; // MISRA 10.2.2
 }
 
 /** \ingroup Cholesky_Module
@@ -65,7 +65,7 @@ template<typename _MatrixType, int _UpLo> class LDLT
     friend class SolverBase<LDLT>;
 
     EIGEN_GENERIC_PUBLIC_INTERFACE(LDLT)
-    enum {
+    enum : int { // MISRA 10.2.1
       MaxRowsAtCompileTime = MatrixType::MaxRowsAtCompileTime,
       MaxColsAtCompileTime = MatrixType::MaxColsAtCompileTime,
       UpLo = _UpLo
@@ -85,7 +85,7 @@ template<typename _MatrixType, int _UpLo> class LDLT
     LDLT()
       : m_matrix(),
         m_transpositions(),
-        m_sign(internal::ZeroSign),
+        m_sign(internal::SignMatrix::ZeroSign), // MISRA 10.2.2
         m_isInitialized(false)
     {}
 
@@ -99,7 +99,7 @@ template<typename _MatrixType, int _UpLo> class LDLT
       : m_matrix(size, size),
         m_transpositions(size),
         m_temporary(size),
-        m_sign(internal::ZeroSign),
+        m_sign(internal::SignMatrix::ZeroSign), // MISRA 10.2.2
         m_isInitialized(false)
     {}
 
@@ -111,11 +111,11 @@ template<typename _MatrixType, int _UpLo> class LDLT
       */
     template<typename InputType>
     explicit LDLT(const EigenBase<InputType>& matrix)
-      : m_matrix(matrix.rows(), matrix.cols()),
+      : m_matrix(matrix.rows(), matrix.cols()), m_l1_norm(0), // MISRA 15.1.4
         m_transpositions(matrix.rows()),
         m_temporary(matrix.rows()),
-        m_sign(internal::ZeroSign),
-        m_isInitialized(false)
+        m_sign(internal::SignMatrix::ZeroSign), // MISRA 10.2.2
+        m_isInitialized(false), m_info(Success) // MISRA 15.1.4
     {
       compute(matrix.derived());
     }
@@ -128,11 +128,11 @@ template<typename _MatrixType, int _UpLo> class LDLT
       */
     template<typename InputType>
     explicit LDLT(EigenBase<InputType>& matrix)
-      : m_matrix(matrix.derived()),
+      : m_matrix(matrix.derived()), m_l1_norm(0), // MISRA 15.1.4
         m_transpositions(matrix.rows()),
         m_temporary(matrix.rows()),
-        m_sign(internal::ZeroSign),
-        m_isInitialized(false)
+        m_sign(internal::SignMatrix::ZeroSign), // MISRA 10.2.2
+        m_isInitialized(false), m_info(Success) // MISRA 15.1.4
     {
       compute(matrix.derived());
     }
@@ -178,14 +178,14 @@ template<typename _MatrixType, int _UpLo> class LDLT
     inline bool isPositive() const
     {
       eigen_assert(m_isInitialized && "LDLT is not initialized.");
-      return m_sign == internal::PositiveSemiDef || m_sign == internal::ZeroSign;
+      return m_sign == internal::SignMatrix::PositiveSemiDef || m_sign == internal::SignMatrix::ZeroSign; // MISRA 10.2.2
     }
 
     /** \returns true if the matrix is negative (semidefinite) */
     inline bool isNegative(void) const
     {
       eigen_assert(m_isInitialized && "LDLT is not initialized.");
-      return m_sign == internal::NegativeSemiDef || m_sign == internal::ZeroSign;
+      return m_sign == internal::SignMatrix::NegativeSemiDef || m_sign == internal::SignMatrix::ZeroSign; // MISRA 10.2.2
     }
 
 
@@ -291,10 +291,10 @@ template<> struct ldlt_inplace<Lower>
     if (size <= 1)
     {
       transpositions.setIdentity();
-      if(size==0) sign = ZeroSign;
-      else if (numext::real(mat.coeff(0,0)) > static_cast<RealScalar>(0) ) sign = PositiveSemiDef;
-      else if (numext::real(mat.coeff(0,0)) < static_cast<RealScalar>(0)) sign = NegativeSemiDef;
-      else sign = ZeroSign;
+      if(size==0) sign = SignMatrix::ZeroSign; // MISRA 10.2.2
+      else if (numext::real(mat.coeff(0,0)) > static_cast<RealScalar>(0) ) sign = SignMatrix::PositiveSemiDef; // MISRA 10.2.2
+      else if (numext::real(mat.coeff(0,0)) < static_cast<RealScalar>(0)) sign = SignMatrix::NegativeSemiDef; // MISRA 10.2.2
+      else { sign = SignMatrix::ZeroSign; } // MISRA 9.3.1, MISRA 10.2.2
       return true;
     }
 
@@ -305,7 +305,7 @@ template<> struct ldlt_inplace<Lower>
       mat.diagonal().tail(size-k).cwiseAbs().maxCoeff(&index_of_biggest_in_corner);
       index_of_biggest_in_corner += k;
 
-      transpositions.coeffRef(k) = IndexType(index_of_biggest_in_corner);
+      transpositions.coeffRef(k) = static_cast<IndexType>(index_of_biggest_in_corner); // MISRA 8.2.2
       if(k != index_of_biggest_in_corner)
       {
         // apply the transposition while taking care to consider only
@@ -321,7 +321,7 @@ template<> struct ldlt_inplace<Lower>
           mat.coeffRef(index_of_biggest_in_corner,i) = numext::conj(tmp);
         }
         if(NumTraits<Scalar>::IsComplex)
-          mat.coeffRef(index_of_biggest_in_corner,k) = numext::conj(mat.coeff(index_of_biggest_in_corner,k));
+          { mat.coeffRef(index_of_biggest_in_corner,k) = numext::conj(mat.coeff(index_of_biggest_in_corner,k)); } // MISRA 9.3.1
       }
 
       // partition the matrix:
@@ -338,7 +338,7 @@ template<> struct ldlt_inplace<Lower>
         temp.head(k) = mat.diagonal().real().head(k).asDiagonal() * A10.adjoint();
         mat.coeffRef(k,k) -= (A10 * temp.head(k)).value();
         if(rs>0)
-          A21.noalias() -= A20 * temp.head(k);
+          { A21.noalias() -= A20 * temp.head(k); } // MISRA 9.3.1
       }
 
       // In some previous versions of Eigen (e.g., 3.2.1), the scaling was omitted if the pivot
@@ -348,11 +348,11 @@ template<> struct ldlt_inplace<Lower>
       RealScalar realAkk = numext::real(mat.coeffRef(k,k));
       bool pivot_is_valid = (abs(realAkk) > RealScalar(0));
 
-      if(k==0 && !pivot_is_valid)
+      if((k==0) && !pivot_is_valid) // MISRA 8.0.1
       {
         // The entire diagonal is zero, there is nothing more to do
         // except filling the transpositions, and checking whether the matrix is zero.
-        sign = ZeroSign;
+        sign = SignMatrix::ZeroSign; // MISRA 10.2.2
         for(Index j = 0; j<size; ++j)
         {
           transpositions.coeffRef(j) = IndexType(j);
@@ -362,21 +362,24 @@ template<> struct ldlt_inplace<Lower>
       }
 
       if((rs>0) && pivot_is_valid)
-        A21 /= realAkk;
+        { A21 /= realAkk; } // MISRA 9.3.1
       else if(rs>0)
-        ret = ret && (A21.array()==Scalar(0)).all();
+        { ret = ret && (A21.array()==Scalar(0)).all(); } // MISRA 9.3.1
+      else { /* No action required. */ } // MISRA 9.4.1
 
       if(found_zero_pivot && pivot_is_valid) ret = false; // factorization failed
       else if(!pivot_is_valid) found_zero_pivot = true;
+      else { /* No action required. */ } // MISRA 9.4.1
 
-      if (sign == PositiveSemiDef) {
-        if (realAkk < static_cast<RealScalar>(0)) sign = Indefinite;
-      } else if (sign == NegativeSemiDef) {
-        if (realAkk > static_cast<RealScalar>(0)) sign = Indefinite;
-      } else if (sign == ZeroSign) {
-        if (realAkk > static_cast<RealScalar>(0)) sign = PositiveSemiDef;
-        else if (realAkk < static_cast<RealScalar>(0)) sign = NegativeSemiDef;
-      }
+      if (sign == SignMatrix::PositiveSemiDef) { // MISRA 10.2.2
+        if (realAkk < static_cast<RealScalar>(0)) sign = SignMatrix::Indefinite; // MISRA 10.2.2
+      } else if (sign == SignMatrix::NegativeSemiDef) { // MISRA 10.2.2
+        if (realAkk > static_cast<RealScalar>(0)) sign = SignMatrix::Indefinite; // MISRA 10.2.2
+      } else if (sign == SignMatrix::ZeroSign) { // MISRA 10.2.2
+        if (realAkk > static_cast<RealScalar>(0)) sign = SignMatrix::PositiveSemiDef; // MISRA 10.2.2
+        else if (realAkk < static_cast<RealScalar>(0)) sign = SignMatrix::NegativeSemiDef; // MISRA 10.2.2
+        else { /* No action required. */ } // MISRA 9.4.1
+      } else { /* No action required. */ } // MISRA 9.4.1
     }
 
     return ret;
@@ -406,13 +409,13 @@ template<> struct ldlt_inplace<Lower>
     {
       // Check for termination due to an original decomposition of low-rank
       if (!(isfinite)(alpha))
-        break;
+        { break; } // MISRA 9.3.1
 
       // Update the diagonal terms
       RealScalar dj = numext::real(mat.coeff(j,j));
       Scalar wj = w.coeff(j);
       RealScalar swj2 = sigma*numext::abs2(wj);
-      RealScalar gamma = dj*alpha + swj2;
+      RealScalar gamma = (dj*alpha) + swj2; // MISRA 8.0.1
 
       mat.coeffRef(j,j) += swj2/alpha;
       alpha += swj2/dj;
@@ -422,7 +425,7 @@ template<> struct ldlt_inplace<Lower>
       Index rs = size-j-1;
       w.tail(rs) -= wj * mat.col(j).tail(rs);
       if(gamma != 0)
-        mat.col(j).tail(rs) += (sigma*numext::conj(wj)/gamma)*w.tail(rs);
+        { mat.col(j).tail(rs) += (sigma*numext::conj(wj)/gamma)*w.tail(rs); } // MISRA 9.3.1
     }
     return true;
   }
@@ -489,19 +492,19 @@ LDLT<MatrixType,_UpLo>& LDLT<MatrixType,_UpLo>::compute(const EigenBase<InputTyp
   m_l1_norm = RealScalar(0);
   // TODO move this code to SelfAdjointView
   for (Index col = 0; col < size; ++col) {
-    RealScalar abs_col_sum;
+    RealScalar abs_col_sum = RealScalar(); // MISRA 11.6.1
     if (_UpLo == Lower)
-      abs_col_sum = m_matrix.col(col).tail(size - col).template lpNorm<1>() + m_matrix.row(col).head(col).template lpNorm<1>();
+      { abs_col_sum = m_matrix.col(col).tail(size - col).template lpNorm<1>() + m_matrix.row(col).head(col).template lpNorm<1>(); } // MISRA 9.3.1
     else
-      abs_col_sum = m_matrix.col(col).head(col).template lpNorm<1>() + m_matrix.row(col).tail(size - col).template lpNorm<1>();
+      { abs_col_sum = m_matrix.col(col).head(col).template lpNorm<1>() + m_matrix.row(col).tail(size - col).template lpNorm<1>(); } // MISRA 9.3.1
     if (abs_col_sum > m_l1_norm)
-      m_l1_norm = abs_col_sum;
+      { m_l1_norm = abs_col_sum; } // MISRA 9.3.1
   }
 
   m_transpositions.resize(size);
   m_isInitialized = false;
   m_temporary.resize(size);
-  m_sign = internal::ZeroSign;
+  m_sign = internal::SignMatrix::ZeroSign; // MISRA 10.2.2
 
   m_info = internal::ldlt_inplace<UpLo>::unblocked(m_matrix, m_transpositions, m_temporary, m_sign) ? Success : NumericalIssue;
 
@@ -530,9 +533,9 @@ LDLT<MatrixType,_UpLo>& LDLT<MatrixType,_UpLo>::rankUpdate(const MatrixBase<Deri
     m_matrix.setZero();
     m_transpositions.resize(size);
     for (Index i = 0; i < size; i++)
-      m_transpositions.coeffRef(i) = IndexType(i);
+      { m_transpositions.coeffRef(i) = IndexType(i); } // MISRA 9.3.1
     m_temporary.resize(size);
-    m_sign = sigma>=0 ? internal::PositiveSemiDef : internal::NegativeSemiDef;
+    m_sign = sigma>=0 ? internal::SignMatrix::PositiveSemiDef : internal::SignMatrix::NegativeSemiDef; // MISRA 10.2.2
     m_isInitialized = true;
   }
 
@@ -576,9 +579,9 @@ void LDLT<_MatrixType,_UpLo>::_solve_impl_transposed(const RhsType &rhs, DstType
   for (Index i = 0; i < vecD.size(); ++i)
   {
     if(abs(vecD(i)) > tolerance)
-      dst.row(i) /= vecD(i);
+      { dst.row(i) /= vecD(i); } // MISRA 9.3.1
     else
-      dst.row(i).setZero();
+      { (void)dst.row(i).setZero(); } // MISRA 0.1.2, MISRA 9.3.1
   }
 
   // dst = L^-* (D^-* L^-1 P b)

@@ -16,8 +16,8 @@ namespace internal {
 
 template<typename Scalar>
 struct scalar_constant_op {
-  EIGEN_DEVICE_FUNC EIGEN_STRONG_INLINE scalar_constant_op(const scalar_constant_op& other) : m_other(other.m_other) { }
-  EIGEN_DEVICE_FUNC EIGEN_STRONG_INLINE scalar_constant_op(const Scalar& other) : m_other(other) { }
+  // MISRA 15.0.1: user-written copy constructor removed (the implicit one copies m_other the same way)
+  EIGEN_DEVICE_FUNC EIGEN_STRONG_INLINE explicit scalar_constant_op(const Scalar& other) : m_other(other) { } // MISRA 15.1.3
   EIGEN_DEVICE_FUNC EIGEN_STRONG_INLINE const Scalar operator() () const { return m_other; }
   template<typename PacketType>
   EIGEN_DEVICE_FUNC EIGEN_STRONG_INLINE const PacketType packetOp() const { return internal::pset1<PacketType>(m_other); }
@@ -25,17 +25,17 @@ struct scalar_constant_op {
 };
 template<typename Scalar>
 struct functor_traits<scalar_constant_op<Scalar> >
-{ enum { Cost = 0 /* as the constant value should be loaded in register only once for the whole expression */,
+{ enum : int { Cost = 0 /* as the constant value should be loaded in register only once for the whole expression */, // MISRA 10.2.1
          PacketAccess = packet_traits<Scalar>::Vectorizable, IsRepeatable = true }; };
 
 template<typename Scalar> struct scalar_identity_op {
   EIGEN_EMPTY_STRUCT_CTOR(scalar_identity_op)
   template<typename IndexType>
-  EIGEN_DEVICE_FUNC EIGEN_STRONG_INLINE const Scalar operator() (IndexType row, IndexType col) const { return row==col ? Scalar(1) : Scalar(0); }
+  EIGEN_DEVICE_FUNC EIGEN_STRONG_INLINE const Scalar operator() (IndexType row, IndexType col) const { return (row==col) ? Scalar(1) : Scalar(0); } // MISRA 8.0.1
 };
 template<typename Scalar>
 struct functor_traits<scalar_identity_op<Scalar> >
-{ enum { Cost = NumTraits<Scalar>::AddCost, PacketAccess = false, IsRepeatable = true }; };
+{ enum : int { Cost = NumTraits<Scalar>::AddCost, PacketAccess = false, IsRepeatable = true }; }; // MISRA 10.2.1
 
 template <typename Scalar, bool IsInteger> struct linspaced_op_impl;
 
@@ -45,7 +45,7 @@ struct linspaced_op_impl<Scalar,/*IsInteger*/false>
   typedef typename NumTraits<Scalar>::Real RealScalar;
 
   EIGEN_DEVICE_FUNC linspaced_op_impl(const Scalar& low, const Scalar& high, Index num_steps) :
-    m_low(low), m_high(high), m_size1(num_steps==1 ? 1 : num_steps-1), m_step(num_steps==1 ? Scalar() : Scalar((high-low)/RealScalar(num_steps-1))),
+    m_low(low), m_high(high), m_size1((num_steps==1) ? 1 : num_steps-1), m_step((num_steps==1) ? Scalar() : Scalar((high-low)/RealScalar(num_steps-1))), // MISRA 8.0.1
     m_flip(numext::abs(high)<numext::abs(low))
   {}
 
@@ -92,8 +92,8 @@ struct linspaced_op_impl<Scalar,/*IsInteger*/true>
 {
   EIGEN_DEVICE_FUNC linspaced_op_impl(const Scalar& low, const Scalar& high, Index num_steps) :
     m_low(low),
-    m_multiplier((high-low)/convert_index<Scalar>(num_steps<=1 ? 1 : num_steps-1)),
-    m_divisor(convert_index<Scalar>((high>=low?num_steps:-num_steps)+(high-low))/((numext::abs(high-low)+1)==0?1:(numext::abs(high-low)+1))),
+    m_multiplier((high-low)/convert_index<Scalar>((num_steps<=1) ? 1 : num_steps-1)), // MISRA 8.0.1
+    m_divisor(convert_index<Scalar>(((high>=low)?num_steps:-num_steps)+(high-low))/(((numext::abs(high-low)+1)==0)?1:(numext::abs(high-low)+1))), // MISRA 8.0.1
     m_use_divisor(num_steps>1 && (numext::abs(high-low)+1)<num_steps)
   {}
 
@@ -119,7 +119,7 @@ struct linspaced_op_impl<Scalar,/*IsInteger*/true>
 template <typename Scalar> struct linspaced_op;
 template <typename Scalar> struct functor_traits< linspaced_op<Scalar> >
 {
-  enum
+  enum : int // MISRA 10.2.1
   {
     Cost = 1,
     PacketAccess =   (!NumTraits<Scalar>::IsInteger) && packet_traits<Scalar>::HasSetLinear && packet_traits<Scalar>::HasBlend,
@@ -130,7 +130,7 @@ template <typename Scalar> struct functor_traits< linspaced_op<Scalar> >
 template <typename Scalar> struct linspaced_op
 {
   EIGEN_DEVICE_FUNC linspaced_op(const Scalar& low, const Scalar& high, Index num_steps)
-    : impl((num_steps==1 ? high : low),high,num_steps)
+    : impl(((num_steps==1) ? high : low),high,num_steps) // MISRA 8.0.1
   {}
 
   template<typename IndexType>
@@ -148,7 +148,7 @@ template <typename Scalar> struct linspaced_op
 // If it exposes an operator()(i,j), then we assume the i and j coefficients are required independently
 // and linear access is not possible. In all other cases, linear access is enabled.
 // Users should not have to deal with this structure.
-template<typename Functor> struct functor_has_linear_access { enum { ret = !has_binary_operator<Functor>::value }; };
+template<typename Functor> struct functor_has_linear_access { enum : int { ret = !has_binary_operator<Functor>::value }; }; // MISRA 10.2.1
 
 
 } // end namespace internal

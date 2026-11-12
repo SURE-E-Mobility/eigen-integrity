@@ -119,14 +119,14 @@ struct compute_inverse_and_det_with_check<MatrixType, ResultType, 2>
 template<typename MatrixType, int i, int j>
 inline typename MatrixType::Scalar cofactor_3x3(const MatrixType& m)
 {
-  enum {
+  enum : int { // MISRA 10.2.1
     i1 = (i+1) % 3,
     i2 = (i+2) % 3,
     j1 = (j+1) % 3,
     j2 = (j+2) % 3
   };
-  return m.coeff(i1, j1) * m.coeff(i2, j2)
-       - m.coeff(i1, j2) * m.coeff(i2, j1);
+  return (m.coeff(i1, j1) * m.coeff(i2, j2)) // MISRA 8.0.1
+       - (m.coeff(i1, j2) * m.coeff(i2, j1)); // MISRA 8.0.1
 }
 
 template<typename MatrixType, typename ResultType>
@@ -199,13 +199,13 @@ inline const typename Derived::Scalar general_det3_helper
 (const MatrixBase<Derived>& matrix, int i1, int i2, int i3, int j1, int j2, int j3)
 {
   return matrix.coeff(i1,j1)
-         * (matrix.coeff(i2,j2) * matrix.coeff(i3,j3) - matrix.coeff(i2,j3) * matrix.coeff(i3,j2));
+         * ((matrix.coeff(i2,j2) * matrix.coeff(i3,j3)) - (matrix.coeff(i2,j3) * matrix.coeff(i3,j2))); // MISRA 8.0.1
 }
 
 template<typename MatrixType, int i, int j>
 inline typename MatrixType::Scalar cofactor_4x4(const MatrixType& matrix)
 {
-  enum {
+  enum : int { // MISRA 10.2.1
     i1 = (i+1) % 4,
     i2 = (i+2) % 4,
     i3 = (i+3) % 4,
@@ -264,7 +264,7 @@ struct compute_inverse_and_det_with_check<MatrixType, ResultType, 4>
     using std::abs;
     determinant = matrix.determinant();
     invertible = abs(determinant) > absDeterminantThreshold;
-    if(invertible && extract_data(matrix) != extract_data(inverse)) {
+    if(invertible && (extract_data(matrix) != extract_data(inverse))) { // MISRA 8.0.1
       compute_inverse<MatrixType, ResultType>::run(matrix, inverse);
     }
     else if(invertible) {
@@ -292,8 +292,8 @@ struct Assignment<DstXprType, Inverse<XprType>, internal::assign_op<typename Dst
     Index dstRows = src.rows();
     Index dstCols = src.cols();
     if((dst.rows()!=dstRows) || (dst.cols()!=dstCols))
-      dst.resize(dstRows, dstCols);
-    
+      { dst.resize(dstRows, dstCols); } // MISRA 9.3.1
+
     const int Size = EIGEN_PLAIN_ENUM_MIN(XprType::ColsAtCompileTime,DstXprType::ColsAtCompileTime);
     EIGEN_ONLY_USED_FOR_DEBUG(Size);
     eigen_assert(( (Size<=1) || (Size>4) || (extract_data(src.nestedExpression())!=extract_data(dst)))

@@ -28,7 +28,7 @@ namespace Eigen {
   */
 template<typename Derived> struct EigenBase
 {
-//   typedef typename internal::plain_matrix_type<Derived>::type PlainObject;
+  // MISRA 5.7.2: commented-out code removed
 
   /** \brief The interface type of indices
     * \details To change this, \c \#define the preprocessor symbol \c EIGEN_DEFAULT_DENSE_INDEX_TYPE.

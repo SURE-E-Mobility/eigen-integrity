@@ -39,11 +39,11 @@ template<> struct check_rows_cols_for_overflow<Dynamic> {
   {
     // http://hg.mozilla.org/mozilla-central/file/6c8a909977d3/xpcom/ds/CheckedInt.h#l242
     // we assume Index is signed
-    Index max_index = (std::size_t(1) << (8 * sizeof(Index) - 1)) - 1; // assume Index is signed
-    bool error = (rows == 0 || cols == 0) ? false
-               : (rows > max_index / cols);
+    Index max_index = (std::size_t(1) << ((8 * sizeof(Index)) - 1)) - 1; /* MISRA 8.0.1 */ // assume Index is signed
+    bool error = ((rows == 0) || (cols == 0)) ? false // MISRA 8.0.1
+               : (rows > (max_index / cols)); // MISRA 8.0.1
     if (error)
-      throw_std_bad_alloc();
+      { throw_std_bad_alloc(); } // MISRA 9.3.1
   }
 };
 
@@ -63,7 +63,7 @@ class PlainObjectBase : public internal::dense_xpr_base<Derived>::type
 #endif
 {
   public:
-    enum { Options = internal::traits<Derived>::Options };
+    enum : int { Options = internal::traits<Derived>::Options }; // MISRA 10.2.1
     typedef typename internal::dense_xpr_base<Derived>::type Base;
 
     typedef typename internal::traits<Derived>::StorageKind StorageKind;
@@ -95,7 +95,7 @@ class PlainObjectBase : public internal::dense_xpr_base<Derived>::type
     DenseStorage<Scalar, Base::MaxSizeAtCompileTime, Base::RowsAtCompileTime, Base::ColsAtCompileTime, Options> m_storage;
 
   public:
-    enum { NeedsToAlign = (SizeAtCompileTime != Dynamic) && (internal::traits<Derived>::Alignment>0) };
+    enum : int { NeedsToAlign = (SizeAtCompileTime != Dynamic) && (internal::traits<Derived>::Alignment>0) }; // MISRA 10.2.1
 
     Base& base() { return *static_cast<Base*>(this); }
     const Base& base() const { return *static_cast<const Base*>(this); }
@@ -107,10 +107,10 @@ class PlainObjectBase : public internal::dense_xpr_base<Derived>::type
 
     EIGEN_STRONG_INLINE const Scalar& coeff(Index rowId, Index colId) const
     {
-      if(Flags & RowMajorBit)
-        return m_storage.data()[colId + rowId * m_storage.cols()];
+      if((Flags & RowMajorBit) != 0U) // MISRA 7.0.2
+        { return m_storage.data()[colId + (rowId * m_storage.cols())]; } // MISRA 8.0.1, MISRA 9.3.1
       else // column-major
-        return m_storage.data()[rowId + colId * m_storage.rows()];
+        { return m_storage.data()[rowId + (colId * m_storage.rows())]; } // MISRA 8.0.1, MISRA 9.3.1
     }
 
     EIGEN_STRONG_INLINE const Scalar& coeff(Index index) const
@@ -120,10 +120,10 @@ class PlainObjectBase : public internal::dense_xpr_base<Derived>::type
 
     EIGEN_STRONG_INLINE Scalar& coeffRef(Index rowId, Index colId)
     {
-      if(Flags & RowMajorBit)
-        return m_storage.data()[colId + rowId * m_storage.cols()];
+      if((Flags & RowMajorBit) != 0U) // MISRA 7.0.2
+        { return m_storage.data()[colId + (rowId * m_storage.cols())]; } // MISRA 8.0.1, MISRA 9.3.1
       else // column-major
-        return m_storage.data()[rowId + colId * m_storage.rows()];
+        { return m_storage.data()[rowId + (colId * m_storage.rows())]; } // MISRA 8.0.1, MISRA 9.3.1
     }
 
     EIGEN_STRONG_INLINE Scalar& coeffRef(Index index)
@@ -133,10 +133,10 @@ class PlainObjectBase : public internal::dense_xpr_base<Derived>::type
 
     EIGEN_STRONG_INLINE const Scalar& coeffRef(Index rowId, Index colId) const
     {
-      if(Flags & RowMajorBit)
-        return m_storage.data()[colId + rowId * m_storage.cols()];
+      if((Flags & RowMajorBit) != 0U) // MISRA 7.0.2
+        { return m_storage.data()[colId + (rowId * m_storage.cols())]; } // MISRA 8.0.1, MISRA 9.3.1
       else // column-major
-        return m_storage.data()[rowId + colId * m_storage.rows()];
+        { return m_storage.data()[rowId + (colId * m_storage.rows())]; } // MISRA 8.0.1, MISRA 9.3.1
     }
 
     EIGEN_STRONG_INLINE const Scalar& coeffRef(Index index) const
@@ -150,8 +150,8 @@ class PlainObjectBase : public internal::dense_xpr_base<Derived>::type
     {
       return internal::ploadt<PacketScalar, LoadMode>
                (m_storage.data() + (Flags & RowMajorBit
-                                   ? colId + rowId * m_storage.cols()
-                                   : rowId + colId * m_storage.rows()));
+                                   ? colId + (rowId * m_storage.cols()) // MISRA 8.0.1
+                                   : rowId + (colId * m_storage.rows()))); // MISRA 8.0.1
     }
 
     /** \internal */
@@ -167,8 +167,8 @@ class PlainObjectBase : public internal::dense_xpr_base<Derived>::type
     {
       internal::pstoret<Scalar, PacketScalar, StoreMode>
               (m_storage.data() + (Flags & RowMajorBit
-                                   ? colId + rowId * m_storage.cols()
-                                   : rowId + colId * m_storage.rows()), val);
+                                   ? colId + (rowId * m_storage.cols()) // MISRA 8.0.1
+                                   : rowId + (colId * m_storage.rows())), val); // MISRA 8.0.1
     }
 
     /** \internal */
@@ -205,9 +205,9 @@ class PlainObjectBase : public internal::dense_xpr_base<Derived>::type
       EIGEN_STATIC_ASSERT_VECTOR_ONLY(PlainObjectBase)
       eigen_assert(((SizeAtCompileTime == Dynamic && (MaxSizeAtCompileTime==Dynamic || size<=MaxSizeAtCompileTime)) || SizeAtCompileTime == size) && size>=0);
       if(RowsAtCompileTime == 1)
-        m_storage.resize(size, 1, size);
+        { m_storage.resize(size, 1, size); } // MISRA 9.3.1
       else
-        m_storage.resize(size, size, 1);
+        { m_storage.resize(size, size, 1); } // MISRA 9.3.1
     }
 
     inline void resize(NoChange_t, Index cols)
@@ -243,7 +243,7 @@ class PlainObjectBase : public internal::dense_xpr_base<Derived>::type
         eigen_assert(other.rows() == 1 || other.cols() == 1);
         resize(othersize, 1);
       }
-      else resize(other.rows(), other.cols());
+      else { resize(other.rows(), other.cols()); } // MISRA 9.3.1
     }
 
     EIGEN_STRONG_INLINE void conservativeResize(Index rows, Index cols)
@@ -309,15 +309,14 @@ class PlainObjectBase : public internal::dense_xpr_base<Derived>::type
 
     EIGEN_STRONG_INLINE PlainObjectBase() : m_storage()
     {
-//       _check_template_params();
-//       EIGEN_INITIALIZE_COEFFS_IF_THAT_OPTION_IS_ENABLED
+// MISRA 5.7.2: commented-out code removed
     }
 
 #ifndef EIGEN_PARSED_BY_DOXYGEN
     explicit PlainObjectBase(internal::constructor_without_unaligned_array_assert)
       : m_storage(internal::constructor_without_unaligned_array_assert())
     {
-//       _check_template_params(); EIGEN_INITIALIZE_COEFFS_IF_THAT_OPTION_IS_ENABLED
+// MISRA 5.7.2: commented-out code removed
     }
 #endif
 
@@ -340,8 +339,7 @@ class PlainObjectBase : public internal::dense_xpr_base<Derived>::type
     EIGEN_STRONG_INLINE PlainObjectBase(Index size, Index rows, Index cols)
       : m_storage(size, rows, cols)
     {
-//       _check_template_params();
-//       EIGEN_INITIALIZE_COEFFS_IF_THAT_OPTION_IS_ENABLED
+// MISRA 5.7.2: commented-out code removed
     }
 
     #if EIGEN_HAS_CXX11
@@ -407,7 +405,7 @@ class PlainObjectBase : public internal::dense_xpr_base<Derived>::type
 
     /** \sa PlainObjectBase::operator=(const EigenBase<OtherDerived>&) */
     template<typename OtherDerived>
-    EIGEN_STRONG_INLINE PlainObjectBase(const DenseBase<OtherDerived> &other)
+    EIGEN_STRONG_INLINE explicit PlainObjectBase(const DenseBase<OtherDerived> &other) // MISRA 15.1.3
       : m_storage()
     {
       _check_template_params();
@@ -417,7 +415,7 @@ class PlainObjectBase : public internal::dense_xpr_base<Derived>::type
 
     /** \sa PlainObjectBase::operator=(const EigenBase<OtherDerived>&) */
     template<typename OtherDerived>
-    EIGEN_STRONG_INLINE PlainObjectBase(const EigenBase<OtherDerived> &other)
+    EIGEN_STRONG_INLINE explicit PlainObjectBase(const EigenBase<OtherDerived> &other) // MISRA 15.1.3
       : m_storage()
     {
       _check_template_params();
@@ -426,7 +424,7 @@ class PlainObjectBase : public internal::dense_xpr_base<Derived>::type
     }
     /** \brief Copy constructor with in-place evaluation */
     template<typename OtherDerived>
-    EIGEN_STRONG_INLINE PlainObjectBase(const ReturnByValue<OtherDerived>& other)
+    EIGEN_STRONG_INLINE explicit PlainObjectBase(const ReturnByValue<OtherDerived>& other) // MISRA 15.1.3
     {
       _check_template_params();
       // FIXME this does not automatically transpose vectors if necessary
@@ -600,9 +598,7 @@ class PlainObjectBase : public internal::dense_xpr_base<Derived>::type
     template<typename OtherDerived>
     EIGEN_STRONG_INLINE Derived& _set_noalias(const DenseBase<OtherDerived>& other)
     {
-      // I don't think we need this resize call since the lazyAssign will anyways resize
-      // and lazyAssign will be called by the assign selector.
-      //_resize_to_match(other);
+      // MISRA 5.7.2: commented-out code removed
       // the 'false' below means to enforce lazy evaluation. We don't use lazyAssign() because
       // it wouldn't allow to copy a row-vector into a column-vector.
       internal::call_assignment_no_alias(this->derived(), other.derived(), internal::assign_op<Scalar,typename OtherDerived::Scalar>());
@@ -624,7 +620,7 @@ class PlainObjectBase : public internal::dense_xpr_base<Derived>::type
     EIGEN_STRONG_INLINE void _init2(const T0& val0, const T1& val1, typename internal::enable_if<Base::SizeAtCompileTime==2,T0>::type* = 0)
     {
       EIGEN_STATIC_ASSERT_VECTOR_SPECIFIC_SIZE(PlainObjectBase, 2)
-      m_storage.data()[0] = Scalar(val0);
+      m_storage.data()[0] = static_cast<Scalar>(val0); // MISRA 8.2.2
       m_storage.data()[1] = Scalar(val1);
     }
 
@@ -636,7 +632,7 @@ class PlainObjectBase : public internal::dense_xpr_base<Derived>::type
                                                                   && Base::SizeAtCompileTime==2,T1>::type* = 0)
     {
       EIGEN_STATIC_ASSERT_VECTOR_SPECIFIC_SIZE(PlainObjectBase, 2)
-      m_storage.data()[0] = Scalar(val0);
+      m_storage.data()[0] = static_cast<Scalar>(val0); // MISRA 8.2.2
       m_storage.data()[1] = Scalar(val1);
     }
 
@@ -749,7 +745,7 @@ class PlainObjectBase : public internal::dense_xpr_base<Derived>::type
     EIGEN_DEVICE_FUNC EIGEN_STRONG_INLINE
     void swap(DenseBase<OtherDerived> & other)
     {
-      enum { SwapPointers = internal::is_same<Derived, OtherDerived>::value && Base::SizeAtCompileTime==Dynamic };
+      enum : int { SwapPointers = internal::is_same<Derived, OtherDerived>::value && Base::SizeAtCompileTime==Dynamic }; // MISRA 10.2.1
       internal::matrix_swap_impl<Derived, OtherDerived, bool(SwapPointers)>::run(this->derived(), other.derived());
     }
 
@@ -775,7 +771,7 @@ class PlainObjectBase : public internal::dense_xpr_base<Derived>::type
         INVALID_MATRIX_TEMPLATE_PARAMETERS)
     }
 
-    enum { IsPlainObjectBase = 1 };
+    enum : int { IsPlainObjectBase = 1 }; // MISRA 10.2.1
 #endif
   public:
     // These apparently need to be down here for nvcc+icc to prevent duplicate
@@ -801,12 +797,12 @@ struct conservative_resize_like_impl
   #endif
   static void run(DenseBase<Derived>& _this, Index rows, Index cols)
   {
-    if (_this.rows() == rows && _this.cols() == cols) return;
+    if ((_this.rows() == rows) && (_this.cols() == cols)) return; // MISRA 8.0.1
     EIGEN_STATIC_ASSERT_DYNAMIC_SIZE(Derived)
 
     if ( IsRelocatable
-          && (( Derived::IsRowMajor && _this.cols() == cols) ||  // row-major and we change only the number of rows
-              (!Derived::IsRowMajor && _this.rows() == rows) ))  // column-major and we change only the number of columns
+          && (( (Derived::IsRowMajor != 0) && (_this.cols() == cols)) || /* MISRA 7.0.2, MISRA 8.0.1 */ // row-major and we change only the number of rows
+              ((Derived::IsRowMajor == 0) && (_this.rows() == rows)) )) /* MISRA 7.0.2, MISRA 8.0.1 */ // column-major and we change only the number of columns
     {
       internal::check_rows_cols_for_overflow<Derived::MaxSizeAtCompileTime>::run(rows, cols);
       _this.derived().m_storage.conservativeResize(rows*cols,rows,cols);

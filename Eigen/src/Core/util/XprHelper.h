@@ -16,8 +16,7 @@
 // so currently we simply disable this optimization for gcc 4.3
 #if EIGEN_COMP_GNUC && !EIGEN_GNUC_AT(4,3)
   #define EIGEN_EMPTY_STRUCT_CTOR(X) \
-    EIGEN_DEVICE_FUNC EIGEN_STRONG_INLINE X() {} \
-    EIGEN_DEVICE_FUNC EIGEN_STRONG_INLINE X(const X& ) {}
+    EIGEN_DEVICE_FUNC EIGEN_STRONG_INLINE X() {} // MISRA 15.0.1
 #else
   #define EIGEN_EMPTY_STRUCT_CTOR(X)
 #endif
@@ -36,7 +35,7 @@ inline IndexDest convert_index(const IndexSrc& idx) {
 // true if T can be considered as an integral index (i.e., and integral type or enum)
 template<typename T> struct is_valid_index_type
 {
-  enum { value =
+  enum : int { value = // MISRA 10.2.1
 #if EIGEN_HAS_TYPE_TRAITS
     internal::is_integral<T>::value || std::is_enum<T>::value
 #elif EIGEN_COMP_MSVC
@@ -48,7 +47,7 @@ template<typename T> struct is_valid_index_type
 // true if both types are not valid index types
 template<typename RowIndices, typename ColIndices>
 struct valid_indexed_view_overload {
-  enum { value = !(internal::is_valid_index_type<RowIndices>::value && internal::is_valid_index_type<ColIndices>::value) };
+  enum : int { value = !(internal::is_valid_index_type<RowIndices>::value && internal::is_valid_index_type<ColIndices>::value) }; // MISRA 10.2.1
 };
 
 // promote_scalar_arg is an helper used in operation between an expression and a scalar, like:
@@ -105,7 +104,7 @@ struct promote_scalar_arg_unsupported<S,T,S,false,true> {};
 class no_assignment_operator
 {
   private:
-    no_assignment_operator& operator=(const no_assignment_operator&);
+    no_assignment_operator& operator=(const no_assignment_operator&) = delete; // MISRA 15.0.1, MISRA 15.0.2
   protected:
     EIGEN_DEFAULT_COPY_CONSTRUCTOR(no_assignment_operator)
     EIGEN_DEFAULT_EMPTY_CONSTRUCTOR_AND_DESTRUCTOR(no_assignment_operator)
@@ -130,7 +129,7 @@ template<typename T, int Value> class variable_if_dynamic
     EIGEN_DEVICE_FUNC static EIGEN_STRONG_INLINE EIGEN_CONSTEXPR
     T value() { return T(Value); }
     EIGEN_DEVICE_FUNC EIGEN_STRONG_INLINE EIGEN_CONSTEXPR
-    operator T() const { return T(Value); }
+    explicit operator T() const { return T(Value); } // MISRA 15.1.3
     EIGEN_DEVICE_FUNC EIGEN_STRONG_INLINE
     void setValue(T v) const { EIGEN_ONLY_USED_FOR_DEBUG(v); eigen_assert(v == T(Value)); }
 };
@@ -141,7 +140,7 @@ template<typename T> class variable_if_dynamic<T, Dynamic>
   public:
     EIGEN_DEVICE_FUNC EIGEN_STRONG_INLINE explicit variable_if_dynamic(T value = 0) EIGEN_NO_THROW : m_value(value) {}
     EIGEN_DEVICE_FUNC EIGEN_STRONG_INLINE T value() const { return m_value; }
-    EIGEN_DEVICE_FUNC EIGEN_STRONG_INLINE operator T() const { return m_value; }
+    EIGEN_DEVICE_FUNC EIGEN_STRONG_INLINE explicit operator T() const { return m_value; } // MISRA 15.1.3
     EIGEN_DEVICE_FUNC EIGEN_STRONG_INLINE void setValue(T value) { m_value = value; }
 };
 
@@ -170,7 +169,7 @@ template<typename T> class variable_if_dynamicindex<T, DynamicIndex>
 
 template<typename T> struct functor_traits
 {
-  enum
+  enum : int // MISRA 10.2.1
   {
     Cost = 10,
     PacketAccess = false,
@@ -210,30 +209,30 @@ template<int ArrayBytes, int AlignmentBytes,
          bool TryHalf   =  bool(EIGEN_MIN_ALIGN_BYTES<AlignmentBytes) >
 struct compute_default_alignment_helper
 {
-  enum { value = 0 };
+  enum : int { value = 0 }; // MISRA 10.2.1
 };
 
 template<int ArrayBytes, int AlignmentBytes, bool TryHalf>
 struct compute_default_alignment_helper<ArrayBytes, AlignmentBytes, true, TryHalf> // Match
 {
-  enum { value = AlignmentBytes };
+  enum : int { value = AlignmentBytes }; // MISRA 10.2.1
 };
 
 template<int ArrayBytes, int AlignmentBytes>
 struct compute_default_alignment_helper<ArrayBytes, AlignmentBytes, false, true> // Try-half
 {
   // current packet too large, try with an half-packet
-  enum { value = compute_default_alignment_helper<ArrayBytes, AlignmentBytes/2>::value };
+  enum : int { value = compute_default_alignment_helper<ArrayBytes, AlignmentBytes/2>::value }; // MISRA 10.2.1
 };
 #else
 #endif
 
 template<typename T, int Size> struct compute_default_alignment {
-  enum { value = compute_default_alignment_helper<Size*sizeof(T),EIGEN_MAX_STATIC_ALIGN_BYTES>::value };
+  enum : int { value = compute_default_alignment_helper<Size*sizeof(T),EIGEN_MAX_STATIC_ALIGN_BYTES>::value }; // MISRA 10.2.1
 };
 
 template<typename T> struct compute_default_alignment<T,Dynamic> {
-  enum { value = EIGEN_MAX_ALIGN_BYTES };
+  enum : int { value = EIGEN_MAX_ALIGN_BYTES }; // MISRA 10.2.1
 };
 
 template<typename _Scalar, int _Rows, int _Cols,
@@ -245,7 +244,7 @@ template<typename _Scalar, int _Rows, int _Cols,
          int _MaxCols = _Cols
 > class make_proper_matrix_type
 {
-    enum {
+    enum : int { // MISRA 10.2.1
       IsColVector = _Cols==1 && _Rows!=1,
       IsRowVector = _Rows==1 && _Cols!=1,
       Options = IsColVector ? (_Options | ColMajor) & ~RowMajor
@@ -259,22 +258,22 @@ template<typename _Scalar, int _Rows, int _Cols,
 template<typename Scalar, int Rows, int Cols, int Options, int MaxRows, int MaxCols>
 class compute_matrix_flags
 {
-    enum { row_major_bit = Options&RowMajor ? RowMajorBit : 0 };
+    enum : int { row_major_bit = ((Options&RowMajor) != 0) ? RowMajorBit : 0 }; // MISRA 7.0.2, MISRA 8.0.1, MISRA 10.2.1
   public:
     // FIXME currently we still have to handle DirectAccessBit at the expression level to handle DenseCoeffsBase<>
     // and then propagate this information to the evaluator's flags.
     // However, I (Gael) think that DirectAccessBit should only matter at the evaluation stage.
-    enum { ret = DirectAccessBit | LvalueBit | NestByRefBit | row_major_bit };
+    enum : int { ret = DirectAccessBit | LvalueBit | NestByRefBit | row_major_bit }; // MISRA 10.2.1
 };
 
 template<int _Rows, int _Cols> struct size_at_compile_time
 {
-  enum { ret = (_Rows==Dynamic || _Cols==Dynamic) ? Dynamic : _Rows * _Cols };
+  enum : int { ret = ((_Rows==Dynamic) || (_Cols==Dynamic)) ? Dynamic : (_Rows * _Cols) }; // MISRA 8.0.1, MISRA 10.2.1
 };
 
 template<typename XprType> struct size_of_xpr_at_compile_time
 {
-  enum { ret = size_at_compile_time<traits<XprType>::RowsAtCompileTime,traits<XprType>::ColsAtCompileTime>::ret };
+  enum : int { ret = size_at_compile_time<traits<XprType>::RowsAtCompileTime,traits<XprType>::ColsAtCompileTime>::ret }; // MISRA 10.2.1
 };
 
 /* plain_matrix_type : the difference from eval is that plain_matrix_type is always a plain matrix type,
@@ -323,14 +322,7 @@ template<typename T, typename StorageKind = typename traits<T>::StorageKind> str
 template<typename T> struct eval<T,Dense>
 {
   typedef typename plain_matrix_type<T>::type type;
-//   typedef typename T::PlainObject type;
-//   typedef T::Matrix<typename traits<T>::Scalar,
-//                 traits<T>::RowsAtCompileTime,
-//                 traits<T>::ColsAtCompileTime,
-//                 AutoAlign | (traits<T>::Flags&RowMajorBit ? RowMajor : ColMajor),
-//                 traits<T>::MaxRowsAtCompileTime,
-//                 traits<T>::MaxColsAtCompileTime
-//           > type;
+// MISRA 5.7.2: commented-out code removed
 };
 
 template<typename T> struct eval<T,DiagonalShape>
@@ -366,7 +358,7 @@ struct plain_object_eval<T,Dense>
  */
 template<typename T> struct plain_matrix_type_column_major
 {
-  enum { Rows = traits<T>::RowsAtCompileTime,
+  enum : int { Rows = traits<T>::RowsAtCompileTime, // MISRA 10.2.1
          Cols = traits<T>::ColsAtCompileTime,
          MaxRows = traits<T>::MaxRowsAtCompileTime,
          MaxCols = traits<T>::MaxColsAtCompileTime
@@ -384,7 +376,7 @@ template<typename T> struct plain_matrix_type_column_major
  */
 template<typename T> struct plain_matrix_type_row_major
 {
-  enum { Rows = traits<T>::RowsAtCompileTime,
+  enum : int { Rows = traits<T>::RowsAtCompileTime, // MISRA 10.2.1
          Cols = traits<T>::ColsAtCompileTime,
          MaxRows = traits<T>::MaxRowsAtCompileTime,
          MaxCols = traits<T>::MaxColsAtCompileTime
@@ -445,7 +437,7 @@ struct transfer_constness
   */
 template<typename T, int n, typename PlainObject = typename plain_object_eval<T>::type> struct nested_eval
 {
-  enum {
+  enum : int { // MISRA 10.2.1
     ScalarReadCost = NumTraits<typename traits<T>::Scalar>::ReadCost,
     CoeffReadCost = evaluator<T>::CoeffReadCost,  // NOTE What if an evaluator evaluate itself into a temporary?
                                                   //      Then CoeffReadCost will be small (e.g., 1) but we still have to evaluate, especially if n>1.
@@ -541,12 +533,12 @@ template <typename Functor>                               struct cwise_promote_s
 template <typename Functor>                               struct cwise_promote_storage_type<Dense,Sparse,Functor>                             { typedef Sparse ret; };
 
 template <typename LhsKind, typename RhsKind, int LhsOrder, int RhsOrder> struct cwise_promote_storage_order {
-  enum { value = LhsOrder };
+  enum : int { value = LhsOrder }; // MISRA 10.2.1
 };
 
-template <typename LhsKind, int LhsOrder, int RhsOrder>   struct cwise_promote_storage_order<LhsKind,Sparse,LhsOrder,RhsOrder>                { enum { value = RhsOrder }; };
-template <typename RhsKind, int LhsOrder, int RhsOrder>   struct cwise_promote_storage_order<Sparse,RhsKind,LhsOrder,RhsOrder>                { enum { value = LhsOrder }; };
-template <int Order>                                      struct cwise_promote_storage_order<Sparse,Sparse,Order,Order>                       { enum { value = Order }; };
+template <typename LhsKind, int LhsOrder, int RhsOrder>   struct cwise_promote_storage_order<LhsKind,Sparse,LhsOrder,RhsOrder>                { enum : int { value = RhsOrder }; }; // MISRA 10.2.1
+template <typename RhsKind, int LhsOrder, int RhsOrder>   struct cwise_promote_storage_order<Sparse,RhsKind,LhsOrder,RhsOrder>                { enum : int { value = LhsOrder }; }; // MISRA 10.2.1
+template <int Order>                                      struct cwise_promote_storage_order<Sparse,Sparse,Order,Order>                       { enum : int { value = Order }; }; // MISRA 10.2.1
 
 
 /** \internal Specify the "storage kind" of multiplying an expression of kind A with kind B.
@@ -616,7 +608,7 @@ struct plain_col_type
 template<typename ExpressionType, typename Scalar = typename ExpressionType::Scalar>
 struct plain_diag_type
 {
-  enum { diag_size = EIGEN_SIZE_MIN_PREFER_DYNAMIC(ExpressionType::RowsAtCompileTime, ExpressionType::ColsAtCompileTime),
+  enum : int { diag_size = EIGEN_SIZE_MIN_PREFER_DYNAMIC(ExpressionType::RowsAtCompileTime, ExpressionType::ColsAtCompileTime), // MISRA 10.2.1
          max_diag_size = EIGEN_SIZE_MIN_PREFER_FIXED(ExpressionType::MaxRowsAtCompileTime, ExpressionType::MaxColsAtCompileTime)
   };
   typedef Matrix<Scalar, diag_size, 1, ExpressionType::PlainObject::Options & ~RowMajor, max_diag_size, 1> MatrixDiagType;
@@ -632,7 +624,7 @@ struct plain_diag_type
 template<typename Expr,typename Scalar = typename Expr::Scalar>
 struct plain_constant_type
 {
-  enum { Options = (traits<Expr>::Flags&RowMajorBit)?RowMajor:0 };
+  enum : int { Options = (traits<Expr>::Flags&RowMajorBit)?RowMajor:0 }; // MISRA 10.2.1
 
   typedef Array<Scalar,  traits<Expr>::RowsAtCompileTime,   traits<Expr>::ColsAtCompileTime,
                 Options, traits<Expr>::MaxRowsAtCompileTime,traits<Expr>::MaxColsAtCompileTime> array_type;
@@ -646,28 +638,28 @@ struct plain_constant_type
 template<typename ExpressionType>
 struct is_lvalue
 {
-  enum { value = (!bool(is_const<ExpressionType>::value)) &&
-                 bool(traits<ExpressionType>::Flags & LvalueBit) };
+  enum : int { value = (is_const<ExpressionType>::value == 0) && // MISRA 7.0.2, MISRA 10.2.1
+                 ((traits<ExpressionType>::Flags & LvalueBit) != 0) }; // MISRA 7.0.2
 };
 
 template<typename T> struct is_diagonal
-{ enum { ret = false }; };
+{ enum : int { ret = false }; }; // MISRA 10.2.1
 
 template<typename T> struct is_diagonal<DiagonalBase<T> >
-{ enum { ret = true }; };
+{ enum : int { ret = true }; }; // MISRA 10.2.1
 
 template<typename T> struct is_diagonal<DiagonalWrapper<T> >
-{ enum { ret = true }; };
+{ enum : int { ret = true }; }; // MISRA 10.2.1
 
 template<typename T, int S> struct is_diagonal<DiagonalMatrix<T,S> >
-{ enum { ret = true }; };
+{ enum : int { ret = true }; }; // MISRA 10.2.1
 
 
 template<typename T> struct is_identity
-{ enum { value = false }; };
+{ enum : int { value = false }; }; // MISRA 10.2.1
 
 template<typename T> struct is_identity<CwiseNullaryOp<internal::scalar_identity_op<typename T::Scalar>, T> >
-{ enum { value = true }; };
+{ enum : int { value = true }; }; // MISRA 10.2.1
 
 
 template<typename S1, typename S2> struct glue_shapes;
@@ -675,11 +667,11 @@ template<> struct glue_shapes<DenseShape,TriangularShape> { typedef TriangularSh
 
 template<typename T1, typename T2>
 struct possibly_same_dense {
-  enum { value = has_direct_access<T1>::ret && has_direct_access<T2>::ret && is_same<typename T1::Scalar,typename T2::Scalar>::value };
+  enum : int { value = has_direct_access<T1>::ret && has_direct_access<T2>::ret && is_same<typename T1::Scalar,typename T2::Scalar>::value }; // MISRA 10.2.1
 };
 
 template<typename T1, typename T2>
-bool is_same_dense(const T1 &mat1, const T2 &mat2, typename enable_if<possibly_same_dense<T1,T2>::value>::type * = 0)
+bool is_same_dense(const T1 &mat1, const T2 &mat2, typename enable_if<possibly_same_dense<T1,T2>::value>::type * = nullptr) // MISRA 7.11.1
 {
   return (mat1.data()==mat2.data()) && (mat1.innerStride()==mat2.innerStride()) && (mat1.outerStride()==mat2.outerStride());
 }
@@ -694,12 +686,12 @@ bool is_same_dense(const T1 &, const T2 &, typename enable_if<!possibly_same_den
 // The default heuristic can be specialized for each scalar type and architecture.
 template<typename T,bool Vectorized=false,typename EnableIf = void>
 struct scalar_div_cost {
-  enum { value = 8*NumTraits<T>::MulCost };
+  enum : int { value = 8*NumTraits<T>::MulCost }; // MISRA 10.2.1
 };
 
 template<typename T,bool Vectorized>
 struct scalar_div_cost<std::complex<T>, Vectorized> {
-  enum { value = 2*scalar_div_cost<T>::value
+  enum : int { value = 2*scalar_div_cost<T>::value // MISRA 10.2.1
                + 6*NumTraits<T>::MulCost
                + 3*NumTraits<T>::AddCost
   };
@@ -707,9 +699,9 @@ struct scalar_div_cost<std::complex<T>, Vectorized> {
 
 
 template<bool Vectorized>
-struct scalar_div_cost<signed long,Vectorized,typename conditional<sizeof(long)==8,void,false_type>::type> { enum { value = 24 }; };
+struct scalar_div_cost<signed long,Vectorized,typename conditional<sizeof(long)==8,void,false_type>::type> { enum : int { value = 24 }; }; // MISRA 10.2.1
 template<bool Vectorized>
-struct scalar_div_cost<unsigned long,Vectorized,typename conditional<sizeof(long)==8,void,false_type>::type> { enum { value = 21 }; };
+struct scalar_div_cost<unsigned long,Vectorized,typename conditional<sizeof(long)==8,void,false_type>::type> { enum : int { value = 21 }; }; // MISRA 10.2.1
 
 
 

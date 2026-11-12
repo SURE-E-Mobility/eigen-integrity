@@ -22,7 +22,7 @@ struct traits<Inverse<XprType> >
 {
   typedef typename XprType::PlainObject PlainObject;
   typedef traits<PlainObject> BaseTraits;
-  enum {
+  enum : int { // MISRA 10.2.1
     Flags = BaseTraits::Flags & RowMajorBit
   };
 };
@@ -97,16 +97,16 @@ struct unary_evaluator<Inverse<ArgType> >
   typedef typename InverseType::PlainObject PlainObject;
   typedef evaluator<PlainObject> Base;
 
-  enum { Flags = Base::Flags | EvalBeforeNestingBit };
+  enum : int { Flags = Base::Flags | EvalBeforeNestingBit }; // MISRA 10.2.1
 
-  unary_evaluator(const InverseType& inv_xpr)
+  explicit unary_evaluator(const InverseType& inv_xpr) // MISRA 15.1.3
     : m_result(inv_xpr.rows(), inv_xpr.cols())
   {
     ::new (static_cast<Base*>(this)) Base(m_result);
     internal::call_assignment_no_alias(m_result, inv_xpr);
   }
 
-protected:
+private: // MISRA 14.1.1
   PlainObject m_result;
 };
 

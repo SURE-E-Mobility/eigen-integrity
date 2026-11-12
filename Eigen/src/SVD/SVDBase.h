@@ -25,7 +25,7 @@ template<typename Derived> struct traits<SVDBase<Derived> >
   typedef MatrixXpr XprKind;
   typedef SolverStorage StorageKind;
   typedef int StorageIndex;
-  enum { Flags = 0 };
+  enum : int { Flags = 0 }; // MISRA 10.2.1
 };
 }
 
@@ -72,7 +72,7 @@ public:
   typedef typename NumTraits<typename MatrixType::Scalar>::Real RealScalar;
   typedef typename Eigen::internal::traits<SVDBase>::StorageIndex StorageIndex;
   typedef Eigen::Index Index; ///< \deprecated since Eigen 3.3
-  enum {
+  enum : int { // MISRA 10.2.1
     RowsAtCompileTime = MatrixType::RowsAtCompileTime,
     ColsAtCompileTime = MatrixType::ColsAtCompileTime,
     DiagSizeAtCompileTime = EIGEN_SIZE_MIN_PREFER_DYNAMIC(RowsAtCompileTime,ColsAtCompileTime),
@@ -266,7 +266,8 @@ protected:
    * Default constructor of SVDBase
    */
   SVDBase()
-    : m_info(Success),
+    : m_matrixU(), m_matrixV(), m_singularValues(), // MISRA 15.1.4
+      m_info(Success),
       m_isInitialized(false),
       m_isAllocated(false),
       m_usePrescribedThreshold(false),
@@ -275,7 +276,7 @@ protected:
       m_computeFullV(false),
       m_computeThinV(false),
       m_computationOptions(0),
-      m_rows(-1), m_cols(-1), m_diagSize(0)
+      m_nonzeroSingularValues(0), m_rows(-1), m_cols(-1), m_diagSize(0), m_prescribedThreshold(0) // MISRA 15.1.4
   {
     check_template_parameters();
   }

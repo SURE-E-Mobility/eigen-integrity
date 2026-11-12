@@ -49,7 +49,7 @@ struct traits<Solve<Decomposition, RhsType> >
   typedef typename solve_traits<Decomposition,RhsType,typename internal::traits<RhsType>::StorageKind>::PlainObject PlainObject;
   typedef typename promote_index_type<typename Decomposition::StorageIndex, typename RhsType::StorageIndex>::type StorageIndex;
   typedef traits<PlainObject> BaseTraits;
-  enum {
+  enum : int { // MISRA 10.2.1
     Flags = BaseTraits::Flags & RowMajorBit,
     CoeffReadCost = HugeCost
   };
@@ -118,7 +118,7 @@ struct evaluator<Solve<Decomposition,RhsType> >
   typedef typename SolveType::PlainObject PlainObject;
   typedef evaluator<PlainObject> Base;
 
-  enum { Flags = Base::Flags | EvalBeforeNestingBit };
+  enum : int { Flags = Base::Flags | EvalBeforeNestingBit }; // MISRA 10.2.1
 
   EIGEN_DEVICE_FUNC explicit evaluator(const SolveType& solve)
     : m_result(solve.rows(), solve.cols())
@@ -127,7 +127,7 @@ struct evaluator<Solve<Decomposition,RhsType> >
     solve.dec()._solve_impl(solve.rhs(), m_result);
   }
 
-protected:
+private: // MISRA 14.1.1
   PlainObject m_result;
 };
 
@@ -142,7 +142,7 @@ struct Assignment<DstXprType, Solve<DecType,RhsType>, internal::assign_op<Scalar
     Index dstRows = src.rows();
     Index dstCols = src.cols();
     if((dst.rows()!=dstRows) || (dst.cols()!=dstCols))
-      dst.resize(dstRows, dstCols);
+      { dst.resize(dstRows, dstCols); } // MISRA 9.3.1
 
     src.dec()._solve_impl(src.rhs(), dst);
   }
@@ -158,7 +158,7 @@ struct Assignment<DstXprType, Solve<Transpose<const DecType>,RhsType>, internal:
     Index dstRows = src.rows();
     Index dstCols = src.cols();
     if((dst.rows()!=dstRows) || (dst.cols()!=dstCols))
-      dst.resize(dstRows, dstCols);
+      { dst.resize(dstRows, dstCols); } // MISRA 9.3.1
 
     src.dec().nestedExpression().template _solve_impl_transposed<false>(src.rhs(), dst);
   }
@@ -175,7 +175,7 @@ struct Assignment<DstXprType, Solve<CwiseUnaryOp<internal::scalar_conjugate_op<t
     Index dstRows = src.rows();
     Index dstCols = src.cols();
     if((dst.rows()!=dstRows) || (dst.cols()!=dstCols))
-      dst.resize(dstRows, dstCols);
+      { dst.resize(dstRows, dstCols); } // MISRA 9.3.1
 
     src.dec().nestedExpression().nestedExpression().template _solve_impl_transposed<true>(src.rhs(), dst);
   }

@@ -21,7 +21,7 @@ template<typename Index, int Mode, typename LhsScalar, bool ConjLhs, typename Rh
 struct triangular_matrix_vector_product<Index,Mode,LhsScalar,ConjLhs,RhsScalar,ConjRhs,ColMajor,Version>
 {
   typedef typename ScalarBinaryOpTraits<LhsScalar, RhsScalar>::ReturnType ResScalar;
-  enum {
+  enum : int { // MISRA 10.2.1
     IsLower = ((Mode&Lower)==Lower),
     HasUnitDiag = (Mode & UnitDiag)==UnitDiag,
     HasZeroDiag = (Mode & ZeroDiag)==ZeroDiag
@@ -60,17 +60,17 @@ EIGEN_DONT_INLINE void triangular_matrix_vector_product<Index,Mode,LhsScalar,Con
       for (Index k=0; k<actualPanelWidth; ++k)
       {
         Index i = pi + k;
-        Index s = IsLower ? ((HasUnitDiag||HasZeroDiag) ? i+1 : i ) : pi;
-        Index r = IsLower ? actualPanelWidth-k : k+1;
-        if ((!(HasUnitDiag||HasZeroDiag)) || (--r)>0)
-          res.segment(s,r) += (alpha * cjRhs.coeff(i)) * cjLhs.col(i).segment(s,r);
-        if (HasUnitDiag)
-          res.coeffRef(i) += alpha * cjRhs.coeff(i);
+        Index s = IsLower ? (((HasUnitDiag != 0)||(HasZeroDiag != 0)) ? (i+1) : i ) : pi; // MISRA 7.0.2, MISRA 8.0.1
+        Index r = IsLower ? (actualPanelWidth-k) : (k+1); // MISRA 8.0.1
+        if ((!((HasUnitDiag != 0)||(HasZeroDiag != 0))) || ((--r)>0)) // MISRA 7.0.2, MISRA 8.0.1
+          { res.segment(s,r) += (alpha * cjRhs.coeff(i)) * cjLhs.col(i).segment(s,r); } // MISRA 9.3.1
+        if (HasUnitDiag != 0) // MISRA 7.0.2
+          { res.coeffRef(i) += alpha * cjRhs.coeff(i); } // MISRA 9.3.1
       }
-      Index r = IsLower ? rows - pi - actualPanelWidth : pi;
+      Index r = IsLower ? (rows - pi - actualPanelWidth) : pi; // MISRA 8.0.1
       if (r>0)
       {
-        Index s = IsLower ? pi+actualPanelWidth : 0;
+        Index s = IsLower ? (pi+actualPanelWidth) : 0; // MISRA 8.0.1
         general_matrix_vector_product<Index,LhsScalar,LhsMapper,ColMajor,ConjLhs,RhsScalar,RhsMapper,ConjRhs,BuiltIn>::run(
             r, actualPanelWidth,
             LhsMapper(&lhs.coeffRef(s,pi), lhsStride),
@@ -78,7 +78,7 @@ EIGEN_DONT_INLINE void triangular_matrix_vector_product<Index,Mode,LhsScalar,Con
             &res.coeffRef(s), resIncr, alpha);
       }
     }
-    if((!IsLower) && cols>size)
+    if((IsLower == 0) && (cols>size)) // MISRA 7.0.2, MISRA 8.0.1
     {
       general_matrix_vector_product<Index,LhsScalar,LhsMapper,ColMajor,ConjLhs,RhsScalar,RhsMapper,ConjRhs>::run(
           rows, cols-size,
@@ -92,7 +92,7 @@ template<typename Index, int Mode, typename LhsScalar, bool ConjLhs, typename Rh
 struct triangular_matrix_vector_product<Index,Mode,LhsScalar,ConjLhs,RhsScalar,ConjRhs,RowMajor,Version>
 {
   typedef typename ScalarBinaryOpTraits<LhsScalar, RhsScalar>::ReturnType ResScalar;
-  enum {
+  enum : int { // MISRA 10.2.1
     IsLower = ((Mode&Lower)==Lower),
     HasUnitDiag = (Mode & UnitDiag)==UnitDiag,
     HasZeroDiag = (Mode & ZeroDiag)==ZeroDiag
@@ -108,8 +108,8 @@ EIGEN_DONT_INLINE void triangular_matrix_vector_product<Index,Mode,LhsScalar,Con
   {
     static const Index PanelWidth = EIGEN_TUNE_TRIANGULAR_PANEL_WIDTH;
     Index diagSize = (std::min)(_rows,_cols);
-    Index rows = IsLower ? _rows : diagSize;
-    Index cols = IsLower ? diagSize : _cols;
+    Index rows = (IsLower != 0) ? _rows : diagSize; // MISRA 7.0.2
+    Index cols = (IsLower != 0) ? diagSize : _cols; // MISRA 7.0.2
 
     typedef Map<const Matrix<LhsScalar,Dynamic,Dynamic,RowMajor>, 0, OuterStride<> > LhsMap;
     const LhsMap lhs(_lhs,rows,cols,OuterStride<>(lhsStride));
@@ -131,17 +131,17 @@ EIGEN_DONT_INLINE void triangular_matrix_vector_product<Index,Mode,LhsScalar,Con
       for (Index k=0; k<actualPanelWidth; ++k)
       {
         Index i = pi + k;
-        Index s = IsLower ? pi  : ((HasUnitDiag||HasZeroDiag) ? i+1 : i);
-        Index r = IsLower ? k+1 : actualPanelWidth-k;
-        if ((!(HasUnitDiag||HasZeroDiag)) || (--r)>0)
-          res.coeffRef(i) += alpha * (cjLhs.row(i).segment(s,r).cwiseProduct(cjRhs.segment(s,r).transpose())).sum();
-        if (HasUnitDiag)
-          res.coeffRef(i) += alpha * cjRhs.coeff(i);
+        Index s = (IsLower != 0) ? pi  : (((HasUnitDiag != 0)||(HasZeroDiag != 0)) ? (i+1) : i); // MISRA 7.0.2, MISRA 8.0.1
+        Index r = (IsLower != 0) ? (k+1) : (actualPanelWidth-k); // MISRA 7.0.2, MISRA 8.0.1
+        if ((!((HasUnitDiag != 0)||(HasZeroDiag != 0))) || ((--r)>0)) // MISRA 7.0.2, MISRA 8.0.1
+          { res.coeffRef(i) += alpha * (cjLhs.row(i).segment(s,r).cwiseProduct(cjRhs.segment(s,r).transpose())).sum(); } // MISRA 9.3.1
+        if (HasUnitDiag != 0) // MISRA 7.0.2
+          { res.coeffRef(i) += alpha * cjRhs.coeff(i); } // MISRA 9.3.1
       }
-      Index r = IsLower ? pi : cols - pi - actualPanelWidth;
+      Index r = (IsLower != 0) ? pi : (cols - pi - actualPanelWidth); // MISRA 7.0.2, MISRA 8.0.1
       if (r>0)
       {
-        Index s = IsLower ? 0 : pi + actualPanelWidth;
+        Index s = (IsLower != 0) ? 0 : (pi + actualPanelWidth); // MISRA 7.0.2, MISRA 8.0.1
         general_matrix_vector_product<Index,LhsScalar,LhsMapper,RowMajor,ConjLhs,RhsScalar,RhsMapper,ConjRhs,BuiltIn>::run(
             actualPanelWidth, r,
             LhsMapper(&lhs.coeffRef(pi,s), lhsStride),
@@ -149,7 +149,7 @@ EIGEN_DONT_INLINE void triangular_matrix_vector_product<Index,Mode,LhsScalar,Con
             &res.coeffRef(pi), resIncr, alpha);
       }
     }
-    if(IsLower && rows>diagSize)
+    if((IsLower != 0) && (rows>diagSize)) // MISRA 7.0.2, MISRA 8.0.1
     {
       general_matrix_vector_product<Index,LhsScalar,LhsMapper,RowMajor,ConjLhs,RhsScalar,RhsMapper,ConjRhs>::run(
             rows-diagSize, cols,
@@ -225,7 +225,7 @@ template<int Mode> struct trmv_selector<Mode,ColMajor>
     RhsScalar rhs_alpha = RhsBlasTraits::extractScalarFactor(rhs);
     ResScalar actualAlpha = alpha * lhs_alpha * rhs_alpha;
 
-    enum {
+    enum : int { // MISRA 10.2.1
       // FIXME find a way to allow an inner stride on the result if packet_traits<Scalar>::size==1
       // on, the other hand it is good for the cache to pack the vector anyways...
       EvalToDestAtCompileTime = Dest::InnerStrideAtCompileTime==1,
@@ -235,8 +235,8 @@ template<int Mode> struct trmv_selector<Mode,ColMajor>
 
     gemv_static_vector_if<ResScalar,Dest::SizeAtCompileTime,Dest::MaxSizeAtCompileTime,MightCannotUseDest> static_dest;
 
-    bool alphaIsCompatible = (!ComplexByReal) || (numext::imag(actualAlpha)==RealScalar(0));
-    bool evalToDest = EvalToDestAtCompileTime && alphaIsCompatible;
+    bool alphaIsCompatible = (ComplexByReal == 0) || (numext::imag(actualAlpha)==RealScalar(0)); // MISRA 7.0.2
+    bool evalToDest = (EvalToDestAtCompileTime != 0) && alphaIsCompatible; // MISRA 7.0.2
 
     RhsScalar compatibleAlpha = get_factor<ResScalar,RhsScalar>::run(actualAlpha);
 
@@ -251,7 +251,7 @@ template<int Mode> struct trmv_selector<Mode,ColMajor>
         compatibleAlpha = RhsScalar(1);
       }
       else
-        MappedDest(actualDestPtr, dest.size()) = dest;
+        { MappedDest(actualDestPtr, dest.size()) = dest; } // MISRA 9.3.1
     }
 
     internal::triangular_matrix_vector_product
@@ -267,9 +267,9 @@ template<int Mode> struct trmv_selector<Mode,ColMajor>
     if (!evalToDest)
     {
       if(!alphaIsCompatible)
-        dest += actualAlpha * MappedDest(actualDestPtr, dest.size());
+        { dest += actualAlpha * MappedDest(actualDestPtr, dest.size()); } // MISRA 9.3.1
       else
-        dest = MappedDest(actualDestPtr, dest.size());
+        { dest = MappedDest(actualDestPtr, dest.size()); } // MISRA 9.3.1
     }
 
     if ( ((Mode&UnitDiag)==UnitDiag) && (lhs_alpha!=LhsScalar(1)) )
@@ -302,16 +302,16 @@ template<int Mode> struct trmv_selector<Mode,RowMajor>
     RhsScalar rhs_alpha = RhsBlasTraits::extractScalarFactor(rhs);
     ResScalar actualAlpha = alpha * lhs_alpha * rhs_alpha;
 
-    enum {
+    enum : int { // MISRA 10.2.1
       DirectlyUseRhs = ActualRhsTypeCleaned::InnerStrideAtCompileTime==1
     };
 
-    gemv_static_vector_if<RhsScalar,ActualRhsTypeCleaned::SizeAtCompileTime,ActualRhsTypeCleaned::MaxSizeAtCompileTime,!DirectlyUseRhs> static_rhs;
+    gemv_static_vector_if<RhsScalar,ActualRhsTypeCleaned::SizeAtCompileTime,ActualRhsTypeCleaned::MaxSizeAtCompileTime,(DirectlyUseRhs == 0)> static_rhs; // MISRA 7.0.2
 
     ei_declare_aligned_stack_constructed_variable(RhsScalar,actualRhsPtr,actualRhs.size(),
         DirectlyUseRhs ? const_cast<RhsScalar*>(actualRhs.data()) : static_rhs.data());
 
-    if(!DirectlyUseRhs)
+    if(DirectlyUseRhs == 0) // MISRA 7.0.2
     {
       Map<typename ActualRhsTypeCleaned::PlainObject>(actualRhsPtr, actualRhs.size()) = actualRhs;
     }

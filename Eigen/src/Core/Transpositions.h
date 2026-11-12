@@ -63,29 +63,13 @@ class TranspositionsBase
     void setIdentity()
     {
       for(StorageIndex i = 0; i < indices().size(); ++i)
-        coeffRef(i) = i;
+        { coeffRef(i) = i; } // MISRA 9.3.1
     }
 
     // FIXME: do we want such methods ?
     // might be useful when the target matrix expression is complex, e.g.:
     // object.matrix().block(..,..,..,..) = trans * object.matrix().block(..,..,..,..);
-    /*
-    template<typename MatrixType>
-    void applyForwardToRows(MatrixType& mat) const
-    {
-      for(Index k=0 ; k<size() ; ++k)
-        if(m_indices(k)!=k)
-          mat.row(k).swap(mat.row(m_indices(k)));
-    }
-
-    template<typename MatrixType>
-    void applyBackwardToRows(MatrixType& mat) const
-    {
-      for(Index k=size()-1 ; k>=0 ; --k)
-        if(m_indices(k)!=k)
-          mat.row(k).swap(mat.row(m_indices(k)));
-    }
-    */
+    // MISRA 5.7.2: commented-out code removed
 
     /** \returns the inverse transformation */
     inline Transpose<TranspositionsBase> inverse() const

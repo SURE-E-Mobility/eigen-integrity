@@ -20,15 +20,15 @@ inline uint32x4_t p4ui_CONJ_XOR()
 // See bug 1325, clang fails to call vld1q_u64.
 #if EIGEN_COMP_CLANG || EIGEN_COMP_CASTXML
 #else
-  static const uint32_t conj_XOR_DATA[] = { 0x00000000, 0x80000000, 0x00000000, 0x80000000 };
-  return vld1q_u32( conj_XOR_DATA );
+  static const std::array<uint32_t,4> conj_XOR_DATA = {{ 0x00000000, 0x80000000U, 0x00000000, 0x80000000U }}; // MISRA 5.13.4, MISRA 11.3.1, CERT ARR02-C
+  return vld1q_u32( conj_XOR_DATA.data() ); // MISRA 11.3.1
 #endif
 }
 
 inline uint32x2_t p2ui_CONJ_XOR()
 {
-  static const uint32_t conj_XOR_DATA[] = { 0x00000000, 0x80000000 };
-  return vld1_u32( conj_XOR_DATA );
+  static const std::array<uint32_t,2> conj_XOR_DATA = {{ 0x00000000, 0x80000000U }}; // MISRA 5.13.4, MISRA 11.3.1, CERT ARR02-C
+  return vld1_u32( conj_XOR_DATA.data() ); // MISRA 11.3.1
 }
 
 //---------- float ----------
@@ -50,7 +50,7 @@ template<> struct packet_traits<std::complex<float> > : default_packet_traits
 {
   typedef Packet2cf type;
   typedef Packet1cf half;
-  enum
+  enum : int // MISRA 10.2.1
   {
     Vectorizable = 1,
     AlignedOnScalar = 1,
@@ -75,7 +75,7 @@ template<> struct unpacket_traits<Packet1cf>
   typedef std::complex<float> type;
   typedef Packet1cf half;
   typedef Packet2f as_real;
-  enum
+  enum : int // MISRA 10.2.1
   {
     size = 1,
     alignment = Aligned16,
@@ -89,7 +89,7 @@ template<> struct unpacket_traits<Packet2cf>
   typedef std::complex<float> type;
   typedef Packet1cf half;
   typedef Packet4f as_real;
-  enum
+  enum : int // MISRA 10.2.1
   {
     size = 2,
     alignment = Aligned16,
@@ -390,8 +390,8 @@ template<> EIGEN_STRONG_INLINE Packet2cf psqrt<Packet2cf>(const Packet2cf& a) {
 // See bug 1325, clang fails to call vld1q_u64.
 #if EIGEN_COMP_CLANG || EIGEN_COMP_CASTXML
 #else
-  const uint64_t  p2ul_conj_XOR_DATA[] = { 0x0, 0x8000000000000000 };
-  static uint64x2_t p2ul_CONJ_XOR = vld1q_u64( p2ul_conj_XOR_DATA );
+  const std::array<uint64_t,2> p2ul_conj_XOR_DATA = {{ 0x0, 0x8000000000000000U }}; // MISRA 5.13.4, MISRA 11.3.1, CERT ARR02-C
+  static uint64x2_t p2ul_CONJ_XOR = vld1q_u64( p2ul_conj_XOR_DATA.data() ); // MISRA 11.3.1
 #endif
 
 struct Packet1cd
@@ -405,7 +405,7 @@ template<> struct packet_traits<std::complex<double> >  : default_packet_traits
 {
   typedef Packet1cd type;
   typedef Packet1cd half;
-  enum
+  enum : int // MISRA 10.2.1
   {
     Vectorizable = 1,
     AlignedOnScalar = 0,
@@ -430,7 +430,7 @@ template<> struct unpacket_traits<Packet1cd>
   typedef std::complex<double> type;
   typedef Packet1cd half;
   typedef Packet2d as_real;
-  enum
+  enum : int // MISRA 10.2.1
   {
     size=1,
     alignment=Aligned16,
@@ -559,7 +559,7 @@ template<> EIGEN_STRONG_INLINE Packet1cd pdiv<Packet1cd>(const Packet1cd& a, con
 }
 
 EIGEN_STRONG_INLINE Packet1cd pcplxflip/*<Packet1cd>*/(const Packet1cd& x)
-{ return Packet1cd(preverse(Packet2d(x.v))); }
+{ return Packet1cd(preverse(static_cast<Packet2d>(x.v))); } // MISRA 8.2.2
 
 EIGEN_STRONG_INLINE void ptranspose(PacketBlock<Packet1cd,2>& kernel)
 {

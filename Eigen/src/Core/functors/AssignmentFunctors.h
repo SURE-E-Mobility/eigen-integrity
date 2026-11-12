@@ -33,7 +33,7 @@ template<typename DstScalar> struct assign_op<DstScalar,void> {};
 
 template<typename DstScalar,typename SrcScalar>
 struct functor_traits<assign_op<DstScalar,SrcScalar> > {
-  enum {
+  enum : int { // MISRA 10.2.1
     Cost = NumTraits<DstScalar>::ReadCost,
     PacketAccess = is_same<DstScalar,SrcScalar>::value && packet_traits<DstScalar>::Vectorizable && packet_traits<SrcScalar>::Vectorizable
   };
@@ -54,7 +54,7 @@ template<typename DstScalar,typename SrcScalar> struct add_assign_op {
 };
 template<typename DstScalar,typename SrcScalar>
 struct functor_traits<add_assign_op<DstScalar,SrcScalar> > {
-  enum {
+  enum : int { // MISRA 10.2.1
     Cost = NumTraits<DstScalar>::ReadCost + NumTraits<DstScalar>::AddCost,
     PacketAccess = is_same<DstScalar,SrcScalar>::value && packet_traits<DstScalar>::HasAdd
   };
@@ -75,7 +75,7 @@ template<typename DstScalar,typename SrcScalar> struct sub_assign_op {
 };
 template<typename DstScalar,typename SrcScalar>
 struct functor_traits<sub_assign_op<DstScalar,SrcScalar> > {
-  enum {
+  enum : int { // MISRA 10.2.1
     Cost = NumTraits<DstScalar>::ReadCost + NumTraits<DstScalar>::AddCost,
     PacketAccess = is_same<DstScalar,SrcScalar>::value && packet_traits<DstScalar>::HasSub
   };
@@ -97,7 +97,7 @@ struct mul_assign_op {
 };
 template<typename DstScalar, typename SrcScalar>
 struct functor_traits<mul_assign_op<DstScalar,SrcScalar> > {
-  enum {
+  enum : int { // MISRA 10.2.1
     Cost = NumTraits<DstScalar>::ReadCost + NumTraits<DstScalar>::MulCost,
     PacketAccess = is_same<DstScalar,SrcScalar>::value && packet_traits<DstScalar>::HasMul
   };
@@ -118,7 +118,7 @@ template<typename DstScalar, typename SrcScalar=DstScalar> struct div_assign_op 
 };
 template<typename DstScalar, typename SrcScalar>
 struct functor_traits<div_assign_op<DstScalar,SrcScalar> > {
-  enum {
+  enum : int { // MISRA 10.2.1
     Cost = NumTraits<DstScalar>::ReadCost + NumTraits<DstScalar>::MulCost,
     PacketAccess = is_same<DstScalar,SrcScalar>::value && packet_traits<DstScalar>::HasDiv
   };
@@ -153,7 +153,7 @@ template<typename Scalar> struct swap_assign_op {
 };
 template<typename Scalar>
 struct functor_traits<swap_assign_op<Scalar> > {
-  enum {
+  enum : int { // MISRA 10.2.1
     Cost = 3 * NumTraits<Scalar>::ReadCost,
     PacketAccess = 
     #if defined(EIGEN_VECTORIZE_AVX) && EIGEN_COMP_CLANG && (EIGEN_COMP_CLANG<800 || defined(__apple_build_version__))

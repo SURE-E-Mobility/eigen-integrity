@@ -42,7 +42,7 @@ namespace internal
 template <typename MatrixType, typename ResultType>
 struct compute_inverse_size4<Architecture::Target, float, MatrixType, ResultType>
 {
-  enum
+  enum : int // MISRA 10.2.1
   {
     MatrixAlignment = traits<MatrixType>::Alignment,
     ResultAlignment = traits<ResultType>::Alignment,
@@ -56,32 +56,36 @@ struct compute_inverse_size4<Architecture::Target, float, MatrixType, ResultType
 
     const float* data = matrix.data();
     const Index stride = matrix.innerStride();
-    Packet4f _L1 = ploadt<Packet4f,MatrixAlignment>(data);
-    Packet4f _L2 = ploadt<Packet4f,MatrixAlignment>(data + stride*4);
-    Packet4f _L3 = ploadt<Packet4f,MatrixAlignment>(data + stride*8);
-    Packet4f _L4 = ploadt<Packet4f,MatrixAlignment>(data + stride*12);
+    Packet4f L1 = ploadt<Packet4f,MatrixAlignment>(data); // MISRA 5.10.1, CERT DCL51-CPP
+    Packet4f L2 = ploadt<Packet4f,MatrixAlignment>(data + (stride*4)); // MISRA 5.10.1, MISRA 8.0.1, CERT DCL51-CPP
+    Packet4f L3 = ploadt<Packet4f,MatrixAlignment>(data + (stride*8)); // MISRA 5.10.1, MISRA 8.0.1, CERT DCL51-CPP
+    Packet4f L4 = ploadt<Packet4f,MatrixAlignment>(data + (stride*12)); // MISRA 5.10.1, MISRA 8.0.1, CERT DCL51-CPP
 
     // Four 2x2 sub-matrices of the input matrix
     // input = [[A, B],
     //          [C, D]]
-    Packet4f A, B, C, D;
+    Packet4f A; // MISRA 10.0.1
+    Packet4f B; // MISRA 10.0.1
+    Packet4f C; // MISRA 10.0.1
+    Packet4f D; // MISRA 10.0.1
 
     if (!StorageOrdersMatch)
     {
-      A = vec4f_unpacklo(_L1, _L2);
-      B = vec4f_unpacklo(_L3, _L4);
-      C = vec4f_unpackhi(_L1, _L2);
-      D = vec4f_unpackhi(_L3, _L4);
+      A = vec4f_unpacklo(L1, L2); // MISRA 5.10.1
+      B = vec4f_unpacklo(L3, L4); // MISRA 5.10.1
+      C = vec4f_unpackhi(L1, L2); // MISRA 5.10.1
+      D = vec4f_unpackhi(L3, L4); // MISRA 5.10.1
     }
     else
     {
-      A = vec4f_movelh(_L1, _L2);
-      B = vec4f_movehl(_L2, _L1);
-      C = vec4f_movelh(_L3, _L4);
-      D = vec4f_movehl(_L4, _L3);
+      A = vec4f_movelh(L1, L2); // MISRA 5.10.1
+      B = vec4f_movehl(L2, L1); // MISRA 5.10.1
+      C = vec4f_movelh(L3, L4); // MISRA 5.10.1
+      D = vec4f_movehl(L4, L3); // MISRA 5.10.1
     }
 
-    Packet4f AB, DC;
+    Packet4f AB; // MISRA 10.0.1
+    Packet4f DC; // MISRA 10.0.1
 
     // AB = A# * B, where A# denotes the adjugate of A, and * denotes matrix product.
     AB = pmul(vec4f_swizzle2(A, A, 3, 3, 0, 0), B);
@@ -92,7 +96,10 @@ struct compute_inverse_size4<Architecture::Target, float, MatrixType, ResultType
     DC = psub(DC, pmul(vec4f_swizzle2(D, D, 1, 1, 2, 2), vec4f_swizzle2(C, C, 2, 3, 0, 1)));
 
     // determinants of the sub-matrices
-    Packet4f dA, dB, dC, dD;
+    Packet4f dA; // MISRA 10.0.1
+    Packet4f dB; // MISRA 10.0.1
+    Packet4f dC; // MISRA 10.0.1
+    Packet4f dD; // MISRA 10.0.1
 
     dA = pmul(vec4f_swizzle2(A, A, 3, 3, 1, 1), A);
     dA = psub(dA, vec4f_movehl(dA, dA));
@@ -106,7 +113,9 @@ struct compute_inverse_size4<Architecture::Target, float, MatrixType, ResultType
     dD = pmul(vec4f_swizzle2(D, D, 3, 3, 1, 1), D);
     dD = psub(dD, vec4f_movehl(dD, dD));
 
-    Packet4f d, d1, d2;
+    Packet4f d; // MISRA 10.0.1
+    Packet4f d1; // MISRA 10.0.1
+    Packet4f d2; // MISRA 10.0.1
 
     d = pmul(vec4f_swizzle2(DC, DC, 0, 2, 1, 3), AB);
     d = padd(d, vec4f_movehl(d, d));
@@ -121,7 +130,10 @@ struct compute_inverse_size4<Architecture::Target, float, MatrixType, ResultType
     Packet4f rd = pdiv(pset1<Packet4f>(1.0f), det);
 
     // Four sub-matrices of the inverse
-    Packet4f iA, iB, iC, iD;
+    Packet4f iA; // MISRA 10.0.1
+    Packet4f iB; // MISRA 10.0.1
+    Packet4f iC; // MISRA 10.0.1
+    Packet4f iD; // MISRA 10.0.1
 
     // iD = D*|A| - C*A#*B
     iD = pmul(vec4f_swizzle2(C, C, 0, 0, 2, 2), vec4f_movelh(AB, AB));
@@ -143,8 +155,8 @@ struct compute_inverse_size4<Architecture::Target, float, MatrixType, ResultType
     iC = psub(iC, pmul(vec4f_swizzle2(A, A, 1, 0, 3, 2), vec4f_swizzle2(DC, DC, 2, 1, 2, 1)));
     iC = psub(pmul(B, vec4f_duplane(dC, 0)), iC);
 
-    const float sign_mask[4] = {0.0f, numext::bit_cast<float>(0x80000000u), numext::bit_cast<float>(0x80000000u), 0.0f};
-    const Packet4f p4f_sign_PNNP = ploadu<Packet4f>(sign_mask);
+    const std::array<float,4> sign_mask = {{0.0f, numext::bit_cast<float>(0x80000000u), numext::bit_cast<float>(0x80000000u), 0.0f}}; // MISRA 11.3.1
+    const Packet4f p4f_sign_PNNP = ploadu<Packet4f>(sign_mask.data()); // MISRA 11.3.1
     rd = pxor(rd, p4f_sign_PNNP);
     iA = pmul(iA, rd);
     iB = pmul(iB, rd);
@@ -156,8 +168,8 @@ struct compute_inverse_size4<Architecture::Target, float, MatrixType, ResultType
 
     pstoret<float, Packet4f, ResultAlignment>(res + 0, vec4f_swizzle2(iA, iB, 3, 1, 3, 1));
     pstoret<float, Packet4f, ResultAlignment>(res + res_stride, vec4f_swizzle2(iA, iB, 2, 0, 2, 0));
-    pstoret<float, Packet4f, ResultAlignment>(res + 2 * res_stride, vec4f_swizzle2(iC, iD, 3, 1, 3, 1));
-    pstoret<float, Packet4f, ResultAlignment>(res + 3 * res_stride, vec4f_swizzle2(iC, iD, 2, 0, 2, 0));
+    pstoret<float, Packet4f, ResultAlignment>(res + (2 * res_stride), vec4f_swizzle2(iC, iD, 3, 1, 3, 1)); // MISRA 8.0.1
+    pstoret<float, Packet4f, ResultAlignment>(res + (3 * res_stride), vec4f_swizzle2(iC, iD, 2, 0, 2, 0)); // MISRA 8.0.1
   }
 };
 
@@ -167,7 +179,7 @@ struct compute_inverse_size4<Architecture::Target, float, MatrixType, ResultType
 template <typename MatrixType, typename ResultType>
 struct compute_inverse_size4<Architecture::Target, double, MatrixType, ResultType>
 {
-  enum
+  enum : int // MISRA 10.2.1
   {
     MatrixAlignment = traits<MatrixType>::Alignment,
     ResultAlignment = traits<ResultType>::Alignment,
@@ -326,10 +338,10 @@ struct compute_inverse_size4<Architecture::Target, double, MatrixType, ResultTyp
     iC1 = psub(pmul(B1, dC), iC1);
     iC2 = psub(pmul(B2, dC), iC2);
 
-    const double sign_mask1[2] = {0.0, numext::bit_cast<double>(0x8000000000000000ull)};
-    const double sign_mask2[2] = {numext::bit_cast<double>(0x8000000000000000ull), 0.0};
-    const Packet2d sign_PN = ploadu<Packet2d>(sign_mask1);
-    const Packet2d sign_NP = ploadu<Packet2d>(sign_mask2);
+    const std::array<double,2> sign_mask1 = {{0.0, numext::bit_cast<double>(0x8000000000000000ull)}}; // MISRA 11.3.1
+    const std::array<double,2> sign_mask2 = {{numext::bit_cast<double>(0x8000000000000000ull), 0.0}}; // MISRA 11.3.1
+    const Packet2d sign_PN = ploadu<Packet2d>(sign_mask1.data()); // MISRA 11.3.1
+    const Packet2d sign_NP = ploadu<Packet2d>(sign_mask2.data()); // MISRA 11.3.1
     d1 = pxor(rd, sign_PN);
     d2 = pxor(rd, sign_NP);
 

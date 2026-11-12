@@ -143,8 +143,7 @@ template<typename Derived> class ArrayBase
     MatrixWrapper<Derived> matrix() { return MatrixWrapper<Derived>(derived()); }
     const MatrixWrapper<const Derived> matrix() const { return MatrixWrapper<const Derived>(derived()); }
 
-//     template<typename Dest>
-//     inline void evalTo(Dest& dst) const { dst = matrix(); }
+// MISRA 5.7.2: commented-out code removed
 
   protected:
     EIGEN_DEFAULT_COPY_CONSTRUCTOR(ArrayBase)

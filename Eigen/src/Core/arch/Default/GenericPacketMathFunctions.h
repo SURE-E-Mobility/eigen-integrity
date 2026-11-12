@@ -30,7 +30,7 @@ template<typename Packet> EIGEN_STRONG_INLINE EIGEN_DEVICE_FUNC
 Packet pfrexp_generic_get_biased_exponent(const Packet& a) {
   typedef typename unpacket_traits<Packet>::type Scalar;
   typedef typename unpacket_traits<Packet>::integer_packet PacketI;
-  enum { mantissa_bits = numext::numeric_limits<Scalar>::digits - 1};
+  enum : int { mantissa_bits = numext::numeric_limits<Scalar>::digits - 1}; // MISRA 10.2.1
   return pcast<PacketI, Packet>(plogical_shift_right<mantissa_bits>(preinterpret<PacketI>(pabs(a))));
 }
 
@@ -40,7 +40,7 @@ template<typename Packet> EIGEN_STRONG_INLINE EIGEN_DEVICE_FUNC
 Packet pfrexp_generic(const Packet& a, Packet& exponent) {
   typedef typename unpacket_traits<Packet>::type Scalar;
   typedef typename make_unsigned<typename make_integer<Scalar>::type>::type ScalarUI;
-  enum {
+  enum : int { // MISRA 10.2.1
     TotalBits = sizeof(Scalar) * CHAR_BIT,
     MantissaBits = numext::numeric_limits<Scalar>::digits - 1,
     ExponentBits = int(TotalBits) - int(MantissaBits) - 1
@@ -55,7 +55,7 @@ Packet pfrexp_generic(const Packet& a, Packet& exponent) {
   
   // To handle denormals, normalize by multiplying by 2^(int(MantissaBits)+1).
   const Packet is_denormal = pcmp_lt(pabs(a), normal_min);
-  EIGEN_CONSTEXPR ScalarUI scalar_normalization_offset = ScalarUI(int(MantissaBits) + 1); // 24
+  EIGEN_CONSTEXPR ScalarUI scalar_normalization_offset = static_cast<ScalarUI>(static_cast<int>(MantissaBits) + 1); /* MISRA 8.2.2 */ // 24
   // The following cannot be constexpr because bfloat16(uint16_t) is not constexpr.
   const Scalar scalar_normalization_factor = Scalar(ScalarUI(1) << int(scalar_normalization_offset)); // 2^24
   const Packet normalization_factor = pset1<Packet>(scalar_normalization_factor);  
@@ -108,7 +108,7 @@ Packet pldexp_generic(const Packet& a, const Packet& exponent) {
   typedef typename unpacket_traits<Packet>::integer_packet PacketI;
   typedef typename unpacket_traits<Packet>::type Scalar;
   typedef typename unpacket_traits<PacketI>::type ScalarI;
-  enum {
+  enum : int { // MISRA 10.2.1
     TotalBits = sizeof(Scalar) * CHAR_BIT,
     MantissaBits = numext::numeric_limits<Scalar>::digits - 1,
     ExponentBits = int(TotalBits) - int(MantissaBits) - 1
@@ -140,7 +140,7 @@ struct pldexp_fast_impl {
   typedef typename unpacket_traits<Packet>::integer_packet PacketI;
   typedef typename unpacket_traits<Packet>::type Scalar;
   typedef typename unpacket_traits<PacketI>::type ScalarI;
-  enum {
+  enum : int { // MISRA 10.2.1
     TotalBits = sizeof(Scalar) * CHAR_BIT,
     MantissaBits = numext::numeric_limits<Scalar>::digits - 1,
     ExponentBits = int(TotalBits) - int(MantissaBits) - 1
@@ -183,11 +183,11 @@ Packet plog_impl_float(const Packet _x)
   const Packet cst_cephes_log_p1 = pset1<Packet>(-1.1514610310E-1f);
   const Packet cst_cephes_log_p2 = pset1<Packet>(1.1676998740E-1f);
   const Packet cst_cephes_log_p3 = pset1<Packet>(-1.2420140846E-1f);
-  const Packet cst_cephes_log_p4 = pset1<Packet>(+1.4249322787E-1f);
+  const Packet cst_cephes_log_p4 = pset1<Packet>(1.4249322787E-1f); // MISRA 8.3.2
   const Packet cst_cephes_log_p5 = pset1<Packet>(-1.6668057665E-1f);
-  const Packet cst_cephes_log_p6 = pset1<Packet>(+2.0000714765E-1f);
+  const Packet cst_cephes_log_p6 = pset1<Packet>(2.0000714765E-1f); // MISRA 8.3.2
   const Packet cst_cephes_log_p7 = pset1<Packet>(-2.4999993993E-1f);
-  const Packet cst_cephes_log_p8 = pset1<Packet>(+3.3333331174E-1f);
+  const Packet cst_cephes_log_p8 = pset1<Packet>(3.3333331174E-1f); // MISRA 8.3.2
 
   // Truncate input values to the minimum positive normal.
   x = pmax(x, cst_min_norm_pos);
@@ -214,7 +214,9 @@ Packet plog_impl_float(const Packet _x)
 
   // Evaluate the polynomial approximant of degree 8 in three parts, probably
   // to improve instruction-level parallelism.
-  Packet y, y1, y2;
+  Packet y; // MISRA 10.0.1
+  Packet y1; // MISRA 10.0.1
+  Packet y2; // MISRA 10.0.1
   y  = pmadd(cst_cephes_log_p0, x, cst_cephes_log_p1);
   y1 = pmadd(cst_cephes_log_p3, x, cst_cephes_log_p4);
   y2 = pmadd(cst_cephes_log_p6, x, cst_cephes_log_p7);
@@ -330,7 +332,9 @@ Packet plog_impl_double(const Packet _x)
 
   // Evaluate the polynomial approximant , probably to improve instruction-level parallelism.
   // y = x - 0.5*x^2 + x^3 * polevl( x, P, 5 ) / p1evl( x, Q, 5 ) );
-  Packet y, y1, y_;
+  Packet y; // MISRA 10.0.1
+  Packet y1; // MISRA 10.0.1
+  Packet y_; // MISRA 10.0.1
   y  = pmadd(cst_cephes_log_p0, x, cst_cephes_log_p1);
   y1 = pmadd(cst_cephes_log_p3, x, cst_cephes_log_p4);
   y  = pmadd(y, x, cst_cephes_log_p2);
@@ -470,7 +474,9 @@ Packet pexp_float(const Packet _x)
   Packet r3 = pmul(r2, r);
 
   // Evaluate the polynomial approximant,improved by instruction-level parallelism.
-  Packet y, y1, y2;
+  Packet y; // MISRA 10.0.1
+  Packet y1; // MISRA 10.0.1
+  Packet y2; // MISRA 10.0.1
   y  = pmadd(cst_cephes_exp_p0, r, cst_cephes_exp_p1);
   y1 = pmadd(cst_cephes_exp_p3, r, cst_cephes_exp_p4);
   y2 = padd(r, cst_1);
@@ -509,7 +515,8 @@ Packet pexp_double(const Packet _x)
   const Packet cst_cephes_exp_C1 = pset1<Packet>(0.693145751953125);
   const Packet cst_cephes_exp_C2 = pset1<Packet>(1.42860682030941723212e-6);
 
-  Packet tmp, fx;
+  Packet tmp; // MISRA 10.0.1
+  Packet fx; // MISRA 10.0.1
 
   // clamp x
   x = pmax(pmin(x, cst_exp_hi), cst_exp_lo);
@@ -570,19 +577,19 @@ inline float trig_reduce_huge (float xf, int *quadrant)
   using Eigen::numext::uint64_t;
 
   const double pio2_62 = 3.4061215800865545e-19;    // pi/2 * 2^-62
-  const uint64_t zero_dot_five = uint64_t(1) << 61; // 0.5 in 2.62-bit fixed-point foramt
+  const uint64_t zero_dot_five = static_cast<uint64_t>(1) << 61; /* MISRA 8.2.2 */ // 0.5 in 2.62-bit fixed-point foramt
 
   // 192 bits of 2/pi for Payne-Hanek reduction
   // Bits are introduced by packet of 8 to enable aligned reads.
-  static const uint32_t two_over_pi [] = 
+  static const std::array<uint32_t, 26> two_over_pi = // MISRA 11.3.1, CERT ARR02-C
   {
     0x00000028, 0x000028be, 0x0028be60, 0x28be60db,
-    0xbe60db93, 0x60db9391, 0xdb939105, 0x9391054a,
-    0x91054a7f, 0x054a7f09, 0x4a7f09d5, 0x7f09d5f4,
-    0x09d5f47d, 0xd5f47d4d, 0xf47d4d37, 0x7d4d3770,
+    0xbe60db93U, 0x60db9391, 0xdb939105U, 0x9391054aU, // MISRA 5.13.4
+    0x91054a7fU, 0x054a7f09, 0x4a7f09d5, 0x7f09d5f4, // MISRA 5.13.4
+    0x09d5f47d, 0xd5f47d4dU, 0xf47d4d37U, 0x7d4d3770, // MISRA 5.13.4
     0x4d377036, 0x377036d8, 0x7036d8a5, 0x36d8a566,
-    0xd8a5664f, 0xa5664f10, 0x664f10e4, 0x4f10e410,
-    0x10e41000, 0xe4100000
+    0xd8a5664fU, 0xa5664f10U, 0x664f10e4, 0x4f10e410, // MISRA 5.13.4
+    0x10e41000, 0xe4100000U // MISRA 5.13.4
   };
   
   uint32_t xi = numext::bit_cast<uint32_t>(xf);
@@ -600,20 +607,20 @@ inline float trig_reduce_huge (float xf, int *quadrant)
   uint32_t twoopi_3  = two_over_pi[i+7];
 
   // Compute x * 2/pi in 2.62-bit fixed-point format.
-  uint64_t p;
-  p = uint64_t(xi) * twoopi_3;
-  p = uint64_t(xi) * twoopi_2 + (p >> 32);
-  p = (uint64_t(xi * twoopi_1) << 32) + p;
+  uint64_t p = 0U; // MISRA 11.6.1
+  p = static_cast<uint64_t>(xi) * twoopi_3; // MISRA 8.2.2
+  p = (static_cast<uint64_t>(xi) * twoopi_2) + (p >> 32); // MISRA 8.0.1, MISRA 8.2.2
+  p = (static_cast<uint64_t>(xi * twoopi_1) << 32) + p; // MISRA 8.2.2
 
   // Round to nearest: add 0.5 and extract integral part.
   uint64_t q = (p + zero_dot_five) >> 62;
-  *quadrant = int(q);
+  *quadrant = static_cast<int>(q); // MISRA 8.2.2
   // Now it remains to compute "r = x - q*pi/2" with high accuracy,
   // since we have p=x/(pi/2) with high accuracy, we can more efficiently compute r as:
   //   r = (p-q)*pi/2,
   // where the product can be be carried out with sufficient accuracy using double precision.
   p -= q<<62;
-  return float(double(int64_t(p)) * pio2_62);
+  return static_cast<float>(static_cast<double>(static_cast<int64_t>(p)) * pio2_62); // MISRA 8.2.2
 }
 
 template<bool ComputeSine,typename Packet>
@@ -656,21 +663,21 @@ Packet psincos_float(const Packet& _x)
 
   if(predux_any(pcmp_le(pset1<Packet>(huge_th),pabs(_x))))
   {
-    const int PacketSize = unpacket_traits<Packet>::size;
-    EIGEN_ALIGN_TO_BOUNDARY(sizeof(Packet)) float vals[PacketSize];
-    EIGEN_ALIGN_TO_BOUNDARY(sizeof(Packet)) float x_cpy[PacketSize];
-    EIGEN_ALIGN_TO_BOUNDARY(sizeof(Packet)) int y_int2[PacketSize];
-    pstoreu(vals, pabs(_x));
-    pstoreu(x_cpy, x);
-    pstoreu(y_int2, y_int);
-    for(int k=0; k<PacketSize;++k)
+    const int32_t PacketSize = unpacket_traits<Packet>::size; // MISRA 6.9.2
+    EIGEN_ALIGN_TO_BOUNDARY(sizeof(Packet)) std::array<float, PacketSize> vals; // MISRA 11.3.1
+    EIGEN_ALIGN_TO_BOUNDARY(sizeof(Packet)) std::array<float, PacketSize> x_cpy; // MISRA 11.3.1
+    EIGEN_ALIGN_TO_BOUNDARY(sizeof(Packet)) std::array<int32_t, PacketSize> y_int2; // MISRA 6.9.2, MISRA 11.3.1
+    pstoreu(vals.data(), pabs(_x)); // MISRA 11.3.1
+    pstoreu(x_cpy.data(), x); // MISRA 11.3.1
+    pstoreu(y_int2.data(), y_int); // MISRA 11.3.1
+    for(int32_t k=0; k<PacketSize;++k) // MISRA 6.9.2
     {
       float val = vals[k];
-      if(val>=huge_th && (numext::isfinite)(val))
-        x_cpy[k] = trig_reduce_huge(val,&y_int2[k]);
+      if((val>=huge_th) && (numext::isfinite)(val)) // MISRA 8.0.1
+        { x_cpy[k] = trig_reduce_huge(val,&y_int2[k]); } // MISRA 9.3.1
     }
-    x = ploadu<Packet>(x_cpy);
-    y_int = ploadu<PacketI>(y_int2);
+    x = ploadu<Packet>(x_cpy.data()); // MISRA 11.3.1
+    y_int = ploadu<PacketI>(y_int2.data()); // MISRA 11.3.1
   }
 
   // Compute the sign to apply to the polynomial.
@@ -898,9 +905,11 @@ EIGEN_STRONG_INLINE
               const Packet& y_hi, const Packet& y_lo,
               Packet& s_hi, Packet& s_lo) {
   const Packet x_greater_mask = pcmp_lt(pabs(y_hi), pabs(x_hi));
-  Packet r_hi_1, r_lo_1;
+  Packet r_hi_1; // MISRA 10.0.1
+  Packet r_lo_1; // MISRA 10.0.1
   fast_twosum(x_hi, y_hi,r_hi_1, r_lo_1);
-  Packet r_hi_2, r_lo_2;
+  Packet r_hi_2; // MISRA 10.0.1
+  Packet r_lo_2; // MISRA 10.0.1
   fast_twosum(y_hi, x_hi,r_hi_2, r_lo_2);
   const Packet r_hi = pselect(x_greater_mask, r_hi_1, r_hi_2);
 
@@ -918,7 +927,8 @@ EIGEN_STRONG_INLINE
   void fast_twosum(const Packet& x_hi, const Packet& x_lo,
               const Packet& y_hi, const Packet& y_lo,
               Packet& s_hi, Packet& s_lo) {
-  Packet r_hi, r_lo;
+  Packet r_hi; // MISRA 10.0.1
+  Packet r_lo; // MISRA 10.0.1
   fast_twosum(x_hi, y_hi, r_hi, r_lo);
   const Packet s = padd(padd(y_lo, r_lo), x_lo);
   fast_twosum(r_hi, s, s_hi, s_lo);
@@ -932,7 +942,8 @@ EIGEN_STRONG_INLINE
 void fast_twosum(const Packet& x,
                  const Packet& y_hi, const Packet& y_lo,
                  Packet& s_hi, Packet& s_lo) {
-  Packet r_hi, r_lo;
+  Packet r_hi; // MISRA 10.0.1
+  Packet r_lo; // MISRA 10.0.1
   fast_twosum(x, y_hi, r_hi, r_lo);
   const Packet s = padd(y_lo, r_lo);
   fast_twosum(r_hi, s, s_hi, s_lo);
@@ -950,10 +961,12 @@ template<typename Packet>
 EIGEN_STRONG_INLINE
 void twoprod(const Packet& x_hi, const Packet& x_lo, const Packet& y,
              Packet& p_hi, Packet& p_lo) {
-  Packet c_hi, c_lo1;
+  Packet c_hi; // MISRA 10.0.1
+  Packet c_lo1; // MISRA 10.0.1
   twoprod(x_hi, y, c_hi, c_lo1);
   const Packet c_lo2 = pmul(x_lo, y);
-  Packet t_hi, t_lo1;
+  Packet t_hi; // MISRA 10.0.1
+  Packet t_lo1; // MISRA 10.0.1
   fast_twosum(c_hi, c_lo2, t_hi, t_lo1);
   const Packet t_lo2 = padd(t_lo1, c_lo1);
   fast_twosum(t_hi, t_lo2, p_hi, p_lo);
@@ -970,9 +983,11 @@ EIGEN_STRONG_INLINE
 void twoprod(const Packet& x_hi, const Packet& x_lo,
              const Packet& y_hi, const Packet& y_lo,
              Packet& p_hi, Packet& p_lo) {
-  Packet p_hi_hi, p_hi_lo;
+  Packet p_hi_hi; // MISRA 10.0.1
+  Packet p_hi_lo; // MISRA 10.0.1
   twoprod(x_hi, x_lo, y_hi, p_hi_hi, p_hi_lo);
-  Packet p_lo_hi, p_lo_lo;
+  Packet p_lo_hi; // MISRA 10.0.1
+  Packet p_lo_lo; // MISRA 10.0.1
   twoprod(x_hi, x_lo, y_lo, p_lo_hi, p_lo_lo);
   fast_twosum(p_hi_hi, p_hi_lo, p_lo_hi, p_lo_lo, p_hi, p_lo);
 }
@@ -991,12 +1006,15 @@ void doubleword_reciprocal(const Packet& x, Packet& recip_hi, Packet& recip_lo) 
   //    x_{i+1} = x_i * (2 - a * x_i)
 
   // -a*x_i
-  Packet t1_hi, t1_lo;
+  Packet t1_hi; // MISRA 10.0.1
+  Packet t1_lo; // MISRA 10.0.1
   twoprod(pnegate(x), approx_recip, t1_hi, t1_lo);
   // 2 - a*x_i
-  Packet t2_hi, t2_lo;
+  Packet t2_hi; // MISRA 10.0.1
+  Packet t2_lo; // MISRA 10.0.1
   fast_twosum(pset1<Packet>(Scalar(2)), t1_hi, t2_hi, t2_lo);
-  Packet t3_hi, t3_lo;
+  Packet t3_hi; // MISRA 10.0.1
+  Packet t3_lo; // MISRA 10.0.1
   fast_twosum(t2_hi, padd(t2_lo, t1_lo), t3_hi, t3_lo);
   // x_i * (2 - a * x_i)
   twoprod(t3_hi, t3_lo, approx_recip, recip_hi, recip_lo);
@@ -1074,8 +1092,10 @@ struct accurate_log2<float> {
     // In the following, due to the alternating signs and the fact that
     // |x| < sqrt(2)-1, we can assume that |C*_hi| >= q_i, and use
     // fast_twosum instead of the slower twosum.
-    Packet q_hi, q_lo;
-    Packet t_hi, t_lo;
+    Packet q_hi; // MISRA 10.0.1
+    Packet q_lo; // MISRA 10.0.1
+    Packet t_hi; // MISRA 10.0.1
+    Packet t_lo; // MISRA 10.0.1
     // C3 + x * p(x)
     twoprod(p, x, t_hi, t_lo);
     fast_twosum(C3_hi, C3_lo, t_hi, t_lo, q_hi, q_lo);
@@ -1141,21 +1161,26 @@ struct accurate_log2<double> {
     const Packet cst_2_log2e_hi = pset1<Packet>(2.88539008177792677);
     const Packet cst_2_log2e_lo = pset1<Packet>(4.07660016854549667e-17);
     // c * (x - 1)
-    Packet num_hi, num_lo;
+    Packet num_hi; // MISRA 10.0.1
+    Packet num_lo; // MISRA 10.0.1
     twoprod(cst_2_log2e_hi, cst_2_log2e_lo, psub(x, one), num_hi, num_lo);
     // TODO(rmlarsen): Investigate if using the division algorithm by
     // Muller et al. is faster/more accurate.
     // 1 / (x + 1)
-    Packet denom_hi, denom_lo;
+    Packet denom_hi; // MISRA 10.0.1
+    Packet denom_lo; // MISRA 10.0.1
     doubleword_reciprocal(padd(x, one), denom_hi, denom_lo);
     // r =  c * (x-1) / (x+1),
-    Packet r_hi, r_lo;
+    Packet r_hi; // MISRA 10.0.1
+    Packet r_lo; // MISRA 10.0.1
     twoprod(num_hi, num_lo, denom_hi, denom_lo, r_hi, r_lo);
     // r2 = r * r
-    Packet r2_hi, r2_lo;
+    Packet r2_hi; // MISRA 10.0.1
+    Packet r2_lo; // MISRA 10.0.1
     twoprod(r_hi, r_lo, r_hi, r_lo, r2_hi, r2_lo);
     // r4 = r2 * r2
-    Packet r4_hi, r4_lo;
+    Packet r4_hi; // MISRA 10.0.1
+    Packet r4_lo; // MISRA 10.0.1
     twoprod(r2_hi, r2_lo, r2_hi, r2_lo, r4_hi, r4_lo);
 
     // Evaluate Q(r^2) in working precision. We evaluate it in two parts
@@ -1172,16 +1197,20 @@ struct accurate_log2<double> {
     // and r being constrained to [-0.5, 0.5] we can use fast_twosum instead
     // of the slower twosum.
     // Q(r^2) * r^2
-    Packet p_hi, p_lo;
+    Packet p_hi; // MISRA 10.0.1
+    Packet p_lo; // MISRA 10.0.1
     twoprod(r2_hi, r2_lo, q, p_hi, p_lo);
     // Q(r^2) * r^2 + C
-    Packet p1_hi, p1_lo;
+    Packet p1_hi; // MISRA 10.0.1
+    Packet p1_lo; // MISRA 10.0.1
     fast_twosum(C_hi, C_lo, p_hi, p_lo, p1_hi, p1_lo);
     // (Q(r^2) * r^2 + C) * r^2
-    Packet p2_hi, p2_lo;
+    Packet p2_hi; // MISRA 10.0.1
+    Packet p2_lo; // MISRA 10.0.1
     twoprod(r2_hi, r2_lo, p1_hi, p1_lo, p2_hi, p2_lo);
     // ((Q(r^2) * r^2 + C) * r^2 + 1)
-    Packet p3_hi, p3_lo;
+    Packet p3_hi; // MISRA 10.0.1
+    Packet p3_lo; // MISRA 10.0.1
     fast_twosum(one, p2_hi, p2_lo, p3_hi, p3_lo);
 
     // log(z) ~= ((Q(r^2) * r^2 + C) * r^2 + 1) * r
@@ -1241,17 +1270,21 @@ struct fast_accurate_exp2<float> {
 
     // Evaluate the remaining terms of Q(x) with extra precision using
     // double word arithmetic.
-    Packet p_hi, p_lo;
+    Packet p_hi; // MISRA 10.0.1
+    Packet p_lo; // MISRA 10.0.1
     // x * p(x)
     twoprod(p, x, p_hi, p_lo);
     // C + x * p(x)
-    Packet q1_hi, q1_lo;
+    Packet q1_hi; // MISRA 10.0.1
+    Packet q1_lo; // MISRA 10.0.1
     twosum(p_hi, p_lo, C_hi, C_lo, q1_hi, q1_lo);
     // x * (C + x * p(x))
-    Packet q2_hi, q2_lo;
+    Packet q2_hi; // MISRA 10.0.1
+    Packet q2_lo; // MISRA 10.0.1
     twoprod(q1_hi, q1_lo, x, q2_hi, q2_lo);
     // 1 + x * (C + x * p(x))
-    Packet q3_hi, q3_lo;
+    Packet q3_hi; // MISRA 10.0.1
+    Packet q3_lo; // MISRA 10.0.1
     // Since |q2_hi| <= sqrt(2)-1 < 1, we can use fast_twosum
     // for adding it to unity here.
     fast_twosum(one, q2_hi, q3_hi, q3_lo);
@@ -1308,17 +1341,21 @@ struct fast_accurate_exp2<double> {
 
     // Evaluate the remaining terms of Q(x) with extra precision using
     // double word arithmetic.
-    Packet p_hi, p_lo;
+    Packet p_hi; // MISRA 10.0.1
+    Packet p_lo; // MISRA 10.0.1
     // x * p(x)
     twoprod(p, x, p_hi, p_lo);
     // C + x * p(x)
-    Packet q1_hi, q1_lo;
+    Packet q1_hi; // MISRA 10.0.1
+    Packet q1_lo; // MISRA 10.0.1
     twosum(p_hi, p_lo, C_hi, C_lo, q1_hi, q1_lo);
     // x * (C + x * p(x))
-    Packet q2_hi, q2_lo;
+    Packet q2_hi; // MISRA 10.0.1
+    Packet q2_lo; // MISRA 10.0.1
     twoprod(q1_hi, q1_lo, x, q2_hi, q2_lo);
     // 1 + x * (C + x * p(x))
-    Packet q3_hi, q3_lo;
+    Packet q3_hi; // MISRA 10.0.1
+    Packet q3_lo; // MISRA 10.0.1
     // Since |q2_hi| <= sqrt(2)-1 < 1, we can use fast_twosum
     // for adding it to unity here.
     fast_twosum(one, q2_hi, q3_hi, q3_lo);
@@ -1345,12 +1382,16 @@ EIGEN_STRONG_INLINE Packet generic_pow_impl(const Packet& x, const Packet& y) {
   e_x = pselect(m_x_scale_mask, psub(e_x, pset1<Packet>(Scalar(1))), e_x);
 
   // Compute log2(m_x) with 6 extra bits of accuracy.
-  Packet rx_hi, rx_lo;
+  Packet rx_hi; // MISRA 10.0.1
+  Packet rx_lo; // MISRA 10.0.1
   accurate_log2<Scalar>()(m_x, rx_hi, rx_lo);
 
   // Compute the two terms {y * e_x, y * r_x} in f = y * log2(x) with doubled
   // precision using double word arithmetic.
-  Packet f1_hi, f1_lo, f2_hi, f2_lo;
+  Packet f1_hi; // MISRA 10.0.1
+  Packet f1_lo; // MISRA 10.0.1
+  Packet f2_hi; // MISRA 10.0.1
+  Packet f2_lo; // MISRA 10.0.1
   twoprod(e_x, y, f1_hi, f1_lo);
   twoprod(rx_hi, rx_lo, y, f2_hi, f2_lo);
   // Sum the two terms in f using double word arithmetic. We know
@@ -1359,11 +1400,13 @@ EIGEN_STRONG_INLINE Packet generic_pow_impl(const Packet& x, const Packet& y) {
   // In the case e_x == 0, e_x * y = f1 = 0, so we don't lose any
   // accuracy by violating the assumption of fast_twosum, because
   // it's a no-op.
-  Packet f_hi, f_lo;
+  Packet f_hi; // MISRA 10.0.1
+  Packet f_lo; // MISRA 10.0.1
   fast_twosum(f1_hi, f1_lo, f2_hi, f2_lo, f_hi, f_lo);
 
   // Split f into integer and fractional parts.
-  Packet n_z, r_z;
+  Packet n_z; // MISRA 10.0.1
+  Packet r_z; // MISRA 10.0.1
   absolute_split(f_hi, n_z, r_z);
   r_z = padd(r_z, f_lo);
   Packet n_r;
@@ -1569,7 +1612,7 @@ struct pchebevl {
     Packet b1 = pset1<Packet>(static_cast<Scalar>(0.f));
     Packet b2;
 
-    for (int i = 1; i < N; i++) {
+    for (int32_t i = 1; i < N; i++) { // MISRA 6.9.2
       b2 = b1;
       b1 = b0;
       b0 = psub(pmadd(x, b1, pset1<Packet>(coef[i])), b2);

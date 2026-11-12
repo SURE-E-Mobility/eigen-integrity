@@ -99,7 +99,7 @@ struct product_evaluator<Product<Lhs, Rhs, Options>, ProductTag, LhsShape, RhsSh
   typedef Product<Lhs, Rhs, Options> XprType;
   typedef typename XprType::PlainObject PlainObject;
   typedef evaluator<PlainObject> Base;
-  enum {
+  enum : int { // MISRA 10.2.1
     Flags = Base::Flags | EvalBeforeNestingBit
   };
 
@@ -111,20 +111,12 @@ struct product_evaluator<Product<Lhs, Rhs, Options>, ProductTag, LhsShape, RhsSh
 
 // FIXME shall we handle nested_eval here?,
 // if so, then we must take care at removing the call to nested_eval in the specializations (e.g., in permutation_matrix_product, transposition_matrix_product, etc.)
-//     typedef typename internal::nested_eval<Lhs,Rhs::ColsAtCompileTime>::type LhsNested;
-//     typedef typename internal::nested_eval<Rhs,Lhs::RowsAtCompileTime>::type RhsNested;
-//     typedef typename internal::remove_all<LhsNested>::type LhsNestedCleaned;
-//     typedef typename internal::remove_all<RhsNested>::type RhsNestedCleaned;
-//
-//     const LhsNested lhs(xpr.lhs());
-//     const RhsNested rhs(xpr.rhs());
-//
-//     generic_product_impl<LhsNestedCleaned, RhsNestedCleaned>::evalTo(m_result, lhs, rhs);
+// MISRA 5.7.2: commented-out code removed
 
     generic_product_impl<Lhs, Rhs, LhsShape, RhsShape, ProductTag>::evalTo(m_result, xpr.lhs(), xpr.rhs());
   }
 
-protected:
+private: // MISRA 14.1.1
   PlainObject m_result;
 };
 
@@ -143,7 +135,7 @@ struct Assignment<DstXprType, Product<Lhs,Rhs,Options>, internal::assign_op<Scal
     Index dstRows = src.rows();
     Index dstCols = src.cols();
     if((dst.rows()!=dstRows) || (dst.cols()!=dstCols))
-      dst.resize(dstRows, dstCols);
+      { dst.resize(dstRows, dstCols); } // MISRA 9.3.1
     // FIXME shall we handle nested_eval here?
     generic_product_impl<Lhs, Rhs>::evalTo(dst, src.lhs(), src.rhs());
   }
@@ -277,7 +269,7 @@ void EIGEN_DEVICE_FUNC outer_product_selector_run(Dst& dst, const Lhs &lhs, cons
   // FIXME not very good if rhs is real and lhs complex while alpha is real too
   const Index cols = dst.cols();
   for (Index j=0; j<cols; ++j)
-    func(dst.col(j), rhsEval.coeff(Index(0),j) * actual_lhs);
+    { func(dst.col(j), rhsEval.coeff(Index(0),j) * actual_lhs); } // MISRA 9.3.1
 }
 
 // Row major result
@@ -290,7 +282,7 @@ void EIGEN_DEVICE_FUNC outer_product_selector_run(Dst& dst, const Lhs &lhs, cons
   // FIXME not very good if lhs is real and rhs complex while alpha is real too
   const Index rows = dst.rows();
   for (Index i=0; i<rows; ++i)
-    func(dst.row(i), lhsEval.coeff(i,Index(0)) * actual_rhs);
+    { func(dst.row(i), lhsEval.coeff(i,Index(0)) * actual_rhs); } // MISRA 9.3.1
 }
 
 template<typename Lhs, typename Rhs>
@@ -369,14 +361,14 @@ struct generic_product_impl<Lhs,Rhs,DenseShape,DenseShape,GemvProduct>
   typedef typename nested_eval<Lhs,1>::type LhsNested;
   typedef typename nested_eval<Rhs,1>::type RhsNested;
   typedef typename Product<Lhs,Rhs>::Scalar Scalar;
-  enum { Side = Lhs::IsVectorAtCompileTime ? OnTheLeft : OnTheRight };
+  enum : int { Side = Lhs::IsVectorAtCompileTime ? OnTheLeft : OnTheRight }; // MISRA 10.2.1
   typedef typename internal::remove_all<typename internal::conditional<int(Side)==OnTheRight,LhsNested,RhsNested>::type>::type MatrixType;
 
   template<typename Dest>
   static EIGEN_DEVICE_FUNC EIGEN_STRONG_INLINE void scaleAndAddTo(Dest& dst, const Lhs& lhs, const Rhs& rhs, const Scalar& alpha)
   {
     // Fallback to inner product if both the lhs and rhs is a runtime vector.
-    if (lhs.rows() == 1 && rhs.cols() == 1) {
+    if ((lhs.rows() == 1) && (rhs.cols() == 1)) { // MISRA 8.0.1
       dst.coeffRef(0,0) += alpha * lhs.row(0).conjugate().dot(rhs.col(0));
       return;
     }
@@ -434,7 +426,7 @@ struct generic_product_impl<Lhs,Rhs,DenseShape,DenseShape,CoeffBasedProductMode>
   static EIGEN_DEVICE_FUNC EIGEN_STRONG_INLINE
   void eval_dynamic(Dst& dst, const Lhs& lhs, const Rhs& rhs, const Func &func)
   {
-    enum {
+    enum : int { // MISRA 10.2.1
       HasScalarFactor = blas_traits<Lhs>::HasScalarFactor || blas_traits<Rhs>::HasScalarFactor,
       ConjLhs = blas_traits<Lhs>::NeedToConjugate,
       ConjRhs = blas_traits<Rhs>::NeedToConjugate
@@ -520,7 +512,7 @@ struct product_evaluator<Product<Lhs, Rhs, LazyProduct>, ProductTag, DenseShape,
   typedef evaluator<LhsNestedCleaned> LhsEtorType;
   typedef evaluator<RhsNestedCleaned> RhsEtorType;
 
-  enum {
+  enum : int { // MISRA 10.2.1
     RowsAtCompileTime = LhsNestedCleaned::RowsAtCompileTime,
     ColsAtCompileTime = RhsNestedCleaned::ColsAtCompileTime,
     InnerSize = EIGEN_SIZE_MIN_PREFER_FIXED(LhsNestedCleaned::ColsAtCompileTime, RhsNestedCleaned::RowsAtCompileTime),
@@ -531,7 +523,7 @@ struct product_evaluator<Product<Lhs, Rhs, LazyProduct>, ProductTag, DenseShape,
   typedef typename find_best_packet<Scalar,RowsAtCompileTime>::type LhsVecPacketType;
   typedef typename find_best_packet<Scalar,ColsAtCompileTime>::type RhsVecPacketType;
 
-  enum {
+  enum : int { // MISRA 10.2.1
 
     LhsCoeffReadCost = LhsEtorType::CoeffReadCost,
     RhsCoeffReadCost = RhsEtorType::CoeffReadCost,
@@ -601,8 +593,8 @@ struct product_evaluator<Product<Lhs, Rhs, LazyProduct>, ProductTag, DenseShape,
   EIGEN_DEVICE_FUNC EIGEN_STRONG_INLINE
   const CoeffReturnType coeff(Index index) const
   {
-    const Index row = (RowsAtCompileTime == 1 || MaxRowsAtCompileTime==1) ? 0 : index;
-    const Index col = (RowsAtCompileTime == 1 || MaxRowsAtCompileTime==1) ? index : 0;
+    const Index row = ((RowsAtCompileTime == 1) || (MaxRowsAtCompileTime==1)) ? 0 : index; // MISRA 8.0.1
+    const Index col = ((RowsAtCompileTime == 1) || (MaxRowsAtCompileTime==1)) ? index : 0; // MISRA 8.0.1
     return (m_lhs.row(row).transpose().cwiseProduct( m_rhs.col(col) )).sum();
   }
 
@@ -627,7 +619,7 @@ struct product_evaluator<Product<Lhs, Rhs, LazyProduct>, ProductTag, DenseShape,
     return packet<LoadMode,PacketType>(row,col);
   }
 
-protected:
+private: // MISRA 14.1.1
   typename internal::add_const_on_value_type<LhsNested>::type m_lhs;
   typename internal::add_const_on_value_type<RhsNested>::type m_rhs;
 
@@ -645,7 +637,7 @@ struct product_evaluator<Product<Lhs, Rhs, DefaultProduct>, LazyCoeffBasedProduc
   typedef Product<Lhs, Rhs, DefaultProduct> XprType;
   typedef Product<Lhs, Rhs, LazyProduct> BaseProduct;
   typedef product_evaluator<BaseProduct, CoeffBasedProductMode, DenseShape, DenseShape> Base;
-  enum {
+  enum : int { // MISRA 10.2.1
     Flags = Base::Flags | EvalBeforeNestingBit
   };
   EIGEN_DEVICE_FUNC EIGEN_STRONG_INLINE
@@ -721,7 +713,7 @@ struct etor_product_packet_impl<RowMajor, Dynamic, Lhs, Rhs, Packet, LoadMode>
   {
     res = pset1<Packet>(typename unpacket_traits<Packet>::type(0));
     for(Index i = 0; i < innerDim; ++i)
-      res =  pmadd(pset1<Packet>(lhs.coeff(row, i)), rhs.template packet<LoadMode,Packet>(i, col), res);
+      { res =  pmadd(pset1<Packet>(lhs.coeff(row, i)), rhs.template packet<LoadMode,Packet>(i, col), res); } // MISRA 9.3.1
   }
 };
 
@@ -732,7 +724,7 @@ struct etor_product_packet_impl<ColMajor, Dynamic, Lhs, Rhs, Packet, LoadMode>
   {
     res = pset1<Packet>(typename unpacket_traits<Packet>::type(0));
     for(Index i = 0; i < innerDim; ++i)
-      res =  pmadd(lhs.template packet<LoadMode,Packet>(row, i), pset1<Packet>(rhs.coeff(i, col)), res);
+      { res =  pmadd(lhs.template packet<LoadMode,Packet>(row, i), pset1<Packet>(rhs.coeff(i, col)), res); } // MISRA 9.3.1
   }
 };
 
@@ -818,7 +810,7 @@ struct diagonal_product_evaluator_base
 {
    typedef typename ScalarBinaryOpTraits<typename MatrixType::Scalar, typename DiagonalType::Scalar>::ReturnType Scalar;
 public:
-  enum {
+  enum : int { // MISRA 10.2.1
     CoeffReadCost = int(NumTraits<Scalar>::MulCost) + int(evaluator<MatrixType>::CoeffReadCost) + int(evaluator<DiagonalType>::CoeffReadCost),
 
     MatrixFlags = evaluator<MatrixType>::Flags,
@@ -857,9 +849,9 @@ public:
   EIGEN_DEVICE_FUNC EIGEN_STRONG_INLINE const Scalar coeff(Index idx) const
   {
     if(AsScalarProduct)
-      return m_diagImpl.coeff(0) * m_matImpl.coeff(idx);
+      { return m_diagImpl.coeff(0) * m_matImpl.coeff(idx); } // MISRA 9.3.1
     else
-      return m_diagImpl.coeff(idx) * m_matImpl.coeff(idx);
+      { return m_diagImpl.coeff(idx) * m_matImpl.coeff(idx); } // MISRA 9.3.1
   }
 
 protected:
@@ -873,7 +865,7 @@ protected:
   template<int LoadMode,typename PacketType>
   EIGEN_STRONG_INLINE PacketType packet_impl(Index row, Index col, Index id, internal::false_type) const
   {
-    enum {
+    enum : int { // MISRA 10.2.1
       InnerSize = (MatrixType::Flags & RowMajorBit) ? MatrixType::ColsAtCompileTime : MatrixType::RowsAtCompileTime,
       DiagonalPacketLoadMode = EIGEN_PLAIN_ENUM_MIN(LoadMode,((InnerSize%16) == 0) ? int(Aligned16) : int(evaluator<DiagonalType>::Alignment)) // FIXME hardcoded 16!!
     };
@@ -901,7 +893,7 @@ struct product_evaluator<Product<Lhs, Rhs, ProductKind>, ProductTag, DiagonalSha
   typedef typename Lhs::DiagonalVectorType DiagonalType;
 
 
-  enum { StorageOrder = Base::_StorageOrder };
+  enum : int { StorageOrder = Base::_StorageOrder }; // MISRA 10.2.1
 
   EIGEN_DEVICE_FUNC explicit product_evaluator(const XprType& xpr)
     : Base(xpr.rhs(), xpr.lhs().diagonal())
@@ -945,7 +937,7 @@ struct product_evaluator<Product<Lhs, Rhs, ProductKind>, ProductTag, DenseShape,
   typedef Product<Lhs, Rhs, ProductKind> XprType;
   typedef typename XprType::PlainObject PlainObject;
 
-  enum { StorageOrder = Base::_StorageOrder };
+  enum : int { StorageOrder = Base::_StorageOrder }; // MISRA 10.2.1
 
   EIGEN_DEVICE_FUNC explicit product_evaluator(const XprType& xpr)
     : Base(xpr.lhs(), xpr.rhs().diagonal())
@@ -1010,7 +1002,7 @@ struct permutation_matrix_product<ExpressionType, Side, Transposed, DenseShape>
           // search for the next seed
           while(r<perm.size() && mask[r]) r++;
           if(r>=perm.size())
-            break;
+            { break; } // MISRA 9.3.1
           // we got one, let's follow it until we are back to the seed
           Index k0 = r++;
           Index kPrev = k0;
@@ -1108,14 +1100,18 @@ struct transposition_matrix_product
     StorageIndex j = 0;
 
     if(!is_same_dense(dst,mat))
-      dst = mat;
+      { dst = mat; } // MISRA 9.3.1
 
-    for(Index k=(Transposed?size-1:0) ; Transposed?k>=0:k<size ; Transposed?--k:++k)
-      if(Index(j=tr.coeff(k))!=k)
+    for(Index k=(Transposed?(size-1):0) ; Transposed?(k>=0):(k<size) ; Transposed?--k:++k) // MISRA 8.0.1, MISRA 9.3.1
+    { // MISRA 9.3.1
+      j = tr.coeff(k); // MISRA 8.18.2
+      if(static_cast<Index>(j)!=k) // MISRA 8.2.2, MISRA 8.18.2
       {
         if(Side==OnTheLeft)        dst.row(k).swap(dst.row(j));
         else if(Side==OnTheRight)  dst.col(k).swap(dst.col(j));
+        else { /* No action required. */ } // MISRA 9.4.1
       }
+    } // MISRA 9.3.1
   }
 };
 

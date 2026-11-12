@@ -41,7 +41,7 @@ struct traits<PartialReduxExpr<MatrixType, MemberOp, Direction> >
   typedef typename traits<MatrixType>::StorageKind StorageKind;
   typedef typename traits<MatrixType>::XprKind XprKind;
   typedef typename MatrixType::Scalar InputScalar;
-  enum {
+  enum : int { // MISRA 10.2.1
     RowsAtCompileTime = Direction==Vertical   ? 1 : MatrixType::RowsAtCompileTime,
     ColsAtCompileTime = Direction==Horizontal ? 1 : MatrixType::ColsAtCompileTime,
     MaxRowsAtCompileTime = Direction==Vertical   ? 1 : MatrixType::MaxRowsAtCompileTime,
@@ -62,7 +62,7 @@ class PartialReduxExpr : public internal::dense_xpr_base< PartialReduxExpr<Matri
     EIGEN_DENSE_PUBLIC_INTERFACE(PartialReduxExpr)
 
     explicit PartialReduxExpr(const MatrixType& mat, const MemberOp& func = MemberOp())
-      : m_matrix(mat), m_functor(func) {}
+      : Base(), internal::no_assignment_operator(), m_matrix(mat), m_functor(func) {} // MISRA 15.1.2
 
     EIGEN_DEVICE_FUNC EIGEN_CONSTEXPR
     Index rows() const EIGEN_NOEXCEPT { return (Direction==Vertical   ? 1 : m_matrix.rows()); }
@@ -86,8 +86,8 @@ template<typename A,typename B> struct partial_redux_dummy_func;
     EIGEN_EMPTY_STRUCT_CTOR(member_##MEMBER)                                                \
     typedef ResultType result_type;                                                         \
     typedef BINARYOP<Scalar,Scalar> BinaryOp;   \
-    template<int Size> struct Cost { enum { value = COST }; };             \
-    enum { Vectorizable = VECTORIZABLE };                                                   \
+    template<int Size> struct Cost { enum : int { value = COST }; }; /* MISRA 10.2.1 */ \
+    enum : int { Vectorizable = VECTORIZABLE }; /* MISRA 10.2.1 */ \
     template<typename XprType>                                                              \
     EIGEN_DEVICE_FUNC EIGEN_STRONG_INLINE                                                   \
     ResultType operator()(const XprType& mat) const                                         \
@@ -116,9 +116,9 @@ EIGEN_MAKE_PARTIAL_REDUX_FUNCTOR(prod, (Size-1)*NumTraits<Scalar>::MulCost, 1, i
 template <int p, typename ResultType,typename Scalar>
 struct member_lpnorm {
   typedef ResultType result_type;
-  enum { Vectorizable = 0 };
+  enum : int { Vectorizable = 0 }; // MISRA 10.2.1
   template<int Size> struct Cost
-  { enum { value = (Size+5) * NumTraits<Scalar>::MulCost + (Size-1)*NumTraits<Scalar>::AddCost }; };
+  { enum : int { value = (Size+5) * NumTraits<Scalar>::MulCost + (Size-1)*NumTraits<Scalar>::AddCost }; }; // MISRA 10.2.1
   EIGEN_DEVICE_FUNC member_lpnorm() {}
   template<typename XprType>
   EIGEN_DEVICE_FUNC inline ResultType operator()(const XprType& mat) const
@@ -132,8 +132,8 @@ struct member_redux {
                      BinaryOp(const Scalar&,const Scalar&)
                    >::type  result_type;
 
-  enum { Vectorizable = functor_traits<BinaryOp>::PacketAccess };
-  template<int Size> struct Cost { enum { value = (Size-1) * functor_traits<BinaryOp>::Cost }; };
+  enum : int { Vectorizable = functor_traits<BinaryOp>::PacketAccess }; // MISRA 10.2.1
+  template<int Size> struct Cost { enum : int { value = (Size-1) * functor_traits<BinaryOp>::Cost }; }; // MISRA 10.2.1
   EIGEN_DEVICE_FUNC explicit member_redux(const BinaryOp func) : m_functor(func) {}
   template<typename Derived>
   EIGEN_DEVICE_FUNC inline result_type operator()(const DenseBase<Derived>& mat) const
@@ -207,7 +207,7 @@ template<typename ExpressionType, int Direction> class VectorwiseOp
                               > Type;
     };
 
-    enum {
+    enum : int { // MISRA 10.2.1
       isVertical   = (Direction==Vertical) ? 1 : 0,
       isHorizontal = (Direction==Horizontal) ? 1 : 0
     };
@@ -391,7 +391,7 @@ template<typename ExpressionType, int Direction> class VectorwiseOp
     { return SumReturnType(_expression()); }
 
     const MeanReturnType mean() const
-    { return sum() / Scalar(Direction==Vertical?m_matrix.rows():m_matrix.cols()); }
+    { return sum() / static_cast<Scalar>(Direction==Vertical?m_matrix.rows():m_matrix.cols()); } // MISRA 8.2.2
 
     const AllReturnType all() const
     { return AllReturnType(_expression()); }
@@ -560,7 +560,7 @@ template<typename ExpressionType, int Direction> class VectorwiseOp
     template<typename OtherDerived>
     const CrossReturnType cross(const MatrixBase<OtherDerived>& other) const;
 
-    enum {
+    enum : int { // MISRA 10.2.1
       HNormalized_Size = Direction==Vertical ? internal::traits<ExpressionType>::RowsAtCompileTime
                                              : internal::traits<ExpressionType>::ColsAtCompileTime,
       HNormalized_SizeMinusOne = HNormalized_Size==Dynamic ? Dynamic : HNormalized_Size-1

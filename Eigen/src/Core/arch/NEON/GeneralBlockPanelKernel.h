@@ -1,3 +1,6 @@
+#ifndef EIGEN_NEON_GENERAL_BLOCK_KERNEL_H // MISRA 19.2.1
+#define EIGEN_NEON_GENERAL_BLOCK_KERNEL_H // MISRA 19.2.1
+
 namespace Eigen {
 namespace internal {
   
@@ -124,6 +127,7 @@ struct gebp_traits <double,double,false,false,Architecture::NEON>
     else if(LaneID==1) c = vfmaq_laneq_f64(c, a, b.B_0, 1);
     else if(LaneID==2) c = vfmaq_laneq_f64(c, a, b.B_1, 0);
     else if(LaneID==3) c = vfmaq_laneq_f64(c, a, b.B_1, 1);
+    else { /* No action required. */ } // MISRA 9.4.1
     #endif
   }
 };
@@ -132,3 +136,5 @@ struct gebp_traits <double,double,false,false,Architecture::NEON>
 
 }  // namespace internal
 }  // namespace Eigen
+
+#endif // EIGEN_NEON_GENERAL_BLOCK_KERNEL_H, MISRA 19.2.1

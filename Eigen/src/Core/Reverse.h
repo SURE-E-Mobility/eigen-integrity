@@ -25,7 +25,7 @@ struct traits<Reverse<MatrixType, Direction> >
   typedef typename traits<MatrixType>::XprKind XprKind;
   typedef typename ref_selector<MatrixType>::type MatrixTypeNested;
   typedef typename remove_reference<MatrixTypeNested>::type _MatrixTypeNested;
-  enum {
+  enum : int { // MISRA 10.2.1
     RowsAtCompileTime = MatrixType::RowsAtCompileTime,
     ColsAtCompileTime = MatrixType::ColsAtCompileTime,
     MaxRowsAtCompileTime = MatrixType::MaxRowsAtCompileTime,
@@ -71,7 +71,7 @@ template<typename MatrixType, int Direction> class Reverse
     using Base::IsRowMajor;
 
   protected:
-    enum {
+    enum : int { // MISRA 10.2.1
       PacketSize = internal::packet_traits<Scalar>::size,
       IsColMajor = !IsRowMajor,
       ReverseRow = (Direction == Vertical)   || (Direction == BothDirections),

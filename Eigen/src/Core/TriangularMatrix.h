@@ -28,7 +28,7 @@ template<typename Derived> class TriangularBase : public EigenBase<Derived>
 {
   public:
 
-    enum {
+    enum : int { // MISRA 10.2.1
       Mode = internal::traits<Derived>::Mode,
       RowsAtCompileTime = internal::traits<Derived>::RowsAtCompileTime,
       ColsAtCompileTime = internal::traits<Derived>::ColsAtCompileTime,
@@ -157,7 +157,7 @@ struct traits<TriangularView<MatrixType, _Mode> > : traits<MatrixType>
   typedef typename remove_all<MatrixTypeNested>::type MatrixTypeNestedCleaned;
   typedef typename MatrixType::PlainObject FullMatrixType;
   typedef MatrixType ExpressionType;
-  enum {
+  enum : int { // MISRA 10.2.1
     Mode = _Mode,
     FlagsLvalueBit = is_lvalue<MatrixType>::value ? LvalueBit : 0,
     Flags = (MatrixTypeNestedCleaned::Flags & (HereditaryBits | FlagsLvalueBit) & (~(PacketAccessBit | DirectAccessBit | LinearAccessBit)))
@@ -188,7 +188,7 @@ template<typename _MatrixType, unsigned int _Mode> class TriangularView
     typedef typename internal::traits<TriangularView>::StorageKind StorageKind;
     typedef typename internal::traits<TriangularView>::MatrixTypeNestedCleaned NestedExpression;
 
-    enum {
+    enum : int { // MISRA 10.2.1
       Mode = _Mode,
       Flags = internal::traits<TriangularView>::Flags,
       TransposeMode = (Mode & Upper ? Lower : 0)
@@ -274,11 +274,11 @@ template<typename _MatrixType, unsigned int _Mode> class TriangularView
     Scalar determinant() const
     {
       if (Mode & UnitDiag)
-        return 1;
+        { return 1; } // MISRA 9.3.1
       else if (Mode & ZeroDiag)
-        return 0;
+        { return 0; } // MISRA 9.3.1
       else
-        return m_matrix.diagonal().prod();
+        { return m_matrix.diagonal().prod(); } // MISRA 9.3.1
     }
 
   protected:
@@ -314,7 +314,7 @@ template<typename _MatrixType, unsigned int _Mode> class TriangularViewImpl<_Mat
 
     typedef typename internal::traits<TriangularViewType>::StorageKind StorageKind;
 
-    enum {
+    enum : int { // MISRA 10.2.1
       Mode = _Mode,
       Flags = internal::traits<TriangularViewType>::Flags
     };
@@ -463,7 +463,7 @@ template<typename _MatrixType, unsigned int _Mode> class TriangularViewImpl<_Mat
     template<typename RhsType, typename DstType>
     EIGEN_STRONG_INLINE void _solve_impl(const RhsType &rhs, DstType &dst) const {
       if(!internal::is_same_dense(dst,rhs))
-        dst = rhs;
+        { dst = rhs; } // MISRA 9.3.1
       this->solveInPlace(dst);
     }
 
@@ -588,8 +588,12 @@ bool MatrixBase<Derived>::isUpperTriangular(const RealScalar& prec) const
   }
   RealScalar threshold = maxAbsOnUpperPart * prec;
   for(Index j = 0; j < cols(); ++j)
+  { // MISRA 9.3.1
     for(Index i = j+1; i < rows(); ++i)
+    { // MISRA 9.3.1
       if(numext::abs(coeff(i, j)) > threshold) return false;
+    } // MISRA 9.3.1
+  } // MISRA 9.3.1
   return true;
 }
 
@@ -603,17 +607,21 @@ bool MatrixBase<Derived>::isLowerTriangular(const RealScalar& prec) const
 {
   RealScalar maxAbsOnLowerPart = static_cast<RealScalar>(-1);
   for(Index j = 0; j < cols(); ++j)
+  { // MISRA 9.3.1
     for(Index i = j; i < rows(); ++i)
     {
       RealScalar absValue = numext::abs(coeff(i,j));
       if(absValue > maxAbsOnLowerPart) maxAbsOnLowerPart = absValue;
     }
+  } // MISRA 9.3.1
   RealScalar threshold = maxAbsOnLowerPart * prec;
   for(Index j = 1; j < cols(); ++j)
   {
     Index maxi = numext::mini(j, rows()-1);
     for(Index i = 0; i < maxi; ++i)
+    { // MISRA 9.3.1
       if(numext::abs(coeff(i, j)) > threshold) return false;
+    } // MISRA 9.3.1
   }
   return true;
 }
@@ -644,7 +652,7 @@ struct unary_evaluator<TriangularView<MatrixType,Mode>, IndexBased>
 {
   typedef TriangularView<MatrixType,Mode> XprType;
   typedef evaluator<typename internal::remove_all<MatrixType>::type> Base;
-  unary_evaluator(const XprType &xpr) : Base(xpr.nestedExpression()) {}
+  explicit unary_evaluator(const XprType &xpr) : Base(xpr.nestedExpression()) {} // MISRA 15.1.3
 };
 
 // Additional assignment kinds:
@@ -693,13 +701,14 @@ public:
          if(Mode==UnitDiag && SetOpposite) m_functor.assignCoeff(m_dst.coeffRef(id,id), Scalar(1));
     else if(Mode==ZeroDiag && SetOpposite) m_functor.assignCoeff(m_dst.coeffRef(id,id), Scalar(0));
     else if(Mode==0)                       Base::assignCoeff(id,id);
+    else { /* No action required. */ } // MISRA 9.4.1
   }
 
   EIGEN_DEVICE_FUNC void assignOppositeCoeff(Index row, Index col)
   {
     eigen_internal_assert(row!=col);
     if(SetOpposite)
-      m_functor.assignCoeff(m_dst.coeffRef(row,col), Scalar(0));
+      { m_functor.assignCoeff(m_dst.coeffRef(row,col), Scalar(0)); } // MISRA 9.3.1
   }
 };
 
@@ -715,14 +724,14 @@ void call_triangular_assignment_loop(DstXprType& dst, const SrcXprType& src, con
   Index dstRows = src.rows();
   Index dstCols = src.cols();
   if((dst.rows()!=dstRows) || (dst.cols()!=dstCols))
-    dst.resize(dstRows, dstCols);
+    { dst.resize(dstRows, dstCols); } // MISRA 9.3.1
   DstEvaluatorType dstEvaluator(dst);
 
   typedef triangular_dense_assignment_kernel< Mode&(Lower|Upper),Mode&(UnitDiag|ZeroDiag|SelfAdjoint),SetOpposite,
                                               DstEvaluatorType,SrcEvaluatorType,Functor> Kernel;
   Kernel kernel(dstEvaluator, srcEvaluator, func, dst.const_cast_derived());
 
-  enum {
+  enum : int { // MISRA 10.2.1
       unroll = DstXprType::SizeAtCompileTime != Dynamic
             && SrcEvaluatorType::CoeffReadCost < HugeCost
             && DstXprType::SizeAtCompileTime * (int(DstEvaluatorType::CoeffReadCost) + int(SrcEvaluatorType::CoeffReadCost)) / 2 <= EIGEN_UNROLLING_LIMIT
@@ -780,7 +789,7 @@ struct triangular_assignment_loop
   typedef typename Kernel::DstEvaluatorType DstEvaluatorType;
   typedef typename DstEvaluatorType::XprType DstXprType;
 
-  enum {
+  enum : int { // MISRA 10.2.1
     col = (UnrollCount-1) / DstXprType::RowsAtCompileTime,
     row = (UnrollCount-1) % DstXprType::RowsAtCompileTime
   };
@@ -792,11 +801,12 @@ struct triangular_assignment_loop
     triangular_assignment_loop<Kernel, Mode, UnrollCount-1, SetOpposite>::run(kernel);
 
     if(row==col)
-      kernel.assignDiagonalCoeff(row);
+      { kernel.assignDiagonalCoeff(row); } // MISRA 9.3.1
     else if( ((Mode&Lower) && row>col) || ((Mode&Upper) && row<col) )
-      kernel.assignCoeff(row,col);
+      { kernel.assignCoeff(row,col); } // MISRA 9.3.1
     else if(SetOpposite)
-      kernel.assignOppositeCoeff(row,col);
+      { kernel.assignOppositeCoeff(row,col); } // MISRA 9.3.1
+    else { /* No action required. */ } // MISRA 9.4.1
   }
 };
 
@@ -826,20 +836,24 @@ struct triangular_assignment_loop<Kernel, Mode, Dynamic, SetOpposite>
       if (((Mode&Lower) && SetOpposite) || (Mode&Upper))
       {
         for(; i < maxi; ++i)
-          if(Mode&Upper) kernel.assignCoeff(i, j);
-          else           kernel.assignOppositeCoeff(i, j);
+        { // MISRA 9.3.1
+          if(Mode&Upper) { kernel.assignCoeff(i, j); } // MISRA 9.3.1
+          else           { kernel.assignOppositeCoeff(i, j); } // MISRA 9.3.1
+        } // MISRA 9.3.1
       }
       else
-        i = maxi;
+        { i = maxi; } // MISRA 9.3.1
 
       if(i<kernel.rows()) // then i==j
-        kernel.assignDiagonalCoeff(i++);
+        { kernel.assignDiagonalCoeff(i++); } // MISRA 9.3.1
 
       if (((Mode&Upper) && SetOpposite) || (Mode&Lower))
       {
         for(; i < kernel.rows(); ++i)
-          if(Mode&Lower) kernel.assignCoeff(i, j);
-          else           kernel.assignOppositeCoeff(i, j);
+        { // MISRA 9.3.1
+          if(Mode&Lower) { kernel.assignCoeff(i, j); } // MISRA 9.3.1
+          else           { kernel.assignOppositeCoeff(i, j); } // MISRA 9.3.1
+        } // MISRA 9.3.1
       }
     }
   }
@@ -869,7 +883,7 @@ struct Assignment<DstXprType, Product<Lhs,Rhs,DefaultProduct>, internal::assign_
     Index dstRows = src.rows();
     Index dstCols = src.cols();
     if((dst.rows()!=dstRows) || (dst.cols()!=dstCols))
-      dst.resize(dstRows, dstCols);
+      { dst.resize(dstRows, dstCols); } // MISRA 9.3.1
 
     dst._assignProduct(src, Scalar(1), false);
   }

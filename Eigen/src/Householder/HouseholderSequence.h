@@ -62,7 +62,7 @@ struct traits<HouseholderSequence<VectorsType,CoeffsType,Side> >
   typedef typename VectorsType::Scalar Scalar;
   typedef typename VectorsType::StorageIndex StorageIndex;
   typedef typename VectorsType::StorageKind StorageKind;
-  enum {
+  enum : int { // MISRA 10.2.1
     RowsAtCompileTime = Side==OnTheLeft ? traits<VectorsType>::RowsAtCompileTime
                                         : traits<VectorsType>::ColsAtCompileTime,
     ColsAtCompileTime = RowsAtCompileTime,
@@ -122,7 +122,7 @@ template<typename VectorsType, typename CoeffsType, int Side> class HouseholderS
     typedef typename internal::hseq_side_dependent_impl<VectorsType,CoeffsType,Side>::EssentialVectorType EssentialVectorType;
 
   public:
-    enum {
+    enum : int { // MISRA 10.2.1
       RowsAtCompileTime = internal::traits<HouseholderSequence>::RowsAtCompileTime,
       ColsAtCompileTime = internal::traits<HouseholderSequence>::ColsAtCompileTime,
       MaxRowsAtCompileTime = internal::traits<HouseholderSequence>::MaxRowsAtCompileTime,
@@ -182,7 +182,7 @@ template<typename VectorsType, typename CoeffsType, int Side> class HouseholderS
       * \details This equals the dimension of the space that the transformation acts on.
       */
     EIGEN_DEVICE_FUNC EIGEN_CONSTEXPR
-    Index rows() const EIGEN_NOEXCEPT { return Side==OnTheLeft ? m_vectors.rows() : m_vectors.cols(); }
+    Index rows() const EIGEN_NOEXCEPT { return (Side==OnTheLeft) ? m_vectors.rows() : m_vectors.cols(); } // MISRA 8.0.1
 
     /** \brief Number of columns of transformation viewed as a matrix.
       * \returns Number of columns
@@ -263,26 +263,30 @@ template<typename VectorsType, typename CoeffsType, int Side> class HouseholderS
         {
           Index cornerSize = rows() - k - m_shift;
           if(m_reverse)
+          { // MISRA 9.3.1
             dst.bottomRightCorner(cornerSize, cornerSize)
                .applyHouseholderOnTheRight(essentialVector(k), m_coeffs.coeff(k), workspace.data());
+          } // MISRA 9.3.1
           else
+          { // MISRA 9.3.1
             dst.bottomRightCorner(cornerSize, cornerSize)
                .applyHouseholderOnTheLeft(essentialVector(k), m_coeffs.coeff(k), workspace.data());
+          } // MISRA 9.3.1
 
           // clear the off diagonal vector
           dst.col(k).tail(rows()-k-1).setZero();
         }
         // clear the remaining columns if needed
         for(Index k = 0; k<cols()-vecs ; ++k)
-          dst.col(k).tail(rows()-k-1).setZero();
+          { dst.col(k).tail(rows()-k-1).setZero(); } // MISRA 9.3.1
       }
       else if(m_length>BlockSize)
       {
         dst.setIdentity(rows(), rows());
         if(m_reverse)
-          applyThisOnTheLeft(dst,workspace,true);
+          { applyThisOnTheLeft(dst,workspace,true); } // MISRA 9.3.1
         else
-          applyThisOnTheLeft(dst,workspace,true);
+          { applyThisOnTheLeft(dst,workspace,true); } // MISRA 9.3.1
       }
       else
       {
@@ -291,11 +295,15 @@ template<typename VectorsType, typename CoeffsType, int Side> class HouseholderS
         {
           Index cornerSize = rows() - k - m_shift;
           if(m_reverse)
+          { // MISRA 9.3.1
             dst.bottomRightCorner(cornerSize, cornerSize)
                .applyHouseholderOnTheRight(essentialVector(k), m_coeffs.coeff(k), workspace.data());
+          } // MISRA 9.3.1
           else
+          { // MISRA 9.3.1
             dst.bottomRightCorner(cornerSize, cornerSize)
                .applyHouseholderOnTheLeft(essentialVector(k), m_coeffs.coeff(k), workspace.data());
+          } // MISRA 9.3.1
         }
       }
     }
@@ -314,7 +322,7 @@ template<typename VectorsType, typename CoeffsType, int Side> class HouseholderS
       workspace.resize(dst.rows());
       for(Index k = 0; k < m_length; ++k)
       {
-        Index actual_k = m_reverse ? m_length-k-1 : k;
+        Index actual_k = m_reverse ? (m_length-k-1) : k; // MISRA 8.0.1
         dst.rightCols(rows()-m_shift-actual_k)
            .applyHouseholderOnTheRight(essentialVector(actual_k), m_coeffs.coeff(actual_k), workspace.data());
       }
@@ -332,24 +340,24 @@ template<typename VectorsType, typename CoeffsType, int Side> class HouseholderS
     inline void applyThisOnTheLeft(Dest& dst, Workspace& workspace, bool inputIsIdentity = false) const
     {
       if(inputIsIdentity && m_reverse)
-        inputIsIdentity = false;
+        { inputIsIdentity = false; } // MISRA 9.3.1
       // if the entries are large enough, then apply the reflectors by block
-      if(m_length>=BlockSize && dst.cols()>1)
+      if((m_length>=BlockSize) && (dst.cols()>1)) // MISRA 8.0.1
       {
         // Make sure we have at least 2 useful blocks, otherwise it is point-less:
-        Index blockSize = m_length<Index(2*BlockSize) ? (m_length+1)/2 : Index(BlockSize);
+        Index blockSize = (m_length<Index(2*BlockSize)) ? ((m_length+1)/2) : Index(BlockSize); // MISRA 8.0.1
         for(Index i = 0; i < m_length; i+=blockSize)
         {
-          Index end = m_reverse ? (std::min)(m_length,i+blockSize) : m_length-i;
+          Index end = m_reverse ? (std::min)(m_length,i+blockSize) : (m_length-i); // MISRA 8.0.1
           Index k = m_reverse ? i : (std::max)(Index(0),end-blockSize);
           Index bs = end-k;
           Index start = k + m_shift;
 
           typedef Block<typename internal::remove_all<VectorsType>::type,Dynamic,Dynamic> SubVectorsType;
-          SubVectorsType sub_vecs1(m_vectors.const_cast_derived(), Side==OnTheRight ? k : start,
-                                                                   Side==OnTheRight ? start : k,
-                                                                   Side==OnTheRight ? bs : m_vectors.rows()-start,
-                                                                   Side==OnTheRight ? m_vectors.cols()-start : bs);
+          SubVectorsType sub_vecs1(m_vectors.const_cast_derived(), (Side==OnTheRight) ? k : start, // MISRA 8.0.1
+                                                                   (Side==OnTheRight) ? start : k, // MISRA 8.0.1
+                                                                   (Side==OnTheRight) ? bs : (m_vectors.rows()-start), // MISRA 8.0.1
+                                                                   (Side==OnTheRight) ? (m_vectors.cols()-start) : bs); // MISRA 8.0.1
           typename internal::conditional<Side==OnTheRight, Transpose<SubVectorsType>, SubVectorsType&>::type sub_vecs(sub_vecs1);
 
           Index dstStart = dst.rows()-rows()+m_shift+k;
@@ -367,7 +375,7 @@ template<typename VectorsType, typename CoeffsType, int Side> class HouseholderS
         workspace.resize(dst.cols());
         for(Index k = 0; k < m_length; ++k)
         {
-          Index actual_k = m_reverse ? k : m_length-k-1;
+          Index actual_k = m_reverse ? k : (m_length-k-1); // MISRA 8.0.1
           Index dstStart = rows()-m_shift-actual_k;
           dst.bottomRightCorner(dstStart, inputIsIdentity ? dstStart : dst.cols())
             .applyHouseholderOnTheLeft(essentialVector(actual_k), m_coeffs.coeff(actual_k), workspace.data());
@@ -387,7 +395,7 @@ template<typename VectorsType, typename CoeffsType, int Side> class HouseholderS
     {
       typename internal::matrix_type_times_scalar_type<Scalar, OtherDerived>::Type
         res(other.template cast<typename internal::matrix_type_times_scalar_type<Scalar,OtherDerived>::ResultScalar>());
-      applyThisOnTheLeft(res, internal::is_identity<OtherDerived>::value && res.rows()==res.cols());
+      applyThisOnTheLeft(res, internal::is_identity<OtherDerived>::value && (res.rows()==res.cols())); // MISRA 8.0.1
       return res;
     }
 
@@ -437,7 +445,7 @@ template<typename VectorsType, typename CoeffsType, int Side> class HouseholderS
     bool m_reverse;
     Index m_length;
     Index m_shift;
-    enum { BlockSize = 48 };
+    enum : int { BlockSize = 48 }; // MISRA 10.2.1
 };
 
 /** \brief Computes the product of a matrix with a Householder sequence.

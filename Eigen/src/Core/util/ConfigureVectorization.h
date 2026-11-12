@@ -327,7 +327,7 @@
 /** \brief Namespace containing all symbols from the %Eigen library. */
 namespace Eigen {
 
-inline static const char *SimdInstructionSetsInUse(void) {
+inline const char *SimdInstructionSetsInUse(void) { // MISRA 0.2.4
 #if defined(EIGEN_VECTORIZE_AVX512)
 #elif defined(EIGEN_VECTORIZE_AVX)
 #elif defined(EIGEN_VECTORIZE_SSE4_2)

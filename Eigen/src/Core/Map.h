@@ -19,7 +19,7 @@ struct traits<Map<PlainObjectType, MapOptions, StrideType> >
   : public traits<PlainObjectType>
 {
   typedef traits<PlainObjectType> TraitsBase;
-  enum {
+  enum : int { // MISRA 10.2.1
     PlainObjectTypeInnerSize = ((traits<PlainObjectType>::Flags&RowMajorBit)==RowMajorBit)
                              ? PlainObjectType::ColsAtCompileTime
                              : PlainObjectType::RowsAtCompileTime,
@@ -106,16 +106,16 @@ template<typename PlainObjectType, int MapOptions, typename StrideType> class Ma
     EIGEN_DEVICE_FUNC EIGEN_CONSTEXPR
     inline Index innerStride() const
     {
-      return StrideType::InnerStrideAtCompileTime != 0 ? m_stride.inner() : 1;
+      return (StrideType::InnerStrideAtCompileTime != 0) ? m_stride.inner() : 1; // MISRA 8.0.1
     }
 
     EIGEN_DEVICE_FUNC EIGEN_CONSTEXPR
     inline Index outerStride() const
     {
-      return StrideType::OuterStrideAtCompileTime != 0 ? m_stride.outer()
-           : internal::traits<Map>::OuterStrideAtCompileTime != Dynamic ? Index(internal::traits<Map>::OuterStrideAtCompileTime)
+      return (StrideType::OuterStrideAtCompileTime != 0) ? m_stride.outer() // MISRA 8.0.1
+           : (internal::traits<Map>::OuterStrideAtCompileTime != Dynamic) ? Index(internal::traits<Map>::OuterStrideAtCompileTime) // MISRA 8.0.1
            : IsVectorAtCompileTime ? (this->size() * innerStride())
-           : int(Flags)&RowMajorBit ? (this->cols() * innerStride())
+           : (int(Flags)&RowMajorBit) ? (this->cols() * innerStride()) // MISRA 8.0.1
            : (this->rows() * innerStride());
     }
 

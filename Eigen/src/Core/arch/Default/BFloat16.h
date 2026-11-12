@@ -39,17 +39,12 @@ struct __bfloat16_raw {
 EIGEN_STRONG_INLINE EIGEN_DEVICE_FUNC EIGEN_CONSTEXPR __bfloat16_raw raw_uint16_to_bfloat16(unsigned short value);
 template <bool AssumeArgumentIsNormalOrInfinityOrZero>
 EIGEN_STRONG_INLINE EIGEN_DEVICE_FUNC __bfloat16_raw float_to_bfloat16_rtne(float ff);
-// Forward declarations of template specializations, to avoid Visual C++ 2019 errors, saying:
-// > error C2908: explicit specialization; 'float_to_bfloat16_rtne' has already been instantiated
-template <>
-EIGEN_STRONG_INLINE EIGEN_DEVICE_FUNC __bfloat16_raw float_to_bfloat16_rtne<false>(float ff);
-template <>
-EIGEN_STRONG_INLINE EIGEN_DEVICE_FUNC __bfloat16_raw float_to_bfloat16_rtne<true>(float ff);
+// MISRA 17.8.1: forward declarations of the float_to_bfloat16_rtne<false>/<true> specializations removed (merged into the primary template)
 EIGEN_STRONG_INLINE EIGEN_DEVICE_FUNC float bfloat16_to_float(__bfloat16_raw h);
 
 struct bfloat16_base : public __bfloat16_raw {
-  EIGEN_DEVICE_FUNC EIGEN_CONSTEXPR bfloat16_base() {}
-  EIGEN_DEVICE_FUNC EIGEN_CONSTEXPR bfloat16_base(const __bfloat16_raw& h) : __bfloat16_raw(h) {}
+  EIGEN_DEVICE_FUNC EIGEN_CONSTEXPR bfloat16_base() : __bfloat16_raw() {} // MISRA 15.1.2
+  EIGEN_DEVICE_FUNC EIGEN_CONSTEXPR explicit bfloat16_base(const __bfloat16_raw& h) : __bfloat16_raw(h) {} // MISRA 15.1.3
 };
 
 } // namespace bfloat16_impl
@@ -59,7 +54,7 @@ struct bfloat16 : public bfloat16_impl::bfloat16_base {
 
   typedef bfloat16_impl::__bfloat16_raw __bfloat16_raw;
 
-  EIGEN_DEVICE_FUNC EIGEN_CONSTEXPR bfloat16() {}
+  EIGEN_DEVICE_FUNC EIGEN_CONSTEXPR bfloat16() : bfloat16_impl::bfloat16_base() {} // MISRA 15.1.2
 
   EIGEN_DEVICE_FUNC EIGEN_CONSTEXPR bfloat16(const __bfloat16_raw& h) : bfloat16_impl::bfloat16_base(h) {}
 
@@ -159,42 +154,42 @@ namespace bfloat16_impl {
 // to/from fp32.
 
 EIGEN_STRONG_INLINE EIGEN_DEVICE_FUNC bfloat16 operator + (const bfloat16& a, const bfloat16& b) {
-  return bfloat16(float(a) + float(b));
+  return bfloat16(static_cast<float>(a) + static_cast<float>(b)); // MISRA 8.2.2
 }
 EIGEN_STRONG_INLINE EIGEN_DEVICE_FUNC bfloat16 operator + (const bfloat16& a, const int& b) {
-  return bfloat16(float(a) + static_cast<float>(b));
+  return bfloat16(static_cast<float>(a) + static_cast<float>(b)); // MISRA 8.2.2
 }
 EIGEN_STRONG_INLINE EIGEN_DEVICE_FUNC bfloat16 operator + (const int& a, const bfloat16& b) {
-  return bfloat16(static_cast<float>(a) + float(b));
+  return bfloat16(static_cast<float>(a) + static_cast<float>(b)); // MISRA 8.2.2
 }
 EIGEN_STRONG_INLINE EIGEN_DEVICE_FUNC bfloat16 operator * (const bfloat16& a, const bfloat16& b) {
-  return bfloat16(float(a) * float(b));
+  return bfloat16(static_cast<float>(a) * static_cast<float>(b)); // MISRA 8.2.2
 }
 EIGEN_STRONG_INLINE EIGEN_DEVICE_FUNC bfloat16 operator - (const bfloat16& a, const bfloat16& b) {
-  return bfloat16(float(a) - float(b));
+  return bfloat16(static_cast<float>(a) - static_cast<float>(b)); // MISRA 8.2.2
 }
 EIGEN_STRONG_INLINE EIGEN_DEVICE_FUNC bfloat16 operator / (const bfloat16& a, const bfloat16& b) {
-  return bfloat16(float(a) / float(b));
+  return bfloat16(static_cast<float>(a) / static_cast<float>(b)); // MISRA 8.2.2
 }
 EIGEN_STRONG_INLINE EIGEN_DEVICE_FUNC bfloat16 operator - (const bfloat16& a) {
   bfloat16 result;
-  result.value = a.value ^ 0x8000;
+  result.value = static_cast<unsigned short>(static_cast<unsigned int>(a.value) ^ 0x8000U); // MISRA 7.0.5, MISRA 7.0.6
   return result;
 }
 EIGEN_STRONG_INLINE EIGEN_DEVICE_FUNC bfloat16& operator += (bfloat16& a, const bfloat16& b) {
-  a = bfloat16(float(a) + float(b));
+  a = bfloat16(static_cast<float>(a) + static_cast<float>(b)); // MISRA 8.2.2
   return a;
 }
 EIGEN_STRONG_INLINE EIGEN_DEVICE_FUNC bfloat16& operator *= (bfloat16& a, const bfloat16& b) {
-  a = bfloat16(float(a) * float(b));
+  a = bfloat16(static_cast<float>(a) * static_cast<float>(b)); // MISRA 8.2.2
   return a;
 }
 EIGEN_STRONG_INLINE EIGEN_DEVICE_FUNC bfloat16& operator -= (bfloat16& a, const bfloat16& b) {
-  a = bfloat16(float(a) - float(b));
+  a = bfloat16(static_cast<float>(a) - static_cast<float>(b)); // MISRA 8.2.2
   return a;
 }
 EIGEN_STRONG_INLINE EIGEN_DEVICE_FUNC bfloat16& operator /= (bfloat16& a, const bfloat16& b) {
-  a = bfloat16(float(a) / float(b));
+  a = bfloat16(static_cast<float>(a) / static_cast<float>(b)); // MISRA 8.2.2
   return a;
 }
 EIGEN_STRONG_INLINE EIGEN_DEVICE_FUNC bfloat16 operator++(bfloat16& a) {
@@ -216,22 +211,22 @@ EIGEN_STRONG_INLINE EIGEN_DEVICE_FUNC bfloat16 operator--(bfloat16& a, int) {
   return original_value;
 }
 EIGEN_STRONG_INLINE EIGEN_DEVICE_FUNC bool operator == (const bfloat16& a, const bfloat16& b) {
-  return numext::equal_strict(float(a),float(b));
+  return numext::equal_strict(static_cast<float>(a),static_cast<float>(b)); // MISRA 8.2.2
 }
 EIGEN_STRONG_INLINE EIGEN_DEVICE_FUNC bool operator != (const bfloat16& a, const bfloat16& b) {
-  return numext::not_equal_strict(float(a), float(b));
+  return numext::not_equal_strict(static_cast<float>(a), static_cast<float>(b)); // MISRA 8.2.2
 }
 EIGEN_STRONG_INLINE EIGEN_DEVICE_FUNC bool operator < (const bfloat16& a, const bfloat16& b) {
-  return float(a) < float(b);
+  return static_cast<float>(a) < static_cast<float>(b); // MISRA 8.2.2
 }
 EIGEN_STRONG_INLINE EIGEN_DEVICE_FUNC bool operator <= (const bfloat16& a, const bfloat16& b) {
-  return float(a) <= float(b);
+  return static_cast<float>(a) <= static_cast<float>(b); // MISRA 8.2.2
 }
 EIGEN_STRONG_INLINE EIGEN_DEVICE_FUNC bool operator > (const bfloat16& a, const bfloat16& b) {
-  return float(a) > float(b);
+  return static_cast<float>(a) > static_cast<float>(b); // MISRA 8.2.2
 }
 EIGEN_STRONG_INLINE EIGEN_DEVICE_FUNC bool operator >= (const bfloat16& a, const bfloat16& b) {
-  return float(a) >= float(b);
+  return static_cast<float>(a) >= static_cast<float>(b); // MISRA 8.2.2
 }
 
 #if EIGEN_COMP_CLANG && defined(EIGEN_CUDACC)
@@ -267,12 +262,25 @@ EIGEN_STRONG_INLINE EIGEN_DEVICE_FUNC EIGEN_CONSTEXPR numext::uint16_t raw_bfloa
   return bf.value;
 }
 
-// float_to_bfloat16_rtne template specialization that does not make any
+// float_to_bfloat16_rtne: the else branch (AssumeArgumentIsNormalOrInfinityOrZero == false) does not make any
 // assumption about the value of its function argument (ff).
-template <>
-EIGEN_STRONG_INLINE EIGEN_DEVICE_FUNC __bfloat16_raw float_to_bfloat16_rtne<false>(float ff) {
+template <bool AssumeArgumentIsNormalOrInfinityOrZero> // MISRA 17.8.1
+EIGEN_STRONG_INLINE EIGEN_DEVICE_FUNC __bfloat16_raw float_to_bfloat16_rtne(float ff) { // MISRA 17.8.1
 #if (defined(EIGEN_HAS_CUDA_BF16) && defined(EIGEN_HAS_HIP_BF16))
 #else
+  if constexpr (AssumeArgumentIsNormalOrInfinityOrZero) { // MISRA 17.8.1
+    // argument (ff) is assumed to be either a normal floating point number, or +/-infinity, or zero
+    // (used to improve the runtime performance of conversion from an integer type to bfloat16).
+    numext::uint32_t input = numext::bit_cast<numext::uint32_t>(ff);
+    __bfloat16_raw output;
+
+    // Least significant bit of resulting bfloat.
+    numext::uint32_t lsb = (input >> 16) & 1;
+    numext::uint32_t rounding_bias = 0x7fff + lsb;
+    input += rounding_bias;
+    output.value = static_cast<numext::uint16_t>(input >> 16);
+    return output;
+  } else { // MISRA 17.8.1
   __bfloat16_raw output;
 
   if (Eigen::numext::isnan EIGEN_NOT_A_MACRO(ff)) {
@@ -435,47 +443,25 @@ EIGEN_STRONG_INLINE EIGEN_DEVICE_FUNC __bfloat16_raw float_to_bfloat16_rtne<fals
     output = float_to_bfloat16_rtne<true>(ff);
   }
   return output;
+  } // MISRA 17.8.1
 #endif
 }
 
-// float_to_bfloat16_rtne template specialization that assumes that its function
-// argument (ff) is either a normal floating point number, or +/-infinity, or
-// zero. Used to improve the runtime performance of conversion from an integer
-// type to bfloat16.
-template <>
-EIGEN_STRONG_INLINE EIGEN_DEVICE_FUNC __bfloat16_raw float_to_bfloat16_rtne<true>(float ff) {
-#if (defined(EIGEN_HAS_CUDA_BF16) && defined(EIGEN_HAS_HIP_BF16))
-#else
-    numext::uint32_t input = numext::bit_cast<numext::uint32_t>(ff);
-    __bfloat16_raw output;
-
-    // Least significant bit of resulting bfloat.
-    numext::uint32_t lsb = (input >> 16) & 1;
-    numext::uint32_t rounding_bias = 0x7fff + lsb;
-    input += rounding_bias;
-    output.value = static_cast<numext::uint16_t>(input >> 16);
-    return output;
-#endif
-}
+// MISRA 17.8.1: float_to_bfloat16_rtne<true> specialization merged into the primary template above (if constexpr branch)
 
 EIGEN_STRONG_INLINE EIGEN_DEVICE_FUNC float bfloat16_to_float(__bfloat16_raw h) {
-    float result = 0;
-    unsigned short* q = reinterpret_cast<unsigned short*>(&result);
-#if defined(__BYTE_ORDER__) && __BYTE_ORDER__ == __ORDER_BIG_ENDIAN__
-#else
-    q[1] = h.value;
-#endif
-    return result;
+    // bfloat16 is the upper 16 bits of an IEEE float: shift into place and copy the bits
+    return numext::bit_cast<float>(static_cast<numext::uint32_t>(h.value) << 16U); // MISRA 8.2.5
 }
 // --- standard functions ---
 
 EIGEN_STRONG_INLINE EIGEN_DEVICE_FUNC bool (isinf)(const bfloat16& a) {
   EIGEN_USING_STD(isinf);
-  return (isinf)(float(a));
+  return (isinf)(static_cast<float>(a)); // MISRA 8.2.2
 }
 EIGEN_STRONG_INLINE EIGEN_DEVICE_FUNC bool (isnan)(const bfloat16& a) {
   EIGEN_USING_STD(isnan);
-  return (isnan)(float(a));
+  return (isnan)(static_cast<float>(a)); // MISRA 8.2.2
 }
 EIGEN_STRONG_INLINE EIGEN_DEVICE_FUNC bool (isfinite)(const bfloat16& a) {
   return !(isinf EIGEN_NOT_A_MACRO (a)) && !(isnan EIGEN_NOT_A_MACRO (a));
@@ -483,96 +469,96 @@ EIGEN_STRONG_INLINE EIGEN_DEVICE_FUNC bool (isfinite)(const bfloat16& a) {
 
 EIGEN_STRONG_INLINE EIGEN_DEVICE_FUNC bfloat16 abs(const bfloat16& a) {
   bfloat16 result;
-  result.value = a.value & 0x7FFF;
+  result.value = static_cast<unsigned short>(static_cast<unsigned int>(a.value) & 0x7FFFU); // MISRA 7.0.5, MISRA 7.0.6
   return result;
 }
 EIGEN_STRONG_INLINE EIGEN_DEVICE_FUNC bfloat16 exp(const bfloat16& a) {
-   return bfloat16(::expf(float(a)));
+   return bfloat16(::expf(static_cast<float>(a))); // MISRA 8.2.2
 }
 EIGEN_STRONG_INLINE EIGEN_DEVICE_FUNC bfloat16 expm1(const bfloat16& a) {
-  return bfloat16(numext::expm1(float(a)));
+  return bfloat16(numext::expm1(static_cast<float>(a))); // MISRA 8.2.2
 }
 EIGEN_STRONG_INLINE EIGEN_DEVICE_FUNC bfloat16 log(const bfloat16& a) {
-  return bfloat16(::logf(float(a)));
+  return bfloat16(::logf(static_cast<float>(a))); // MISRA 8.2.2
 }
 EIGEN_STRONG_INLINE EIGEN_DEVICE_FUNC bfloat16 log1p(const bfloat16& a) {
-  return bfloat16(numext::log1p(float(a)));
+  return bfloat16(numext::log1p(static_cast<float>(a))); // MISRA 8.2.2
 }
 EIGEN_STRONG_INLINE EIGEN_DEVICE_FUNC bfloat16 log10(const bfloat16& a) {
-  return bfloat16(::log10f(float(a)));
+  return bfloat16(::log10f(static_cast<float>(a))); // MISRA 8.2.2
 }
 EIGEN_STRONG_INLINE EIGEN_DEVICE_FUNC bfloat16 log2(const bfloat16& a) {
-  return bfloat16(static_cast<float>(EIGEN_LOG2E) * ::logf(float(a)));
+  return bfloat16(static_cast<float>(EIGEN_LOG2E) * ::logf(static_cast<float>(a))); // MISRA 8.2.2
 }
 EIGEN_STRONG_INLINE EIGEN_DEVICE_FUNC bfloat16 sqrt(const bfloat16& a) {
-    return bfloat16(::sqrtf(float(a)));
+    return bfloat16(::sqrtf(static_cast<float>(a))); // MISRA 8.2.2
 }
 EIGEN_STRONG_INLINE EIGEN_DEVICE_FUNC bfloat16 pow(const bfloat16& a, const bfloat16& b) {
-  return bfloat16(::powf(float(a), float(b)));
+  return bfloat16(::powf(static_cast<float>(a), static_cast<float>(b))); // MISRA 8.2.2
 }
 EIGEN_STRONG_INLINE EIGEN_DEVICE_FUNC bfloat16 sin(const bfloat16& a) {
-  return bfloat16(::sinf(float(a)));
+  return bfloat16(::sinf(static_cast<float>(a))); // MISRA 8.2.2
 }
 EIGEN_STRONG_INLINE EIGEN_DEVICE_FUNC bfloat16 cos(const bfloat16& a) {
-  return bfloat16(::cosf(float(a)));
+  return bfloat16(::cosf(static_cast<float>(a))); // MISRA 8.2.2
 }
 EIGEN_STRONG_INLINE EIGEN_DEVICE_FUNC bfloat16 tan(const bfloat16& a) {
-  return bfloat16(::tanf(float(a)));
+  return bfloat16(::tanf(static_cast<float>(a))); // MISRA 8.2.2
 }
 EIGEN_STRONG_INLINE EIGEN_DEVICE_FUNC bfloat16 asin(const bfloat16& a) {
-  return bfloat16(::asinf(float(a)));
+  return bfloat16(::asinf(static_cast<float>(a))); // MISRA 8.2.2
 }
 EIGEN_STRONG_INLINE EIGEN_DEVICE_FUNC bfloat16 acos(const bfloat16& a) {
-  return bfloat16(::acosf(float(a)));
+  return bfloat16(::acosf(static_cast<float>(a))); // MISRA 8.2.2
 }
 EIGEN_STRONG_INLINE EIGEN_DEVICE_FUNC bfloat16 atan(const bfloat16& a) {
-  return bfloat16(::atanf(float(a)));
+  return bfloat16(::atanf(static_cast<float>(a))); // MISRA 8.2.2
 }
 EIGEN_STRONG_INLINE EIGEN_DEVICE_FUNC bfloat16 sinh(const bfloat16& a) {
-  return bfloat16(::sinhf(float(a)));
+  return bfloat16(::sinhf(static_cast<float>(a))); // MISRA 8.2.2
 }
 EIGEN_STRONG_INLINE EIGEN_DEVICE_FUNC bfloat16 cosh(const bfloat16& a) {
-  return bfloat16(::coshf(float(a)));
+  return bfloat16(::coshf(static_cast<float>(a))); // MISRA 8.2.2
 }
 EIGEN_STRONG_INLINE EIGEN_DEVICE_FUNC bfloat16 tanh(const bfloat16& a) {
-  return bfloat16(::tanhf(float(a)));
+  return bfloat16(::tanhf(static_cast<float>(a))); // MISRA 8.2.2
 }
 #if EIGEN_HAS_CXX11_MATH
 EIGEN_STRONG_INLINE EIGEN_DEVICE_FUNC bfloat16 asinh(const bfloat16& a) {
-  return bfloat16(::asinhf(float(a)));
+  return bfloat16(::asinhf(static_cast<float>(a))); // MISRA 8.2.2
 }
 EIGEN_STRONG_INLINE EIGEN_DEVICE_FUNC bfloat16 acosh(const bfloat16& a) {
-  return bfloat16(::acoshf(float(a)));
+  return bfloat16(::acoshf(static_cast<float>(a))); // MISRA 8.2.2
 }
 EIGEN_STRONG_INLINE EIGEN_DEVICE_FUNC bfloat16 atanh(const bfloat16& a) {
-  return bfloat16(::atanhf(float(a)));
+  return bfloat16(::atanhf(static_cast<float>(a))); // MISRA 8.2.2
 }
 #endif
 EIGEN_STRONG_INLINE EIGEN_DEVICE_FUNC bfloat16 floor(const bfloat16& a) {
-  return bfloat16(::floorf(float(a)));
+  return bfloat16(::floorf(static_cast<float>(a))); // MISRA 8.2.2
 }
 EIGEN_STRONG_INLINE EIGEN_DEVICE_FUNC bfloat16 ceil(const bfloat16& a) {
-  return bfloat16(::ceilf(float(a)));
+  return bfloat16(::ceilf(static_cast<float>(a))); // MISRA 8.2.2
 }
 EIGEN_STRONG_INLINE EIGEN_DEVICE_FUNC bfloat16 rint(const bfloat16& a) {
-  return bfloat16(::rintf(float(a)));
+  return bfloat16(::rintf(static_cast<float>(a))); // MISRA 8.2.2
 }
 EIGEN_STRONG_INLINE EIGEN_DEVICE_FUNC bfloat16 round(const bfloat16& a) {
-  return bfloat16(::roundf(float(a)));
+  return bfloat16(::roundf(static_cast<float>(a))); // MISRA 8.2.2
 }
 EIGEN_STRONG_INLINE EIGEN_DEVICE_FUNC bfloat16 fmod(const bfloat16& a, const bfloat16& b) {
-  return bfloat16(::fmodf(float(a), float(b)));
+  return bfloat16(::fmodf(static_cast<float>(a), static_cast<float>(b))); // MISRA 8.2.2
 }
 
 EIGEN_STRONG_INLINE EIGEN_DEVICE_FUNC bfloat16 (min)(const bfloat16& a, const bfloat16& b) {
   const float f1 = static_cast<float>(a);
   const float f2 = static_cast<float>(b);
-  return f2 < f1 ? b : a;
+  return (f2 < f1) ? b : a; // MISRA 8.0.1
 }
 EIGEN_STRONG_INLINE EIGEN_DEVICE_FUNC bfloat16 (max)(const bfloat16& a, const bfloat16& b) {
   const float f1 = static_cast<float>(a);
   const float f2 = static_cast<float>(b);
-  return f1 < f2 ? b : a;
+  return (f1 < f2) ? b : a; // MISRA 8.0.1
 }
 
 EIGEN_STRONG_INLINE EIGEN_DEVICE_FUNC bfloat16 fmin(const bfloat16& a, const bfloat16& b) {
@@ -602,7 +588,7 @@ struct random_default_impl<bfloat16, false, false>
 {
   static inline bfloat16 run(const bfloat16& x, const bfloat16& y)
   {
-    return x + (y-x) * bfloat16(float(std::rand()) / float(RAND_MAX));
+    return x + (y-x) * bfloat16(static_cast<float>(std::rand()) / static_cast<float>(RAND_MAX)); // MISRA 8.2.2
   }
   static inline bfloat16 run()
   {
@@ -610,14 +596,14 @@ struct random_default_impl<bfloat16, false, false>
   }
 };
 
-template<> struct is_arithmetic<bfloat16> { enum { value = true }; };
+template<> struct is_arithmetic<bfloat16> { enum : int { value = true }; }; // MISRA 10.2.1
 
 } // namespace internal
 
 template<> struct NumTraits<Eigen::bfloat16>
     : GenericNumTraits<Eigen::bfloat16>
 {
-  enum {
+  enum : int { // MISRA 10.2.1
     IsSigned = true,
     IsInteger = false,
     IsComplex = false,

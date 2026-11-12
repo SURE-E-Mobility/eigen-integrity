@@ -40,7 +40,7 @@ template<typename Derived> class MapBase<Derived, ReadOnlyAccessors>
   public:
 
     typedef typename internal::dense_xpr_base<Derived>::type Base;
-    enum {
+    enum : int { // MISRA 10.2.1
       RowsAtCompileTime = internal::traits<Derived>::RowsAtCompileTime,
       ColsAtCompileTime = internal::traits<Derived>::ColsAtCompileTime,
       InnerStrideAtCompileTime = internal::traits<Derived>::InnerStrideAtCompileTime,
@@ -58,9 +58,7 @@ template<typename Derived> class MapBase<Derived, ReadOnlyAccessors>
                      PointerType;
 
     using Base::derived;
-//    using Base::RowsAtCompileTime;
-//    using Base::ColsAtCompileTime;
-//    using Base::SizeAtCompileTime;
+    // MISRA 5.7.2: commented-out code removed
     using Base::MaxRowsAtCompileTime;
     using Base::MaxColsAtCompileTime;
     using Base::MaxSizeAtCompileTime;
@@ -103,7 +101,7 @@ template<typename Derived> class MapBase<Derived, ReadOnlyAccessors>
 
     inline const Scalar& coeff(Index rowId, Index colId) const
     {
-      return m_data[colId * colStride() + rowId * rowStride()];
+      return m_data[(colId * colStride()) + (rowId * rowStride())]; // MISRA 8.0.1
     }
 
     inline const Scalar& coeff(Index index) const
@@ -114,7 +112,7 @@ template<typename Derived> class MapBase<Derived, ReadOnlyAccessors>
 
     inline const Scalar& coeffRef(Index rowId, Index colId) const
     {
-      return this->m_data[colId * colStride() + rowId * rowStride()];
+      return this->m_data[(colId * colStride()) + (rowId * rowStride())]; // MISRA 8.0.1
     }
 
     inline const Scalar& coeffRef(Index index) const
@@ -128,7 +126,7 @@ template<typename Derived> class MapBase<Derived, ReadOnlyAccessors>
     inline PacketScalar packet(Index rowId, Index colId) const
     {
       return internal::ploadt<PacketScalar, LoadMode>
-               (m_data + (colId * colStride() + rowId * rowStride()));
+               (m_data + ((colId * colStride()) + (rowId * rowStride()))); // MISRA 8.0.1
     }
 
     /** \internal */
@@ -136,7 +134,7 @@ template<typename Derived> class MapBase<Derived, ReadOnlyAccessors>
     inline PacketScalar packet(Index index) const
     {
       EIGEN_STATIC_ASSERT_INDEX_BASED_ACCESS(Derived)
-      return internal::ploadt<PacketScalar, LoadMode>(m_data + index * innerStride());
+      return internal::ploadt<PacketScalar, LoadMode>(m_data + (index * innerStride())); // MISRA 8.0.1
     }
 
     explicit inline MapBase(PointerType dataPtr) : m_data(dataPtr), m_rows(RowsAtCompileTime), m_cols(ColsAtCompileTime)
@@ -147,8 +145,8 @@ template<typename Derived> class MapBase<Derived, ReadOnlyAccessors>
 
     inline MapBase(PointerType dataPtr, Index vecSize)
             : m_data(dataPtr),
-              m_rows(RowsAtCompileTime == Dynamic ? vecSize : Index(RowsAtCompileTime)),
-              m_cols(ColsAtCompileTime == Dynamic ? vecSize : Index(ColsAtCompileTime))
+              m_rows((RowsAtCompileTime == Dynamic) ? vecSize : Index(RowsAtCompileTime)), // MISRA 8.0.1
+              m_cols((ColsAtCompileTime == Dynamic) ? vecSize : Index(ColsAtCompileTime)) // MISRA 8.0.1
     {
       EIGEN_STATIC_ASSERT_VECTOR_ONLY(Derived)
       eigen_assert(vecSize >= 0);
@@ -178,7 +176,7 @@ template<typename Derived> class MapBase<Derived, ReadOnlyAccessors>
     {
 #if EIGEN_MAX_ALIGN_BYTES>0
       // innerStride() is not set yet when this function is called, so we optimistically assume the lowest plausible value:
-      const Index minInnerStride = InnerStrideAtCompileTime == Dynamic ? 1 : Index(InnerStrideAtCompileTime);
+      const Index minInnerStride = (InnerStrideAtCompileTime == Dynamic) ? 1 : Index(InnerStrideAtCompileTime); // MISRA 8.0.1
       EIGEN_ONLY_USED_FOR_DEBUG(minInnerStride);
       eigen_assert((   ((internal::UIntPtr(m_data) % internal::traits<Derived>::Alignment) == 0)
                     || (cols() * rows() * minInnerStride * sizeof(Scalar)) < internal::traits<Derived>::Alignment ) && "data is not aligned");
@@ -240,7 +238,7 @@ template<typename Derived> class MapBase<Derived, WriteAccessors>
 
     inline ScalarWithConstIfNotLvalue& coeffRef(Index row, Index col)
     {
-      return this->m_data[col * colStride() + row * rowStride()];
+      return this->m_data[(col * colStride()) + (row * rowStride())]; // MISRA 8.0.1
     }
 
     inline ScalarWithConstIfNotLvalue& coeffRef(Index index)
@@ -253,7 +251,7 @@ template<typename Derived> class MapBase<Derived, WriteAccessors>
     inline void writePacket(Index row, Index col, const PacketScalar& val)
     {
       internal::pstoret<Scalar, PacketScalar, StoreMode>
-               (this->m_data + (col * colStride() + row * rowStride()), val);
+               (this->m_data + ((col * colStride()) + (row * rowStride())), val); // MISRA 8.0.1
     }
 
     template<int StoreMode>
@@ -261,7 +259,7 @@ template<typename Derived> class MapBase<Derived, WriteAccessors>
     {
       EIGEN_STATIC_ASSERT_INDEX_BASED_ACCESS(Derived)
       internal::pstoret<Scalar, PacketScalar, StoreMode>
-                (this->m_data + index * innerStride(), val);
+                (this->m_data + (index * innerStride()), val); // MISRA 8.0.1
     }
 
     EIGEN_DEVICE_FUNC explicit inline MapBase(PointerType dataPtr) : Base(dataPtr) {}

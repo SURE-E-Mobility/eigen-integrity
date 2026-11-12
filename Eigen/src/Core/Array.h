@@ -50,7 +50,7 @@ class Array
     typedef PlainObjectBase<Array> Base;
     EIGEN_DENSE_PUBLIC_INTERFACE(Array)
 
-    enum { Options = _Options };
+    enum : int { Options = _Options }; // MISRA 10.2.1
     typedef typename Base::PlainObject PlainObject;
 
   protected:
@@ -109,7 +109,7 @@ class Array
     }
 
 #ifndef EIGEN_PARSED_BY_DOXYGEN
-    Array(internal::constructor_without_unaligned_array_assert)
+    explicit Array(internal::constructor_without_unaligned_array_assert) // MISRA 15.1.3
       : Base(internal::constructor_without_unaligned_array_assert())
     {
       Base::_check_template_params();

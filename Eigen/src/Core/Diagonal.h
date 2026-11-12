@@ -40,8 +40,8 @@ struct traits<Diagonal<MatrixType,DiagIndex> >
   typedef typename ref_selector<MatrixType>::type MatrixTypeNested;
   typedef typename remove_reference<MatrixTypeNested>::type _MatrixTypeNested;
   typedef typename MatrixType::StorageKind StorageKind;
-  enum {
-    RowsAtCompileTime = (int(DiagIndex) == DynamicIndex || int(MatrixType::SizeAtCompileTime) == Dynamic) ? Dynamic
+  enum : int { // MISRA 10.2.1
+    RowsAtCompileTime = ((static_cast<int>(DiagIndex) == DynamicIndex) || (static_cast<int>(MatrixType::SizeAtCompileTime) == Dynamic)) ? Dynamic // MISRA 8.0.1, MISRA 8.2.2, RTE_Operator_Precedence_Logic_Error
                       : (EIGEN_PLAIN_ENUM_MIN(MatrixType::RowsAtCompileTime - EIGEN_PLAIN_ENUM_MAX(-DiagIndex, 0),
                                               MatrixType::ColsAtCompileTime - EIGEN_PLAIN_ENUM_MAX( DiagIndex, 0))),
     ColsAtCompileTime = 1,
@@ -65,7 +65,7 @@ template<typename MatrixType, int _DiagIndex> class Diagonal
 {
   public:
 
-    enum { DiagIndex = _DiagIndex };
+    enum : int { DiagIndex = _DiagIndex }; // MISRA 10.2.1
     typedef typename internal::dense_xpr_base<Diagonal>::type Base;
     EIGEN_DENSE_PUBLIC_INTERFACE(Diagonal)
 
@@ -78,7 +78,7 @@ template<typename MatrixType, int _DiagIndex> class Diagonal
 
     inline Index rows() const
     {
-      return m_index.value()<0 ? numext::mini<Index>(m_matrix.cols(),m_matrix.rows()+m_index.value())
+      return (m_index.value()<0) ? numext::mini<Index>(m_matrix.cols(),m_matrix.rows()+m_index.value()) // MISRA 8.0.1
                                : numext::mini<Index>(m_matrix.rows(),m_matrix.cols()-m_index.value());
     }
 
@@ -151,12 +151,11 @@ template<typename MatrixType, int _DiagIndex> class Diagonal
 
   private:
     // some compilers may fail to optimize std::max etc in case of compile-time constants...
+    // MISRA 0.2.4: unused private function absDiagIndex() removed
     EIGEN_DEVICE_FUNC EIGEN_STRONG_INLINE EIGEN_CONSTEXPR
-    Index absDiagIndex() const EIGEN_NOEXCEPT { return m_index.value()>0 ? m_index.value() : -m_index.value(); }
+    Index rowOffset() const EIGEN_NOEXCEPT { return (m_index.value()>0) ? 0 : -m_index.value(); } // MISRA 8.0.1
     EIGEN_DEVICE_FUNC EIGEN_STRONG_INLINE EIGEN_CONSTEXPR
-    Index rowOffset() const EIGEN_NOEXCEPT { return m_index.value()>0 ? 0 : -m_index.value(); }
-    EIGEN_DEVICE_FUNC EIGEN_STRONG_INLINE EIGEN_CONSTEXPR
-    Index colOffset() const EIGEN_NOEXCEPT { return m_index.value()>0 ? m_index.value() : 0; }
+    Index colOffset() const EIGEN_NOEXCEPT { return (m_index.value()>0) ? m_index.value() : 0; } // MISRA 8.0.1
     // trigger a compile-time error if someone try to call packet
     template<int LoadMode> typename MatrixType::PacketReturnType packet(Index) const;
     template<int LoadMode> typename MatrixType::PacketReturnType packet(Index,Index) const;

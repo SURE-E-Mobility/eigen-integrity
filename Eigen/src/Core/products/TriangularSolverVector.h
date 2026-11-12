@@ -20,8 +20,8 @@ struct triangular_solve_vector<LhsScalar, RhsScalar, Index, OnTheRight, Mode, Co
   static void run(Index size, const LhsScalar* _lhs, Index lhsStride, RhsScalar* rhs)
   {
     triangular_solve_vector<LhsScalar,RhsScalar,Index,OnTheLeft,
-        ((Mode&Upper)==Upper ? Lower : Upper) | (Mode&UnitDiag),
-        Conjugate,StorageOrder==RowMajor?ColMajor:RowMajor
+        (((Mode&Upper)==Upper) ? Lower : Upper) | (Mode&UnitDiag), // MISRA 8.0.1
+        Conjugate,(StorageOrder==RowMajor)?ColMajor:RowMajor // MISRA 8.0.1
       >::run(size, _lhs, lhsStride, rhs);
   }
 };
@@ -30,7 +30,7 @@ struct triangular_solve_vector<LhsScalar, RhsScalar, Index, OnTheRight, Mode, Co
 template<typename LhsScalar, typename RhsScalar, typename Index, int Mode, bool Conjugate>
 struct triangular_solve_vector<LhsScalar, RhsScalar, Index, OnTheLeft, Mode, Conjugate, RowMajor>
 {
-  enum {
+  enum : int { // MISRA 10.2.1
     IsLower = ((Mode&Lower)==Lower)
   };
   static void run(Index size, const LhsScalar* _lhs, Index lhsStride, RhsScalar* rhs)
@@ -47,20 +47,20 @@ struct triangular_solve_vector<LhsScalar, RhsScalar, Index, OnTheLeft, Mode, Con
                           const LhsMap&>
                         ::type cjLhs(lhs);
     static const Index PanelWidth = EIGEN_TUNE_TRIANGULAR_PANEL_WIDTH;
-    for(Index pi=IsLower ? 0 : size;
-        IsLower ? pi<size : pi>0;
-        IsLower ? pi+=PanelWidth : pi-=PanelWidth)
+    for(Index pi=(IsLower != 0) ? 0 : size; // MISRA 7.0.2
+        (IsLower != 0) ? (pi<size) : (pi>0); // MISRA 7.0.2, MISRA 8.0.1
+        (IsLower != 0) ? pi+=PanelWidth : pi-=PanelWidth) // MISRA 7.0.2
     {
-      Index actualPanelWidth = (std::min)(IsLower ? size - pi : pi, PanelWidth);
+      Index actualPanelWidth = (std::min)((IsLower != 0) ? (size - pi) : pi, PanelWidth); // MISRA 7.0.2, MISRA 8.0.1
 
-      Index r = IsLower ? pi : size - pi; // remaining size
+      Index r = (IsLower != 0) ? pi : (size - pi); /* MISRA 8.0.1 */ /* MISRA 7.0.2 */ // remaining size
       if (r > 0)
       {
         // let's directly call the low level product function because:
         // 1 - it is faster to compile
         // 2 - it is slightly faster at runtime
-        Index startRow = IsLower ? pi : pi-actualPanelWidth;
-        Index startCol = IsLower ? 0 : pi;
+        Index startRow = (IsLower != 0) ? pi : (pi-actualPanelWidth); // MISRA 7.0.2, MISRA 8.0.1
+        Index startCol = (IsLower != 0) ? 0 : pi; // MISRA 7.0.2
 
         general_matrix_vector_product<Index,LhsScalar,LhsMapper,RowMajor,Conjugate,RhsScalar,RhsMapper,false>::run(
           actualPanelWidth, r,
@@ -72,13 +72,13 @@ struct triangular_solve_vector<LhsScalar, RhsScalar, Index, OnTheLeft, Mode, Con
 
       for(Index k=0; k<actualPanelWidth; ++k)
       {
-        Index i = IsLower ? pi+k : pi-k-1;
-        Index s = IsLower ? pi   : i+1;
+        Index i = (IsLower != 0) ? (pi+k) : (pi-k-1); // MISRA 7.0.2, MISRA 8.0.1
+        Index s = (IsLower != 0) ? pi   : (i+1); // MISRA 7.0.2, MISRA 8.0.1
         if (k>0)
-          rhs[i] -= (cjLhs.row(i).segment(s,k).transpose().cwiseProduct(Map<const Matrix<RhsScalar,Dynamic,1> >(rhs+s,k))).sum();
+          { rhs[i] -= (cjLhs.row(i).segment(s,k).transpose().cwiseProduct(Map<const Matrix<RhsScalar,Dynamic,1> >(rhs+s,k))).sum(); } // MISRA 9.3.1
 
-        if((!(Mode & UnitDiag)) && numext::not_equal_strict(rhs[i],RhsScalar(0)))
-          rhs[i] /= cjLhs(i,i);
+        if(((Mode & UnitDiag) == 0) && numext::not_equal_strict(rhs[i],RhsScalar(0))) // MISRA 7.0.2
+          { rhs[i] /= cjLhs(i,i); } // MISRA 9.3.1
       }
     }
   }
@@ -88,7 +88,7 @@ struct triangular_solve_vector<LhsScalar, RhsScalar, Index, OnTheLeft, Mode, Con
 template<typename LhsScalar, typename RhsScalar, typename Index, int Mode, bool Conjugate>
 struct triangular_solve_vector<LhsScalar, RhsScalar, Index, OnTheLeft, Mode, Conjugate, ColMajor>
 {
-  enum {
+  enum : int { // MISRA 10.2.1
     IsLower = ((Mode&Lower)==Lower)
   };
   static void run(Index size, const LhsScalar* _lhs, Index lhsStride, RhsScalar* rhs)
@@ -104,28 +104,28 @@ struct triangular_solve_vector<LhsScalar, RhsScalar, Index, OnTheLeft, Mode, Con
     static const Index PanelWidth = EIGEN_TUNE_TRIANGULAR_PANEL_WIDTH;
 
     for(Index pi=IsLower ? 0 : size;
-        IsLower ? pi<size : pi>0;
+        IsLower ? (pi<size) : (pi>0); // MISRA 8.0.1
         IsLower ? pi+=PanelWidth : pi-=PanelWidth)
     {
-      Index actualPanelWidth = (std::min)(IsLower ? size - pi : pi, PanelWidth);
-      Index startBlock = IsLower ? pi : pi-actualPanelWidth;
-      Index endBlock = IsLower ? pi + actualPanelWidth : 0;
+      Index actualPanelWidth = (std::min)(IsLower ? (size - pi) : pi, PanelWidth); // MISRA 8.0.1
+      Index startBlock = IsLower ? pi : (pi-actualPanelWidth); // MISRA 8.0.1
+      Index endBlock = IsLower ? (pi + actualPanelWidth) : 0; // MISRA 8.0.1
 
       for(Index k=0; k<actualPanelWidth; ++k)
       {
-        Index i = IsLower ? pi+k : pi-k-1;
+        Index i = IsLower ? (pi+k) : (pi-k-1); // MISRA 8.0.1
         if(numext::not_equal_strict(rhs[i],RhsScalar(0)))
         {
-          if(!(Mode & UnitDiag))
-            rhs[i] /= cjLhs.coeff(i,i);
+          if((Mode & UnitDiag) == 0) // MISRA 7.0.2
+            { rhs[i] /= cjLhs.coeff(i,i); } // MISRA 9.3.1
 
           Index r = actualPanelWidth - k - 1; // remaining size
-          Index s = IsLower ? i+1 : i-r;
+          Index s = IsLower ? (i+1) : (i-r); // MISRA 8.0.1
           if (r>0)
-            Map<Matrix<RhsScalar,Dynamic,1> >(rhs+s,r) -= rhs[i] * cjLhs.col(i).segment(s,r);
+            { Map<Matrix<RhsScalar,Dynamic,1> >(rhs+s,r) -= rhs[i] * cjLhs.col(i).segment(s,r); } // MISRA 9.3.1
         }
       }
-      Index r = IsLower ? size - endBlock : startBlock; // remaining size
+      Index r = IsLower ? (size - endBlock) : startBlock; /* MISRA 8.0.1 */ // remaining size
       if (r > 0)
       {
         // let's directly call the low level product function because:

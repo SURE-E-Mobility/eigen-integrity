@@ -28,7 +28,7 @@ struct redux_traits
 {
 public:
     typedef typename find_best_packet<typename Evaluator::Scalar,Evaluator::SizeAtCompileTime>::type PacketType;
-  enum {
+  enum : int { // MISRA 10.2.1
     PacketSize = unpacket_traits<PacketType>::size,
     InnerMaxSize = int(Evaluator::IsRowMajor)
                  ? Evaluator::MaxColsAtCompileTime
@@ -41,7 +41,7 @@ public:
                         : (int(InnerMaxSize)/int(PacketSize)) * int(OuterMaxSize)
   };
 
-  enum {
+  enum : int { // MISRA 10.2.1
     MightVectorize = (int(Evaluator::Flags)&ActualPacketAccessBit)
                   && (functor_traits<Func>::PacketAccess),
     MayLinearVectorize = bool(MightVectorize) && (int(Evaluator::Flags)&LinearAccessBit),
@@ -49,21 +49,21 @@ public:
   };
 
 public:
-  enum {
+  enum : int { // MISRA 10.2.1
     Traversal = int(MayLinearVectorize) ? int(LinearVectorizedTraversal)
               : int(MaySliceVectorize)  ? int(SliceVectorizedTraversal)
                                         : int(DefaultTraversal)
   };
 
 public:
-  enum {
+  enum : int { // MISRA 10.2.1
     Cost = Evaluator::SizeAtCompileTime == Dynamic ? HugeCost
          : int(Evaluator::SizeAtCompileTime) * int(Evaluator::CoeffReadCost) + (Evaluator::SizeAtCompileTime-1) * functor_traits<Func>::Cost,
     UnrollingLimit = EIGEN_UNROLLING_LIMIT * (int(Traversal) == int(DefaultTraversal) ? 1 : int(PacketSize))
   };
 
 public:
-  enum {
+  enum : int { // MISRA 10.2.1
     Unrolling = Cost <= UnrollingLimit ? CompleteUnrolling : NoUnrolling
   };
   
@@ -78,7 +78,7 @@ public:
 template<typename Func, typename Evaluator, int Start, int Length>
 struct redux_novec_unroller
 {
-  enum {
+  enum : int { // MISRA 10.2.1
     HalfLength = Length/2
   };
 
@@ -94,7 +94,7 @@ struct redux_novec_unroller
 template<typename Func, typename Evaluator, int Start>
 struct redux_novec_unroller<Func, Evaluator, Start, 1>
 {
-  enum {
+  enum : int { // MISRA 10.2.1
     outer = Start / Evaluator::InnerSizeAtCompileTime,
     inner = Start % Evaluator::InnerSizeAtCompileTime
   };
@@ -125,7 +125,7 @@ struct redux_vec_unroller
   template<typename PacketType>
   static EIGEN_STRONG_INLINE PacketType run(const Evaluator &eval, const Func& func)
   {
-    enum {
+    enum : int { // MISRA 10.2.1
       PacketSize = unpacket_traits<PacketType>::size,
       HalfLength = Length/2
     };
@@ -142,7 +142,7 @@ struct redux_vec_unroller<Func, Evaluator, Start, 1>
   template<typename PacketType>
   static EIGEN_STRONG_INLINE PacketType run(const Evaluator &eval, const Func&)
   {
-    enum {
+    enum : int { // MISRA 10.2.1
       PacketSize = unpacket_traits<PacketType>::size,
       index = Start * PacketSize,
       outer = index / int(Evaluator::InnerSizeAtCompileTime),
@@ -173,13 +173,15 @@ struct redux_impl<Func, Evaluator, DefaultTraversal, NoUnrolling>
   Scalar run(const Evaluator &eval, const Func& func, const XprType& xpr)
   {
     eigen_assert(xpr.rows()>0 && xpr.cols()>0 && "you are using an empty matrix");
-    Scalar res;
+    Scalar res = Scalar(); // MISRA 11.6.1
     res = eval.coeffByOuterInner(0, 0);
     for(Index i = 1; i < xpr.innerSize(); ++i)
-      res = func(res, eval.coeffByOuterInner(0, i));
-    for(Index i = 1; i < xpr.outerSize(); ++i)
+      { res = func(res, eval.coeffByOuterInner(0, i)); } // MISRA 9.3.1
+    for(Index i = 1; i < xpr.outerSize(); ++i) // MISRA 9.3.1
+    { // MISRA 9.3.1
       for(Index j = 0; j < xpr.innerSize(); ++j)
-        res = func(res, eval.coeffByOuterInner(i, j));
+        { res = func(res, eval.coeffByOuterInner(i, j)); } // MISRA 9.3.1
+    } // MISRA 9.3.1
     return res;
   }
 };
@@ -211,7 +213,7 @@ struct redux_impl<Func, Evaluator, LinearVectorizedTraversal, NoUnrolling>
     
     const Index packetSize = redux_traits<Func, Evaluator>::PacketSize;
     const int packetAlignment = unpacket_traits<PacketScalar>::alignment;
-    enum {
+    enum : int { // MISRA 10.2.1
       alignment0 = (bool(Evaluator::Flags & DirectAccessBit) && bool(packet_traits<Scalar>::AlignedOnScalar)) ? int(packetAlignment) : int(Unaligned),
       alignment = EIGEN_PLAIN_ENUM_MAX(alignment0, Evaluator::Alignment)
     };
@@ -220,7 +222,7 @@ struct redux_impl<Func, Evaluator, LinearVectorizedTraversal, NoUnrolling>
     const Index alignedSize = ((size-alignedStart)/(packetSize))*(packetSize);
     const Index alignedEnd2 = alignedStart + alignedSize2;
     const Index alignedEnd  = alignedStart + alignedSize;
-    Scalar res;
+    Scalar res = Scalar(); // MISRA 11.6.1
     if(alignedSize)
     {
       PacketScalar packet_res0 = eval.template packet<alignment,PacketScalar>(alignedStart);
@@ -235,22 +237,22 @@ struct redux_impl<Func, Evaluator, LinearVectorizedTraversal, NoUnrolling>
 
         packet_res0 = func.packetOp(packet_res0,packet_res1);
         if(alignedEnd>alignedEnd2)
-          packet_res0 = func.packetOp(packet_res0, eval.template packet<alignment,PacketScalar>(alignedEnd2));
+          { packet_res0 = func.packetOp(packet_res0, eval.template packet<alignment,PacketScalar>(alignedEnd2)); } // MISRA 9.3.1
       }
       res = func.predux(packet_res0);
 
       for(Index index = 0; index < alignedStart; ++index)
-        res = func(res,eval.coeff(index));
+        { res = func(res,eval.coeff(index)); } // MISRA 9.3.1
 
       for(Index index = alignedEnd; index < size; ++index)
-        res = func(res,eval.coeff(index));
+        { res = func(res,eval.coeff(index)); } // MISRA 9.3.1
     }
     else // too small to vectorize anything.
          // since this is dynamic-size hence inefficient anyway for such small sizes, don't try to optimize.
     {
       res = eval.coeff(0);
       for(Index index = 1; index < size; ++index)
-        res = func(res,eval.coeff(index));
+        { res = func(res,eval.coeff(index)); } // MISRA 9.3.1
     }
 
     return res;
@@ -270,22 +272,26 @@ struct redux_impl<Func, Evaluator, SliceVectorizedTraversal, Unrolling>
     eigen_assert(xpr.rows()>0 && xpr.cols()>0 && "you are using an empty matrix");
     const Index innerSize = xpr.innerSize();
     const Index outerSize = xpr.outerSize();
-    enum {
+    enum : int { // MISRA 10.2.1
       packetSize = redux_traits<Func, Evaluator>::PacketSize
     };
     const Index packetedInnerSize = ((innerSize)/packetSize)*packetSize;
-    Scalar res;
+    Scalar res = Scalar(); // MISRA 11.6.1
     if(packetedInnerSize)
     {
       PacketType packet_res = eval.template packet<Unaligned,PacketType>(0,0);
-      for(Index j=0; j<outerSize; ++j)
+      for(Index j=0; j<outerSize; ++j) // MISRA 9.3.1
+      { // MISRA 9.3.1
         for(Index i=(j==0?packetSize:0); i<packetedInnerSize; i+=Index(packetSize))
-          packet_res = func.packetOp(packet_res, eval.template packetByOuterInner<Unaligned,PacketType>(j,i));
+          { packet_res = func.packetOp(packet_res, eval.template packetByOuterInner<Unaligned,PacketType>(j,i)); } // MISRA 9.3.1
+      } // MISRA 9.3.1
 
       res = func.predux(packet_res);
-      for(Index j=0; j<outerSize; ++j)
+      for(Index j=0; j<outerSize; ++j) // MISRA 9.3.1
+      { // MISRA 9.3.1
         for(Index i=packetedInnerSize; i<innerSize; ++i)
-          res = func(res, eval.coeffByOuterInner(j,i));
+          { res = func(res, eval.coeffByOuterInner(j,i)); } // MISRA 9.3.1
+      } // MISRA 9.3.1
     }
     else // too small to vectorize anything.
          // since this is dynamic-size hence inefficient anyway for such small sizes, don't try to optimize.
@@ -303,7 +309,7 @@ struct redux_impl<Func, Evaluator, LinearVectorizedTraversal, CompleteUnrolling>
   typedef typename Evaluator::Scalar Scalar;
 
   typedef typename redux_traits<Func, Evaluator>::PacketType PacketType;
-  enum {
+  enum : int { // MISRA 10.2.1
     PacketSize = redux_traits<Func, Evaluator>::PacketSize,
     Size = Evaluator::SizeAtCompileTime,
     VectorizedSize = (int(Size) / int(PacketSize)) * int(PacketSize)
@@ -318,7 +324,7 @@ struct redux_impl<Func, Evaluator, LinearVectorizedTraversal, CompleteUnrolling>
     if (VectorizedSize > 0) {
       Scalar res = func.predux(redux_vec_unroller<Func, Evaluator, 0, Size / PacketSize>::template run<PacketType>(eval,func));
       if (VectorizedSize != Size)
-        res = func(res,redux_novec_unroller<Func, Evaluator, VectorizedSize, Size-VectorizedSize>::run(eval,func));
+        { res = func(res,redux_novec_unroller<Func, Evaluator, VectorizedSize, Size-VectorizedSize>::run(eval,func)); } // MISRA 9.3.1
       return res;
     }
     else {
@@ -341,7 +347,7 @@ public:
   typedef typename XprType::CoeffReturnType CoeffReturnType;
   typedef typename XprType::PacketScalar PacketScalar;
   
-  enum {
+  enum : int { // MISRA 10.2.1
     MaxRowsAtCompileTime = XprType::MaxRowsAtCompileTime,
     MaxColsAtCompileTime = XprType::MaxColsAtCompileTime,
     // TODO we should not remove DirectAccessBit and rather find an elegant way to query the alignment offset at runtime from the evaluator
@@ -433,8 +439,8 @@ template<typename Derived>
 EIGEN_DEVICE_FUNC EIGEN_STRONG_INLINE typename internal::traits<Derived>::Scalar
 DenseBase<Derived>::sum() const
 {
-  if(SizeAtCompileTime==0 || (SizeAtCompileTime==Dynamic && size()==0))
-    return Scalar(0);
+  if((SizeAtCompileTime==0) || ((SizeAtCompileTime==Dynamic) && (size()==0))) // MISRA 8.0.1
+    { return Scalar(0); } // MISRA 9.3.1
   return derived().redux(Eigen::internal::scalar_sum_op<Scalar,Scalar>());
 }
 
@@ -467,8 +473,8 @@ template<typename Derived>
 EIGEN_DEVICE_FUNC EIGEN_STRONG_INLINE typename internal::traits<Derived>::Scalar
 DenseBase<Derived>::prod() const
 {
-  if(SizeAtCompileTime==0 || (SizeAtCompileTime==Dynamic && size()==0))
-    return Scalar(1);
+  if((SizeAtCompileTime==0) || ((SizeAtCompileTime==Dynamic) && (size()==0))) // MISRA 8.0.1
+    { return Scalar(1); } // MISRA 9.3.1
   return derived().redux(Eigen::internal::scalar_product_op<Scalar>());
 }
 

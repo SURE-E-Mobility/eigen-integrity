@@ -60,7 +60,7 @@ struct selfadjoint_product_selector<MatrixType,OtherType,UpLo,true>
 
     Scalar actualAlpha = alpha * OtherBlasTraits::extractScalarFactor(other.derived());
 
-    enum {
+    enum : int { // MISRA 10.2.1
       StorageOrder = (internal::traits<MatrixType>::Flags&RowMajorBit) ? RowMajor : ColMajor,
       UseOtherDirectly = _ActualOtherType::InnerStrideAtCompileTime==1
     };
@@ -92,7 +92,7 @@ struct selfadjoint_product_selector<MatrixType,OtherType,UpLo,false>
 
     Scalar actualAlpha = alpha * OtherBlasTraits::extractScalarFactor(other.derived());
 
-    enum {
+    enum : int { // MISRA 10.2.1
       IsRowMajor = (internal::traits<MatrixType>::Flags&RowMajorBit) ? 1 : 0,
       OtherIsRowMajor = _ActualOtherType::Flags&RowMajorBit ? 1 : 0
     };

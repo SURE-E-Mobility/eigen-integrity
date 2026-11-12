@@ -18,9 +18,9 @@ template<typename _Scalar, int _Rows, int _Cols, int _Options, int _MaxRows, int
 struct traits<Matrix<_Scalar, _Rows, _Cols, _Options, _MaxRows, _MaxCols> >
 {
 private:
-  enum { size = internal::size_at_compile_time<_Rows,_Cols>::ret };
+  enum : int { size = internal::size_at_compile_time<_Rows,_Cols>::ret }; // MISRA 10.2.1
   typedef typename find_best_packet<_Scalar,size>::type PacketScalar;
-  enum {
+  enum : int { // MISRA 10.2.1
       row_major_bit = _Options&RowMajor ? RowMajorBit : 0,
       is_dynamic_size_storage = _MaxRows==Dynamic || _MaxCols==Dynamic,
       max_size = is_dynamic_size_storage ? Dynamic : _MaxRows*_MaxCols,
@@ -35,7 +35,7 @@ public:
   typedef Dense StorageKind;
   typedef Eigen::Index StorageIndex;
   typedef MatrixXpr XprKind;
-  enum {
+  enum : int { // MISRA 10.2.1
     RowsAtCompileTime = _Rows,
     ColsAtCompileTime = _Cols,
     MaxRowsAtCompileTime = _MaxRows,
@@ -185,7 +185,7 @@ class Matrix
       */
     typedef PlainObjectBase<Matrix> Base;
 
-    enum { Options = _Options };
+    enum : int { Options = _Options }; // MISRA 10.2.1
 
     EIGEN_DENSE_PUBLIC_INTERFACE(Matrix)
 

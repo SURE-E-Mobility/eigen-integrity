@@ -151,7 +151,7 @@ EIGEN_STRONG_INLINE EIGEN_DEVICE_FUNC Tgt bit_cast(const Src& src) {
 
 template<typename T> struct GenericNumTraits
 {
-  enum {
+  enum : int { // MISRA 10.2.1
     IsInteger = std::numeric_limits<T>::is_integer,
     IsSigned = std::numeric_limits<T>::is_signed,
     IsComplex = 0,
@@ -249,7 +249,7 @@ template<> struct NumTraits<long double>
   : GenericNumTraits<long double>
 {
   EIGEN_CONSTEXPR
-  static inline long double dummy_precision() { return 1e-15l; }
+  static inline long double dummy_precision() { return 1e-15L; } // MISRA 5.13.5
 };
 
 template<typename _Real> struct NumTraits<std::complex<_Real> >
@@ -257,7 +257,7 @@ template<typename _Real> struct NumTraits<std::complex<_Real> >
 {
   typedef _Real Real;
   typedef typename NumTraits<_Real>::Literal Literal;
-  enum {
+  enum : int { // MISRA 10.2.1
     IsComplex = 1,
     RequireInitialization = NumTraits<_Real>::RequireInitialization,
     ReadCost = 2 * NumTraits<_Real>::ReadCost,
@@ -284,7 +284,7 @@ struct NumTraits<Array<Scalar, Rows, Cols, Options, MaxRows, MaxCols> >
   typedef ArrayType & Nested;
   typedef typename NumTraits<Scalar>::Literal Literal;
 
-  enum {
+  enum : int { // MISRA 10.2.1
     IsComplex = NumTraits<Scalar>::IsComplex,
     IsInteger = NumTraits<Scalar>::IsInteger,
     IsSigned  = NumTraits<Scalar>::IsSigned,
@@ -306,7 +306,7 @@ struct NumTraits<Array<Scalar, Rows, Cols, Options, MaxRows, MaxCols> >
 template<> struct NumTraits<std::string>
   : GenericNumTraits<std::string>
 {
-  enum {
+  enum : int { // MISRA 10.2.1
     RequireInitialization = 1,
     ReadCost = HugeCost,
     AddCost  = HugeCost,

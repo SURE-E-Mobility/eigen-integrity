@@ -51,7 +51,7 @@ template<typename Scalar> struct get_factor<Scalar,typename NumTraits<Scalar>::R
 template<typename Scalar, typename Index>
 class BlasVectorMapper {
   public:
-  EIGEN_DEVICE_FUNC EIGEN_ALWAYS_INLINE BlasVectorMapper(Scalar *data) : m_data(data) {}
+  EIGEN_DEVICE_FUNC EIGEN_ALWAYS_INLINE explicit BlasVectorMapper(Scalar *data) : m_data(data) {} // MISRA 15.1.3
 
   EIGEN_DEVICE_FUNC EIGEN_ALWAYS_INLINE Scalar operator()(Index i) const {
     return m_data[i];
@@ -66,7 +66,7 @@ class BlasVectorMapper {
     return (UIntPtr(m_data+i)%sizeof(Packet))==0;
   }
 
-  protected:
+  private: // MISRA 14.1.1
   Scalar* m_data;
 };
 
@@ -77,7 +77,7 @@ template<typename Scalar, typename Index, int AlignmentType>
 class BlasLinearMapper<Scalar,Index,AlignmentType>
 {
 public:
-  EIGEN_DEVICE_FUNC EIGEN_ALWAYS_INLINE BlasLinearMapper(Scalar *data, Index incr=1)
+  EIGEN_DEVICE_FUNC EIGEN_ALWAYS_INLINE explicit BlasLinearMapper(Scalar *data, Index incr=1) // MISRA 15.1.3
     : m_data(data)
   {
     EIGEN_ONLY_USED_FOR_DEBUG(incr);
@@ -102,7 +102,7 @@ public:
     pstoret<Scalar, PacketType, AlignmentType>(m_data + i, p);
   }
 
-protected:
+private: // MISRA 14.1.1
   Scalar *m_data;
 };
 
@@ -120,7 +120,7 @@ struct PacketBlockManagement
   PacketBlockManagement<Index, Scalar, Packet, n, idx - 1, StorageOrder> pbm;
   EIGEN_DEVICE_FUNC EIGEN_ALWAYS_INLINE void store(Scalar *to, const Index stride, Index i, Index j, const PacketBlock<Packet, n> &block) const {
     pbm.store(to, stride, i, j, block);
-    pstoreu<Scalar>(to + i + (j + idx)*stride, block.packet[idx]);
+    pstoreu<Scalar>(to + i + ((j + idx)*stride), block.packet[idx]); // MISRA 8.0.1
   }
 };
 
@@ -131,7 +131,7 @@ struct PacketBlockManagement<Index, Scalar, Packet, n, idx, RowMajor>
   PacketBlockManagement<Index, Scalar, Packet, n, idx - 1, RowMajor> pbm;
   EIGEN_DEVICE_FUNC EIGEN_ALWAYS_INLINE void store(Scalar *to, const Index stride, Index i, Index j, const PacketBlock<Packet, n> &block) const {
     pbm.store(to, stride, i, j, block);
-    pstoreu<Scalar>(to + j + (i + idx)*stride, block.packet[idx]);
+    pstoreu<Scalar>(to + j + ((i + idx)*stride), block.packet[idx]); // MISRA 8.0.1
   }
 };
 
@@ -188,7 +188,7 @@ public:
 
 
   EIGEN_ALWAYS_INLINE Scalar& operator()(Index i, Index j) const {
-    return m_data[StorageOrder==RowMajor ? j + i*m_stride : i + j*m_stride];
+    return m_data[(StorageOrder==RowMajor) ? (j + (i*m_stride)) : (i + (j*m_stride))]; // MISRA 8.0.1
   }
 
   template<typename PacketType>
@@ -250,15 +250,15 @@ public:
 
   template<typename PacketType>
   EIGEN_DEVICE_FUNC EIGEN_ALWAYS_INLINE PacketType loadPacket(Index i) const {
-    return pgather<Scalar,PacketType>(m_data + i*m_incr.value(), m_incr.value());
+    return pgather<Scalar,PacketType>(m_data + (i*m_incr.value()), m_incr.value()); // MISRA 8.0.1
   }
 
   template<typename PacketType>
   EIGEN_DEVICE_FUNC EIGEN_ALWAYS_INLINE void storePacket(Index i, const PacketType &p) const {
-    pscatter<Scalar, PacketType>(m_data + i*m_incr.value(), p, m_incr.value());
+    pscatter<Scalar, PacketType>(m_data + (i*m_incr.value()), p, m_incr.value()); // MISRA 8.0.1
   }
 
-protected:
+private: // MISRA 14.1.1
   Scalar *m_data;
   const internal::variable_if_dynamic<Index,Incr> m_incr;
 };
@@ -281,7 +281,7 @@ public:
   }
 
   EIGEN_ALWAYS_INLINE Scalar& operator()(Index i, Index j) const {
-    return m_data[StorageOrder==RowMajor ? j*m_incr.value() + i*m_stride : i*m_incr.value() + j*m_stride];
+    return m_data[(StorageOrder==RowMajor) ? ((j*m_incr.value()) + (i*m_stride)) : ((i*m_incr.value()) + (j*m_stride))]; // MISRA 8.0.1
   }
 
   template<typename PacketType>
@@ -328,8 +328,8 @@ public:
       for(int l = 0; l < unpacket_traits<SubPacket>::size; l++)
       {
         std::complex<float> *v = &sup->operator()(i+l, j+idx);
-        v->real(block.packet[idx].v[2*l+0]);
-        v->imag(block.packet[idx].v[2*l+1]);
+        v->real(block.packet[idx].v[(2*l)+0]); // MISRA 8.0.1
+        v->imag(block.packet[idx].v[(2*l)+1]); // MISRA 8.0.1
       }
     }
   };
@@ -343,8 +343,8 @@ public:
       for(int l = 0; l < unpacket_traits<SubPacket>::size; l++)
       {
         std::complex<double> *v = &sup->operator()(i+l, j+idx);
-        v->real(block.packet[idx].v[2*l+0]);
-        v->imag(block.packet[idx].v[2*l+1]);
+        v->real(block.packet[idx].v[(2*l)+0]); // MISRA 8.0.1
+        v->imag(block.packet[idx].v[(2*l)+1]); // MISRA 8.0.1
       }
     }
   };
@@ -375,7 +375,7 @@ public:
     storePacketBlock_helper<SubPacket, Scalar, n, n-1> spb;
     spb.store(this, i,j,block);
   }
-protected:
+private: // MISRA 14.1.1
   Scalar* EIGEN_RESTRICT m_data;
   const Index m_stride;
   const internal::variable_if_dynamic<Index,Incr> m_incr;
@@ -401,7 +401,7 @@ template<typename XprType> struct blas_traits
   typedef typename traits<XprType>::Scalar Scalar;
   typedef const XprType& ExtractType;
   typedef XprType _ExtractType;
-  enum {
+  enum : int { // MISRA 10.2.1
     IsComplex = NumTraits<Scalar>::IsComplex,
     IsTransposed = false,
     NeedToConjugate = false,
@@ -428,7 +428,7 @@ struct blas_traits<CwiseUnaryOp<scalar_conjugate_op<Scalar>, NestedXpr> >
   typedef CwiseUnaryOp<scalar_conjugate_op<Scalar>, NestedXpr> XprType;
   typedef typename Base::ExtractType ExtractType;
 
-  enum {
+  enum : int { // MISRA 10.2.1
     IsComplex = NumTraits<Scalar>::IsComplex,
     NeedToConjugate = Base::NeedToConjugate ? 0 : IsComplex
   };
@@ -441,7 +441,7 @@ template<typename Scalar, typename NestedXpr, typename Plain>
 struct blas_traits<CwiseBinaryOp<scalar_product_op<Scalar>, const CwiseNullaryOp<scalar_constant_op<Scalar>,Plain>, NestedXpr> >
  : blas_traits<NestedXpr>
 {
-  enum {
+  enum : int { // MISRA 10.2.1
     HasScalarFactor = true
   };
   typedef blas_traits<NestedXpr> Base;
@@ -455,7 +455,7 @@ template<typename Scalar, typename NestedXpr, typename Plain>
 struct blas_traits<CwiseBinaryOp<scalar_product_op<Scalar>, NestedXpr, const CwiseNullaryOp<scalar_constant_op<Scalar>,Plain> > >
  : blas_traits<NestedXpr>
 {
-  enum {
+  enum : int { // MISRA 10.2.1
     HasScalarFactor = true
   };
   typedef blas_traits<NestedXpr> Base;
@@ -476,7 +476,7 @@ template<typename Scalar, typename NestedXpr>
 struct blas_traits<CwiseUnaryOp<scalar_opposite_op<Scalar>, NestedXpr> >
  : blas_traits<NestedXpr>
 {
-  enum {
+  enum : int { // MISRA 10.2.1
     HasScalarFactor = true
   };
   typedef blas_traits<NestedXpr> Base;
@@ -501,7 +501,7 @@ struct blas_traits<Transpose<NestedXpr> >
     ExtractType,
     typename ExtractType::PlainObject
     >::type DirectLinearAccessType;
-  enum {
+  enum : int { // MISRA 10.2.1
     IsTransposed = Base::IsTransposed ? 0 : 1
   };
   static inline ExtractType extract(const XprType& x) { return ExtractType(Base::extract(x.nestedExpression())); }

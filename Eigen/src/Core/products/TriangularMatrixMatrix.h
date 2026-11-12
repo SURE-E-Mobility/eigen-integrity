@@ -14,29 +14,7 @@ namespace Eigen {
 
 namespace internal {
 
-// template<typename Scalar, int mr, int StorageOrder, bool Conjugate, int Mode>
-// struct gemm_pack_lhs_triangular
-// {
-//   Matrix<Scalar,mr,mr,
-//   void operator()(Scalar* blockA, const EIGEN_RESTRICT Scalar* _lhs, int lhsStride, int depth, int rows)
-//   {
-//     conj_if<NumTraits<Scalar>::IsComplex && Conjugate> cj;
-//     const_blas_data_mapper<Scalar, StorageOrder> lhs(_lhs,lhsStride);
-//     int count = 0;
-//     const int peeled_mc = (rows/mr)*mr;
-//     for(int i=0; i<peeled_mc; i+=mr)
-//     {
-//       for(int k=0; k<depth; k++)
-//         for(int w=0; w<mr; w++)
-//           blockA[count++] = cj(lhs(i+w, k));
-//     }
-//     for(int i=peeled_mc; i<rows; i++)
-//     {
-//       for(int k=0; k<depth; k++)
-//         blockA[count++] = cj(lhs(i, k));
-//     }
-//   }
-// };
+// MISRA 5.7.2: commented-out code removed
 
 /* Optimized triangular matrix * matrix (_TRMM++) product built on top of
  * the general matrix matrix product.
@@ -88,7 +66,7 @@ struct product_triangular_matrix_matrix<Scalar,Index,Mode,true,
 {
   
   typedef gebp_traits<Scalar,Scalar> Traits;
-  enum {
+  enum : int { // MISRA 10.2.1
     SmallPanelWidth   = 2 * EIGEN_PLAIN_ENUM_MAX(Traits::mr,Traits::nr),
     IsLower = (Mode&Lower) == Lower,
     SetDiag = (Mode&(ZeroDiag|UnitDiag)) ? 0 : 1
@@ -117,8 +95,8 @@ EIGEN_DONT_INLINE void product_triangular_matrix_matrix<Scalar,Index,Mode,true,
   {
     // strip zeros
     Index diagSize  = (std::min)(_rows,_depth);
-    Index rows      = IsLower ? _rows : diagSize;
-    Index depth     = IsLower ? diagSize : _depth;
+    Index rows      = (IsLower != 0) ? _rows : diagSize; // MISRA 7.0.2
+    Index depth     = (IsLower != 0) ? diagSize : _depth; // MISRA 7.0.2
     Index cols      = _cols;
     
     typedef const_blas_data_mapper<Scalar, Index, LhsStorageOrder> LhsMapper;
@@ -150,23 +128,23 @@ EIGEN_DONT_INLINE void product_triangular_matrix_matrix<Scalar,Index,Mode,true,
     Matrix<Scalar,SmallPanelWidth,SmallPanelWidth,LhsStorageOrder> triangularBuffer(a);
     triangularBuffer.setZero();
     if((Mode&ZeroDiag)==ZeroDiag)
-      triangularBuffer.diagonal().setZero();
+      { triangularBuffer.diagonal().setZero(); } // MISRA 9.3.1
     else
-      triangularBuffer.diagonal().setOnes();
+      { triangularBuffer.diagonal().setOnes(); } // MISRA 9.3.1
 
     gebp_kernel<Scalar, Scalar, Index, ResMapper, Traits::mr, Traits::nr, ConjugateLhs, ConjugateRhs> gebp_kernel;
     gemm_pack_lhs<Scalar, Index, LhsMapper, Traits::mr, Traits::LhsProgress, typename Traits::LhsPacket4Packing, LhsStorageOrder> pack_lhs;
     gemm_pack_rhs<Scalar, Index, RhsMapper, Traits::nr,RhsStorageOrder> pack_rhs;
 
-    for(Index k2=IsLower ? depth : 0;
-        IsLower ? k2>0 : k2<depth;
-        IsLower ? k2-=kc : k2+=kc)
+    { // MISRA 9.5.1
+    Index k2=(IsLower != 0) ? depth : 0; // MISRA 7.0.2, MISRA 9.5.1
+    while((IsLower != 0) ? (k2>0) : (k2<depth)) // MISRA 7.0.2, MISRA 8.0.1, MISRA 9.5.1
     {
-      Index actual_kc = (std::min)(IsLower ? k2 : depth-k2, kc);
-      Index actual_k2 = IsLower ? k2-actual_kc : k2;
+      Index actual_kc = (std::min)((IsLower != 0) ? k2 : (depth-k2), kc); // MISRA 7.0.2, MISRA 8.0.1
+      Index actual_k2 = (IsLower != 0) ? (k2-actual_kc) : k2; // MISRA 7.0.2, MISRA 8.0.1
 
       // align blocks with the end of the triangular part for trapezoidal lhs
-      if((!IsLower)&&(k2<rows)&&(k2+actual_kc>rows))
+      if((IsLower == 0)&&(k2<rows)&&((k2+actual_kc)>rows)) // MISRA 7.0.2, MISRA 8.0.1
       {
         actual_kc = rows-k2;
         k2 = k2+actual_kc-kc;
@@ -180,13 +158,13 @@ EIGEN_DONT_INLINE void product_triangular_matrix_matrix<Scalar,Index,Mode,true,
       //  3 - the dense panel below (lower case) or above (upper case) the diagonal block => GEPP
 
       // the block diagonal, if any:
-      if(IsLower || actual_k2<rows)
+      if((IsLower != 0) || (actual_k2<rows)) // MISRA 7.0.2, MISRA 8.0.1
       {
         // for each small vertical panels of lhs
         for (Index k1=0; k1<actual_kc; k1+=panelWidth)
         {
           Index actualPanelWidth = std::min<Index>(actual_kc-k1, panelWidth);
-          Index lengthTarget = IsLower ? actual_kc-k1-actualPanelWidth : k1;
+          Index lengthTarget = (IsLower != 0) ? (actual_kc-k1-actualPanelWidth) : k1; // MISRA 7.0.2, MISRA 8.0.1
           Index startBlock   = actual_k2+k1;
           Index blockBOffset = k1;
 
@@ -195,10 +173,10 @@ EIGEN_DONT_INLINE void product_triangular_matrix_matrix<Scalar,Index,Mode,true,
           // To this end we do an extra triangular copy to a small temporary buffer
           for (Index k=0;k<actualPanelWidth;++k)
           {
-            if (SetDiag)
-              triangularBuffer.coeffRef(k,k) = lhs(startBlock+k,startBlock+k);
-            for (Index i=IsLower ? k+1 : 0; IsLower ? i<actualPanelWidth : i<k; ++i)
-              triangularBuffer.coeffRef(i,k) = lhs(startBlock+i,startBlock+k);
+            if (SetDiag != 0) // MISRA 7.0.2
+              { triangularBuffer.coeffRef(k,k) = lhs(startBlock+k,startBlock+k); } // MISRA 9.3.1
+            for (Index i=(IsLower != 0) ? (k+1) : 0; (IsLower != 0) ? (i<actualPanelWidth) : (i<k); ++i) // MISRA 7.0.2, MISRA 8.0.1
+              { triangularBuffer.coeffRef(i,k) = lhs(startBlock+i,startBlock+k); } // MISRA 9.3.1
           }
           pack_lhs(blockA, LhsMapper(triangularBuffer.data(), triangularBuffer.outerStride()), actualPanelWidth, actualPanelWidth);
 
@@ -209,7 +187,7 @@ EIGEN_DONT_INLINE void product_triangular_matrix_matrix<Scalar,Index,Mode,true,
           // GEBP with remaining micro panel
           if (lengthTarget>0)
           {
-            Index startTarget  = IsLower ? actual_k2+k1+actualPanelWidth : actual_k2;
+            Index startTarget  = (IsLower != 0) ? (actual_k2+k1+actualPanelWidth) : actual_k2; // MISRA 7.0.2, MISRA 8.0.1
 
             pack_lhs(blockA, lhs.getSubMapper(startTarget,startBlock), actualPanelWidth, lengthTarget);
 
@@ -221,8 +199,8 @@ EIGEN_DONT_INLINE void product_triangular_matrix_matrix<Scalar,Index,Mode,true,
       }
       // the part below (lower case) or above (upper case) the diagonal => GEPP
       {
-        Index start = IsLower ? k2 : 0;
-        Index end   = IsLower ? rows : (std::min)(actual_k2,rows);
+        Index start = (IsLower != 0) ? k2 : 0; // MISRA 7.0.2
+        Index end   = (IsLower != 0) ? rows : (std::min)(actual_k2,rows); // MISRA 7.0.2
         for(Index i2=start; i2<end; i2+=mc)
         {
           const Index actual_mc = (std::min)(i2+mc,end)-i2;
@@ -233,7 +211,9 @@ EIGEN_DONT_INLINE void product_triangular_matrix_matrix<Scalar,Index,Mode,true,
                       actual_kc, cols, alpha, -1, -1, 0, 0);
         }
       }
+      (IsLower != 0) ? k2-=kc : k2+=kc; // MISRA 7.0.2, MISRA 9.5.1
     }
+    } // MISRA 9.5.1
   }
 
 // implements col-major += alpha * op(general) * op(triangular)
@@ -246,7 +226,7 @@ struct product_triangular_matrix_matrix<Scalar,Index,Mode,false,
                                         RhsStorageOrder,ConjugateRhs,ColMajor,ResInnerStride,Version>
 {
   typedef gebp_traits<Scalar,Scalar> Traits;
-  enum {
+  enum : int { // MISRA 10.2.1
     SmallPanelWidth   = EIGEN_PLAIN_ENUM_MAX(Traits::mr,Traits::nr),
     IsLower = (Mode&Lower) == Lower,
     SetDiag = (Mode&(ZeroDiag|UnitDiag)) ? 0 : 1
@@ -291,7 +271,7 @@ EIGEN_DONT_INLINE void product_triangular_matrix_matrix<Scalar,Index,Mode,false,
     Index mc = (std::min)(rows,blocking.mc());  // cache block size along the M direction
 
     std::size_t sizeA = kc*mc;
-    std::size_t sizeB = kc*cols+EIGEN_MAX_ALIGN_BYTES/sizeof(Scalar);
+    std::size_t sizeB = (kc*cols)+(EIGEN_MAX_ALIGN_BYTES/sizeof(Scalar)); // MISRA 8.0.1
 
     ei_declare_aligned_stack_constructed_variable(Scalar, blockA, sizeA, blocking.blockA());
     ei_declare_aligned_stack_constructed_variable(Scalar, blockB, sizeB, blocking.blockB());
@@ -300,9 +280,9 @@ EIGEN_DONT_INLINE void product_triangular_matrix_matrix<Scalar,Index,Mode,false,
     Matrix<Scalar,SmallPanelWidth,SmallPanelWidth,RhsStorageOrder> triangularBuffer(a);
     triangularBuffer.setZero();
     if((Mode&ZeroDiag)==ZeroDiag)
-      triangularBuffer.diagonal().setZero();
+      { triangularBuffer.diagonal().setZero(); } // MISRA 9.3.1
     else
-      triangularBuffer.diagonal().setOnes();
+      { triangularBuffer.diagonal().setOnes(); } // MISRA 9.3.1
 
     gebp_kernel<Scalar, Scalar, Index, ResMapper, Traits::mr, Traits::nr, ConjugateLhs, ConjugateRhs> gebp_kernel;
     gemm_pack_lhs<Scalar, Index, LhsMapper, Traits::mr, Traits::LhsProgress, typename Traits::LhsPacket4Packing, LhsStorageOrder> pack_lhs;
@@ -310,25 +290,25 @@ EIGEN_DONT_INLINE void product_triangular_matrix_matrix<Scalar,Index,Mode,false,
     gemm_pack_rhs<Scalar, Index, RhsMapper, Traits::nr,RhsStorageOrder,false,true> pack_rhs_panel;
 
     for(Index k2=IsLower ? 0 : depth;
-        IsLower ? k2<depth  : k2>0;
+        IsLower ? (k2<depth)  : (k2>0); // MISRA 8.0.1
         IsLower ? k2+=kc   : k2-=kc)
     {
-      Index actual_kc = (std::min)(IsLower ? depth-k2 : k2, kc);
-      Index actual_k2 = IsLower ? k2 : k2-actual_kc;
+      Index actual_kc = (std::min)(IsLower ? (depth-k2) : k2, kc); // MISRA 8.0.1
+      Index actual_k2 = IsLower ? k2 : (k2-actual_kc); // MISRA 8.0.1
 
       // align blocks with the end of the triangular part for trapezoidal rhs
-      if(IsLower && (k2<cols) && (actual_k2+actual_kc>cols))
+      if((IsLower != 0) && (k2<cols) && ((actual_k2+actual_kc)>cols)) // MISRA 7.0.2, MISRA 8.0.1
       {
         actual_kc = cols-k2;
         k2 = actual_k2 + actual_kc - kc;
       }
 
       // remaining size
-      Index rs = IsLower ? (std::min)(cols,actual_k2) : cols - k2;
+      Index rs = IsLower ? (std::min)(cols,actual_k2) : (cols - k2); // MISRA 8.0.1
       // size of the triangular part
-      Index ts = (IsLower && actual_k2>=cols) ? 0 : actual_kc;
+      Index ts = ((IsLower != 0) && (actual_k2>=cols)) ? 0 : actual_kc; // MISRA 7.0.2, MISRA 8.0.1
 
-      Scalar* geb = blockB+ts*ts;
+      Scalar* geb = blockB+(ts*ts); // MISRA 8.0.1
       geb = geb + internal::first_aligned<PacketBytes>(geb,PacketBytes/sizeof(Scalar));
 
       pack_rhs(geb, rhs.getSubMapper(actual_k2,IsLower ? 0 : k2), actual_kc, rs);
@@ -340,10 +320,10 @@ EIGEN_DONT_INLINE void product_triangular_matrix_matrix<Scalar,Index,Mode,false,
         {
           Index actualPanelWidth = std::min<Index>(actual_kc-j2, SmallPanelWidth);
           Index actual_j2 = actual_k2 + j2;
-          Index panelOffset = IsLower ? j2+actualPanelWidth : 0;
-          Index panelLength = IsLower ? actual_kc-j2-actualPanelWidth : j2;
+          Index panelOffset = IsLower ? (j2+actualPanelWidth) : 0; // MISRA 8.0.1
+          Index panelLength = IsLower ? (actual_kc-j2-actualPanelWidth) : j2; // MISRA 8.0.1
           // general part
-          pack_rhs_panel(blockB+j2*actual_kc,
+          pack_rhs_panel(blockB+(j2*actual_kc), // MISRA 8.0.1
                          rhs.getSubMapper(actual_k2+panelOffset, actual_j2),
                          panelLength, actualPanelWidth,
                          actual_kc, panelOffset);
@@ -351,13 +331,13 @@ EIGEN_DONT_INLINE void product_triangular_matrix_matrix<Scalar,Index,Mode,false,
           // append the triangular part via a temporary buffer
           for (Index j=0;j<actualPanelWidth;++j)
           {
-            if (SetDiag)
-              triangularBuffer.coeffRef(j,j) = rhs(actual_j2+j,actual_j2+j);
-            for (Index k=IsLower ? j+1 : 0; IsLower ? k<actualPanelWidth : k<j; ++k)
-              triangularBuffer.coeffRef(k,j) = rhs(actual_j2+k,actual_j2+j);
+            if (SetDiag != 0) // MISRA 7.0.2
+              { triangularBuffer.coeffRef(j,j) = rhs(actual_j2+j,actual_j2+j); } // MISRA 9.3.1
+            for (Index k=IsLower ? (j+1) : 0; IsLower ? (k<actualPanelWidth) : (k<j); ++k) // MISRA 8.0.1
+              { triangularBuffer.coeffRef(k,j) = rhs(actual_j2+k,actual_j2+j); } // MISRA 9.3.1
           }
 
-          pack_rhs_panel(blockB+j2*actual_kc,
+          pack_rhs_panel(blockB+(j2*actual_kc), // MISRA 8.0.1
                          RhsMapper(triangularBuffer.data(), triangularBuffer.outerStride()),
                          actualPanelWidth, actualPanelWidth,
                          actual_kc, j2);
@@ -375,11 +355,11 @@ EIGEN_DONT_INLINE void product_triangular_matrix_matrix<Scalar,Index,Mode,false,
           for (Index j2=0; j2<actual_kc; j2+=SmallPanelWidth)
           {
             Index actualPanelWidth = std::min<Index>(actual_kc-j2, SmallPanelWidth);
-            Index panelLength = IsLower ? actual_kc-j2 : j2+actualPanelWidth;
+            Index panelLength = IsLower ? (actual_kc-j2) : (j2+actualPanelWidth); // MISRA 8.0.1
             Index blockOffset = IsLower ? j2 : 0;
 
             gebp_kernel(res.getSubMapper(i2, actual_k2 + j2),
-                        blockA, blockB+j2*actual_kc,
+                        blockA, blockB+(j2*actual_kc), // MISRA 8.0.1
                         actual_mc, panelLength, actualPanelWidth,
                         alpha,
                         actual_kc, actual_kc,  // strides
@@ -427,7 +407,7 @@ struct triangular_product_impl<Mode,LhsIsTriangular,Lhs,false,Rhs,false>
     typedef internal::gemm_blocking_space<(Dest::Flags&RowMajorBit) ? RowMajor : ColMajor,Scalar,Scalar,
               Lhs::MaxRowsAtCompileTime, Rhs::MaxColsAtCompileTime, Lhs::MaxColsAtCompileTime,4> BlockingType;
 
-    enum { IsLower = (Mode&Lower) == Lower };
+    enum : int { IsLower = (Mode&Lower) == Lower }; // MISRA 10.2.1
     Index stripedRows  = ((!LhsIsTriangular) || (IsLower))  ? lhs.rows() : (std::min)(lhs.rows(),lhs.cols());
     Index stripedCols  = ((LhsIsTriangular)  || (!IsLower)) ? rhs.cols() : (std::min)(rhs.cols(),rhs.rows());
     Index stripedDepth = LhsIsTriangular ? ((!IsLower) ? lhs.cols() : (std::min)(lhs.cols(),lhs.rows()))
@@ -451,16 +431,20 @@ struct triangular_product_impl<Mode,LhsIsTriangular,Lhs,false,Rhs,false>
     // Apply correction if the diagonal is unit and a scalar factor was nested:
     if ((Mode&UnitDiag)==UnitDiag)
     {
-      if (LhsIsTriangular && lhs_alpha!=LhsScalar(1))
+      if (LhsIsTriangular && (lhs_alpha!=LhsScalar(1))) // MISRA 8.0.1
       {
         Index diagSize = (std::min)(lhs.rows(),lhs.cols());
         dst.topRows(diagSize) -= ((lhs_alpha-LhsScalar(1))*a_rhs).topRows(diagSize);
       }
-      else if ((!LhsIsTriangular) && rhs_alpha!=RhsScalar(1))
+      else if ((!LhsIsTriangular) && (rhs_alpha!=RhsScalar(1))) // MISRA 8.0.1
       {
         Index diagSize = (std::min)(rhs.rows(),rhs.cols());
         dst.leftCols(diagSize) -= (rhs_alpha-RhsScalar(1))*a_lhs.leftCols(diagSize);
       }
+      else // MISRA 9.4.1
+      { // MISRA 9.4.1
+        /* No action required. */ // MISRA 9.4.1
+      } // MISRA 9.4.1
     }
   }
 };

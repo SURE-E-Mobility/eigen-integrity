@@ -1,3 +1,6 @@
+#ifndef EIGEN_DENSE_MODULE_H // MISRA 19.2.1
+#define EIGEN_DENSE_MODULE_H // MISRA 19.2.1
+
 #include "Core"
 #include "Cholesky"
 
@@ -12,3 +15,5 @@
 #include "src/LU/arch/InverseSize4.h"
 #include "src/LU/PartialPivLU.h"
 #include "src/LU/Determinant.h"
+
+#endif // EIGEN_DENSE_MODULE_H, MISRA 19.2.1

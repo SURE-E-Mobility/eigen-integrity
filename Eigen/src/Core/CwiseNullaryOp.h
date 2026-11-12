@@ -16,7 +16,7 @@ namespace internal {
 template<typename NullaryOp, typename PlainObjectType>
 struct traits<CwiseNullaryOp<NullaryOp, PlainObjectType> > : traits<PlainObjectType>
 {
-  enum {
+  enum : int { // MISRA 10.2.1
     Flags = traits<PlainObjectType>::Flags & RowMajorBit
   };
 };
@@ -65,7 +65,7 @@ class CwiseNullaryOp : public internal::dense_xpr_base< CwiseNullaryOp<NullaryOp
     EIGEN_DENSE_PUBLIC_INTERFACE(CwiseNullaryOp)
 
     CwiseNullaryOp(Index rows, Index cols, const NullaryOp& func = NullaryOp())
-      : m_rows(rows), m_cols(cols), m_functor(func)
+      : Base(), internal::no_assignment_operator(), m_rows(rows), m_cols(cols), m_functor(func) // MISRA 15.1.2
     {
       eigen_assert(rows >= 0
             && (RowsAtCompileTime == Dynamic || RowsAtCompileTime == rows)
@@ -140,8 +140,8 @@ const CwiseNullaryOp<CustomNullaryOp, typename DenseBase<Derived>::PlainObject>
 DenseBase<Derived>::NullaryExpr(Index size, const CustomNullaryOp& func)
 {
   EIGEN_STATIC_ASSERT_VECTOR_ONLY(Derived)
-  if(RowsAtCompileTime == 1) return CwiseNullaryOp<CustomNullaryOp, PlainObject>(1, size, func);
-  else return CwiseNullaryOp<CustomNullaryOp, PlainObject>(size, 1, func);
+  if(RowsAtCompileTime == 1) { return CwiseNullaryOp<CustomNullaryOp, PlainObject>(1, size, func); } // MISRA 9.3.1
+  else { return CwiseNullaryOp<CustomNullaryOp, PlainObject>(size, 1, func); } // MISRA 9.3.1
 }
 
 /** \returns an expression of a matrix defined by a custom functor \a func
@@ -305,9 +305,13 @@ EIGEN_DEVICE_FUNC bool DenseBase<Derived>::isApproxToConstant
 {
   typename internal::nested_eval<Derived,1>::type self(derived());
   for(Index j = 0; j < cols(); ++j)
+  { // MISRA 9.3.1
     for(Index i = 0; i < rows(); ++i)
+    { // MISRA 9.3.1
       if(!internal::isApprox(self.coeff(i, j), val, prec))
-        return false;
+        { return false; } // MISRA 9.3.1
+    } // MISRA 9.3.1
+  } // MISRA 9.3.1
   return true;
 }
 
@@ -523,9 +527,13 @@ EIGEN_DEVICE_FUNC bool DenseBase<Derived>::isZero(const RealScalar& prec) const
 {
   typename internal::nested_eval<Derived,1>::type self(derived());
   for(Index j = 0; j < cols(); ++j)
+  { // MISRA 9.3.1
     for(Index i = 0; i < rows(); ++i)
+    { // MISRA 9.3.1
       if(!internal::isMuchSmallerThan(self.coeff(i, j), static_cast<Scalar>(1), prec))
-        return false;
+        { return false; } // MISRA 9.3.1
+    } // MISRA 9.3.1
+  } // MISRA 9.3.1
   return true;
 }
 
@@ -817,12 +825,12 @@ bool MatrixBase<Derived>::isIdentity
       if(i == j)
       {
         if(!internal::isApprox(self.coeff(i, j), static_cast<Scalar>(1), prec))
-          return false;
+          { return false; } // MISRA 9.3.1
       }
       else
       {
         if(!internal::isMuchSmallerThan(self.coeff(i, j), static_cast<RealScalar>(1), prec))
-          return false;
+          { return false; } // MISRA 9.3.1
       }
     }
   }
@@ -847,7 +855,7 @@ struct setIdentity_impl<Derived, true>
   {
     m.setZero();
     const Index size = numext::mini(m.rows(), m.cols());
-    for(Index i = 0; i < size; ++i) m.coeffRef(i,i) = typename Derived::Scalar(1);
+    for(Index i = 0; i < size; ++i) { m.coeffRef(i,i) = typename Derived::Scalar(1); } // MISRA 9.3.1
     return m;
   }
 };

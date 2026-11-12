@@ -21,7 +21,7 @@ template<typename _MatrixType> struct traits<PartialPivLU<_MatrixType> >
   typedef SolverStorage StorageKind;
   typedef int StorageIndex;
   typedef traits<_MatrixType> BaseTraits;
-  enum {
+  enum : int { // MISRA 10.2.1
     Flags = BaseTraits::Flags & RowMajorBit,
     CoeffReadCost = Dynamic
   };
@@ -29,9 +29,7 @@ template<typename _MatrixType> struct traits<PartialPivLU<_MatrixType> >
 
 template<typename T,typename Derived>
 struct enable_if_ref;
-// {
-//   typedef Derived type;
-// };
+// MISRA 5.7.2: commented-out code removed
 
 template<typename T,typename Derived>
 struct enable_if_ref<Ref<T>,Derived> {
@@ -83,7 +81,7 @@ template<typename _MatrixType> class PartialPivLU
     friend class SolverBase<PartialPivLU>;
 
     EIGEN_GENERIC_PUBLIC_INTERFACE(PartialPivLU)
-    enum {
+    enum : int { // MISRA 10.2.1
       MaxRowsAtCompileTime = MatrixType::MaxRowsAtCompileTime,
       MaxColsAtCompileTime = MatrixType::MaxColsAtCompileTime
     };

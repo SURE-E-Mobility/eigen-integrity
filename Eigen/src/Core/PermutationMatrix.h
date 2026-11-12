@@ -15,7 +15,7 @@ namespace Eigen {
 
 namespace internal {
 
-enum PermPermProduct_t {PermPermProduct};
+enum class PermPermProduct_t {PermPermProduct}; // MISRA 10.2.2
 
 } // end namespace internal
 
@@ -51,7 +51,7 @@ class PermutationBase : public EigenBase<Derived>
 
     #ifndef EIGEN_PARSED_BY_DOXYGEN
     typedef typename Traits::IndicesType IndicesType;
-    enum {
+    enum : int { // MISRA 10.2.1
       Flags = Traits::Flags,
       RowsAtCompileTime = Traits::RowsAtCompileTime,
       ColsAtCompileTime = Traits::ColsAtCompileTime,
@@ -83,7 +83,7 @@ class PermutationBase : public EigenBase<Derived>
     {
       setIdentity(tr.size());
       for(Index k=size()-1; k>=0; --k)
-        applyTranspositionOnTheRight(k,tr.coeff(k));
+        { applyTranspositionOnTheRight(k,tr.coeff(k)); } // MISRA 9.3.1
       return derived();
     }
 
@@ -94,7 +94,7 @@ class PermutationBase : public EigenBase<Derived>
     inline EIGEN_DEVICE_FUNC Index cols() const { return Index(indices().size()); }
 
     /** \returns the size of a side of the respective square matrix, i.e., the number of indices */
-    inline EIGEN_DEVICE_FUNC Index size() const { return Index(indices().size()); }
+    inline EIGEN_DEVICE_FUNC Index size() const { return static_cast<Index>(indices().size()); } // MISRA 8.2.2
 
     #ifndef EIGEN_PARSED_BY_DOXYGEN
     template<typename DenseDerived>
@@ -102,7 +102,7 @@ class PermutationBase : public EigenBase<Derived>
     {
       other.setZero();
       for (Index i=0; i<rows(); ++i)
-        other.coeffRef(indices().coeff(i),i) = typename DenseDerived::Scalar(1);
+        { other.coeffRef(indices().coeff(i),i) = typename DenseDerived::Scalar(1); } // MISRA 9.3.1
     }
     #endif
 
@@ -130,9 +130,9 @@ class PermutationBase : public EigenBase<Derived>
     /** Sets *this to be the identity permutation matrix */
     void setIdentity()
     {
-      StorageIndex n = StorageIndex(size());
+      StorageIndex n = static_cast<StorageIndex>(size()); // MISRA 8.2.2
       for(StorageIndex i = 0; i < n; ++i)
-        indices().coeffRef(i) = i;
+        { indices().coeffRef(i) = i; } // MISRA 9.3.1
     }
 
     /** Sets *this to be the identity permutation matrix of given size.
@@ -199,13 +199,13 @@ class PermutationBase : public EigenBase<Derived>
     template<typename OtherDerived>
     void assignTranspose(const PermutationBase<OtherDerived>& other)
     {
-      for (Index i=0; i<rows();++i) indices().coeffRef(other.indices().coeff(i)) = i;
+      for (Index i=0; i<rows();++i) { indices().coeffRef(other.indices().coeff(i)) = i; } // MISRA 9.3.1
     }
     template<typename Lhs,typename Rhs>
     void assignProduct(const Lhs& lhs, const Rhs& rhs)
     {
       eigen_assert(lhs.cols() == rhs.rows());
-      for (Index i=0; i<rows();++i) indices().coeffRef(i) = lhs.indices().coeff(rhs.indices().coeff(i));
+      for (Index i=0; i<rows();++i) { indices().coeffRef(i) = lhs.indices().coeff(rhs.indices().coeff(i)); } // MISRA 9.3.1
     }
 #endif
 
@@ -217,7 +217,7 @@ class PermutationBase : public EigenBase<Derived>
       */
     template<typename Other>
     inline PlainPermutationType operator*(const PermutationBase<Other>& other) const
-    { return PlainPermutationType(internal::PermPermProduct, derived(), other.derived()); }
+    { return PlainPermutationType(internal::PermPermProduct_t::PermPermProduct, derived(), other.derived()); } // MISRA 10.2.2
 
     /** \returns the product of a permutation with another inverse permutation.
       *
@@ -225,7 +225,7 @@ class PermutationBase : public EigenBase<Derived>
       */
     template<typename Other>
     inline PlainPermutationType operator*(const InverseImpl<Other,PermutationStorage>& other) const
-    { return PlainPermutationType(internal::PermPermProduct, *this, other.eval()); }
+    { return PlainPermutationType(internal::PermPermProduct_t::PermPermProduct, *this, other.eval()); } // MISRA 10.2.2
 
     /** \returns the product of an inverse permutation with another permutation.
       *
@@ -233,7 +233,7 @@ class PermutationBase : public EigenBase<Derived>
       */
     template<typename Other> friend
     inline PlainPermutationType operator*(const InverseImpl<Other, PermutationStorage>& other, const PermutationBase& perm)
-    { return PlainPermutationType(internal::PermPermProduct, other.eval(), perm); }
+    { return PlainPermutationType(internal::PermPermProduct_t::PermPermProduct, other.eval(), perm); } // MISRA 10.2.2
     
     /** \returns the determinant of the permutation matrix, which is either 1 or -1 depending on the parity of the permutation.
       *
@@ -249,9 +249,9 @@ class PermutationBase : public EigenBase<Derived>
       while(r < n)
       {
         // search for the next seed
-        while(r<n && mask[r]) r++;
+        while(r<n && mask[r]) { r++; } // MISRA 9.3.1
         if(r>=n)
-          break;
+          { break; } // MISRA 9.3.1
         // we got one, let's follow it until we are back to the seed
         Index k0 = r++;
         mask.coeffRef(k0) = true;
@@ -372,7 +372,7 @@ class PermutationMatrix : public PermutationBase<PermutationMatrix<SizeAtCompile
       eigen_internal_assert(m_indices.size() <= NumTraits<StorageIndex>::highest());
       StorageIndex end = StorageIndex(m_indices.size());
       for (StorageIndex i=0; i<end;++i)
-        m_indices.coeffRef(other.derived().nestedExpression().indices().coeff(i)) = i;
+        { m_indices.coeffRef(other.derived().nestedExpression().indices().coeff(i)) = i; } // MISRA 9.3.1
     }
     template<typename Lhs,typename Rhs>
     PermutationMatrix(internal::PermPermProduct_t, const Lhs& lhs, const Rhs& rhs)
@@ -461,7 +461,7 @@ struct traits<PermutationWrapper<_IndicesType> >
   typedef void Scalar;
   typedef typename _IndicesType::Scalar StorageIndex;
   typedef _IndicesType IndicesType;
-  enum {
+  enum : int { // MISRA 10.2.1
     RowsAtCompileTime = _IndicesType::SizeAtCompileTime,
     ColsAtCompileTime = _IndicesType::SizeAtCompileTime,
     MaxRowsAtCompileTime = IndicesType::MaxSizeAtCompileTime,
@@ -544,7 +544,7 @@ class InverseImpl<PermutationType, PermutationStorage>
 
     #ifndef EIGEN_PARSED_BY_DOXYGEN
     typedef typename PermutationType::DenseMatrixType DenseMatrixType;
-    enum {
+    enum : int { // MISRA 10.2.1
       RowsAtCompileTime = PermTraits::RowsAtCompileTime,
       ColsAtCompileTime = PermTraits::ColsAtCompileTime,
       MaxRowsAtCompileTime = PermTraits::MaxRowsAtCompileTime,
@@ -558,7 +558,7 @@ class InverseImpl<PermutationType, PermutationStorage>
     {
       other.setZero();
       for (Index i=0; i<derived().rows();++i)
-        other.coeffRef(i, derived().nestedExpression().indices().coeff(i)) = typename DenseDerived::Scalar(1);
+        { other.coeffRef(i, derived().nestedExpression().indices().coeff(i)) = typename DenseDerived::Scalar(1); } // MISRA 9.3.1
     }
     #endif
 

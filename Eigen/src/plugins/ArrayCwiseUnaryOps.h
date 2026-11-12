@@ -1,3 +1,5 @@
+#ifndef EIGEN_PLUGINS_ARRAYCWISEUNARYOPS_H // MISRA 19.2.1
+#define EIGEN_PLUGINS_ARRAYCWISEUNARYOPS_H // MISRA 19.2.1
 
 
 typedef CwiseUnaryOp<internal::scalar_abs_op<Scalar>, const Derived> AbsReturnType;
@@ -337,3 +339,5 @@ ndtri() const
 {
   return NdtriReturnType(derived());
 }
+
+#endif /* MISRA 19.2.1 */ // EIGEN_PLUGINS_ARRAYCWISEUNARYOPS_H

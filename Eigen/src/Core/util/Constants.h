@@ -203,7 +203,7 @@ const unsigned int HereditaryBits = RowMajorBit
 /** \ingroup enums
   * Enum containing possible values for the \c Mode or \c UpLo parameter of
   * MatrixBase::selfadjointView() and MatrixBase::triangularView(), and selfadjoint solvers. */
-enum UpLoType {
+enum UpLoType : int { // MISRA 10.2.1
   /** View matrix as a lower triangular matrix. */
   Lower=0x1,                      
   /** View matrix as an upper triangular matrix. */
@@ -228,7 +228,7 @@ enum UpLoType {
 
 /** \ingroup enums
   * Enum for indicating whether a buffer is aligned or not. */
-enum AlignmentType {
+enum AlignmentType : int { // MISRA 10.2.1
   Unaligned=0,        /**< Data pointer has no specific alignment. */
   Aligned8=8,         /**< Data pointer is aligned on a 8 bytes boundary. */
   Aligned16=16,       /**< Data pointer is aligned on a 16 bytes boundary. */
@@ -307,7 +307,7 @@ enum SpecializedType {
 /** \ingroup enums
   * Enum containing possible values for the \p _Options template parameter of
   * Matrix, Array and BandMatrix. */
-enum StorageOptions {
+enum StorageOptions : int { // MISRA 10.2.1
   /** Storage order is column major (see \ref TopicStorageOrders). */
   ColMajor = 0,
   /** Storage order is row major (see \ref TopicStorageOrders). */
@@ -320,7 +320,7 @@ enum StorageOptions {
 
 /** \ingroup enums
   * Enum for specifying whether to apply or solve on the left or right. */
-enum SideType {
+enum SideType : int { // MISRA 10.2.1
   /** Apply transformation on the left. */
   OnTheLeft = 1,
   /** Apply transformation on the right. */
@@ -329,7 +329,7 @@ enum SideType {
 
 /** \ingroup enums
  * Enum for specifying NaN-propagation behavior, e.g. for coeff-wise min/max. */
-enum NaNPropagationOptions {
+enum NaNPropagationOptions : int { // MISRA 10.2.1
   /**  Implementation defined behavior if NaNs are present. */
   PropagateFast = 0,
   /**  Always propagate NaNs. */
@@ -356,7 +356,7 @@ enum Default_t    { Default };
 
 /** \internal \ingroup enums
   * Used in AmbiVector. */
-enum AmbiVectorMode {
+enum AmbiVectorMode : int { // MISRA 10.2.1
   IsDense         = 0,
   IsSparse
 };
@@ -377,7 +377,7 @@ enum AccessorLevels {
 
 /** \ingroup enums
   * Enum with options to give to various decompositions. */
-enum DecompositionOptions {
+enum DecompositionOptions : int { // MISRA 10.2.1
   /** \internal Not used (meant for LDLT?). */
   Pivoting            = 0x01, 
   /** \internal Not used (meant for LDLT?). */
@@ -430,7 +430,7 @@ enum QRPreconditioners {
 
 /** \ingroup enums
   * Enum for reporting the status of a computation. */
-enum ComputationInfo {
+enum ComputationInfo : int { // MISRA 10.2.1
   /** Computation was successful. */
   Success = 0,        
   /** The provided data did not satisfy the prerequisites. */
@@ -445,7 +445,7 @@ enum ComputationInfo {
 /** \ingroup enums
   * Enum used to specify how a particular transformation is stored in a matrix.
   * \sa Transform, Hyperplane::transform(). */
-enum TransformTraits {
+enum TransformTraits : int { // MISRA 10.2.1
   /** Transformation is an isometry. */
   Isometry      = 0x1,
   /** Transformation is an affine transformation stored as a (Dim+1)^2 matrix whose last row is 
@@ -461,7 +461,7 @@ enum TransformTraits {
   * Enum used to choose between implementation depending on the computer architecture. */
 namespace Architecture
 {
-  enum Type {
+  enum Type : int { // MISRA 10.2.1
     Generic = 0x0,
     SSE = 0x1,
     AltiVec = 0x2,
@@ -483,7 +483,7 @@ namespace Architecture
 
 /** \internal \ingroup enums
   * Enum used as template parameter in Product and product evaluators. */
-enum ProductImplType
+enum ProductImplType : int // MISRA 10.2.1
 { DefaultProduct=0, LazyProduct, AliasFreeProduct, CoeffBasedProductMode, LazyCoeffBasedProductMode, OuterProduct, InnerProduct, GemvProduct, GemmProduct };
 
 /** \internal \ingroup enums
@@ -534,7 +534,7 @@ struct IteratorBased {};
 /** \internal
  * Constants for comparison functors
  */
-enum ComparisonName {
+enum ComparisonName : int { // MISRA 10.2.1
   cmp_EQ = 0,
   cmp_LT = 1,
   cmp_LE = 2,

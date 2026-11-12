@@ -17,7 +17,7 @@ namespace internal {
 template<typename Derived, int UnrollCount, int Rows>
 struct all_unroller
 {
-  enum {
+  enum : int { // MISRA 10.2.1
     col = (UnrollCount-1) / Rows,
     row = (UnrollCount-1) % Rows
   };
@@ -43,7 +43,7 @@ struct all_unroller<Derived, Dynamic, Rows>
 template<typename Derived, int UnrollCount, int Rows>
 struct any_unroller
 {
-  enum {
+  enum : int { // MISRA 10.2.1
     col = (UnrollCount-1) / Rows,
     row = (UnrollCount-1) % Rows
   };
@@ -79,18 +79,20 @@ template<typename Derived>
 EIGEN_DEVICE_FUNC inline bool DenseBase<Derived>::all() const
 {
   typedef internal::evaluator<Derived> Evaluator;
-  enum {
+  enum : int { // MISRA 10.2.1
     unroll = SizeAtCompileTime != Dynamic
           && SizeAtCompileTime * (int(Evaluator::CoeffReadCost) + int(NumTraits<Scalar>::AddCost)) <= EIGEN_UNROLLING_LIMIT
   };
   Evaluator evaluator(derived());
   if(unroll)
-    return internal::all_unroller<Evaluator, unroll ? int(SizeAtCompileTime) : Dynamic, internal::traits<Derived>::RowsAtCompileTime>::run(evaluator);
+    { return internal::all_unroller<Evaluator, unroll ? int(SizeAtCompileTime) : Dynamic, internal::traits<Derived>::RowsAtCompileTime>::run(evaluator); } // MISRA 9.3.1
   else
   {
     for(Index j = 0; j < cols(); ++j)
+    { // MISRA 9.3.1
       for(Index i = 0; i < rows(); ++i)
-        if (!evaluator.coeff(i, j)) return false;
+        { if (!evaluator.coeff(i, j)) return false; } // MISRA 9.3.1
+    } // MISRA 9.3.1
     return true;
   }
 }
@@ -103,18 +105,20 @@ template<typename Derived>
 EIGEN_DEVICE_FUNC inline bool DenseBase<Derived>::any() const
 {
   typedef internal::evaluator<Derived> Evaluator;
-  enum {
+  enum : int { // MISRA 10.2.1
     unroll = SizeAtCompileTime != Dynamic
           && SizeAtCompileTime * (int(Evaluator::CoeffReadCost) + int(NumTraits<Scalar>::AddCost)) <= EIGEN_UNROLLING_LIMIT
   };
   Evaluator evaluator(derived());
   if(unroll)
-    return internal::any_unroller<Evaluator, unroll ? int(SizeAtCompileTime) : Dynamic, internal::traits<Derived>::RowsAtCompileTime>::run(evaluator);
+    { return internal::any_unroller<Evaluator, unroll ? int(SizeAtCompileTime) : Dynamic, internal::traits<Derived>::RowsAtCompileTime>::run(evaluator); } // MISRA 9.3.1
   else
   {
     for(Index j = 0; j < cols(); ++j)
+    { // MISRA 9.3.1
       for(Index i = 0; i < rows(); ++i)
-        if (evaluator.coeff(i, j)) return true;
+        { if (evaluator.coeff(i, j)) return true; } // MISRA 9.3.1
+    } // MISRA 9.3.1
     return false;
   }
 }

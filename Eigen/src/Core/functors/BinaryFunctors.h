@@ -46,7 +46,7 @@ struct scalar_sum_op : binary_op_base<LhsScalar,RhsScalar>
 };
 template<typename LhsScalar,typename RhsScalar>
 struct functor_traits<scalar_sum_op<LhsScalar,RhsScalar> > {
-  enum {
+  enum : int { // MISRA 10.2.1
     Cost = (int(NumTraits<LhsScalar>::AddCost) + int(NumTraits<RhsScalar>::AddCost)) / 2, // rough estimate!
     PacketAccess = is_same<LhsScalar,RhsScalar>::value && packet_traits<LhsScalar>::HasAdd && packet_traits<RhsScalar>::HasAdd
     // TODO vectorize mixed sum
@@ -81,7 +81,7 @@ struct scalar_product_op  : binary_op_base<LhsScalar,RhsScalar>
 };
 template<typename LhsScalar,typename RhsScalar>
 struct functor_traits<scalar_product_op<LhsScalar,RhsScalar> > {
-  enum {
+  enum : int { // MISRA 10.2.1
     Cost = (int(NumTraits<LhsScalar>::MulCost) + int(NumTraits<RhsScalar>::MulCost))/2, // rough estimate!
     PacketAccess = is_same<LhsScalar,RhsScalar>::value && packet_traits<LhsScalar>::HasMul && packet_traits<RhsScalar>::HasMul
     // TODO vectorize mixed product
@@ -101,7 +101,7 @@ template<typename LhsScalar,typename RhsScalar>
 struct scalar_conj_product_op  : binary_op_base<LhsScalar,RhsScalar>
 {
 
-  enum {
+  enum : int { // MISRA 10.2.1
     Conj = NumTraits<LhsScalar>::IsComplex
   };
   
@@ -117,7 +117,7 @@ struct scalar_conj_product_op  : binary_op_base<LhsScalar,RhsScalar>
 };
 template<typename LhsScalar,typename RhsScalar>
 struct functor_traits<scalar_conj_product_op<LhsScalar,RhsScalar> > {
-  enum {
+  enum : int { // MISRA 10.2.1
     Cost = NumTraits<LhsScalar>::MulCost,
     PacketAccess = internal::is_same<LhsScalar, RhsScalar>::value && packet_traits<LhsScalar>::HasMul
   };
@@ -150,7 +150,7 @@ struct scalar_min_op : binary_op_base<LhsScalar,RhsScalar>
 
 template<typename LhsScalar,typename RhsScalar, int NaNPropagation>
 struct functor_traits<scalar_min_op<LhsScalar,RhsScalar, NaNPropagation> > {
-  enum {
+  enum : int { // MISRA 10.2.1
     Cost = (NumTraits<LhsScalar>::AddCost+NumTraits<RhsScalar>::AddCost)/2,
     PacketAccess = internal::is_same<LhsScalar, RhsScalar>::value && packet_traits<LhsScalar>::HasMin
   };
@@ -183,7 +183,7 @@ struct scalar_max_op : binary_op_base<LhsScalar,RhsScalar>
 
 template<typename LhsScalar,typename RhsScalar, int NaNPropagation>
 struct functor_traits<scalar_max_op<LhsScalar,RhsScalar, NaNPropagation> > {
-  enum {
+  enum : int { // MISRA 10.2.1
     Cost = (NumTraits<LhsScalar>::AddCost+NumTraits<RhsScalar>::AddCost)/2,
     PacketAccess = internal::is_same<LhsScalar, RhsScalar>::value && packet_traits<LhsScalar>::HasMax
   };
@@ -197,7 +197,7 @@ template<typename LhsScalar, typename RhsScalar, ComparisonName cmp> struct scal
 
 template<typename LhsScalar, typename RhsScalar, ComparisonName cmp>
 struct functor_traits<scalar_cmp_op<LhsScalar,RhsScalar, cmp> > {
-  enum {
+  enum : int { // MISRA 10.2.1
     Cost = (NumTraits<LhsScalar>::AddCost+NumTraits<RhsScalar>::AddCost)/2,
     PacketAccess = false
   };
@@ -281,7 +281,7 @@ struct scalar_hypot_op<Scalar,Scalar> : binary_op_base<Scalar,Scalar>
 };
 template<typename Scalar>
 struct functor_traits<scalar_hypot_op<Scalar,Scalar> > {
-  enum
+  enum : int // MISRA 10.2.1
   {
     Cost = 3 * NumTraits<Scalar>::AddCost +
            2 * NumTraits<Scalar>::MulCost +
@@ -314,7 +314,7 @@ struct scalar_pow_op  : binary_op_base<Scalar,Exponent>
 
 template<typename Scalar, typename Exponent>
 struct functor_traits<scalar_pow_op<Scalar,Exponent> > {
-  enum {
+  enum : int { // MISRA 10.2.1
     Cost = 5 * NumTraits<Scalar>::MulCost,
     PacketAccess = (!NumTraits<Scalar>::IsComplex && !NumTraits<Scalar>::IsInteger &&
                     packet_traits<Scalar>::HasExp && packet_traits<Scalar>::HasLog &&
@@ -348,7 +348,7 @@ struct scalar_difference_op : binary_op_base<LhsScalar,RhsScalar>
 };
 template<typename LhsScalar,typename RhsScalar>
 struct functor_traits<scalar_difference_op<LhsScalar,RhsScalar> > {
-  enum {
+  enum : int { // MISRA 10.2.1
     Cost = (int(NumTraits<LhsScalar>::AddCost) + int(NumTraits<RhsScalar>::AddCost)) / 2,
     PacketAccess = is_same<LhsScalar,RhsScalar>::value && packet_traits<LhsScalar>::HasSub && packet_traits<RhsScalar>::HasSub
   };
@@ -375,7 +375,7 @@ struct scalar_quotient_op  : binary_op_base<LhsScalar,RhsScalar>
 template<typename LhsScalar,typename RhsScalar>
 struct functor_traits<scalar_quotient_op<LhsScalar,RhsScalar> > {
   typedef typename scalar_quotient_op<LhsScalar,RhsScalar>::result_type result_type;
-  enum {
+  enum : int { // MISRA 10.2.1
     PacketAccess = is_same<LhsScalar,RhsScalar>::value && packet_traits<LhsScalar>::HasDiv && packet_traits<RhsScalar>::HasDiv,
     Cost = scalar_div_cost<result_type,PacketAccess>::value
   };
@@ -396,7 +396,7 @@ struct scalar_boolean_and_op {
   { return internal::pand(a,b); }
 };
 template<> struct functor_traits<scalar_boolean_and_op> {
-  enum {
+  enum : int { // MISRA 10.2.1
     Cost = NumTraits<bool>::AddCost,
     PacketAccess = true
   };
@@ -415,7 +415,7 @@ struct scalar_boolean_or_op {
   { return internal::por(a,b); }
 };
 template<> struct functor_traits<scalar_boolean_or_op> {
-  enum {
+  enum : int { // MISRA 10.2.1
     Cost = NumTraits<bool>::AddCost,
     PacketAccess = true
   };
@@ -428,13 +428,13 @@ template<> struct functor_traits<scalar_boolean_or_op> {
  */
 struct scalar_boolean_xor_op {
   EIGEN_EMPTY_STRUCT_CTOR(scalar_boolean_xor_op)
-  EIGEN_DEVICE_FUNC EIGEN_STRONG_INLINE bool operator() (const bool& a, const bool& b) const { return a ^ b; }
+  EIGEN_DEVICE_FUNC EIGEN_STRONG_INLINE bool operator() (const bool& a, const bool& b) const { return a != b; } // MISRA 4.1.3, MISRA 7.0.1, MISRA 7.0.2, MISRA 7.0.6
   template<typename Packet>
   EIGEN_DEVICE_FUNC EIGEN_STRONG_INLINE const Packet packetOp(const Packet& a, const Packet& b) const
   { return internal::pxor(a,b); }
 };
 template<> struct functor_traits<scalar_boolean_xor_op> {
-  enum {
+  enum : int { // MISRA 10.2.1
     Cost = NumTraits<bool>::AddCost,
     PacketAccess = true
   };
@@ -461,7 +461,7 @@ struct scalar_absolute_difference_op : binary_op_base<LhsScalar,RhsScalar>
 };
 template<typename LhsScalar,typename RhsScalar>
 struct functor_traits<scalar_absolute_difference_op<LhsScalar,RhsScalar> > {
-  enum {
+  enum : int { // MISRA 10.2.1
     Cost = (NumTraits<LhsScalar>::AddCost+NumTraits<RhsScalar>::AddCost)/2,
     PacketAccess = is_same<LhsScalar,RhsScalar>::value && packet_traits<LhsScalar>::HasAbsDiff
   };

@@ -20,7 +20,7 @@ template<typename _MatrixType, int _UpLo> struct traits<LLT<_MatrixType, _UpLo> 
   typedef MatrixXpr XprKind;
   typedef SolverStorage StorageKind;
   typedef int StorageIndex;
-  enum { Flags = 0 };
+  enum : int { Flags = 0 }; // MISRA 10.2.1
 };
 
 template<typename MatrixType, int UpLo> struct LLT_Traits;
@@ -72,11 +72,11 @@ template<typename _MatrixType, int _UpLo> class LLT
     friend class SolverBase<LLT>;
 
     EIGEN_GENERIC_PUBLIC_INTERFACE(LLT)
-    enum {
+    enum : int { // MISRA 10.2.1
       MaxColsAtCompileTime = MatrixType::MaxColsAtCompileTime
     };
 
-    enum {
+    enum : int { // MISRA 10.2.1
       PacketSize = internal::packet_traits<Scalar>::size,
       AlignmentMask = int(PacketSize)-1,
       UpLo = _UpLo
@@ -103,8 +103,8 @@ template<typename _MatrixType, int _UpLo> class LLT
 
     template<typename InputType>
     explicit LLT(const EigenBase<InputType>& matrix)
-      : m_matrix(matrix.rows(), matrix.cols()),
-        m_isInitialized(false)
+      : m_matrix(matrix.rows(), matrix.cols()), m_l1_norm(0), // MISRA 15.1.4
+        m_isInitialized(false), m_info(Success) // MISRA 15.1.4
     {
       compute(matrix.derived());
     }
@@ -118,8 +118,8 @@ template<typename _MatrixType, int _UpLo> class LLT
       */
     template<typename InputType>
     explicit LLT(EigenBase<InputType>& matrix)
-      : m_matrix(matrix.derived()),
-        m_isInitialized(false)
+      : m_matrix(matrix.derived()), m_l1_norm(0), // MISRA 15.1.4
+        m_isInitialized(false), m_info(Success) // MISRA 15.1.4
     {
       compute(matrix.derived());
     }
@@ -273,7 +273,7 @@ static Index llt_rank_update_lower(MatrixType& mat, const VectorType& vec, const
 
       RealScalar x = dj + swj2/beta;
       if (x<=RealScalar(0))
-        return j;
+        { return j; } // MISRA 9.3.1
       RealScalar nLjj = sqrt(x);
       mat.coeffRef(j,j) = nLjj;
       beta += swj2/dj;
@@ -284,7 +284,7 @@ static Index llt_rank_update_lower(MatrixType& mat, const VectorType& vec, const
       {
         temp.tail(rs) -= (wj/Ljj) * mat.col(j).tail(rs);
         if(gamma != 0)
-          mat.col(j).tail(rs) = (nLjj/Ljj) * mat.col(j).tail(rs) + (nLjj * sigma*numext::conj(wj)/gamma)*temp.tail(rs);
+          { mat.col(j).tail(rs) = (nLjj/Ljj) * mat.col(j).tail(rs) + (nLjj * sigma*numext::conj(wj)/gamma)*temp.tail(rs); } // MISRA 9.3.1
       }
     }
   }
@@ -312,9 +312,9 @@ template<typename Scalar> struct llt_inplace<Scalar, Lower>
       RealScalar x = numext::real(mat.coeff(k,k));
       if (k>0) x -= A10.squaredNorm();
       if (x<=RealScalar(0))
-        return k;
-      mat.coeffRef(k,k) = x = sqrt(x);
-      if (k>0 && rs>0) A21.noalias() -= A20 * A10.adjoint();
+        { return k; } // MISRA 9.3.1
+      x = sqrt(x); mat.coeffRef(k,k) = x; // MISRA 8.18.2
+      if ((k>0) && (rs>0)) A21.noalias() -= A20 * A10.adjoint(); // MISRA 8.0.1
       if (rs>0) A21 /= x;
     }
     return -1;
@@ -326,7 +326,7 @@ template<typename Scalar> struct llt_inplace<Scalar, Lower>
     eigen_assert(m.rows()==m.cols());
     Index size = m.rows();
     if(size<32)
-      return unblocked(m);
+      { return unblocked(m); } // MISRA 9.3.1
 
     Index blockSize = size/8;
     blockSize = (blockSize/16)*16;
@@ -344,8 +344,9 @@ template<typename Scalar> struct llt_inplace<Scalar, Lower>
       Block<MatrixType,Dynamic,Dynamic> A21(m,k+bs,k,   rs,bs);
       Block<MatrixType,Dynamic,Dynamic> A22(m,k+bs,k+bs,rs,rs);
 
-      Index ret;
-      if((ret=unblocked(A11))>=0) return k+ret;
+      Index ret = 0; // MISRA 11.6.1
+      ret=unblocked(A11); // MISRA 8.18.2
+      if(ret>=0) return k+ret; // MISRA 8.18.2
       if(rs>0) A11.adjoint().template triangularView<Upper>().template solveInPlace<OnTheRight>(A21);
       if(rs>0) A22.template selfadjointView<Lower>().rankUpdate(A21,typename NumTraits<RealScalar>::Literal(-1)); // bottleneck
     }
@@ -422,19 +423,19 @@ LLT<MatrixType,_UpLo>& LLT<MatrixType,_UpLo>::compute(const EigenBase<InputType>
   const Index size = a.rows();
   m_matrix.resize(size, size);
   if (!internal::is_same_dense(m_matrix, a.derived()))
-    m_matrix = a.derived();
+    { m_matrix = a.derived(); } // MISRA 9.3.1
 
   // Compute matrix L1 norm = max abs column sum.
   m_l1_norm = RealScalar(0);
   // TODO move this code to SelfAdjointView
   for (Index col = 0; col < size; ++col) {
-    RealScalar abs_col_sum;
+    RealScalar abs_col_sum = RealScalar(); // MISRA 11.6.1
     if (_UpLo == Lower)
-      abs_col_sum = m_matrix.col(col).tail(size - col).template lpNorm<1>() + m_matrix.row(col).head(col).template lpNorm<1>();
+      { abs_col_sum = m_matrix.col(col).tail(size - col).template lpNorm<1>() + m_matrix.row(col).head(col).template lpNorm<1>(); } // MISRA 9.3.1
     else
-      abs_col_sum = m_matrix.col(col).head(col).template lpNorm<1>() + m_matrix.row(col).tail(size - col).template lpNorm<1>();
+      { abs_col_sum = m_matrix.col(col).head(col).template lpNorm<1>() + m_matrix.row(col).tail(size - col).template lpNorm<1>(); } // MISRA 9.3.1
     if (abs_col_sum > m_l1_norm)
-      m_l1_norm = abs_col_sum;
+      { m_l1_norm = abs_col_sum; } // MISRA 9.3.1
   }
 
   m_isInitialized = true;
@@ -457,9 +458,9 @@ LLT<_MatrixType,_UpLo> & LLT<_MatrixType,_UpLo>::rankUpdate(const VectorType& v,
   eigen_assert(v.size()==m_matrix.cols());
   eigen_assert(m_isInitialized);
   if(internal::llt_inplace<typename MatrixType::Scalar, UpLo>::rankUpdate(m_matrix,v,sigma)>=0)
-    m_info = NumericalIssue;
+    { m_info = NumericalIssue; } // MISRA 9.3.1
   else
-    m_info = Success;
+    { m_info = Success; } // MISRA 9.3.1
 
   return *this;
 }

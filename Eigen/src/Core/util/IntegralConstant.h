@@ -54,7 +54,7 @@ public:
   static const int value = N;
   EIGEN_CONSTEXPR operator int() const { return value; }
   FixedInt() {}
-  FixedInt( VariableAndFixedInt<N> other) {
+  explicit FixedInt( VariableAndFixedInt<N> other) { // MISRA 15.1.3
     #ifndef EIGEN_INTERNAL_DEBUGGING
     EIGEN_UNUSED_VARIABLE(other);
     #endif
@@ -86,7 +86,7 @@ public:
 #endif
 
 #if EIGEN_HAS_CXX11
-  FixedInt(std::integral_constant<int,N>) {}
+  explicit FixedInt(std::integral_constant<int,N>) {} // MISRA 15.1.3
 #endif
 };
 
@@ -124,8 +124,8 @@ template<int N> class VariableAndFixedInt
 public:
   static const int value = N;
   operator int() const { return m_value; }
-  VariableAndFixedInt(int val) { m_value = val; }
-protected:
+  explicit VariableAndFixedInt(int val) { m_value = val; } // MISRA 15.1.3
+private: // MISRA 14.1.1
   int m_value;
 };
 

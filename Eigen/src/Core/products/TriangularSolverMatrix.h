@@ -25,10 +25,10 @@ struct triangular_solve_matrix<Scalar,Index,Side,Mode,Conjugate,TriStorageOrder,
     level3_blocking<Scalar,Scalar>& blocking)
   {
     triangular_solve_matrix<
-      Scalar, Index, Side==OnTheLeft?OnTheRight:OnTheLeft,
+      Scalar, Index, (Side==OnTheLeft)?OnTheRight:OnTheLeft, // MISRA 8.0.1
       (Mode&UnitDiag) | ((Mode&Upper) ? Lower : Upper),
       NumTraits<Scalar>::IsComplex && Conjugate,
-      TriStorageOrder==RowMajor ? ColMajor : RowMajor, ColMajor, OtherInnerStride>
+      (TriStorageOrder==RowMajor) ? ColMajor : RowMajor, ColMajor, OtherInnerStride> // MISRA 8.0.1
       ::run(size, cols, tri, triStride, _other, otherIncr, otherStride, blocking);
   }
 };
@@ -60,7 +60,7 @@ EIGEN_DONT_INLINE void triangular_solve_matrix<Scalar,Index,OnTheLeft,Mode,Conju
 
     typedef gebp_traits<Scalar,Scalar> Traits;
 
-    enum {
+    enum : int { // MISRA 10.2.1
       SmallPanelWidth   = EIGEN_PLAIN_ENUM_MAX(Traits::mr,Traits::nr),
       IsLower = (Mode&Lower) == Lower
     };
@@ -81,16 +81,18 @@ EIGEN_DONT_INLINE void triangular_solve_matrix<Scalar,Index,OnTheLeft,Mode,Conju
 
     // the goal here is to subdivise the Rhs panels such that we keep some cache
     // coherence when accessing the rhs elements
-    std::ptrdiff_t l1, l2, l3;
+    std::ptrdiff_t l1; // MISRA 10.0.1
+    std::ptrdiff_t l2; // MISRA 10.0.1
+    std::ptrdiff_t l3; // MISRA 10.0.1
     manage_caching_sizes(GetAction, &l1, &l2, &l3);
-    Index subcols = cols>0 ? l2/(4 * sizeof(Scalar) * std::max<Index>(otherStride,size)) : 0;
+    Index subcols = (cols>0) ? l2/(4 * sizeof(Scalar) * std::max<Index>(otherStride,size)) : 0; // MISRA 8.0.1
     subcols = std::max<Index>((subcols/Traits::nr)*Traits::nr, Traits::nr);
 
     for(Index k2=IsLower ? 0 : size;
-        IsLower ? k2<size : k2>0;
+        IsLower ? (k2<size) : (k2>0); // MISRA 8.0.1
         IsLower ? k2+=kc : k2-=kc)
     {
-      const Index actual_kc = (std::min)(IsLower ? size-k2 : k2, kc);
+      const Index actual_kc = (std::min)(IsLower ? (size-k2) : k2, kc); // MISRA 8.0.1
 
       // We have selected and packed a big horizontal panel R1 of rhs. Let B be the packed copy of this panel,
       // and R2 the remaining part of rhs. The corresponding vertical panel of lhs is split into
@@ -116,13 +118,13 @@ EIGEN_DONT_INLINE void triangular_solve_matrix<Scalar,Index,OnTheLeft,Mode,Conju
           for (Index k=0; k<actualPanelWidth; ++k)
           {
             // TODO write a small kernel handling this (can be shared with trsv)
-            Index i  = IsLower ? k2+k1+k : k2-k1-k-1;
+            Index i  = IsLower ? (k2+k1+k) : (k2-k1-k-1); // MISRA 8.0.1
             Index rs = actualPanelWidth - k - 1; // remaining size
-            Index s  = TriStorageOrder==RowMajor ? (IsLower ? k2+k1 : i+1)
-                                                 :  IsLower ? i+1 : i-rs;
+            Index s  = (TriStorageOrder==RowMajor) ? (IsLower ? (k2+k1) : (i+1)) // MISRA 8.0.1
+                                                 :  (IsLower ? (i+1) : (i-rs)); // MISRA 8.0.1
 
-            Scalar a = (Mode & UnitDiag) ? Scalar(1) : Scalar(1)/conj(tri(i,i));
-            for (Index j=j2; j<j2+actual_cols; ++j)
+            Scalar a = (Mode & UnitDiag) ? Scalar(1) : (Scalar(1)/conj(tri(i,i))); // MISRA 8.0.1
+            for (Index j=j2; j<(j2+actual_cols); ++j) // MISRA 8.0.1
             {
               if (TriStorageOrder==RowMajor)
               {
@@ -130,7 +132,7 @@ EIGEN_DONT_INLINE void triangular_solve_matrix<Scalar,Index,OnTheLeft,Mode,Conju
                 const Scalar* l = &tri(i,s);
                 typename OtherMapper::LinearMapper r = other.getLinearMapper(s,j);
                 for (Index i3=0; i3<k; ++i3)
-                  b += conj(l[i3]) * r(i3);
+                  { b += conj(l[i3]) * r(i3); } // MISRA 9.3.1
 
                 other(i,j) = (other(i,j) - b)*a;
               }
@@ -142,26 +144,26 @@ EIGEN_DONT_INLINE void triangular_solve_matrix<Scalar,Index,OnTheLeft,Mode,Conju
                 typename OtherMapper::LinearMapper r = other.getLinearMapper(s,j);
                 typename TriMapper::LinearMapper l = tri.getLinearMapper(s,i);
                 for (Index i3=0;i3<rs;++i3)
-                  r(i3) -= b * conj(l(i3));
+                  { r(i3) -= b * conj(l(i3)); } // MISRA 9.3.1
               }
             }
           }
 
           Index lengthTarget = actual_kc-k1-actualPanelWidth;
-          Index startBlock   = IsLower ? k2+k1 : k2-k1-actualPanelWidth;
+          Index startBlock   = IsLower ? (k2+k1) : (k2-k1-actualPanelWidth); // MISRA 8.0.1
           Index blockBOffset = IsLower ? k1 : lengthTarget;
 
           // update the respective rows of B from other
-          pack_rhs(blockB+actual_kc*j2, other.getSubMapper(startBlock,j2), actualPanelWidth, actual_cols, actual_kc, blockBOffset);
+          pack_rhs(blockB+(actual_kc*j2), other.getSubMapper(startBlock,j2), actualPanelWidth, actual_cols, actual_kc, blockBOffset); // MISRA 8.0.1
 
           // GEBP
           if (lengthTarget>0)
           {
-            Index startTarget  = IsLower ? k2+k1+actualPanelWidth : k2-actual_kc;
+            Index startTarget  = IsLower ? (k2+k1+actualPanelWidth) : (k2-actual_kc); // MISRA 8.0.1
 
             pack_lhs(blockA, tri.getSubMapper(startTarget,startBlock), actualPanelWidth, lengthTarget);
 
-            gebp_kernel(other.getSubMapper(startTarget,j2), blockA, blockB+actual_kc*j2, lengthTarget, actualPanelWidth, actual_cols, Scalar(-1),
+            gebp_kernel(other.getSubMapper(startTarget,j2), blockA, blockB+(actual_kc*j2), lengthTarget, actualPanelWidth, actual_cols, Scalar(-1), // MISRA 8.0.1
                         actualPanelWidth, actual_kc, 0, blockBOffset);
           }
         }
@@ -169,14 +171,14 @@ EIGEN_DONT_INLINE void triangular_solve_matrix<Scalar,Index,OnTheLeft,Mode,Conju
       
       // R2 -= A21 * B => GEPP
       {
-        Index start = IsLower ? k2+kc : 0;
-        Index end   = IsLower ? size : k2-kc;
+        Index start = IsLower ? (k2+kc) : 0; // MISRA 8.0.1
+        Index end   = IsLower ? size : (k2-kc); // MISRA 8.0.1
         for(Index i2=start; i2<end; i2+=mc)
         {
           const Index actual_mc = (std::min)(mc,end-i2);
           if (actual_mc>0)
           {
-            pack_lhs(blockA, tri.getSubMapper(i2, IsLower ? k2 : k2-kc), actual_kc, actual_mc);
+            pack_lhs(blockA, tri.getSubMapper(i2, IsLower ? k2 : (k2-kc)), actual_kc, actual_mc); // MISRA 8.0.1
 
             gebp_kernel(other.getSubMapper(i2, 0), blockA, blockB, actual_mc, actual_kc, cols, Scalar(-1), -1, -1, 0, 0);
           }
@@ -212,7 +214,7 @@ EIGEN_DONT_INLINE void triangular_solve_matrix<Scalar,Index,OnTheRight,Mode,Conj
     RhsMapper rhs(_tri, triStride);
 
     typedef gebp_traits<Scalar,Scalar> Traits;
-    enum {
+    enum : int { // MISRA 10.2.1
       RhsStorageOrder   = TriStorageOrder,
       SmallPanelWidth   = EIGEN_PLAIN_ENUM_MAX(Traits::mr,Traits::nr),
       IsLower = (Mode&Lower) == Lower
@@ -234,15 +236,15 @@ EIGEN_DONT_INLINE void triangular_solve_matrix<Scalar,Index,OnTheRight,Mode,Conj
     gemm_pack_lhs<Scalar, Index, LhsMapper, Traits::mr, Traits::LhsProgress, typename Traits::LhsPacket4Packing, ColMajor, false, true> pack_lhs_panel;
 
     for(Index k2=IsLower ? size : 0;
-        IsLower ? k2>0 : k2<size;
+        IsLower ? (k2>0) : (k2<size); // MISRA 8.0.1
         IsLower ? k2-=kc : k2+=kc)
     {
-      const Index actual_kc = (std::min)(IsLower ? k2 : size-k2, kc);
-      Index actual_k2 = IsLower ? k2-actual_kc : k2 ;
+      const Index actual_kc = (std::min)(IsLower ? k2 : (size-k2), kc); // MISRA 8.0.1
+      Index actual_k2 = IsLower ? (k2-actual_kc) : k2 ; // MISRA 8.0.1
 
-      Index startPanel = IsLower ? 0 : k2+actual_kc;
-      Index rs = IsLower ? actual_k2 : size - actual_k2 - actual_kc;
-      Scalar* geb = blockB+actual_kc*actual_kc;
+      Index startPanel = IsLower ? 0 : (k2+actual_kc); // MISRA 8.0.1
+      Index rs = IsLower ? actual_k2 : (size - actual_k2 - actual_kc); // MISRA 8.0.1
+      Scalar* geb = blockB+(actual_kc*actual_kc); // MISRA 8.0.1
 
       if (rs>0) pack_rhs(geb, rhs.getSubMapper(actual_k2,startPanel), actual_kc, rs);
 
@@ -253,14 +255,16 @@ EIGEN_DONT_INLINE void triangular_solve_matrix<Scalar,Index,OnTheRight,Mode,Conj
         {
           Index actualPanelWidth = std::min<Index>(actual_kc-j2, SmallPanelWidth);
           Index actual_j2 = actual_k2 + j2;
-          Index panelOffset = IsLower ? j2+actualPanelWidth : 0;
-          Index panelLength = IsLower ? actual_kc-j2-actualPanelWidth : j2;
+          Index panelOffset = IsLower ? (j2+actualPanelWidth) : 0; // MISRA 8.0.1
+          Index panelLength = IsLower ? (actual_kc-j2-actualPanelWidth) : j2; // MISRA 8.0.1
 
           if (panelLength>0)
-          pack_rhs_panel(blockB+j2*actual_kc,
+          { // MISRA 9.3.1
+          pack_rhs_panel(blockB+(j2*actual_kc), // MISRA 8.0.1
                          rhs.getSubMapper(actual_k2+panelOffset, actual_j2),
                          panelLength, actualPanelWidth,
                          actual_kc, panelOffset);
+          } // MISRA 9.3.1
         }
       }
 
@@ -275,19 +279,19 @@ EIGEN_DONT_INLINE void triangular_solve_matrix<Scalar,Index,OnTheRight,Mode,Conj
                       ? (actual_kc - ((actual_kc%SmallPanelWidth) ? Index(actual_kc%SmallPanelWidth)
                                                                   : Index(SmallPanelWidth)))
                       : 0;
-               IsLower ? j2>=0 : j2<actual_kc;
+               IsLower ? (j2>=0) : (j2<actual_kc); // MISRA 8.0.1
                IsLower ? j2-=SmallPanelWidth : j2+=SmallPanelWidth)
           {
             Index actualPanelWidth = std::min<Index>(actual_kc-j2, SmallPanelWidth);
             Index absolute_j2 = actual_k2 + j2;
-            Index panelOffset = IsLower ? j2+actualPanelWidth : 0;
-            Index panelLength = IsLower ? actual_kc - j2 - actualPanelWidth : j2;
+            Index panelOffset = IsLower ? (j2+actualPanelWidth) : 0; // MISRA 8.0.1
+            Index panelLength = IsLower ? (actual_kc - j2 - actualPanelWidth) : j2; // MISRA 8.0.1
 
             // GEBP
             if(panelLength>0)
             {
               gebp_kernel(lhs.getSubMapper(i2,absolute_j2),
-                          blockA, blockB+j2*actual_kc,
+                          blockA, blockB+(j2*actual_kc), // MISRA 8.0.1
                           actual_mc, panelLength, actualPanelWidth,
                           Scalar(-1),
                           actual_kc, actual_kc, // strides
@@ -297,21 +301,21 @@ EIGEN_DONT_INLINE void triangular_solve_matrix<Scalar,Index,OnTheRight,Mode,Conj
             // unblocked triangular solve
             for (Index k=0; k<actualPanelWidth; ++k)
             {
-              Index j = IsLower ? absolute_j2+actualPanelWidth-k-1 : absolute_j2+k;
+              Index j = IsLower ? (absolute_j2+actualPanelWidth-k-1) : (absolute_j2+k); // MISRA 8.0.1
 
               typename LhsMapper::LinearMapper r = lhs.getLinearMapper(i2,j);
               for (Index k3=0; k3<k; ++k3)
               {
-                Scalar b = conj(rhs(IsLower ? j+1+k3 : absolute_j2+k3,j));
-                typename LhsMapper::LinearMapper a = lhs.getLinearMapper(i2,IsLower ? j+1+k3 : absolute_j2+k3);
+                Scalar b = conj(rhs(IsLower ? (j+1+k3) : (absolute_j2+k3),j)); // MISRA 8.0.1
+                typename LhsMapper::LinearMapper a = lhs.getLinearMapper(i2,IsLower ? (j+1+k3) : (absolute_j2+k3)); // MISRA 8.0.1
                 for (Index i=0; i<actual_mc; ++i)
-                  r(i) -= a(i) * b;
+                  { r(i) -= a(i) * b; } // MISRA 9.3.1
               }
               if((Mode & UnitDiag)==0)
               {
                 Scalar inv_rjj = RealScalar(1)/conj(rhs(j,j));
                 for (Index i=0; i<actual_mc; ++i)
-                  r(i) *= inv_rjj;
+                  { r(i) *= inv_rjj; } // MISRA 9.3.1
               }
             }
 
@@ -323,9 +327,11 @@ EIGEN_DONT_INLINE void triangular_solve_matrix<Scalar,Index,OnTheRight,Mode,Conj
         }
 
         if (rs>0)
+        { // MISRA 9.3.1
           gebp_kernel(lhs.getSubMapper(i2, startPanel), blockA, geb,
                       actual_mc, actual_kc, rs, Scalar(-1),
                       -1, -1, 0, 0);
+        } // MISRA 9.3.1
       }
     }
   }

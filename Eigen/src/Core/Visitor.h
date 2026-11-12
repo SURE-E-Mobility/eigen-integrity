@@ -17,7 +17,7 @@ namespace internal {
 template<typename Visitor, typename Derived, int UnrollCount>
 struct visitor_impl
 {
-  enum {
+  enum : int { // MISRA 10.2.1
     col = (UnrollCount-1) / Derived::RowsAtCompileTime,
     row = (UnrollCount-1) % Derived::RowsAtCompileTime
   };
@@ -52,10 +52,12 @@ struct visitor_impl<Visitor, Derived, Dynamic>
   {
     visitor.init(mat.coeff(0,0), 0, 0);
     for(Index i = 1; i < mat.rows(); ++i)
-      visitor(mat.coeff(i, 0), i, 0);
+      { visitor(mat.coeff(i, 0), i, 0); } // MISRA 9.3.1
     for(Index j = 1; j < mat.cols(); ++j)
+    { // MISRA 9.3.1
       for(Index i = 0; i < mat.rows(); ++i)
-        visitor(mat.coeff(i, j), i, j);
+        { visitor(mat.coeff(i, j), i, j); } // MISRA 9.3.1
+    } // MISRA 9.3.1
   }
 };
 
@@ -69,7 +71,7 @@ public:
   typedef typename XprType::Scalar Scalar;
   typedef typename XprType::CoeffReturnType CoeffReturnType;
 
-  enum {
+  enum : int { // MISRA 10.2.1
     RowsAtCompileTime = XprType::RowsAtCompileTime,
     CoeffReadCost = internal::evaluator<XprType>::CoeffReadCost
   };
@@ -81,7 +83,7 @@ public:
   EIGEN_DEVICE_FUNC CoeffReturnType coeff(Index row, Index col) const
   { return m_evaluator.coeff(row, col); }
 
-protected:
+private: // MISRA 14.1.1
   internal::evaluator<XprType> m_evaluator;
   const XprType &m_xpr;
 };
@@ -111,12 +113,12 @@ template<typename Visitor>
 void DenseBase<Derived>::visit(Visitor& visitor) const
 {
   if(size()==0)
-    return;
+    { return; } // MISRA 9.3.1
 
   typedef typename internal::visitor_evaluator<Derived> ThisEvaluator;
   ThisEvaluator thisEval(derived());
 
-  enum {
+  enum : int { // MISRA 10.2.1
     unroll =  SizeAtCompileTime != Dynamic
            && SizeAtCompileTime * int(ThisEvaluator::CoeffReadCost) + (SizeAtCompileTime-1) * int(internal::functor_traits<Visitor>::Cost) <= EIGEN_UNROLLING_LIMIT
   };
@@ -195,7 +197,7 @@ struct min_coeff_visitor<Derived, PropagateNaN> : coeff_visitor<Derived>
 
 template<typename Scalar, int NaNPropagation>
     struct functor_traits<min_coeff_visitor<Scalar, NaNPropagation> > {
-  enum {
+  enum : int { // MISRA 10.2.1
     Cost = NumTraits<Scalar>::AddCost
   };
 };
@@ -252,7 +254,7 @@ struct max_coeff_visitor<Derived, PropagateNaN> : coeff_visitor<Derived>
 
 template<typename Scalar, int NaNPropagation>
 struct functor_traits<max_coeff_visitor<Scalar, NaNPropagation> > {
-  enum {
+  enum : int { // MISRA 10.2.1
     Cost = NumTraits<Scalar>::AddCost
   };
 };

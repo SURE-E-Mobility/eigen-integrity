@@ -48,8 +48,8 @@ template<typename Scalar> class JacobiRotation
     JacobiRotation operator*(const JacobiRotation& other)
     {
       using numext::conj;
-      return JacobiRotation(m_c * other.m_c - conj(m_s) * other.m_s,
-                            conj(m_c * conj(other.m_s) + conj(m_s) * conj(other.m_c)));
+      return JacobiRotation((m_c * other.m_c) - (conj(m_s) * other.m_s), // MISRA 8.0.1
+                            conj((m_c * conj(other.m_s)) + (conj(m_s) * conj(other.m_c)))); // MISRA 8.0.1
     }
 
     JacobiRotation transpose() const { using numext::conj; return JacobiRotation(m_c, -conj(m_s)); }
@@ -60,7 +60,7 @@ template<typename Scalar> class JacobiRotation
     bool makeJacobi(const MatrixBase<Derived>&, Index p, Index q);
     bool makeJacobi(const RealScalar& x, const Scalar& y, const RealScalar& z);
 
-    void makeGivens(const Scalar& p, const Scalar& q, Scalar* r=0);
+    void makeGivens(const Scalar& p, const Scalar& q, Scalar* r=nullptr); // MISRA 7.11.1
 
   protected:
     void makeGivens(const Scalar& p, const Scalar& q, Scalar* r, internal::true_type);
@@ -91,7 +91,7 @@ bool JacobiRotation<Scalar>::makeJacobi(const RealScalar& x, const Scalar& y, co
   {
     RealScalar tau = (x-z)/deno;
     RealScalar w = sqrt(numext::abs2(tau) + RealScalar(1));
-    RealScalar t;
+    RealScalar t = RealScalar(); // MISRA 11.6.1
     if(tau>RealScalar(0))
     {
       t = RealScalar(1) / (tau + w);
@@ -100,7 +100,7 @@ bool JacobiRotation<Scalar>::makeJacobi(const RealScalar& x, const Scalar& y, co
     {
       t = RealScalar(1) / (tau - w);
     }
-    RealScalar sign_t = t > RealScalar(0) ? RealScalar(1) : RealScalar(-1);
+    RealScalar sign_t = (t > RealScalar(0)) ? RealScalar(1) : RealScalar(-1); // MISRA 8.0.1
     RealScalar n = RealScalar(1) / sqrt(numext::abs2(t)+RealScalar(1));
     m_s = - sign_t * (numext::conj(y) / abs(y)) * abs(t) * n;
     m_c = n;
@@ -157,7 +157,7 @@ void JacobiRotation<Scalar>::makeGivens(const Scalar& p, const Scalar& q, Scalar
 
   if(q==Scalar(0))
   {
-    m_c = numext::real(p)<0 ? Scalar(-1) : Scalar(1);
+    m_c = (numext::real(p)<0) ? Scalar(-1) : Scalar(1); // MISRA 8.0.1
     m_s = 0;
     if(r) *r = m_c * p;
   }
@@ -180,7 +180,7 @@ void JacobiRotation<Scalar>::makeGivens(const Scalar& p, const Scalar& q, Scalar
 
       RealScalar u = sqrt(RealScalar(1) + q2/p2);
       if(numext::real(p)<RealScalar(0))
-        u = -u;
+        { u = -u; } // MISRA 9.3.1
 
       m_c = Scalar(1)/u;
       m_s = -qs*conj(ps)*(m_c/p2);
@@ -195,7 +195,7 @@ void JacobiRotation<Scalar>::makeGivens(const Scalar& p, const Scalar& q, Scalar
 
       RealScalar u = q1 * sqrt(p2 + q2);
       if(numext::real(p)<RealScalar(0))
-        u = -u;
+        { u = -u; } // MISRA 9.3.1
 
       p1 = abs(p);
       ps = p/p1;
@@ -214,14 +214,14 @@ void JacobiRotation<Scalar>::makeGivens(const Scalar& p, const Scalar& q, Scalar
   using std::abs;
   if(q==Scalar(0))
   {
-    m_c = p<Scalar(0) ? Scalar(-1) : Scalar(1);
+    m_c = (p<Scalar(0)) ? Scalar(-1) : Scalar(1); // MISRA 8.0.1
     m_s = Scalar(0);
     if(r) *r = abs(p);
   }
   else if(p==Scalar(0))
   {
     m_c = Scalar(0);
-    m_s = q<Scalar(0) ? Scalar(1) : Scalar(-1);
+    m_s = (q<Scalar(0)) ? Scalar(1) : Scalar(-1); // MISRA 8.0.1
     if(r) *r = abs(q);
   }
   else if(abs(p) > abs(q))
@@ -229,7 +229,7 @@ void JacobiRotation<Scalar>::makeGivens(const Scalar& p, const Scalar& q, Scalar
     Scalar t = q/p;
     Scalar u = sqrt(Scalar(1) + numext::abs2(t));
     if(p<Scalar(0))
-      u = -u;
+      { u = -u; } // MISRA 9.3.1
     m_c = Scalar(1)/u;
     m_s = -t * m_c;
     if(r) *r = p * u;
@@ -239,7 +239,7 @@ void JacobiRotation<Scalar>::makeGivens(const Scalar& p, const Scalar& q, Scalar
     Scalar t = p/q;
     Scalar u = sqrt(Scalar(1) + numext::abs2(t));
     if(q<Scalar(0))
-      u = -u;
+      { u = -u; } // MISRA 9.3.1
     m_s = -Scalar(1)/u;
     m_c = -t * m_s;
     if(r) *r = q * u;
@@ -305,8 +305,8 @@ struct apply_rotation_in_the_plane_selector
     {
       Scalar xi = *x;
       Scalar yi = *y;
-      *x =  c * xi + numext::conj(s) * yi;
-      *y = -s * xi + numext::conj(c) * yi;
+      *x =  (c * xi) + (numext::conj(s) * yi); // MISRA 8.0.1
+      *y = (-s * xi) + (numext::conj(c) * yi); // MISRA 8.0.1
       x += incrx;
       y += incry;
     }
@@ -319,7 +319,7 @@ struct apply_rotation_in_the_plane_selector<Scalar,OtherScalar,SizeAtCompileTime
 {
   static inline void run(Scalar *x, Index incrx, Scalar *y, Index incry, Index size, OtherScalar c, OtherScalar s)
   {
-    enum {
+    enum : int { // MISRA 10.2.1
       PacketSize = packet_traits<Scalar>::size,
       OtherPacketSize = packet_traits<OtherScalar>::size
     };
@@ -327,13 +327,13 @@ struct apply_rotation_in_the_plane_selector<Scalar,OtherScalar,SizeAtCompileTime
     typedef typename packet_traits<OtherScalar>::type OtherPacket;
 
     /*** dynamic-size vectorized paths ***/
-    if(SizeAtCompileTime == Dynamic && ((incrx==1 && incry==1) || PacketSize == 1))
+    if((SizeAtCompileTime == Dynamic) && (((incrx==1) && (incry==1)) || (PacketSize == 1))) // MISRA 8.0.1
     {
       // both vectors are sequentially stored in memory => vectorization
-      enum { Peeling = 2 };
+      enum : int { Peeling = 2 }; // MISRA 10.2.1
 
       Index alignedStart = internal::first_default_aligned(y, size);
-      Index alignedEnd = alignedStart + ((size-alignedStart)/PacketSize)*PacketSize;
+      Index alignedEnd = alignedStart + (((size-alignedStart)/PacketSize)*PacketSize); // MISRA 8.0.1
 
       const OtherPacket pc = pset1<OtherPacket>(c);
       const OtherPacket ps = pset1<OtherPacket>(s);
@@ -344,8 +344,8 @@ struct apply_rotation_in_the_plane_selector<Scalar,OtherScalar,SizeAtCompileTime
       {
         Scalar xi = x[i];
         Scalar yi = y[i];
-        x[i] =  c * xi + numext::conj(s) * yi;
-        y[i] = -s * xi + numext::conj(c) * yi;
+        x[i] =  (c * xi) + (numext::conj(s) * yi); // MISRA 8.0.1
+        y[i] = (-s * xi) + (numext::conj(c) * yi); // MISRA 8.0.1
       }
 
       Scalar* EIGEN_RESTRICT px = x + alignedStart;
@@ -365,7 +365,7 @@ struct apply_rotation_in_the_plane_selector<Scalar,OtherScalar,SizeAtCompileTime
       }
       else
       {
-        Index peelingEnd = alignedStart + ((size-alignedStart)/(Peeling*PacketSize))*(Peeling*PacketSize);
+        Index peelingEnd = alignedStart + (((size-alignedStart)/(Peeling*PacketSize))*(Peeling*PacketSize)); // MISRA 8.0.1
         for(Index i=alignedStart; i<peelingEnd; i+=Peeling*PacketSize)
         {
           Packet xi   = ploadu<Packet>(px);
@@ -392,13 +392,13 @@ struct apply_rotation_in_the_plane_selector<Scalar,OtherScalar,SizeAtCompileTime
       {
         Scalar xi = x[i];
         Scalar yi = y[i];
-        x[i] =  c * xi + numext::conj(s) * yi;
-        y[i] = -s * xi + numext::conj(c) * yi;
+        x[i] =  (c * xi) + (numext::conj(s) * yi); // MISRA 8.0.1
+        y[i] = (-s * xi) + (numext::conj(c) * yi); // MISRA 8.0.1
       }
     }
 
     /*** fixed-size vectorized path ***/
-    else if(SizeAtCompileTime != Dynamic && MinAlignment>0) // FIXME should be compared to the required alignment
+    else if((SizeAtCompileTime != Dynamic) && (MinAlignment>0)) /* MISRA 8.0.1 */ // FIXME should be compared to the required alignment
     {
       const OtherPacket pc = pset1<OtherPacket>(c);
       const OtherPacket ps = pset1<OtherPacket>(s);
@@ -442,8 +442,8 @@ void /*EIGEN_DONT_INLINE*/ apply_rotation_in_the_plane(DenseBase<VectorX>& xpr_x
 
   OtherScalar c = j.c();
   OtherScalar s = j.s();
-  if (c==OtherScalar(1) && s==OtherScalar(0))
-    return;
+  if ((c==OtherScalar(1)) && (s==OtherScalar(0))) // MISRA 8.0.1
+    { return; } // MISRA 9.3.1
 
   apply_rotation_in_the_plane_selector<
     Scalar,OtherScalar,

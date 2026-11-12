@@ -76,7 +76,7 @@ class SolverBase : public EigenBase<Derived>
     template<typename Derived_>
     friend struct internal::solve_assertion;
 
-    enum {
+    enum : int { // MISRA 10.2.1
       RowsAtCompileTime = internal::traits<Derived>::RowsAtCompileTime,
       ColsAtCompileTime = internal::traits<Derived>::ColsAtCompileTime,
       SizeAtCompileTime = (internal::size_at_compile_time<internal::traits<Derived>::RowsAtCompileTime,

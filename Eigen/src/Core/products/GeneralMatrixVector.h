@@ -14,7 +14,7 @@ namespace Eigen {
 
 namespace internal {
 
-enum GEMVPacketSizeType {
+enum GEMVPacketSizeType : int { // MISRA 10.2.1
   GEMVPacketFull = 0,
   GEMVPacketHalf,
   GEMVPacketQuarter
@@ -47,7 +47,7 @@ class gemv_traits
 #undef PACKET_DECL_COND_PREFIX
 
 public:
-  enum {
+  enum : int { // MISRA 10.2.1
         Vectorizable = unpacket_traits<_LhsPacket>::vectorizable &&
         unpacket_traits<_RhsPacket>::vectorizable &&
         int(unpacket_traits<_LhsPacket>::size)==int(unpacket_traits<_RhsPacket>::size),
@@ -126,7 +126,7 @@ EIGEN_DEVICE_FUNC EIGEN_DONT_INLINE void general_matrix_vector_product<Index,Lhs
 
   const Index lhsStride = lhs.stride();
   // TODO: for padded aligned inputs, we could enable aligned reads
-  enum { LhsAlignment = Unaligned,
+  enum : int { LhsAlignment = Unaligned, // MISRA 10.2.1
          ResPacketSize = Traits::ResPacketSize,
          ResPacketSizeHalf = HalfTraits::ResPacketSize,
          ResPacketSizeQuarter = QuarterTraits::ResPacketSize,
@@ -144,7 +144,7 @@ EIGEN_DEVICE_FUNC EIGEN_DONT_INLINE void general_matrix_vector_product<Index,Lhs
   const Index n_quarter = rows-1*ResPacketSizeQuarter+1;
 
   // TODO: improve the following heuristic:
-  const Index block_cols = cols<128 ? cols : (lhsStride*sizeof(LhsScalar)<32000?16:4);
+  const Index block_cols = (cols<128) ? cols : (((lhsStride*sizeof(LhsScalar))<32000)?16:4); // MISRA 8.0.1
   ResPacket palpha = pset1<ResPacket>(alpha);
   ResPacketHalf palpha_half = pset1<ResPacketHalf>(alpha);
   ResPacketQuarter palpha_quarter = pset1<ResPacketQuarter>(alpha);
@@ -153,16 +153,16 @@ EIGEN_DEVICE_FUNC EIGEN_DONT_INLINE void general_matrix_vector_product<Index,Lhs
   {
     Index jend = numext::mini(j2+block_cols,cols);
     Index i=0;
-    for(; i<n8; i+=ResPacketSize*8)
+    while(i<n8) // MISRA 9.5.1
     {
-      ResPacket c0 = pset1<ResPacket>(ResScalar(0)),
-                c1 = pset1<ResPacket>(ResScalar(0)),
-                c2 = pset1<ResPacket>(ResScalar(0)),
-                c3 = pset1<ResPacket>(ResScalar(0)),
-                c4 = pset1<ResPacket>(ResScalar(0)),
-                c5 = pset1<ResPacket>(ResScalar(0)),
-                c6 = pset1<ResPacket>(ResScalar(0)),
-                c7 = pset1<ResPacket>(ResScalar(0));
+      ResPacket c0 = pset1<ResPacket>(ResScalar(0)); // MISRA 10.0.1
+      ResPacket c1 = pset1<ResPacket>(ResScalar(0)); // MISRA 10.0.1
+      ResPacket c2 = pset1<ResPacket>(ResScalar(0)); // MISRA 10.0.1
+      ResPacket c3 = pset1<ResPacket>(ResScalar(0)); // MISRA 10.0.1
+      ResPacket c4 = pset1<ResPacket>(ResScalar(0)); // MISRA 10.0.1
+      ResPacket c5 = pset1<ResPacket>(ResScalar(0)); // MISRA 10.0.1
+      ResPacket c6 = pset1<ResPacket>(ResScalar(0)); // MISRA 10.0.1
+      ResPacket c7 = pset1<ResPacket>(ResScalar(0)); // MISRA 10.0.1
 
       for(Index j=j2; j<jend; j+=1)
       {
@@ -184,13 +184,14 @@ EIGEN_DEVICE_FUNC EIGEN_DONT_INLINE void general_matrix_vector_product<Index,Lhs
       pstoreu(res+i+ResPacketSize*5, pmadd(c5,palpha,ploadu<ResPacket>(res+i+ResPacketSize*5)));
       pstoreu(res+i+ResPacketSize*6, pmadd(c6,palpha,ploadu<ResPacket>(res+i+ResPacketSize*6)));
       pstoreu(res+i+ResPacketSize*7, pmadd(c7,palpha,ploadu<ResPacket>(res+i+ResPacketSize*7)));
+      i+=ResPacketSize*8; // MISRA 9.5.1
     }
     if(i<n4)
     {
-      ResPacket c0 = pset1<ResPacket>(ResScalar(0)),
-                c1 = pset1<ResPacket>(ResScalar(0)),
-                c2 = pset1<ResPacket>(ResScalar(0)),
-                c3 = pset1<ResPacket>(ResScalar(0));
+      ResPacket c0 = pset1<ResPacket>(ResScalar(0)); // MISRA 10.0.1
+      ResPacket c1 = pset1<ResPacket>(ResScalar(0)); // MISRA 10.0.1
+      ResPacket c2 = pset1<ResPacket>(ResScalar(0)); // MISRA 10.0.1
+      ResPacket c3 = pset1<ResPacket>(ResScalar(0)); // MISRA 10.0.1
 
       for(Index j=j2; j<jend; j+=1)
       {
@@ -209,9 +210,9 @@ EIGEN_DEVICE_FUNC EIGEN_DONT_INLINE void general_matrix_vector_product<Index,Lhs
     }
     if(i<n3)
     {
-      ResPacket c0 = pset1<ResPacket>(ResScalar(0)),
-                c1 = pset1<ResPacket>(ResScalar(0)),
-                c2 = pset1<ResPacket>(ResScalar(0));
+      ResPacket c0 = pset1<ResPacket>(ResScalar(0)); // MISRA 10.0.1
+      ResPacket c1 = pset1<ResPacket>(ResScalar(0)); // MISRA 10.0.1
+      ResPacket c2 = pset1<ResPacket>(ResScalar(0)); // MISRA 10.0.1
 
       for(Index j=j2; j<jend; j+=1)
       {
@@ -228,8 +229,8 @@ EIGEN_DEVICE_FUNC EIGEN_DONT_INLINE void general_matrix_vector_product<Index,Lhs
     }
     if(i<n2)
     {
-      ResPacket c0 = pset1<ResPacket>(ResScalar(0)),
-                c1 = pset1<ResPacket>(ResScalar(0));
+      ResPacket c0 = pset1<ResPacket>(ResScalar(0)); // MISRA 10.0.1
+      ResPacket c1 = pset1<ResPacket>(ResScalar(0)); // MISRA 10.0.1
 
       for(Index j=j2; j<jend; j+=1)
       {
@@ -252,7 +253,7 @@ EIGEN_DEVICE_FUNC EIGEN_DONT_INLINE void general_matrix_vector_product<Index,Lhs
       pstoreu(res+i+ResPacketSize*0, pmadd(c0,palpha,ploadu<ResPacket>(res+i+ResPacketSize*0)));
       i+=ResPacketSize;
     }
-    if(HasHalf && i<n_half)
+    if((HasHalf != 0) && (i<n_half)) // MISRA 7.0.2, MISRA 8.0.1
     {
       ResPacketHalf c0 = pset1<ResPacketHalf>(ResScalar(0));
       for(Index j=j2; j<jend; j+=1)
@@ -263,7 +264,7 @@ EIGEN_DEVICE_FUNC EIGEN_DONT_INLINE void general_matrix_vector_product<Index,Lhs
       pstoreu(res+i+ResPacketSizeHalf*0, pmadd(c0,palpha_half,ploadu<ResPacketHalf>(res+i+ResPacketSizeHalf*0)));
       i+=ResPacketSizeHalf;
     }
-    if(HasQuarter && i<n_quarter)
+    if((HasQuarter != 0) && (i<n_quarter)) // MISRA 7.0.2, MISRA 8.0.1
     {
       ResPacketQuarter c0 = pset1<ResPacketQuarter>(ResScalar(0));
       for(Index j=j2; j<jend; j+=1)
@@ -274,12 +275,13 @@ EIGEN_DEVICE_FUNC EIGEN_DONT_INLINE void general_matrix_vector_product<Index,Lhs
       pstoreu(res+i+ResPacketSizeQuarter*0, pmadd(c0,palpha_quarter,ploadu<ResPacketQuarter>(res+i+ResPacketSizeQuarter*0)));
       i+=ResPacketSizeQuarter;
     }
-    for(;i<rows;++i)
+    while(i<rows) // MISRA 9.5.1
     {
       ResScalar c0(0);
       for(Index j=j2; j<jend; j+=1)
-        c0 += cj.pmul(lhs(i,j), rhs(j,0));
+        { c0 += cj.pmul(lhs(i,j), rhs(j,0)); } // MISRA 9.3.1
       res[i] += alpha*c0;
+      ++i; // MISRA 9.5.1
     }
   }
 }
@@ -343,12 +345,12 @@ EIGEN_DEVICE_FUNC EIGEN_DONT_INLINE void general_matrix_vector_product<Index,Lhs
 
   // TODO: fine tune the following heuristic. The rationale is that if the matrix is very large,
   //       processing 8 rows at once might be counter productive wrt cache.
-  const Index n8 = lhs.stride()*sizeof(LhsScalar)>32000 ? 0 : rows-7;
+  const Index n8 = ((static_cast<std::size_t>(lhs.stride())*sizeof(LhsScalar))>static_cast<std::size_t>(32000)) ? 0 : rows-7; // MISRA 7.0.5, MISRA 8.0.1
   const Index n4 = rows-3;
   const Index n2 = rows-1;
 
   // TODO: for padded aligned inputs, we could enable aligned reads
-  enum { LhsAlignment = Unaligned,
+  enum : int { LhsAlignment = Unaligned, // MISRA 10.2.1
          ResPacketSize = Traits::ResPacketSize,
          ResPacketSizeHalf = HalfTraits::ResPacketSize,
          ResPacketSizeQuarter = QuarterTraits::ResPacketSize,
@@ -360,19 +362,19 @@ EIGEN_DEVICE_FUNC EIGEN_DONT_INLINE void general_matrix_vector_product<Index,Lhs
   };
 
   Index i=0;
-  for(; i<n8; i+=8)
+  while(i<n8) // MISRA 9.5.1
   {
-    ResPacket c0 = pset1<ResPacket>(ResScalar(0)),
-              c1 = pset1<ResPacket>(ResScalar(0)),
-              c2 = pset1<ResPacket>(ResScalar(0)),
-              c3 = pset1<ResPacket>(ResScalar(0)),
-              c4 = pset1<ResPacket>(ResScalar(0)),
-              c5 = pset1<ResPacket>(ResScalar(0)),
-              c6 = pset1<ResPacket>(ResScalar(0)),
-              c7 = pset1<ResPacket>(ResScalar(0));
+    ResPacket c0 = pset1<ResPacket>(ResScalar(0)); // MISRA 10.0.1
+    ResPacket c1 = pset1<ResPacket>(ResScalar(0)); // MISRA 10.0.1
+    ResPacket c2 = pset1<ResPacket>(ResScalar(0)); // MISRA 10.0.1
+    ResPacket c3 = pset1<ResPacket>(ResScalar(0)); // MISRA 10.0.1
+    ResPacket c4 = pset1<ResPacket>(ResScalar(0)); // MISRA 10.0.1
+    ResPacket c5 = pset1<ResPacket>(ResScalar(0)); // MISRA 10.0.1
+    ResPacket c6 = pset1<ResPacket>(ResScalar(0)); // MISRA 10.0.1
+    ResPacket c7 = pset1<ResPacket>(ResScalar(0)); // MISRA 10.0.1
 
     Index j=0;
-    for(; j+LhsPacketSize<=cols; j+=LhsPacketSize)
+    while((j+LhsPacketSize)<=cols) // MISRA 8.0.1, MISRA 9.5.1
     {
       RhsPacket b0 = rhs.template load<RhsPacket, Unaligned>(j,0);
 
@@ -384,6 +386,7 @@ EIGEN_DEVICE_FUNC EIGEN_DONT_INLINE void general_matrix_vector_product<Index,Lhs
       c5 = pcj.pmadd(lhs.template load<LhsPacket,LhsAlignment>(i+5,j),b0,c5);
       c6 = pcj.pmadd(lhs.template load<LhsPacket,LhsAlignment>(i+6,j),b0,c6);
       c7 = pcj.pmadd(lhs.template load<LhsPacket,LhsAlignment>(i+7,j),b0,c7);
+      j+=LhsPacketSize; // MISRA 9.5.1
     }
     ResScalar cc0 = predux(c0);
     ResScalar cc1 = predux(c1);
@@ -393,7 +396,7 @@ EIGEN_DEVICE_FUNC EIGEN_DONT_INLINE void general_matrix_vector_product<Index,Lhs
     ResScalar cc5 = predux(c5);
     ResScalar cc6 = predux(c6);
     ResScalar cc7 = predux(c7);
-    for(; j<cols; ++j)
+    while(j<cols) // MISRA 9.5.1
     {
       RhsScalar b0 = rhs(j,0);
 
@@ -405,6 +408,7 @@ EIGEN_DEVICE_FUNC EIGEN_DONT_INLINE void general_matrix_vector_product<Index,Lhs
       cc5 += cj.pmul(lhs(i+5,j), b0);
       cc6 += cj.pmul(lhs(i+6,j), b0);
       cc7 += cj.pmul(lhs(i+7,j), b0);
+      ++j; // MISRA 9.5.1
     }
     res[(i+0)*resIncr] += alpha*cc0;
     res[(i+1)*resIncr] += alpha*cc1;
@@ -414,16 +418,17 @@ EIGEN_DEVICE_FUNC EIGEN_DONT_INLINE void general_matrix_vector_product<Index,Lhs
     res[(i+5)*resIncr] += alpha*cc5;
     res[(i+6)*resIncr] += alpha*cc6;
     res[(i+7)*resIncr] += alpha*cc7;
+    i+=8; // MISRA 9.5.1
   }
-  for(; i<n4; i+=4)
+  while(i<n4) // MISRA 9.5.1
   {
-    ResPacket c0 = pset1<ResPacket>(ResScalar(0)),
-              c1 = pset1<ResPacket>(ResScalar(0)),
-              c2 = pset1<ResPacket>(ResScalar(0)),
-              c3 = pset1<ResPacket>(ResScalar(0));
+    ResPacket c0 = pset1<ResPacket>(ResScalar(0)); // MISRA 10.0.1
+    ResPacket c1 = pset1<ResPacket>(ResScalar(0)); // MISRA 10.0.1
+    ResPacket c2 = pset1<ResPacket>(ResScalar(0)); // MISRA 10.0.1
+    ResPacket c3 = pset1<ResPacket>(ResScalar(0)); // MISRA 10.0.1
 
     Index j=0;
-    for(; j+LhsPacketSize<=cols; j+=LhsPacketSize)
+    for(; (j+LhsPacketSize)<=cols; j+=LhsPacketSize) // MISRA 8.0.1
     {
       RhsPacket b0 = rhs.template load<RhsPacket, Unaligned>(j,0);
 
@@ -449,14 +454,15 @@ EIGEN_DEVICE_FUNC EIGEN_DONT_INLINE void general_matrix_vector_product<Index,Lhs
     res[(i+1)*resIncr] += alpha*cc1;
     res[(i+2)*resIncr] += alpha*cc2;
     res[(i+3)*resIncr] += alpha*cc3;
+    i+=4; // MISRA 9.5.1
   }
-  for(; i<n2; i+=2)
+  while(i<n2) // MISRA 9.5.1
   {
-    ResPacket c0 = pset1<ResPacket>(ResScalar(0)),
-              c1 = pset1<ResPacket>(ResScalar(0));
+    ResPacket c0 = pset1<ResPacket>(ResScalar(0)); // MISRA 10.0.1
+    ResPacket c1 = pset1<ResPacket>(ResScalar(0)); // MISRA 10.0.1
 
     Index j=0;
-    for(; j+LhsPacketSize<=cols; j+=LhsPacketSize)
+    for(; (j+LhsPacketSize)<=cols; j+=LhsPacketSize) // MISRA 8.0.1
     {
       RhsPacket b0 = rhs.template load<RhsPacket, Unaligned>(j,0);
 
@@ -474,29 +480,30 @@ EIGEN_DEVICE_FUNC EIGEN_DONT_INLINE void general_matrix_vector_product<Index,Lhs
     }
     res[(i+0)*resIncr] += alpha*cc0;
     res[(i+1)*resIncr] += alpha*cc1;
+    i+=2; // MISRA 9.5.1
   }
-  for(; i<rows; ++i)
+  while(i<rows) // MISRA 9.5.1
   {
     ResPacket c0 = pset1<ResPacket>(ResScalar(0));
     ResPacketHalf c0_h = pset1<ResPacketHalf>(ResScalar(0));
     ResPacketQuarter c0_q = pset1<ResPacketQuarter>(ResScalar(0));
     Index j=0;
-    for(; j+LhsPacketSize<=cols; j+=LhsPacketSize)
+    for(; (j+LhsPacketSize)<=cols; j+=LhsPacketSize) // MISRA 8.0.1
     {
       RhsPacket b0 = rhs.template load<RhsPacket,Unaligned>(j,0);
       c0 = pcj.pmadd(lhs.template load<LhsPacket,LhsAlignment>(i,j),b0,c0);
     }
     ResScalar cc0 = predux(c0);
-    if (HasHalf) {
-      for(; j+LhsPacketSizeHalf<=cols; j+=LhsPacketSizeHalf)
+    if (HasHalf != 0) { // MISRA 7.0.2
+      for(; (j+LhsPacketSizeHalf)<=cols; j+=LhsPacketSizeHalf) // MISRA 8.0.1
         {
           RhsPacketHalf b0 = rhs.template load<RhsPacketHalf,Unaligned>(j,0);
           c0_h = pcj_half.pmadd(lhs.template load<LhsPacketHalf,LhsAlignment>(i,j),b0,c0_h);
         }
       cc0 += predux(c0_h);
     }
-    if (HasQuarter) {
-      for(; j+LhsPacketSizeQuarter<=cols; j+=LhsPacketSizeQuarter)
+    if (HasQuarter != 0) { // MISRA 7.0.2
+      for(; (j+LhsPacketSizeQuarter)<=cols; j+=LhsPacketSizeQuarter) // MISRA 8.0.1
         {
           RhsPacketQuarter b0 = rhs.template load<RhsPacketQuarter,Unaligned>(j,0);
           c0_q = pcj_quarter.pmadd(lhs.template load<LhsPacketQuarter,LhsAlignment>(i,j),b0,c0_q);
@@ -508,6 +515,7 @@ EIGEN_DEVICE_FUNC EIGEN_DONT_INLINE void general_matrix_vector_product<Index,Lhs
       cc0 += cj.pmul(lhs(i,j), rhs(j,0));
     }
     res[i*resIncr] += alpha*cc0;
+    ++i; // MISRA 9.5.1
   }
 }
 

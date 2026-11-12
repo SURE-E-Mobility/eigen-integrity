@@ -24,12 +24,12 @@ template<typename T> struct traits<const T> : traits<T> {};
 
 template<typename Derived> struct has_direct_access
 {
-  enum { ret = (traits<Derived>::Flags & DirectAccessBit) ? 1 : 0 };
+  enum : int { ret = (traits<Derived>::Flags & DirectAccessBit) ? 1 : 0 }; // MISRA 10.2.1
 };
 
 template<typename Derived> struct accessors_level
 {
-  enum { has_direct_access = (traits<Derived>::Flags & DirectAccessBit) ? 1 : 0,
+  enum : int { has_direct_access = (traits<Derived>::Flags & DirectAccessBit) ? 1 : 0, // MISRA 10.2.1
          has_write_access = (traits<Derived>::Flags & LvalueBit) ? 1 : 0,
          value = has_direct_access ? (has_write_access ? DirectWriteAccessors : DirectAccessors)
                                    : (has_write_access ? WriteAccessors       : ReadOnlyAccessors)

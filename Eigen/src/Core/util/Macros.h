@@ -591,8 +591,10 @@
 
 // A Clang feature extension to determine compiler features.
 // We use it to determine 'cxx_rvalue_references'
-#ifndef __has_feature
-# define __has_feature(x) 0
+#ifdef __has_feature // CERT DCL51-CPP
+# define EIGEN_HAS_FEATURE(x) __has_feature(x) // CERT DCL51-CPP
+#else // CERT DCL51-CPP
+# define EIGEN_HAS_FEATURE(x) 0 // CERT DCL51-CPP
 #endif
 
 // Some old compilers do not support template specializations like:
@@ -666,7 +668,7 @@
 // Do we support r-value references?
 #ifndef EIGEN_HAS_RVALUE_REFERENCES
 #if EIGEN_MAX_CPP_VER>=11 && \
-    (__has_feature(cxx_rvalue_references) || \
+    (EIGEN_HAS_FEATURE(cxx_rvalue_references) || /* CERT DCL51-CPP */ \
      (EIGEN_COMP_CXXVER >= 11) || (EIGEN_COMP_MSVC >= 1600))
   #define EIGEN_HAS_RVALUE_REFERENCES 1
 #else
@@ -720,7 +722,7 @@
 
 #ifndef EIGEN_HAS_ALIGNAS
 #if EIGEN_MAX_CPP_VER>=11 && EIGEN_HAS_CXX11 &&   \
-      (     __has_feature(cxx_alignas)            \
+      (     EIGEN_HAS_FEATURE(cxx_alignas) /* CERT DCL51-CPP */ \
         ||  EIGEN_HAS_CXX14                       \
         || (EIGEN_COMP_MSVC >= 1800)              \
         || (EIGEN_GNUC_AT_LEAST(4,8))             \
@@ -769,7 +771,7 @@
     #if EIGEN_MAX_CPP_VER>=14 && (EIGEN_COMP_CXXVER >= 11 && (EIGEN_COMP_CLANG || EIGEN_COMP_NVCC >= 70500))
       #define EIGEN_HAS_CONSTEXPR 1
     #endif
-  #elif EIGEN_MAX_CPP_VER>=14 && (__has_feature(cxx_relaxed_constexpr) || (EIGEN_COMP_CXXVER >= 14) || \
+  #elif EIGEN_MAX_CPP_VER>=14 && (EIGEN_HAS_FEATURE(cxx_relaxed_constexpr) || (EIGEN_COMP_CXXVER >= 14) || /* CERT DCL51-CPP */ \
     (EIGEN_GNUC_AT_LEAST(4,8) && (EIGEN_COMP_CXXVER >= 11)) || \
     (EIGEN_COMP_CLANG >= 306 && (EIGEN_COMP_CXXVER >= 11)))
     #define EIGEN_HAS_CONSTEXPR 1
@@ -812,7 +814,7 @@
 // Does the compiler support C++11 noexcept?
 #ifndef EIGEN_HAS_CXX11_NOEXCEPT
   #if    EIGEN_MAX_CPP_VER>=11 && \
-         (__has_feature(cxx_noexcept) \
+         (EIGEN_HAS_FEATURE(cxx_noexcept) /* CERT DCL51-CPP */ \
       || (EIGEN_COMP_CXXVER > 11) \
       || ((EIGEN_COMP_CXXVER == 11) && (EIGEN_COMP_GNUC_STRICT || EIGEN_COMP_CLANG || EIGEN_COMP_MSVC || EIGEN_COMP_ICC>=1400)))
     #define EIGEN_HAS_CXX11_NOEXCEPT 1
@@ -823,7 +825,7 @@
 
 #ifndef EIGEN_HAS_CXX11_ATOMIC
   #if    EIGEN_MAX_CPP_VER>=11 && \
-         (__has_feature(cxx_atomic) \
+         (EIGEN_HAS_FEATURE(cxx_atomic) /* CERT DCL51-CPP */ \
       || (EIGEN_COMP_CXXVER > 11) \
       || ((EIGEN_COMP_CXXVER == 11) && (EIGEN_COMP_MSVC==0 || EIGEN_COMP_MSVC >= 1700)))
     #define EIGEN_HAS_CXX11_ATOMIC 1
@@ -865,7 +867,7 @@
     #ifdef __CUDACC_RELAXED_CONSTEXPR__
       #define EIGEN_CONSTEXPR_ARE_DEVICE_FUNC
     #endif
-  #elif defined(__clang__) && defined(__CUDA__) && __has_feature(cxx_relaxed_constexpr)
+  #elif defined(__clang__) && defined(__CUDA__) && EIGEN_HAS_FEATURE(cxx_relaxed_constexpr) // CERT DCL51-CPP
     // clang++ always considers constexpr functions as implicitly __host__ __device__
     #define EIGEN_CONSTEXPR_ARE_DEVICE_FUNC
   #endif
@@ -1204,7 +1206,7 @@ namespace Eigen {
 #else
 #define EIGEN_DEFAULT_EMPTY_CONSTRUCTOR_AND_DESTRUCTOR(Derived)  \
     Derived() {}; \
-    /* ~Derived() {}; */
+    /* MISRA 5.7.2: commented-out code removed */
 #endif
 
 
@@ -1226,7 +1228,7 @@ namespace Eigen {
   typedef typename Eigen::internal::ref_selector<Derived>::type Nested; \
   typedef typename Eigen::internal::traits<Derived>::StorageKind StorageKind; \
   typedef typename Eigen::internal::traits<Derived>::StorageIndex StorageIndex; \
-  enum CompileTimeTraits \
+  enum CompileTimeTraits : int /* MISRA 10.2.1 */ \
       { RowsAtCompileTime = Eigen::internal::traits<Derived>::RowsAtCompileTime, \
         ColsAtCompileTime = Eigen::internal::traits<Derived>::ColsAtCompileTime, \
         Flags = Eigen::internal::traits<Derived>::Flags, \
@@ -1243,8 +1245,8 @@ namespace Eigen {
   typedef typename Base::PacketScalar PacketScalar;
 
 
-#define EIGEN_PLAIN_ENUM_MIN(a,b) (((int)a <= (int)b) ? (int)a : (int)b)
-#define EIGEN_PLAIN_ENUM_MAX(a,b) (((int)a >= (int)b) ? (int)a : (int)b)
+#define EIGEN_PLAIN_ENUM_MIN(a,b) ((static_cast<int>(a) <= static_cast<int>(b)) ? static_cast<int>(a) : static_cast<int>(b)) // MISRA 8.2.2
+#define EIGEN_PLAIN_ENUM_MAX(a,b) ((static_cast<int>(a) >= static_cast<int>(b)) ? static_cast<int>(a) : static_cast<int>(b)) // MISRA 8.2.2
 
 // EIGEN_SIZE_MIN_PREFER_DYNAMIC gives the min between compile-time sizes. 0 has absolute priority, followed by 1,
 // followed by Dynamic, followed by other finite values. The reason for giving Dynamic the priority over

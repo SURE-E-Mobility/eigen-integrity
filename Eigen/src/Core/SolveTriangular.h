@@ -27,11 +27,11 @@ template<typename Lhs, typename Rhs, int Side>
 class trsolve_traits
 {
   private:
-    enum {
+    enum : int { // MISRA 10.2.1
       RhsIsVectorAtCompileTime = (Side==OnTheLeft ? Rhs::ColsAtCompileTime : Rhs::RowsAtCompileTime)==1
     };
   public:
-    enum {
+    enum : int { // MISRA 10.2.1
       Unrolling   = (RhsIsVectorAtCompileTime && Rhs::SizeAtCompileTime != Dynamic && Rhs::SizeAtCompileTime <= 8)
                   ? CompleteUnrolling : NoUnrolling,
       RhsVectors  = RhsIsVectorAtCompileTime ? 1 : Dynamic
@@ -60,20 +60,20 @@ struct triangular_solver_selector<Lhs,Rhs,Side,Mode,NoUnrolling,1>
 
     // FIXME find a way to allow an inner stride if packet_traits<Scalar>::size==1
 
-    bool useRhsDirectly = Rhs::InnerStrideAtCompileTime==1 || rhs.innerStride()==1;
+    bool useRhsDirectly = (Rhs::InnerStrideAtCompileTime==1) || (rhs.innerStride()==1); // MISRA 8.0.1
 
     ei_declare_aligned_stack_constructed_variable(RhsScalar,actualRhs,rhs.size(),
                                                   (useRhsDirectly ? rhs.data() : 0));
 
     if(!useRhsDirectly)
-      MappedRhs(actualRhs,rhs.size()) = rhs;
+      { MappedRhs(actualRhs,rhs.size()) = rhs; } // MISRA 9.3.1
 
     triangular_solve_vector<LhsScalar, RhsScalar, Index, Side, Mode, LhsProductTraits::NeedToConjugate,
                             (int(Lhs::Flags) & RowMajorBit) ? RowMajor : ColMajor>
       ::run(actualLhs.cols(), actualLhs.data(), actualLhs.outerStride(), actualRhs);
 
     if(!useRhsDirectly)
-      rhs = MappedRhs(actualRhs, rhs.size());
+      { rhs = MappedRhs(actualRhs, rhs.size()); } // MISRA 9.3.1
   }
 };
 
@@ -113,7 +113,7 @@ struct triangular_solver_unroller;
 
 template<typename Lhs, typename Rhs, int Mode, int LoopIndex, int Size>
 struct triangular_solver_unroller<Lhs,Rhs,Mode,LoopIndex,Size,false> {
-  enum {
+  enum : int { // MISRA 10.2.1
     IsLower = ((Mode&Lower)==Lower),
     DiagIndex  = IsLower ? LoopIndex : Size - LoopIndex - 1,
     StartIndex = IsLower ? 0         : DiagIndex+1
@@ -121,11 +121,13 @@ struct triangular_solver_unroller<Lhs,Rhs,Mode,LoopIndex,Size,false> {
   static EIGEN_DEVICE_FUNC void run(const Lhs& lhs, Rhs& rhs)
   {
     if (LoopIndex>0)
+    { // MISRA 9.3.1
       rhs.coeffRef(DiagIndex) -= lhs.row(DiagIndex).template segment<LoopIndex>(StartIndex).transpose()
                                 .cwiseProduct(rhs.template segment<LoopIndex>(StartIndex)).sum();
+    } // MISRA 9.3.1
 
     if(!(Mode & UnitDiag))
-      rhs.coeffRef(DiagIndex) /= lhs.coeff(DiagIndex,DiagIndex);
+      { rhs.coeffRef(DiagIndex) /= lhs.coeff(DiagIndex,DiagIndex); } // MISRA 9.3.1
 
     triangular_solver_unroller<Lhs,Rhs,Mode,LoopIndex+1,Size>::run(lhs,rhs);
   }
@@ -171,9 +173,9 @@ EIGEN_DEVICE_FUNC void TriangularViewImpl<MatrixType,Mode,Dense>::solveInPlace(c
   eigen_assert((!(int(Mode) & int(ZeroDiag))) && bool(int(Mode) & (int(Upper) | int(Lower))));
   // If solving for a 0x0 matrix, nothing to do, simply return.
   if (derived().cols() == 0)
-    return;
+    { return; } // MISRA 9.3.1
 
-  enum { copy = (internal::traits<OtherDerived>::Flags & RowMajorBit)  && OtherDerived::IsVectorAtCompileTime && OtherDerived::SizeAtCompileTime!=1};
+  enum : int { copy = ((internal::traits<OtherDerived>::Flags & RowMajorBit) != 0)  && (OtherDerived::IsVectorAtCompileTime != 0) && (OtherDerived::SizeAtCompileTime!=1)}; // MISRA 7.0.2, MISRA 8.0.1, MISRA 10.2.1
   typedef typename internal::conditional<copy,
     typename internal::plain_matrix_type_column_major<OtherDerived>::type, OtherDerived&>::type OtherCopy;
   OtherCopy otherCopy(other);
@@ -182,7 +184,7 @@ EIGEN_DEVICE_FUNC void TriangularViewImpl<MatrixType,Mode,Dense>::solveInPlace(c
     Side, Mode>::run(derived().nestedExpression(), otherCopy);
 
   if (copy)
-    other = otherCopy;
+    { other = otherCopy; } // MISRA 9.3.1
 }
 
 template<typename Derived, unsigned int Mode>
@@ -219,11 +221,11 @@ template<int Side, typename TriangularType, typename Rhs> struct triangular_solv
   template<typename Dest> inline void evalTo(Dest& dst) const
   {
     if(!is_same_dense(dst,m_rhs))
-      dst = m_rhs;
+      { dst = m_rhs; } // MISRA 9.3.1
     m_triangularMatrix.template solveInPlace<Side>(dst);
   }
 
-  protected:
+  private: // MISRA 14.1.1
     const TriangularType& m_triangularMatrix;
     typename Rhs::Nested m_rhs;
 };

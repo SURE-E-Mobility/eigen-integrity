@@ -20,7 +20,7 @@ inline const typename Derived::Scalar bruteforce_det3_helper
 (const MatrixBase<Derived>& matrix, int a, int b, int c)
 {
   return matrix.coeff(0,a)
-         * (matrix.coeff(1,b) * matrix.coeff(2,c) - matrix.coeff(1,c) * matrix.coeff(2,b));
+         * ((matrix.coeff(1,b) * matrix.coeff(2,c)) - (matrix.coeff(1,c) * matrix.coeff(2,b))); // MISRA 8.0.1
 }
 
 template<typename Derived,
@@ -49,7 +49,7 @@ template<typename Derived> struct determinant_impl<Derived, 2>
   static inline EIGEN_DEVICE_FUNC
   typename traits<Derived>::Scalar run(const Derived& m)
   {
-    return m.coeff(0,0) * m.coeff(1,1) - m.coeff(1,0) * m.coeff(0,1);
+    return (m.coeff(0,0) * m.coeff(1,1)) - (m.coeff(1,0) * m.coeff(0,1)); // MISRA 8.0.1
   }
 };
 
@@ -87,7 +87,7 @@ protected:
   static EIGEN_DEVICE_FUNC
   Scalar det2(const Derived& m, Index i0, Index i1)
   {
-    return m(i0,0) * m(i1,1) - m(i1,0) * m(i0,1);
+    return (m(i0,0) * m(i1,1)) - (m(i1,0) * m(i0,1)); // MISRA 8.0.1
   }
 
   static EIGEN_DEVICE_FUNC
