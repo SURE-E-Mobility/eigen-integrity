@@ -15,8 +15,7 @@
 // FIXME: gcc 4.3 generates bad code when strict-aliasing is enabled
 // so currently we simply disable this optimization for gcc 4.3
 #if EIGEN_COMP_GNUC && !EIGEN_GNUC_AT(4,3)
-  #define EIGEN_EMPTY_STRUCT_CTOR(X) \
-    EIGEN_DEVICE_FUNC EIGEN_STRONG_INLINE X() {} // MISRA 15.0.1
+  #define EIGEN_EMPTY_STRUCT_CTOR(X) /* MISRA 15.0.1: user-written empty default constructor removed (the implicit one does the same) */
 #else
   #define EIGEN_EMPTY_STRUCT_CTOR(X)
 #endif
@@ -101,13 +100,10 @@ template<typename S,typename T>
 struct promote_scalar_arg_unsupported<S,T,S,false,true> {};
 
 //classes inheriting no_assignment_operator don't generate a default operator=.
+// MISRA 15.0.1: no user-declared special members (rule of zero); every class deriving from it is
+// already non-assignable through its own members/bases, so the copy/assign traits of those classes are unchanged.
 class no_assignment_operator
 {
-  private:
-    no_assignment_operator& operator=(const no_assignment_operator&) = delete; // MISRA 15.0.1, MISRA 15.0.2
-  protected:
-    EIGEN_DEFAULT_COPY_CONSTRUCTOR(no_assignment_operator)
-    EIGEN_DEFAULT_EMPTY_CONSTRUCTOR_AND_DESTRUCTOR(no_assignment_operator)
 };
 
 /** \internal return the index type with the largest number of bits */
@@ -149,7 +145,7 @@ template<typename T> class variable_if_dynamic<T, Dynamic>
 template<typename T, int Value> class variable_if_dynamicindex
 {
   public:
-    EIGEN_EMPTY_STRUCT_CTOR(variable_if_dynamicindex)
+    EIGEN_DEVICE_FUNC EIGEN_STRONG_INLINE variable_if_dynamicindex() {} // MISRA 15.0.1: kept as before (class has another user-declared constructor)
     EIGEN_DEVICE_FUNC EIGEN_STRONG_INLINE explicit variable_if_dynamicindex(T v) { EIGEN_ONLY_USED_FOR_DEBUG(v); eigen_assert(v == T(Value)); }
     EIGEN_DEVICE_FUNC static EIGEN_STRONG_INLINE EIGEN_CONSTEXPR
     T value() { return T(Value); }
@@ -263,7 +259,7 @@ class compute_matrix_flags
     // FIXME currently we still have to handle DirectAccessBit at the expression level to handle DenseCoeffsBase<>
     // and then propagate this information to the evaluator's flags.
     // However, I (Gael) think that DirectAccessBit should only matter at the evaluation stage.
-    enum : int { ret = DirectAccessBit | LvalueBit | NestByRefBit | row_major_bit }; // MISRA 10.2.1
+    enum : int { ret = static_cast<int>(DirectAccessBit | LvalueBit | NestByRefBit | static_cast<unsigned int>(row_major_bit)) }; // MISRA 7.0.4, MISRA 7.0.5, MISRA 10.2.1
 };
 
 template<int _Rows, int _Cols> struct size_at_compile_time

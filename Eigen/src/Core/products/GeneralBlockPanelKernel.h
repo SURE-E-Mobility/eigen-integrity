@@ -126,9 +126,9 @@ void evaluateProductBlockingSizesHeuristic(Index& k, Index& m, Index& n, Index n
   // kc x nc blocks B' on the rhs. B' has to fit into L2/L3 cache. Moreover, A' is processed
   // per mr x kc horizontal small panels where mr is the blocking size along the m dimension
   // at the register level. This small horizontal panel has to stay within L1 cache.
-  std::ptrdiff_t l1; // MISRA 10.0.1
-  std::ptrdiff_t l2; // MISRA 10.0.1
-  std::ptrdiff_t l3; // MISRA 10.0.1
+  std::ptrdiff_t l1 = 0; // MISRA 10.0.1, MISRA 11.6.1
+  std::ptrdiff_t l2 = 0; // MISRA 10.0.1, MISRA 11.6.1
+  std::ptrdiff_t l3 = 0; // MISRA 10.0.1, MISRA 11.6.1
   manage_caching_sizes(GetAction, &l1, &l2, &l3);
 
   if (num_threads > 1) {
@@ -257,7 +257,7 @@ void evaluateProductBlockingSizesHeuristic(Index& k, Index& m, Index& n, Index n
       // In this case, let's perform a blocking over the rows such that the packed lhs data is kept in cache L1/L2
       // TODO: part of this blocking strategy is now implemented within the kernel itself, so the L1-based heuristic here should be obsolete.
       Index problem_size = k*n*sizeof(LhsScalar);
-      Index actual_lm = actual_l2;
+      Index actual_lm = (actual_l2); // MISRA 10.2.3
       Index max_mc = m;
       if(problem_size<=1024)
       {
@@ -1184,7 +1184,7 @@ struct lhs_process_one_packet
 
     // loops on each largest micro horizontal panel of lhs
     // (LhsProgress x depth)
-    for(Index i=peelStart; i<peelEnd; i+=LhsProgress)
+    for(Index i=(peelStart); i<peelEnd; i+=LhsProgress) // MISRA 10.2.3
     {
       // loops on each largest micro vertical panel of rhs (depth * nr)
       for(Index j2=0; j2<packet_cols4; j2+=nr)
@@ -1262,7 +1262,7 @@ struct lhs_process_one_packet
         C3 = padd(C3,D3);
 
         // process remaining peeled loop
-        for(Index k=peeled_kc; k<depth; k++)
+        for(Index k=(peeled_kc); k<depth; k++) // MISRA 10.2.3
         {
           RhsPacketx4 rhs_panel;
           RhsPacket T0;
@@ -1291,7 +1291,7 @@ struct lhs_process_one_packet
       }
 
       // Deal with remaining columns of the rhs
-      for(Index j2=packet_cols4; j2<cols; j2++)
+      for(Index j2=(packet_cols4); j2<cols; j2++) // MISRA 10.2.3
       {
         // One column at a time
         const LhsScalar* blA = &blockA[i*strideA+offsetA*(LhsProgress)];
@@ -1339,10 +1339,17 @@ struct lhs_process_one_packet
         }
 
         // process remaining peeled loop
-        for(Index k=peeled_kc; k<depth; k++)
+        for(Index k=(peeled_kc); k<depth; k++) // MISRA 10.2.3
         {
           RhsPacket B_0;
-          EIGEN_GEBGP_ONESTEP(0);
+          do { // MISRA 0.1.1: EIGEN_GEBGP_ONESTEP(0) written out (K=0, so &blA[0] == blA, &blB[0] == blB)
+            EIGEN_ASM_COMMENT("begin step of gebp micro kernel 1/half/quarterX1");
+            EIGEN_ASM_COMMENT("Note: these asm comments work around bug 935!");
+            traits.loadLhsUnaligned(blA, A0); // MISRA 0.1.1
+            traits.loadRhs(blB, B_0); // MISRA 0.1.1
+            traits.madd(A0, B_0, C0, B_0, fix<0>);
+            EIGEN_ASM_COMMENT("end step of gebp micro kernel 1/half/quarterX1");
+          } while(false);
           blB += RhsProgress;
           blA += LhsProgress;
         }
@@ -1396,7 +1403,7 @@ void gebp_kernel<LhsScalar,RhsScalar,Index,DataMapper,mr,nr,ConjugateLhs,Conjuga
     const Index peeled_mc_quarter = (mr>=LhsProgressQuarter) ? (peeled_mc_half+(((rows-peeled_mc_half)/(LhsProgressQuarter))*(LhsProgressQuarter))) : 0; // MISRA 8.0.1
     enum : int { pk = 8 }; /* MISRA 10.2.1 */ // NOTE Such a large peeling factor is important for large matrices (~ +5% when >1000 on Haswell)
     const Index peeled_kc  = depth & ~(pk-1);
-    const int32_t prefetch_res_offset = 32/sizeof(ResScalar); // MISRA 6.9.2
+    const int32_t prefetch_res_offset = static_cast<int32_t>(32U/sizeof(ResScalar)); // MISRA 6.9.2, MISRA 7.0.5
 // MISRA 5.7.2: commented-out code removed
 
     //---------- Process 3 * LhsProgress rows at once ----------
@@ -1413,13 +1420,13 @@ void gebp_kernel<LhsScalar,RhsScalar,Index,DataMapper,mr,nr,ConjugateLhs,Conjuga
       // The max(1, ...) here is needed because we may be using blocking params larger than what our known l1 cache size
       // suggests we should be using: either because our known l1 cache size is inaccurate (e.g. on Android, we can only guess),
       // or because we are testing specific blocking sizes.
-      const Index actual_panel_rows = (3*LhsProgress) * std::max<Index>(1,( (l1 - (sizeof(ResScalar)*mr*nr) - (depth*nr*sizeof(RhsScalar))) / (depth * sizeof(LhsScalar) * 3*LhsProgress) )); // MISRA 8.0.1
+      const Index actual_panel_rows = static_cast<Index>(3*LhsProgress) * std::max<Index>(1, static_cast<Index>((static_cast<std::size_t>(l1) - (sizeof(ResScalar)*static_cast<std::size_t>(mr)*static_cast<std::size_t>(nr)) - (static_cast<std::size_t>(depth)*static_cast<std::size_t>(nr)*sizeof(RhsScalar))) / (static_cast<std::size_t>(depth) * sizeof(LhsScalar) * static_cast<std::size_t>(3*LhsProgress)))); // MISRA 7.0.5, MISRA 8.0.1
       for(Index i1=0; i1<peeled_mc3; i1+=actual_panel_rows)
       {
         const Index actual_panel_end = (std::min)(i1+actual_panel_rows, peeled_mc3);
         for(Index j2=0; j2<packet_cols4; j2+=nr)
         {
-          for(Index i=i1; i<actual_panel_end; i+=3*LhsProgress)
+          for(Index i=(i1); i<actual_panel_end; i+=3*LhsProgress) // MISRA 10.2.3
           {
           
           // We selected a 3*Traits::LhsProgress x nr micro block of res which is entirely
@@ -1523,7 +1530,7 @@ void gebp_kernel<LhsScalar,RhsScalar,Index,DataMapper,mr,nr,ConjugateLhs,Conjuga
             EIGEN_ASM_COMMENT("end gebp micro kernel 3pX4");
           }
           // process remaining peeled loop
-          for(Index k=peeled_kc; k<depth; k++)
+          for(Index k=(peeled_kc); k<depth; k++) // MISRA 10.2.3
           {
             RhsPanel15 rhs_panel;
             RhsPacket T0;
@@ -1583,9 +1590,9 @@ void gebp_kernel<LhsScalar,RhsScalar,Index,DataMapper,mr,nr,ConjugateLhs,Conjuga
         }
 
         // Deal with remaining columns of the rhs
-        for(Index j2=packet_cols4; j2<cols; j2++)
+        for(Index j2=(packet_cols4); j2<cols; j2++) // MISRA 10.2.3
         {
-          for(Index i=i1; i<actual_panel_end; i+=3*LhsProgress)
+          for(Index i=(i1); i<actual_panel_end; i+=3*LhsProgress) // MISRA 10.2.3
           {
           // One column at a time
           const LhsScalar* blA = &blockA[i*strideA+offsetA*(3*Traits::LhsProgress)];
@@ -1616,10 +1623,10 @@ void gebp_kernel<LhsScalar,RhsScalar,Index,DataMapper,mr,nr,ConjugateLhs,Conjuga
             do {                                                                  \
               EIGEN_ASM_COMMENT("begin step of gebp micro kernel 3pX1");          \
               EIGEN_ASM_COMMENT("Note: these asm comments work around bug 935!"); \
-              traits.loadLhs(&blA[(0 + 3 * K) * LhsProgress], A0);                \
-              traits.loadLhs(&blA[(1 + 3 * K) * LhsProgress], A1);                \
-              traits.loadLhs(&blA[(2 + 3 * K) * LhsProgress], A2);                \
-              traits.loadRhs(&blB[(0 + K) * RhsProgress], B_0);                   \
+              traits.loadLhs(blA + ((0 + 3 * K) * LhsProgress), A0); /* MISRA 0.1.1 */ \
+              traits.loadLhs(blA + ((1 + 3 * K) * LhsProgress), A1); /* MISRA 0.1.1 */ \
+              traits.loadLhs(blA + ((2 + 3 * K) * LhsProgress), A2); /* MISRA 0.1.1 */ \
+              traits.loadRhs(blB + ((0 + K) * RhsProgress), B_0); /* MISRA 0.1.1 */ \
               traits.madd(A0, B_0, C0, B_0, fix<0>);                              \
               traits.madd(A1, B_0, C4, B_0, fix<0>);                              \
               traits.madd(A2, B_0, C8, B_0, fix<0>);                              \
@@ -1642,7 +1649,7 @@ void gebp_kernel<LhsScalar,RhsScalar,Index,DataMapper,mr,nr,ConjugateLhs,Conjuga
           }
 
           // process remaining peeled loop
-          for(Index k=peeled_kc; k<depth; k++)
+          for(Index k=(peeled_kc); k<depth; k++) // MISRA 10.2.3
           {
             RhsPacket B_0;
             EIGEN_GEBGP_ONESTEP(0);
@@ -1676,14 +1683,14 @@ void gebp_kernel<LhsScalar,RhsScalar,Index,DataMapper,mr,nr,ConjugateLhs,Conjuga
       // The max(1, ...) here is needed because we may be using blocking params larger than what our known l1 cache size
       // suggests we should be using: either because our known l1 cache size is inaccurate (e.g. on Android, we can only guess),
       // or because we are testing specific blocking sizes.
-      Index actual_panel_rows = (2*LhsProgress) * std::max<Index>(1,( (l1 - (sizeof(ResScalar)*mr*nr) - (depth*nr*sizeof(RhsScalar))) / (depth * sizeof(LhsScalar) * 2*LhsProgress) )); // MISRA 8.0.1
+      Index actual_panel_rows = static_cast<Index>(2*LhsProgress) * std::max<Index>(1, static_cast<Index>((static_cast<std::size_t>(l1) - (sizeof(ResScalar)*static_cast<std::size_t>(mr)*static_cast<std::size_t>(nr)) - (static_cast<std::size_t>(depth)*static_cast<std::size_t>(nr)*sizeof(RhsScalar))) / (static_cast<std::size_t>(depth) * sizeof(LhsScalar) * static_cast<std::size_t>(2*LhsProgress)))); // MISRA 7.0.5, MISRA 8.0.1
 
-      for(Index i1=peeled_mc3; i1<peeled_mc2; i1+=actual_panel_rows)
+      for(Index i1=(peeled_mc3); i1<peeled_mc2; i1+=actual_panel_rows) // MISRA 10.2.3
       {
         Index actual_panel_end = (std::min)(i1+actual_panel_rows, peeled_mc2);
         for(Index j2=0; j2<packet_cols4; j2+=nr)
         {
-          for(Index i=i1; i<actual_panel_end; i+=2*LhsProgress)
+          for(Index i=(i1); i<actual_panel_end; i+=2*LhsProgress) // MISRA 10.2.3
           {
           
           // We selected a 2*Traits::LhsProgress x nr micro block of res which is entirely
@@ -1736,9 +1743,9 @@ void gebp_kernel<LhsScalar,RhsScalar,Index,DataMapper,mr,nr,ConjugateLhs,Conjuga
 #define EIGEN_GEBGP_ONESTEP(K)                                            \
             do {                                                          \
               EIGEN_ASM_COMMENT("begin step of gebp micro kernel 2pX4");  \
-              traits.loadLhs(&blA[(0 + 2 * K) * LhsProgress], A0);        \
-              traits.loadLhs(&blA[(1 + 2 * K) * LhsProgress], A1);        \
-              traits.loadRhs(&blB[(0 + 4 * K) * RhsProgress], rhs_panel); \
+              traits.loadLhs(blA + ((0 + 2 * K) * LhsProgress), A0); /* MISRA 0.1.1 */ \
+              traits.loadLhs(blA + ((1 + 2 * K) * LhsProgress), A1); /* MISRA 0.1.1 */ \
+              traits.loadRhs(blB + ((0 + 4 * K) * RhsProgress), rhs_panel); /* MISRA 0.1.1 */ \
               traits.madd(A0, rhs_panel, C0, T0, fix<0>);                 \
               traits.madd(A1, rhs_panel, C4, T0, fix<0>);                 \
               traits.madd(A0, rhs_panel, C1, T0, fix<1>);                 \
@@ -1768,7 +1775,7 @@ void gebp_kernel<LhsScalar,RhsScalar,Index,DataMapper,mr,nr,ConjugateLhs,Conjuga
             EIGEN_ASM_COMMENT("end gebp micro kernel 2pX4");
           }
           // process remaining peeled loop
-          for(Index k=peeled_kc; k<depth; k++)
+          for(Index k=(peeled_kc); k<depth; k++) // MISRA 10.2.3
           {
             RhsPacketx4 rhs_panel;
             RhsPacket T0;
@@ -1813,9 +1820,9 @@ void gebp_kernel<LhsScalar,RhsScalar,Index,DataMapper,mr,nr,ConjugateLhs,Conjuga
         }
       
         // Deal with remaining columns of the rhs
-        for(Index j2=packet_cols4; j2<cols; j2++)
+        for(Index j2=(packet_cols4); j2<cols; j2++) // MISRA 10.2.3
         {
-          for(Index i=i1; i<actual_panel_end; i+=2*LhsProgress)
+          for(Index i=(i1); i<actual_panel_end; i+=2*LhsProgress) // MISRA 10.2.3
           {
           // One column at a time
           const LhsScalar* blA = &blockA[i*strideA+offsetA*(2*Traits::LhsProgress)];
@@ -1845,9 +1852,9 @@ void gebp_kernel<LhsScalar,RhsScalar,Index,DataMapper,mr,nr,ConjugateLhs,Conjuga
             do {                                                                  \
               EIGEN_ASM_COMMENT("begin step of gebp micro kernel 2pX1");          \
               EIGEN_ASM_COMMENT("Note: these asm comments work around bug 935!"); \
-              traits.loadLhs(&blA[(0+2*K)*LhsProgress], A0);                      \
-              traits.loadLhs(&blA[(1+2*K)*LhsProgress], A1);                      \
-              traits.loadRhs(&blB[(0+K)*RhsProgress], B_0);                       \
+              traits.loadLhs(blA + ((0+2*K)*LhsProgress), A0); /* MISRA 0.1.1 */ \
+              traits.loadLhs(blA + ((1+2*K)*LhsProgress), A1); /* MISRA 0.1.1 */ \
+              traits.loadRhs(blB + ((0+K)*RhsProgress), B_0); /* MISRA 0.1.1 */ \
               traits.madd(A0, B_0, C0, B1, fix<0>);                               \
               traits.madd(A1, B_0, C4, B_0, fix<0>);                              \
               EIGEN_ASM_COMMENT("end step of gebp micro kernel 2pX1");            \
@@ -1869,7 +1876,7 @@ void gebp_kernel<LhsScalar,RhsScalar,Index,DataMapper,mr,nr,ConjugateLhs,Conjuga
           }
 
           // process remaining peeled loop
-          for(Index k=peeled_kc; k<depth; k++)
+          for(Index k=(peeled_kc); k<depth; k++) // MISRA 10.2.3
           {
             RhsPacket B_0; // MISRA 10.0.1
             RhsPacket B1; // MISRA 10.0.1
@@ -1917,7 +1924,7 @@ void gebp_kernel<LhsScalar,RhsScalar,Index,DataMapper,mr,nr,ConjugateLhs,Conjuga
       for(Index j2=0; j2<packet_cols4; j2+=nr)
       {
         // loop on each row of the lhs (1*LhsProgress x depth)
-        for(Index i=peeled_mc_quarter; i<rows; i+=1)
+        for(Index i=(peeled_mc_quarter); i<rows; i+=1) // MISRA 10.2.3
         {
           const LhsScalar* blA = &blockA[i*strideA+offsetA];
           prefetch(&blA[0]);
@@ -1926,12 +1933,10 @@ void gebp_kernel<LhsScalar,RhsScalar,Index,DataMapper,mr,nr,ConjugateLhs,Conjuga
           // If LhsProgress is 8 or 16, it assumes that there is a
           // half or quarter packet, respectively, of the same size as
           // nr (which is currently 4) for the return type.
-          const int32_t SResPacketHalfSize = unpacket_traits<typename unpacket_traits<SResPacket>::half>::size; // MISRA 6.9.2
-          const int32_t SResPacketQuarterSize = unpacket_traits<typename unpacket_traits<typename unpacket_traits<SResPacket>::half>::half>::size; // MISRA 6.9.2
           if ((SwappedTraits::LhsProgress % 4) == 0 &&
               (SwappedTraits::LhsProgress<=16) &&
-              ((SwappedTraits::LhsProgress!=8)  || (SResPacketHalfSize==nr)) && // MISRA 8.0.1
-              ((SwappedTraits::LhsProgress!=16) || (SResPacketQuarterSize==nr))) // MISRA 8.0.1
+              ((SwappedTraits::LhsProgress!=8)  || (static_cast<int32_t>(unpacket_traits<typename unpacket_traits<SResPacket>::half>::size)==nr)) && // MISRA 0.1.1, MISRA 8.0.1
+              ((SwappedTraits::LhsProgress!=16) || (static_cast<int32_t>(unpacket_traits<typename unpacket_traits<typename unpacket_traits<SResPacket>::half>::half>::size)==nr))) // MISRA 0.1.1, MISRA 8.0.1
           {
             SAccPacket C0; // MISRA 10.0.1
             SAccPacket C1; // MISRA 10.0.1
@@ -1954,18 +1959,18 @@ void gebp_kernel<LhsScalar,RhsScalar,Index,DataMapper,mr,nr,ConjugateLhs,Conjuga
               SRhsPacket B_0; // MISRA 10.0.1
               SRhsPacket B_1; // MISRA 10.0.1
 
-              straits.loadLhsUnaligned(blB+0*SwappedTraits::LhsProgress, A0);
-              straits.loadLhsUnaligned(blB+1*SwappedTraits::LhsProgress, A1);
+              straits.loadLhsUnaligned(blB+(0*SwappedTraits::LhsProgress), A0); // MISRA 8.0.1
+              straits.loadLhsUnaligned(blB+(1*SwappedTraits::LhsProgress), A1); // MISRA 8.0.1
 
-              straits.loadRhsQuad(blA+0*spk, B_0);
-              straits.loadRhsQuad(blA+1*spk, B_1);
+              straits.loadRhsQuad(blA+(0*spk), B_0); // MISRA 8.0.1
+              straits.loadRhsQuad(blA+(1*spk), B_1); // MISRA 8.0.1
               straits.madd(A0,B_0,C0,B_0, fix<0>);
               straits.madd(A1,B_1,C1,B_1, fix<0>);
 
-              straits.loadLhsUnaligned(blB+2*SwappedTraits::LhsProgress, A0);
-              straits.loadLhsUnaligned(blB+3*SwappedTraits::LhsProgress, A1);
-              straits.loadRhsQuad(blA+2*spk, B_0);
-              straits.loadRhsQuad(blA+3*spk, B_1);
+              straits.loadLhsUnaligned(blB+(2*SwappedTraits::LhsProgress), A0); // MISRA 8.0.1
+              straits.loadLhsUnaligned(blB+(3*SwappedTraits::LhsProgress), A1); // MISRA 8.0.1
+              straits.loadRhsQuad(blA+(2*spk), B_0); // MISRA 8.0.1
+              straits.loadRhsQuad(blA+(3*spk), B_1); // MISRA 8.0.1
               straits.madd(A0,B_0,C2,B_0, fix<0>);
               straits.madd(A1,B_1,C3,B_1, fix<0>);
 
@@ -2068,10 +2073,10 @@ void gebp_kernel<LhsScalar,RhsScalar,Index,DataMapper,mr,nr,ConjugateLhs,Conjuga
         }
       }
       // remaining columns
-      for(Index j2=packet_cols4; j2<cols; j2++)
+      for(Index j2=(packet_cols4); j2<cols; j2++) // MISRA 10.2.3
       {
         // loop on each row of the lhs (1*LhsProgress x depth)
-        for(Index i=peeled_mc_quarter; i<rows; i+=1)
+        for(Index i=(peeled_mc_quarter); i<rows; i+=1) // MISRA 10.2.3
         {
           const LhsScalar* blA = &blockA[i*strideA+offsetA];
           prefetch(&blA[0]);
@@ -2138,8 +2143,9 @@ EIGEN_DONT_INLINE void gemm_pack_lhs<Scalar, Index, DataMapper, Pack1, Pack2, Pa
   const Index peeled_mc_half = (Pack1>=HalfPacketSize) ? (peeled_mc1+(((rows-peeled_mc1)/(HalfPacketSize))*(HalfPacketSize))) : 0; // MISRA 8.0.1
   const Index peeled_mc_quarter = (Pack1>=QuarterPacketSize) ? ((rows/(QuarterPacketSize))*(QuarterPacketSize)) : 0; // MISRA 8.0.1
   const Index last_lhs_progress = (rows > peeled_mc_quarter) ? ((rows - peeled_mc_quarter) & ~1) : 0; // MISRA 8.0.1
+  bool pack2GreaterThanOne = (Pack2>1) ? true : false; // MISRA 4.1.3, MISRA 7.0.2, MISRA 7.0.6
   const Index peeled_mc0 = (Pack2>=PacketSize) ? peeled_mc_quarter // MISRA 8.0.1
-                         : (((Pack2>1) && (last_lhs_progress != 0)) ? ((rows/last_lhs_progress)*last_lhs_progress) : 0); // MISRA 7.0.2, MISRA 8.0.1
+                         : ((pack2GreaterThanOne && (last_lhs_progress != 0)) ? ((rows/last_lhs_progress)*last_lhs_progress) : 0); // MISRA 7.0.2, MISRA 8.0.1
 
   Index i=0;
 
@@ -2304,12 +2310,15 @@ EIGEN_DONT_INLINE void gemm_pack_lhs<Scalar, Index, DataMapper, Pack1, Pack2, Pa
 
   Index i = 0;
   int32_t pack = Pack1; // MISRA 6.9.2
-  int32_t psize = PacketSize; // MISRA 6.9.2
+  int32_t psize = static_cast<int32_t>(PacketSize); // MISRA 4.1.3, MISRA 6.9.2, MISRA 7.0.5, MISRA 7.0.6
+  bool hasHalf = (HasHalf != 0); // MISRA 7.0.2
+  bool hasQuarter = (HasQuarter != 0); // MISRA 7.0.2
+  bool pack2Smaller = (Pack2 < PacketSize); // MISRA 7.0.2
   while(pack>0)
   {
     Index remaining_rows = rows-i;
     Index peeled_mc = gone_last ? ((Pack2>1) ? ((rows/pack)*pack) : 0) : (i+((remaining_rows/pack)*pack)); // MISRA 8.0.1
-    Index starting_pos = i;
+    Index starting_pos = (i); // MISRA 10.2.3
     while(i<peeled_mc) // MISRA 9.5.1
     {
       if(PanelMode) count += pack * offset;
@@ -2326,19 +2335,19 @@ EIGEN_DONT_INLINE void gemm_pack_lhs<Scalar, Index, DataMapper, Pack1, Pack2, Pa
               PacketBlock<Packet> kernel;
               for (int32_t p = 0; p < psize; ++p) { kernel.packet[p] = lhs.template loadPacket<Packet>(i+p+m, k); } // MISRA 6.9.2, MISRA 9.3.1
               ptranspose(kernel);
-              for (int32_t p = 0; p < psize; ++p) { pstore(blockA+count+m+(pack)*p, cj.pconj(kernel.packet[p])); } // MISRA 6.9.2, MISRA 9.3.1
-            } else if ((HasHalf != 0) && (psize == HalfPacketSize)) { // MISRA 7.0.2, MISRA 8.0.1
+              for (int32_t p = 0; p < psize; ++p) { pstore(blockA+count+m+((pack)*p), cj.pconj(kernel.packet[p])); } // MISRA 6.9.2, MISRA 8.0.1, MISRA 9.3.1
+            } else if (hasHalf && (psize == HalfPacketSize)) { // MISRA 7.0.2, MISRA 8.0.1
               gone_half = true;
               PacketBlock<HalfPacket> kernel_half;
               for (int32_t p = 0; p < psize; ++p) { kernel_half.packet[p] = lhs.template loadPacket<HalfPacket>(i+p+m, k); } // MISRA 6.9.2, MISRA 9.3.1
               ptranspose(kernel_half);
-              for (int32_t p = 0; p < psize; ++p) { pstore(blockA+count+m+(pack)*p, cj.pconj(kernel_half.packet[p])); } // MISRA 6.9.2, MISRA 9.3.1
-            } else if ((HasQuarter != 0) && (psize == QuarterPacketSize)) { // MISRA 7.0.2, MISRA 8.0.1
+              for (int32_t p = 0; p < psize; ++p) { pstore(blockA+count+m+((pack)*p), cj.pconj(kernel_half.packet[p])); } // MISRA 6.9.2, MISRA 8.0.1, MISRA 9.3.1
+            } else if (hasQuarter && (psize == QuarterPacketSize)) { // MISRA 7.0.2, MISRA 8.0.1
               gone_quarter = true;
               PacketBlock<QuarterPacket> kernel_quarter;
               for (int32_t p = 0; p < psize; ++p) { kernel_quarter.packet[p] = lhs.template loadPacket<QuarterPacket>(i+p+m, k); } // MISRA 6.9.2, MISRA 9.3.1
               ptranspose(kernel_quarter);
-              for (int32_t p = 0; p < psize; ++p) { pstore(blockA+count+m+(pack)*p, cj.pconj(kernel_quarter.packet[p])); } // MISRA 6.9.2, MISRA 9.3.1
+              for (int32_t p = 0; p < psize; ++p) { pstore(blockA+count+m+((pack)*p), cj.pconj(kernel_quarter.packet[p])); } // MISRA 6.9.2, MISRA 8.0.1, MISRA 9.3.1
 	    }
             else // MISRA 9.4.1
             { // MISRA 9.4.1
@@ -2385,8 +2394,8 @@ EIGEN_DONT_INLINE void gemm_pack_lhs<Scalar, Index, DataMapper, Pack1, Pack2, Pa
     if (pack <= 0) {
       if (!gone_last &&
           ((starting_pos == i) || (left >= (psize/2)) || (left >= (psize/4))) && // MISRA 8.0.1
-          ((((psize/2) == HalfPacketSize) && (HasHalf != 0) && !gone_half) || // MISRA 7.0.2, MISRA 8.0.1
-           (((psize/2) == QuarterPacketSize) && (HasQuarter != 0) && !gone_quarter))) { // MISRA 7.0.2, MISRA 8.0.1
+          ((((psize/2) == HalfPacketSize) && hasHalf && !gone_half) || // MISRA 7.0.2, MISRA 8.0.1
+           (((psize/2) == QuarterPacketSize) && hasQuarter && !gone_quarter))) { // MISRA 7.0.2, MISRA 8.0.1
         psize /= 2;
         pack = psize;
         continue;
@@ -2397,7 +2406,7 @@ EIGEN_DONT_INLINE void gemm_pack_lhs<Scalar, Index, DataMapper, Pack1, Pack2, Pa
       // address both real & imaginary parts on the rhs. This portion will
       // pack those half ones until they match the number expected on the
       // last peeling loop at this point (for the rhs).
-      if (Pack2 < PacketSize && !gone_last) {
+      if (pack2Smaller && !gone_last) { // MISRA 7.0.2
         gone_last = true;
         pack = left & ~1; psize = pack; // MISRA 8.18.2
       }
@@ -2407,8 +2416,14 @@ EIGEN_DONT_INLINE void gemm_pack_lhs<Scalar, Index, DataMapper, Pack1, Pack2, Pa
   while(i<rows) // MISRA 9.5.1
   {
     if(PanelMode) count += offset;
-    for(Index k=0; k<depth; k++)
-      { blockA[count++] = cj(lhs(i, k)); } // MISRA 9.3.1
+    { // MISRA 9.5.1
+      Index k=0; // MISRA 9.5.1
+      while(k<depth) // MISRA 9.5.1
+      {
+        blockA[count++] = cj(lhs(i, k)); // MISRA 9.3.1
+        k++; // MISRA 9.5.1
+      }
+    } // MISRA 9.5.1
     if(PanelMode) count += (stride-offset-depth);
     i++; // MISRA 9.5.1
   }
@@ -2447,7 +2462,7 @@ EIGEN_DONT_INLINE void gemm_pack_rhs<Scalar, Index, DataMapper, nr, ColMajor, Co
 
   if(nr>=4)
   {
-    for(Index j2=packet_cols8; j2<packet_cols4; j2+=4)
+    for(Index j2=(packet_cols8); j2<packet_cols4; j2+=4) // MISRA 10.2.3
     {
       // skip what we have before
       if(PanelMode) count += 4 * offset;
@@ -2489,15 +2504,19 @@ EIGEN_DONT_INLINE void gemm_pack_rhs<Scalar, Index, DataMapper, nr, ColMajor, Co
   }
 
   // copy the remaining columns one at a time (nr==1)
-  for(Index j2=packet_cols4; j2<cols; ++j2)
+  for(Index j2=(packet_cols4); j2<cols; ++j2) // MISRA 10.2.3
   {
     if(PanelMode) count += offset;
     const LinearMapper dm0 = rhs.getLinearMapper(0, j2);
-    for(Index k=0; k<depth; k++)
-    {
-      blockB[count] = cj(dm0(k));
-      count += 1;
-    }
+    { // MISRA 9.5.1
+      Index k=0; // MISRA 9.5.1
+      while(k<depth) // MISRA 9.5.1
+      {
+        blockB[count] = cj(dm0(k));
+        count += 1;
+        k++; // MISRA 9.5.1
+      }
+    } // MISRA 9.5.1
     if(PanelMode) count += (stride-offset-depth);
   }
 }
@@ -2529,7 +2548,7 @@ struct gemm_pack_rhs<Scalar, Index, DataMapper, nr, RowMajor, Conjugate, PanelMo
   // MISRA 5.7.2: commented-out code removed
     if(nr>=4)
     {
-      for(Index j2=packet_cols8; j2<packet_cols4; j2+=4)
+      for(Index j2=(packet_cols8); j2<packet_cols4; j2+=4) // MISRA 10.2.3
       {
         // skip what we have before
         if(PanelMode) count += 4 * offset;
@@ -2561,7 +2580,7 @@ struct gemm_pack_rhs<Scalar, Index, DataMapper, nr, RowMajor, Conjugate, PanelMo
       }
     }
     // copy the remaining columns one at a time (nr==1)
-    for(Index j2=packet_cols4; j2<cols; ++j2)
+    for(Index j2=(packet_cols4); j2<cols; ++j2) // MISRA 10.2.3
     {
       if(PanelMode) count += offset;
       for(Index k=0; k<depth; k++)
@@ -2580,9 +2599,9 @@ struct gemm_pack_rhs<Scalar, Index, DataMapper, nr, RowMajor, Conjugate, PanelMo
   * \sa setCpuCacheSize */
 inline std::ptrdiff_t l1CacheSize()
 {
-  std::ptrdiff_t l1; // MISRA 10.0.1
-  std::ptrdiff_t l2; // MISRA 10.0.1
-  std::ptrdiff_t l3; // MISRA 10.0.1
+  std::ptrdiff_t l1 = 0; // MISRA 10.0.1, MISRA 11.6.1
+  std::ptrdiff_t l2 = 0; // MISRA 10.0.1, MISRA 11.6.1
+  std::ptrdiff_t l3 = 0; // MISRA 10.0.1, MISRA 11.6.1
   internal::manage_caching_sizes(GetAction, &l1, &l2, &l3);
   return l1;
 }
@@ -2591,9 +2610,9 @@ inline std::ptrdiff_t l1CacheSize()
   * \sa setCpuCacheSize */
 inline std::ptrdiff_t l2CacheSize()
 {
-  std::ptrdiff_t l1; // MISRA 10.0.1
-  std::ptrdiff_t l2; // MISRA 10.0.1
-  std::ptrdiff_t l3; // MISRA 10.0.1
+  std::ptrdiff_t l1 = 0; // MISRA 10.0.1, MISRA 11.6.1
+  std::ptrdiff_t l2 = 0; // MISRA 10.0.1, MISRA 11.6.1
+  std::ptrdiff_t l3 = 0; // MISRA 10.0.1, MISRA 11.6.1
   internal::manage_caching_sizes(GetAction, &l1, &l2, &l3);
   return l2;
 }
@@ -2603,9 +2622,9 @@ rs.
 * \sa setCpuCacheSize */
 inline std::ptrdiff_t l3CacheSize()
 {
-  std::ptrdiff_t l1; // MISRA 10.0.1
-  std::ptrdiff_t l2; // MISRA 10.0.1
-  std::ptrdiff_t l3; // MISRA 10.0.1
+  std::ptrdiff_t l1 = 0; // MISRA 10.0.1, MISRA 11.6.1
+  std::ptrdiff_t l2 = 0; // MISRA 10.0.1, MISRA 11.6.1
+  std::ptrdiff_t l3 = 0; // MISRA 10.0.1, MISRA 11.6.1
   internal::manage_caching_sizes(GetAction, &l1, &l2, &l3);
   return l3;
 }

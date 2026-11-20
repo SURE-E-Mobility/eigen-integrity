@@ -301,7 +301,7 @@ template<> struct ldlt_inplace<Lower>
     for (Index k = 0; k < size; ++k)
     {
       // Find largest diagonal element
-      Index index_of_biggest_in_corner;
+      Index index_of_biggest_in_corner = 0; // MISRA 11.6.1
       mat.diagonal().tail(size-k).cwiseAbs().maxCoeff(&index_of_biggest_in_corner);
       index_of_biggest_in_corner += k;
 
@@ -355,7 +355,7 @@ template<> struct ldlt_inplace<Lower>
         sign = SignMatrix::ZeroSign; // MISRA 10.2.2
         for(Index j = 0; j<size; ++j)
         {
-          transpositions.coeffRef(j) = IndexType(j);
+          transpositions.coeffRef(j) = static_cast<IndexType>(j); // MISRA 8.2.2
           ret = ret && (mat.col(j).tail(size-j-1).array()==Scalar(0)).all();
         }
         return ret;

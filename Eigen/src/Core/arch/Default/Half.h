@@ -376,7 +376,6 @@ EIGEN_STRONG_INLINE EIGEN_DEVICE_FUNC __half_raw float_to_half_rtne(float ff) {
 
   const uint32_t f32infty_u = 255 << 23; // MISRA 12.3.1
   const uint32_t f16max_u = (127 + 16) << 23; // MISRA 12.3.1
-  const uint32_t denorm_magic_u = ((127 - 15) + (23 - 10) + 1) << 23; // MISRA 12.3.1
   uint32_t sign_mask = 0x80000000u; // MISRA 6.9.2
   __half_raw o;
   o.x = static_cast<numext::uint16_t>(0x0u);
@@ -393,13 +392,21 @@ EIGEN_STRONG_INLINE EIGEN_DEVICE_FUNC __half_raw float_to_half_rtne(float ff) {
     o.x = (f_u > f32infty_u) ? 0x7e00 : 0x7c00; /* MISRA 12.3.1 */ // NaN->qNaN and Inf->Inf
   } else {  // (De)normalized number or zero
     if (f_u < (113 << 23)) { /* MISRA 12.3.1 */ // resulting FP16 is subnormal or zero
-      // use a magic value to align our 10 mantissa bits at the bottom of
-      // the float. as long as FP addition is round-to-nearest-even this
-      // just works.
-      const float f_f = numext::bit_cast<float>(f_u) + numext::bit_cast<float>(denorm_magic_u); // MISRA 12.3.1
-
-      // and one integer subtract of the bias later, we have our final float!
-      o.x = static_cast<numext::uint16_t>(numext::bit_cast<uint32_t>(f_f) - denorm_magic_u); // MISRA 12.3.1
+      // align the 24-bit significand to the FP16 subnormal unit (2^-24) and round
+      // to nearest-even in integer arithmetic (same result as adding the magic
+      // value 0.5f in round-to-nearest-even FP and subtracting its bits).
+      uint32_t f_exp = f_u >> 23U; // MISRA 0.3.1, MISRA 12.3.1
+      uint32_t f_mant = f_u & 0x7fffffU; // MISRA 0.3.1, MISRA 12.3.1
+      if (f_exp == 0U) { f_exp = 1U; } else { f_mant |= 0x800000U; } // MISRA 0.3.1
+      const uint32_t f_shift = 126U - f_exp; /* MISRA 0.3.1 */ // >= 14 because f_exp <= 112
+      uint32_t h_mant = 0U; // MISRA 0.3.1
+      if (f_shift <= 24U) { // MISRA 0.3.1
+        h_mant = f_mant >> f_shift; // MISRA 0.3.1
+        const uint32_t f_rem = f_mant & ((1U << f_shift) - 1U); // MISRA 0.3.1
+        const uint32_t f_halfway = 1U << (f_shift - 1U); // MISRA 0.3.1
+        if ((f_rem > f_halfway) || ((f_rem == f_halfway) && ((h_mant & 1U) != 0U))) { h_mant += 1U; } // MISRA 0.3.1
+      }
+      o.x = static_cast<numext::uint16_t>(h_mant); // MISRA 0.3.1, MISRA 12.3.1
     } else {
       uint32_t mant_odd = (f_u >> 13) & 1; /* MISRA 6.9.2, MISRA 12.3.1 */ // resulting mantissa is odd
 
@@ -414,7 +421,7 @@ EIGEN_STRONG_INLINE EIGEN_DEVICE_FUNC __half_raw float_to_half_rtne(float ff) {
     }
   }
 
-  o.x |= static_cast<numext::uint16_t>(sign >> 16);
+  o.x = static_cast<numext::uint16_t>(static_cast<unsigned int>(o.x) | (sign >> 16U)); // MISRA 7.0.5
   return o;
 #endif
 }
@@ -425,11 +432,8 @@ EIGEN_STRONG_INLINE EIGEN_DEVICE_FUNC float half_to_float(__half_raw h) {
 #elif defined(EIGEN_HAS_FP16_C)
 #elif defined(EIGEN_HAS_ARM64_FP16_SCALAR_ARITHMETIC)
 #else
-  const uint32_t magic_u = 113 << 23; // MISRA 12.3.1
   const uint32_t shifted_exp = 0x7c00 << 13; /* MISRA 6.9.2 */ // exponent mask after shift
-  uint32_t o_u; // MISRA 12.3.1
-
-  o_u = (static_cast<unsigned int>(h.x) & 0x7fffU) << 13U; /* MISRA 7.0.4, MISRA 7.0.5, MISRA 7.0.6, MISRA 12.3.1 */ // exponent/mantissa bits
+  uint32_t o_u = (static_cast<unsigned int>(h.x) & 0x7fffU) << 13U; /* MISRA 7.0.4, MISRA 7.0.5, MISRA 7.0.6, MISRA 11.6.1, MISRA 12.3.1 */ // exponent/mantissa bits
   uint32_t exp = shifted_exp & o_u; /* MISRA 6.9.2, MISRA 12.3.1 */ // just the exponent
   o_u += (127 - 15) << 23; /* MISRA 12.3.1 */ // exponent adjust
 
@@ -437,8 +441,15 @@ EIGEN_STRONG_INLINE EIGEN_DEVICE_FUNC float half_to_float(__half_raw h) {
   if (exp == shifted_exp) {     // Inf/NaN?
     o_u += (128 - 16) << 23; /* MISRA 12.3.1 */ // extra exp adjust
   } else if (exp == 0) {        // Zero/Denormal?
-    o_u += 1 << 23; /* MISRA 12.3.1 */ // extra exp adjust
-    o_u = numext::bit_cast<uint32_t>(numext::bit_cast<float>(o_u) - numext::bit_cast<float>(magic_u)); /* MISRA 12.3.1 */ // renormalize
+    // renormalize in integer arithmetic (same result as the FP subtraction of
+    // the magic value 2^-14): shift the leading mantissa bit up to bit 10.
+    uint32_t h_mant = static_cast<uint32_t>(h.x) & 0x3ffU; // MISRA 0.3.1, MISRA 12.3.1
+    o_u = 0U; // MISRA 0.3.1
+    if (h_mant != 0U) { // MISRA 0.3.1
+      uint32_t h_exp = 113U; // MISRA 0.3.1
+      while ((h_mant & 0x400U) == 0U) { h_mant <<= 1U; h_exp -= 1U; } // MISRA 0.3.1
+      o_u = (h_exp << 23U) | ((h_mant & 0x3ffU) << 13U); // MISRA 0.3.1
+    }
   } else { /* No action required. */ } // MISRA 9.4.1
 
   o_u |= (static_cast<unsigned int>(h.x) & 0x8000U) << 16U; /* MISRA 7.0.4, MISRA 7.0.5, MISRA 12.3.1 */ // sign bit
@@ -451,7 +462,7 @@ EIGEN_STRONG_INLINE EIGEN_DEVICE_FUNC float half_to_float(__half_raw h) {
 EIGEN_STRONG_INLINE EIGEN_DEVICE_FUNC bool (isinf)(const half& a) {
 #ifdef EIGEN_HAS_ARM64_FP16_SCALAR_ARITHMETIC
 #else
-  return (a.x & 0x7fff) == 0x7c00;
+  return (static_cast<unsigned int>(a.x) & 0x7fffU) == 0x7c00U; // MISRA 7.0.5
 #endif
 }
 EIGEN_STRONG_INLINE EIGEN_DEVICE_FUNC bool (isnan)(const half& a) {
@@ -459,7 +470,7 @@ EIGEN_STRONG_INLINE EIGEN_DEVICE_FUNC bool (isnan)(const half& a) {
   (defined(EIGEN_HAS_HIP_FP16) && defined(EIGEN_HIP_DEVICE_COMPILE))
 #elif defined(EIGEN_HAS_ARM64_FP16_SCALAR_ARITHMETIC)
 #else
-  return (a.x & 0x7fff) > 0x7c00;
+  return (static_cast<unsigned int>(a.x) & 0x7fffU) > 0x7c00U; // MISRA 7.0.5
 #endif
 }
 EIGEN_STRONG_INLINE EIGEN_DEVICE_FUNC bool (isfinite)(const half& a) {

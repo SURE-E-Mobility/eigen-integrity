@@ -63,6 +63,11 @@ namespace Eigen {
 
 namespace internal {
 
+/** \internal Returns the address held by \a ptr as an integer (std::uintptr_t).
+  * The only pointer-to-integer conversion used by the alignment helpers below.
+  * Defined in NumTraits.h, right after numext::bit_cast. */
+EIGEN_DEVICE_FUNC inline std::uintptr_t pointer_to_uintptr(const void* ptr); // MISRA 8.2.7, MISRA 8.2.8
+
 inline void throw_std_bad_alloc()
 {
   #ifdef EIGEN_EXCEPTIONS
@@ -199,20 +204,35 @@ inline void* aligned_realloc(void *ptr, std::size_t new_size, std::size_t old_si
 /** \internal Allocates \a size bytes. If Align is true, then the returned ptr is 16-byte-aligned.
   * On allocation error, the returned pointer is null, and a std::bad_alloc is thrown.
   */
+/** \internal Allocates \a size bytes without alignment (body of conditional_aligned_malloc<false>;
+  * a template like that specialization, so it is only instantiated when unaligned allocation is used). */
+template<bool Align> EIGEN_DEVICE_FUNC inline void* unaligned_malloc(std::size_t size) // MISRA 17.8.1
+{
+  check_that_malloc_is_allowed();
+
+  EIGEN_USING_STD(malloc)
+  void *result = malloc(size);
+
+  if(!result && (size != 0U)) // MISRA 7.0.2
+    { throw_std_bad_alloc(); } // MISRA 9.3.1
+  return result;
+}
+
 template<bool Align> EIGEN_DEVICE_FUNC inline void* conditional_aligned_malloc(std::size_t size)
 {
   if constexpr (Align) { // MISRA 17.8.1
     return aligned_malloc(size);
   } else { // MISRA 17.8.1
-    check_that_malloc_is_allowed();
-
-    EIGEN_USING_STD(malloc)
-    void *result = malloc(size);
-
-    if(!result && (size != 0U)) // MISRA 7.0.2
-      { throw_std_bad_alloc(); } // MISRA 9.3.1
-    return result;
+    return unaligned_malloc<Align>(size); // MISRA 17.8.1
   }
+}
+
+/** \internal Frees memory allocated with unaligned_malloc (body of conditional_aligned_free<false>;
+  * a template like that specialization, so it is only instantiated when unaligned allocation is used). */
+template<bool Align> EIGEN_DEVICE_FUNC inline void unaligned_free(void *ptr) // MISRA 17.8.1, MISRA 21.6.1
+{
+  EIGEN_USING_STD(free)
+  free(ptr);
 }
 
 /** \internal Frees memory allocated with conditional_aligned_malloc */
@@ -221,8 +241,7 @@ template<bool Align> EIGEN_DEVICE_FUNC inline void conditional_aligned_free(void
   if constexpr (Align) { // MISRA 17.8.1
     aligned_free(ptr);
   } else { // MISRA 17.8.1
-    EIGEN_USING_STD(free)
-    free(ptr);
+    unaligned_free<Align>(ptr); // MISRA 17.8.1, MISRA 21.6.1
   }
 }
 
@@ -232,6 +251,8 @@ template<bool Align> inline void* conditional_aligned_realloc(void* ptr, std::si
     return aligned_realloc(ptr, new_size, old_size);
   } else { // MISRA 17.8.1
     EIGEN_UNUSED_VARIABLE(old_size)
+    if (new_size > static_cast<std::size_t>((std::numeric_limits<std::ptrdiff_t>::max)())) // MISRA 0.3.2: a size realloc cannot satisfy -> same bad_alloc as a failed realloc
+      { throw_std_bad_alloc(); } // MISRA 0.3.2
     void *result = std::realloc(ptr, new_size); // MISRA 0.3.2
     if (!result && (new_size != 0U)) // MISRA 0.3.2, MISRA 7.0.2
       { throw_std_bad_alloc(); } // MISRA 0.3.2, MISRA 9.3.1
@@ -385,10 +406,11 @@ template<typename T, bool Align> inline T* conditional_aligned_realloc_new_auto(
 {
   check_size_for_overflow<T>(new_size);
   check_size_for_overflow<T>(old_size);
-  if((NumTraits<T>::RequireInitialization != 0) && (new_size < old_size)) // MISRA 7.0.2
+  bool requireInitialization = (NumTraits<T>::RequireInitialization != 0); // MISRA 7.0.2
+  if(requireInitialization && (new_size < old_size)) // MISRA 7.0.2
     { destruct_elements_of_array(pts+new_size, old_size-new_size); } // MISRA 9.3.1
   T *result = static_cast<T*>(conditional_aligned_realloc<Align>(static_cast<void*>(pts), sizeof(T)*new_size, sizeof(T)*old_size)); // MISRA 8.2.5
-  if((NumTraits<T>::RequireInitialization != 0) && (new_size > old_size)) // MISRA 7.0.2
+  if(requireInitialization && (new_size > old_size)) // MISRA 7.0.2
   {
     EIGEN_TRY
     {
@@ -442,7 +464,7 @@ EIGEN_DEVICE_FUNC inline Index first_aligned(const Scalar* array, Index size)
     // so that all elements of the array have the same alignment.
     return 0;
   }
-  else if( ((reinterpret_cast<UIntPtr>(array) & (sizeof(Scalar)-1)) != 0U) || ((Alignment%ScalarSize)!=0)) // MISRA 7.0.2, MISRA 8.0.1, MISRA 8.2.2
+  else if( ((pointer_to_uintptr(array) & (sizeof(Scalar)-1)) != 0U) || ((Alignment%ScalarSize)!=0)) // MISRA 7.0.2, MISRA 8.0.1, MISRA 8.2.2, MISRA 8.2.7, MISRA 8.2.8
   {
     // The array is not aligned to the size of a single scalar, or the requested alignment is not a multiple of the scalar size.
     // Consequently, no element of the array is well aligned.
@@ -450,7 +472,7 @@ EIGEN_DEVICE_FUNC inline Index first_aligned(const Scalar* array, Index size)
   }
   else
   {
-    Index first = (AlignmentSize - (Index((UIntPtr(array)/sizeof(Scalar))) & AlignmentMask)) & AlignmentMask;
+    Index first = (AlignmentSize - (static_cast<Index>((pointer_to_uintptr(array)/sizeof(Scalar))) & AlignmentMask)) & AlignmentMask; // MISRA 8.2.2, MISRA 8.2.7, MISRA 8.2.8
     return (first < size) ? first : size;
   }
 }
@@ -484,7 +506,7 @@ template<typename T> EIGEN_DEVICE_FUNC void smart_copy(const T* start, const T* 
 template<typename T> struct smart_copy_helper<T,true> {
   EIGEN_DEVICE_FUNC static inline void run(const T* start, const T* end, T* target)
   {
-    IntPtr size = reinterpret_cast<IntPtr>(end)-reinterpret_cast<IntPtr>(start); // MISRA 8.2.2
+    IntPtr size = static_cast<IntPtr>(pointer_to_uintptr(end)-pointer_to_uintptr(start)); // MISRA 8.2.2, MISRA 8.2.7, MISRA 8.2.8 (end >= start)
     if(size==0) return;
     eigen_internal_assert(start!=nullptr && end!=nullptr && target!=nullptr); // MISRA 7.11.1
     EIGEN_USING_STD(memcpy)
@@ -569,12 +591,14 @@ template<typename T> class aligned_stack_memory_handler : noncopyable
     aligned_stack_memory_handler(T* ptr, std::size_t size, bool dealloc)
       : noncopyable(), m_ptr(ptr), m_size(size), m_deallocate(dealloc) // MISRA 15.1.2
     {
-      if((NumTraits<T>::RequireInitialization != 0) && m_ptr) // MISRA 7.0.2
+      bool requireInitialization = (NumTraits<T>::RequireInitialization != 0); // MISRA 7.0.2
+      if(requireInitialization && m_ptr) // MISRA 7.0.2
         { Eigen::internal::construct_elements_of_array(m_ptr, size); } // MISRA 9.3.1
     }
     ~aligned_stack_memory_handler()
     {
-      if((NumTraits<T>::RequireInitialization != 0) && m_ptr) // MISRA 7.0.2
+      bool requireInitialization = (NumTraits<T>::RequireInitialization != 0); // MISRA 7.0.2
+      if(requireInitialization && m_ptr) // MISRA 7.0.2
         { Eigen::internal::destruct_elements_of_array<T>(m_ptr, m_size); } // MISRA 9.3.1
       if(m_deallocate)
         { Eigen::internal::aligned_free(m_ptr); } // MISRA 9.3.1
@@ -617,14 +641,16 @@ struct local_nested_eval_wrapper<Xpr,NbEvaluations,true>
     : object(ptr==nullptr ? reinterpret_cast<Scalar*>(Eigen::internal::aligned_malloc(sizeof(Scalar)*xpr.size())) : ptr, xpr.rows(), xpr.cols()), // MISRA 7.11.1
       m_deallocate(ptr==nullptr) // MISRA 7.11.1
   {
-    if((NumTraits<Scalar>::RequireInitialization != 0) && object.data()) // MISRA 7.0.2
+    bool requireInitialization = (NumTraits<Scalar>::RequireInitialization != 0); // MISRA 7.0.2
+    if(requireInitialization && (object.data() != nullptr)) // MISRA 7.0.2
       { Eigen::internal::construct_elements_of_array(object.data(), object.size()); } // MISRA 9.3.1
     object = xpr;
   }
 
   ~local_nested_eval_wrapper()
   {
-    if((NumTraits<Scalar>::RequireInitialization != 0) && object.data()) // MISRA 7.0.2
+    bool requireInitialization = (NumTraits<Scalar>::RequireInitialization != 0); // MISRA 7.0.2
+    if(requireInitialization && (object.data() != nullptr)) // MISRA 7.0.2
       { Eigen::internal::destruct_elements_of_array(object.data(), object.size()); } // MISRA 9.3.1
     if(m_deallocate)
       { Eigen::internal::aligned_free(object.data()); } // MISRA 9.3.1
@@ -692,7 +718,7 @@ template<typename T> void swap(scoped_array<T> &a,scoped_array<T> &b)
   #if EIGEN_DEFAULT_ALIGN_BYTES>0
     // We always manually re-align the result of EIGEN_ALLOCA.
     // If alloca is already aligned, the compiler should be smart enough to optimize away the re-alignment.
-    #define EIGEN_ALIGNED_ALLOCA(SIZE) reinterpret_cast<void*>((reinterpret_cast<internal::UIntPtr>(EIGEN_ALLOCA((SIZE)+EIGEN_DEFAULT_ALIGN_BYTES-1)) + EIGEN_DEFAULT_ALIGN_BYTES-1) & ~(static_cast<std::size_t>(EIGEN_DEFAULT_ALIGN_BYTES-1))) // MISRA 8.0.1, MISRA 8.2.2
+    #define EIGEN_ALIGNED_ALLOCA(SIZE) reinterpret_cast<void*>((Eigen::internal::pointer_to_uintptr(EIGEN_ALLOCA((SIZE)+EIGEN_DEFAULT_ALIGN_BYTES-1)) + EIGEN_DEFAULT_ALIGN_BYTES-1) & ~(static_cast<std::size_t>(EIGEN_DEFAULT_ALIGN_BYTES-1))) // MISRA 8.0.1, MISRA 8.2.2, MISRA 8.2.7, MISRA 8.2.8
   #else
     #define EIGEN_ALIGNED_ALLOCA(SIZE) EIGEN_ALLOCA(SIZE)
   #endif

@@ -52,11 +52,11 @@ inline void manage_multi_threading(Action action, int* v)
 /** Must be call first when calling Eigen from multiple threads */
 inline void initParallel()
 {
-  int32_t nbt; // MISRA 6.9.2
+  int32_t nbt = 0; // MISRA 6.9.2, MISRA 11.6.1
   internal::manage_multi_threading(GetAction, &nbt);
-  std::ptrdiff_t l1; // MISRA 10.0.1
-  std::ptrdiff_t l2; // MISRA 10.0.1
-  std::ptrdiff_t l3; // MISRA 10.0.1
+  std::ptrdiff_t l1 = 0; // MISRA 10.0.1, MISRA 11.6.1
+  std::ptrdiff_t l2 = 0; // MISRA 10.0.1, MISRA 11.6.1
+  std::ptrdiff_t l3 = 0; // MISRA 10.0.1, MISRA 11.6.1
   internal::manage_caching_sizes(GetAction, &l1, &l2, &l3);
 }
 

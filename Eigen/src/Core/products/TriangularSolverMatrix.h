@@ -81,11 +81,11 @@ EIGEN_DONT_INLINE void triangular_solve_matrix<Scalar,Index,OnTheLeft,Mode,Conju
 
     // the goal here is to subdivise the Rhs panels such that we keep some cache
     // coherence when accessing the rhs elements
-    std::ptrdiff_t l1; // MISRA 10.0.1
-    std::ptrdiff_t l2; // MISRA 10.0.1
-    std::ptrdiff_t l3; // MISRA 10.0.1
+    std::ptrdiff_t l1 = 0; // MISRA 10.0.1, MISRA 11.6.1
+    std::ptrdiff_t l2 = 0; // MISRA 10.0.1, MISRA 11.6.1
+    std::ptrdiff_t l3 = 0; // MISRA 10.0.1, MISRA 11.6.1
     manage_caching_sizes(GetAction, &l1, &l2, &l3);
-    Index subcols = (cols>0) ? l2/(4 * sizeof(Scalar) * std::max<Index>(otherStride,size)) : 0; // MISRA 8.0.1
+    Index subcols = (cols>0) ? static_cast<Index>(static_cast<std::size_t>(l2)/(4U * sizeof(Scalar) * static_cast<std::size_t>(std::max<Index>(otherStride,size)))) : 0; // MISRA 7.0.5, MISRA 8.0.1
     subcols = std::max<Index>((subcols/Traits::nr)*Traits::nr, Traits::nr);
 
     for(Index k2=IsLower ? 0 : size;
@@ -276,8 +276,8 @@ EIGEN_DONT_INLINE void triangular_solve_matrix<Scalar,Index,OnTheRight,Mode,Conj
         {
           // for each small block of the diagonal (=> vertical panels of rhs)
           for (Index j2 = IsLower
-                      ? (actual_kc - ((actual_kc%SmallPanelWidth) ? Index(actual_kc%SmallPanelWidth)
-                                                                  : Index(SmallPanelWidth)))
+                      ? (actual_kc - ((actual_kc%SmallPanelWidth) ? static_cast<Index>(actual_kc%SmallPanelWidth) // MISRA 8.2.2
+                                                                  : static_cast<Index>(SmallPanelWidth))) // MISRA 8.2.2
                       : 0;
                IsLower ? (j2>=0) : (j2<actual_kc); // MISRA 8.0.1
                IsLower ? j2-=SmallPanelWidth : j2+=SmallPanelWidth)

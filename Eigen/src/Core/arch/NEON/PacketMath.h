@@ -3086,67 +3086,82 @@ template<> struct unpacket_traits<Packet4bf>
 namespace detail {  
 template<typename Packet> // MISRA 17.8.1
 EIGEN_ALWAYS_INLINE void zip_in_place(Packet& p1, Packet& p2) { // MISRA 17.8.1
-  if constexpr (std::is_same<Packet, Packet2f>::value) { // MISRA 17.8.1
+  if constexpr (std::is_same<Packet, Packet2f>::value) { // MISRA 9.3.1, MISRA 17.8.1
     const float32x2x2_t tmp = vzip_f32(p1, p2);
     p1 = tmp.val[0];
     p2 = tmp.val[1];
-  } else if constexpr (std::is_same<Packet, Packet4f>::value) { // MISRA 17.8.1
+  } // MISRA 9.3.1
+  if constexpr (std::is_same<Packet, Packet4f>::value) { // MISRA 9.3.1, MISRA 17.8.1
     const float32x4x2_t tmp = vzipq_f32(p1, p2);
     p1 = tmp.val[0];
     p2 = tmp.val[1];
-  } else if constexpr (std::is_same<Packet, Packet8c>::value) { // MISRA 17.8.1
+  } // MISRA 9.3.1
+  if constexpr (std::is_same<Packet, Packet8c>::value) { // MISRA 9.3.1, MISRA 17.8.1
     const int8x8x2_t tmp = vzip_s8(p1, p2);
     p1 = tmp.val[0];
     p2 = tmp.val[1];
-  } else if constexpr (std::is_same<Packet, Packet16c>::value) { // MISRA 17.8.1
+  } // MISRA 9.3.1
+  if constexpr (std::is_same<Packet, Packet16c>::value) { // MISRA 9.3.1, MISRA 17.8.1
     const int8x16x2_t tmp = vzipq_s8(p1, p2);
     p1 = tmp.val[0];
     p2 = tmp.val[1];
-  } else if constexpr (std::is_same<Packet, Packet8uc>::value) { // MISRA 17.8.1
+  } // MISRA 9.3.1
+  if constexpr (std::is_same<Packet, Packet8uc>::value) { // MISRA 9.3.1, MISRA 17.8.1
     const uint8x8x2_t tmp = vzip_u8(p1, p2);
     p1 = tmp.val[0];
     p2 = tmp.val[1];
-  } else if constexpr (std::is_same<Packet, Packet16uc>::value) { // MISRA 17.8.1
+  } // MISRA 9.3.1
+  if constexpr (std::is_same<Packet, Packet16uc>::value) { // MISRA 9.3.1, MISRA 17.8.1
     const uint8x16x2_t tmp = vzipq_u8(p1, p2);
     p1 = tmp.val[0];
     p2 = tmp.val[1];
-  } else if constexpr (std::is_same<Packet, Packet2i>::value) { // MISRA 17.8.1
+  } // MISRA 9.3.1
+  if constexpr (std::is_same<Packet, Packet2i>::value) { // MISRA 9.3.1, MISRA 17.8.1
     const int32x2x2_t tmp = vzip_s32(p1, p2);
     p1 = tmp.val[0];
     p2 = tmp.val[1];
-  } else if constexpr (std::is_same<Packet, Packet4i>::value) { // MISRA 17.8.1
+  } // MISRA 9.3.1
+  if constexpr (std::is_same<Packet, Packet4i>::value) { // MISRA 9.3.1, MISRA 17.8.1
     const int32x4x2_t tmp = vzipq_s32(p1, p2);
     p1 = tmp.val[0];
     p2 = tmp.val[1];
-  } else if constexpr (std::is_same<Packet, Packet2ui>::value) { // MISRA 17.8.1
+  } // MISRA 9.3.1
+  if constexpr (std::is_same<Packet, Packet2ui>::value) { // MISRA 9.3.1, MISRA 17.8.1
     const uint32x2x2_t tmp = vzip_u32(p1, p2);
     p1 = tmp.val[0];
     p2 = tmp.val[1];
-  } else if constexpr (std::is_same<Packet, Packet4ui>::value) { // MISRA 17.8.1
+  } // MISRA 9.3.1
+  if constexpr (std::is_same<Packet, Packet4ui>::value) { // MISRA 9.3.1, MISRA 17.8.1
     const uint32x4x2_t tmp = vzipq_u32(p1, p2);
     p1 = tmp.val[0];
     p2 = tmp.val[1];
-  } else if constexpr (std::is_same<Packet, Packet4s>::value) { // MISRA 17.8.1
+  } // MISRA 9.3.1
+  if constexpr (std::is_same<Packet, Packet4s>::value) { // MISRA 9.3.1, MISRA 17.8.1
     const int16x4x2_t tmp = vzip_s16(p1, p2);
     p1 = tmp.val[0];
     p2 = tmp.val[1];
-  } else if constexpr (std::is_same<Packet, Packet8s>::value) { // MISRA 17.8.1
+  } // MISRA 9.3.1
+  if constexpr (std::is_same<Packet, Packet8s>::value) { // MISRA 9.3.1, MISRA 17.8.1
     const int16x8x2_t tmp = vzipq_s16(p1, p2);
     p1 = tmp.val[0];
     p2 = tmp.val[1];
-  } else if constexpr (std::is_same<Packet, Packet4us>::value) { // MISRA 17.8.1
+  } // MISRA 9.3.1
+  if constexpr (std::is_same<Packet, Packet4us>::value) { // MISRA 9.3.1, MISRA 17.8.1
     const uint16x4x2_t tmp = vzip_u16(p1, p2);
     p1 = tmp.val[0];
     p2 = tmp.val[1];
-  } else if constexpr (std::is_same<Packet, Packet8us>::value) { // MISRA 17.8.1
+  } // MISRA 9.3.1
+  if constexpr (std::is_same<Packet, Packet8us>::value) { // MISRA 9.3.1, MISRA 17.8.1
     const uint16x8x2_t tmp = vzipq_u16(p1, p2);
     p1 = tmp.val[0];
     p2 = tmp.val[1];
-  } else if constexpr (std::is_same<Packet, Packet4bf>::value) { // MISRA 17.8.1
+  } // MISRA 9.3.1
+  if constexpr (std::is_same<Packet, Packet4bf>::value) { // MISRA 9.3.1, MISRA 17.8.1
     const uint16x4x2_t tmp = vzip_u16(p1, p2);
     p1 = tmp.val[0];
     p2 = tmp.val[1];
-  } else { // MISRA 17.8.1
+  } // MISRA 9.3.1
+  if constexpr (!std::disjunction<std::is_same<Packet, Packet2f>, std::is_same<Packet, Packet4f>, std::is_same<Packet, Packet8c>, std::is_same<Packet, Packet16c>, std::is_same<Packet, Packet8uc>, std::is_same<Packet, Packet16uc>, std::is_same<Packet, Packet2i>, std::is_same<Packet, Packet4i>, std::is_same<Packet, Packet2ui>, std::is_same<Packet, Packet4ui>, std::is_same<Packet, Packet4s>, std::is_same<Packet, Packet8s>, std::is_same<Packet, Packet4us>, std::is_same<Packet, Packet8us>, std::is_same<Packet, Packet4bf>>::value) { // MISRA 9.3.1, MISRA 17.8.1
     static_assert(sizeof(Packet) == 0, "zip_in_place: unsupported packet type"); // MISRA 17.8.1
   }
 }

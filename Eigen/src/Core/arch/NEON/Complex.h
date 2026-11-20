@@ -35,13 +35,13 @@ inline uint32x2_t p2ui_CONJ_XOR()
 
 struct Packet1cf
 {
-  EIGEN_STRONG_INLINE Packet1cf() {}
+  EIGEN_STRONG_INLINE Packet1cf() : v() {} // MISRA 15.1.4, CERT EXP53-CPP
   EIGEN_STRONG_INLINE explicit Packet1cf(const Packet2f& a) : v(a) {}
   Packet2f v;
 };
 struct Packet2cf
 {
-  EIGEN_STRONG_INLINE Packet2cf() {}
+  EIGEN_STRONG_INLINE Packet2cf() : v() {} // MISRA 15.1.4, CERT EXP53-CPP
   EIGEN_STRONG_INLINE explicit Packet2cf(const Packet4f& a) : v(a) {}
   Packet4f v;
 };
@@ -396,7 +396,7 @@ template<> EIGEN_STRONG_INLINE Packet2cf psqrt<Packet2cf>(const Packet2cf& a) {
 
 struct Packet1cd
 {
-  EIGEN_STRONG_INLINE Packet1cd() {}
+  EIGEN_STRONG_INLINE Packet1cd() : v() {} // MISRA 15.1.4, CERT EXP53-CPP
   EIGEN_STRONG_INLINE explicit Packet1cd(const Packet2d& a) : v(a) {}
   Packet2d v;
 };

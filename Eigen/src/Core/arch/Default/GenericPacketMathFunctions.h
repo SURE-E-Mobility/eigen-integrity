@@ -57,7 +57,7 @@ Packet pfrexp_generic(const Packet& a, Packet& exponent) {
   const Packet is_denormal = pcmp_lt(pabs(a), normal_min);
   EIGEN_CONSTEXPR ScalarUI scalar_normalization_offset = static_cast<ScalarUI>(static_cast<int>(MantissaBits) + 1); /* MISRA 8.2.2 */ // 24
   // The following cannot be constexpr because bfloat16(uint16_t) is not constexpr.
-  const Scalar scalar_normalization_factor = Scalar(ScalarUI(1) << int(scalar_normalization_offset)); // 2^24
+  const Scalar scalar_normalization_factor = static_cast<Scalar>(static_cast<ScalarUI>(1) << static_cast<int>(scalar_normalization_offset)); /* MISRA 8.2.2 */ // 2^24
   const Packet normalization_factor = pset1<Packet>(scalar_normalization_factor);  
   const Packet normalized_a = pselect(is_denormal, pmul(a, normalization_factor), a);
   

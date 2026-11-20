@@ -149,7 +149,8 @@ EIGEN_DONT_INLINE void triangular_matrix_vector_product<Index,Mode,LhsScalar,Con
             &res.coeffRef(pi), resIncr, alpha);
       }
     }
-    if((IsLower != 0) && (rows>diagSize)) // MISRA 7.0.2, MISRA 8.0.1
+    bool isLower = (IsLower != 0); // MISRA 7.0.2
+    if(isLower && (rows>diagSize)) // MISRA 7.0.2, MISRA 8.0.1
     {
       general_matrix_vector_product<Index,LhsScalar,LhsMapper,RowMajor,ConjLhs,RhsScalar,RhsMapper,ConjRhs>::run(
             rows-diagSize, cols,
@@ -329,7 +330,7 @@ template<int Mode> struct trmv_selector<Mode,RowMajor>
 
     if ( ((Mode&UnitDiag)==UnitDiag) && (lhs_alpha!=LhsScalar(1)) )
     {
-      Index diagSize = (std::min)(lhs.rows(),lhs.cols());
+      Index diagSize = (std::min)(static_cast<Index>(lhs.rows()),static_cast<Index>(lhs.cols())); // MISRA 7.0.5
       dest.head(diagSize) -= (lhs_alpha-LhsScalar(1))*rhs.head(diagSize);
     }
   }

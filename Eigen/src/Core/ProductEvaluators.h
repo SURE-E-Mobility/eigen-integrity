@@ -267,7 +267,7 @@ void EIGEN_DEVICE_FUNC outer_product_selector_run(Dst& dst, const Lhs &lhs, cons
   ei_declare_local_nested_eval(Lhs,lhs,Rhs::SizeAtCompileTime,actual_lhs);
   // FIXME if cols is large enough, then it might be useful to make sure that lhs is sequentially stored
   // FIXME not very good if rhs is real and lhs complex while alpha is real too
-  const Index cols = dst.cols();
+  const Index cols = static_cast<Index>(dst.cols()); // MISRA 7.0.5
   for (Index j=0; j<cols; ++j)
     { func(dst.col(j), rhsEval.coeff(Index(0),j) * actual_lhs); } // MISRA 9.3.1
 }

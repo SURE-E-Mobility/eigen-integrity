@@ -1,3 +1,5 @@
+#ifndef EIGEN_PLUGINS_COMMONCWISEUNARYOPS_H // MISRA 19.2.1
+#define EIGEN_PLUGINS_COMMONCWISEUNARYOPS_H // MISRA 19.2.1
 // This file is part of Eigen, a lightweight C++ template library
 // for linear algebra.
 //
@@ -99,3 +101,5 @@ real() { return NonConstRealReturnType(derived()); }
 
 inline NonConstImagReturnType
 imag() { return NonConstImagReturnType(derived()); }
+
+#endif /* MISRA 19.2.1 */ // EIGEN_PLUGINS_COMMONCWISEUNARYOPS_H

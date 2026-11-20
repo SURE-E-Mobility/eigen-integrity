@@ -36,7 +36,7 @@ template<typename Scalar> class JacobiRotation
   public:
     typedef typename NumTraits<Scalar>::Real RealScalar;
 
-    JacobiRotation() {}
+    JacobiRotation() : m_c(), m_s() {} // MISRA 15.1.4
 
     JacobiRotation(const Scalar& c, const Scalar& s) : m_c(c), m_s(s) {}
 

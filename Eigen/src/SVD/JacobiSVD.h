@@ -758,7 +758,8 @@ JacobiSVD<MatrixType, QRPreconditioner>::compute(const MatrixType& matrix, unsig
     // For a complex matrix, some diagonal coefficients might note have been
     // treated by svd_precondition_2x2_block_to_be_real, and the imaginary part
     // of some diagonal entry might not be null.
-    if((NumTraits<Scalar>::IsComplex != 0) && (abs(numext::imag(m_workMatrix.coeff(i,i)))>considerAsZero)) // MISRA 7.0.2, MISRA 8.0.1
+    bool isComplex = (NumTraits<Scalar>::IsComplex != 0); // MISRA 7.0.2
+    if(isComplex && (abs(numext::imag(m_workMatrix.coeff(i,i)))>considerAsZero)) // MISRA 7.0.2, MISRA 8.0.1
     {
       RealScalar a = abs(m_workMatrix.coeff(i,i));
       m_singularValues.coeffRef(i) = abs(a);
@@ -769,7 +770,10 @@ JacobiSVD<MatrixType, QRPreconditioner>::compute(const MatrixType& matrix, unsig
       // m_workMatrix.coeff(i,i) is already real, no difficulty:
       RealScalar a = numext::real(m_workMatrix.coeff(i,i));
       m_singularValues.coeffRef(i) = abs(a);
-      if(computeU() && (a<RealScalar(0))) m_matrixU.col(i) = -m_matrixU.col(i);
+      if(computeU()) // MISRA 7.0.2
+      {
+        if(a<RealScalar(0)) { m_matrixU.col(i) = -m_matrixU.col(i); } // MISRA 7.0.2, MISRA 9.3.1
+      }
     }
   }
   
@@ -780,7 +784,7 @@ JacobiSVD<MatrixType, QRPreconditioner>::compute(const MatrixType& matrix, unsig
   m_nonzeroSingularValues = m_diagSize;
   for(Index i = 0; i < m_diagSize; i++)
   {
-    Index pos;
+    Index pos = 0; // MISRA 11.6.1
     RealScalar maxRemainingSingularValue = m_singularValues.tail(m_diagSize-i).maxCoeff(&pos);
     if(maxRemainingSingularValue == RealScalar(0))
     {

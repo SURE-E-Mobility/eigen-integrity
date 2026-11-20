@@ -238,8 +238,10 @@ template<> struct gemv_dense_selector<OnTheRight,ColMajor,true>
     {
       gemv_static_vector_if<ResScalar,ActualDest::SizeAtCompileTime,ActualDest::MaxSizeAtCompileTime,MightCannotUseDest> static_dest;
 
-      const bool alphaIsCompatible = (ComplexByReal == 0) || (numext::imag(actualAlpha)==RealScalar(0)); // MISRA 7.0.2
-      const bool evalToDest = (EvalToDestAtCompileTime != 0) && alphaIsCompatible; // MISRA 7.0.2
+      bool complexByReal = (ComplexByReal != 0); // MISRA 7.0.2
+      bool evalToDestAtCompileTime = (EvalToDestAtCompileTime != 0); // MISRA 7.0.2
+      bool alphaIsCompatible = (!complexByReal) || (numext::imag(actualAlpha)==RealScalar(0)); // MISRA 7.0.2
+      const bool evalToDest = evalToDestAtCompileTime && alphaIsCompatible; // MISRA 7.0.2
 
       ei_declare_aligned_stack_constructed_variable(ResScalar,actualDestPtr,dest.size(),
                                                     evalToDest ? dest.data() : static_dest.data());

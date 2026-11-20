@@ -144,7 +144,8 @@ EIGEN_DONT_INLINE void product_triangular_matrix_matrix<Scalar,Index,Mode,true,
       Index actual_k2 = (IsLower != 0) ? (k2-actual_kc) : k2; // MISRA 7.0.2, MISRA 8.0.1
 
       // align blocks with the end of the triangular part for trapezoidal lhs
-      if((IsLower == 0)&&(k2<rows)&&((k2+actual_kc)>rows)) // MISRA 7.0.2, MISRA 8.0.1
+      bool isUpper = (IsLower == 0); // MISRA 7.0.2
+      if(isUpper&&(k2<rows)&&((k2+actual_kc)>rows)) // MISRA 7.0.2, MISRA 8.0.1
       {
         actual_kc = rows-k2;
         k2 = k2+actual_kc-kc;
@@ -158,7 +159,8 @@ EIGEN_DONT_INLINE void product_triangular_matrix_matrix<Scalar,Index,Mode,true,
       //  3 - the dense panel below (lower case) or above (upper case) the diagonal block => GEPP
 
       // the block diagonal, if any:
-      if((IsLower != 0) || (actual_k2<rows)) // MISRA 7.0.2, MISRA 8.0.1
+      bool isLower = (IsLower != 0); // MISRA 7.0.2
+      if(isLower || (actual_k2<rows)) // MISRA 7.0.2, MISRA 8.0.1
       {
         // for each small vertical panels of lhs
         for (Index k1=0; k1<actual_kc; k1+=panelWidth)

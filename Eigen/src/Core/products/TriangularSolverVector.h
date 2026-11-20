@@ -77,8 +77,12 @@ struct triangular_solve_vector<LhsScalar, RhsScalar, Index, OnTheLeft, Mode, Con
         if (k>0)
           { rhs[i] -= (cjLhs.row(i).segment(s,k).transpose().cwiseProduct(Map<const Matrix<RhsScalar,Dynamic,1> >(rhs+s,k))).sum(); } // MISRA 9.3.1
 
-        if(((Mode & UnitDiag) == 0) && numext::not_equal_strict(rhs[i],RhsScalar(0))) // MISRA 7.0.2
-          { rhs[i] /= cjLhs(i,i); } // MISRA 9.3.1
+        bool nonUnitDiag = ((Mode & UnitDiag) == 0); // MISRA 7.0.2
+        if(nonUnitDiag) // MISRA 7.0.2
+        {
+          if(numext::not_equal_strict(rhs[i],RhsScalar(0))) // MISRA 7.0.2
+            { rhs[i] /= cjLhs(i,i); } // MISRA 9.3.1
+        }
       }
     }
   }

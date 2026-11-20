@@ -171,7 +171,7 @@ struct tribb_kernel
       
       // selfadjoint micro block
       {
-        Index i = j;
+        Index i = (j); // MISRA 10.2.3
         buffer.setZero();
         // 1 - apply the kernel on the temporary buffer
         gebp_kernel2(BufferMapper(buffer.data(), BlockSize), blockA+(depth*i), actual_b, actualBlockSize, depth, actualBlockSize, alpha, // MISRA 8.0.1

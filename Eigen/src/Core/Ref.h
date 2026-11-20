@@ -150,7 +150,8 @@ protected:
 
 
     // If this is a vector, we might be transposing, which means that stride should swap.
-    const bool transpose = (PlainObjectType::IsVectorAtCompileTime != 0) && (rows != expr.rows()); // MISRA 7.0.2
+    bool isVectorAtCompileTime = (PlainObjectType::IsVectorAtCompileTime != 0); // MISRA 7.0.2
+    const bool transpose = isVectorAtCompileTime && (rows != expr.rows()); // MISRA 7.0.2
     // If the storage format differs, we also need to swap the stride.
     const bool row_major = ((PlainObjectType::Flags)&RowMajorBit) != 0;
     const bool expr_row_major = (Expression::Flags&RowMajorBit) != 0;

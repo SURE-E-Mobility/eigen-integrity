@@ -21,7 +21,7 @@ struct scalar_constant_op {
   EIGEN_DEVICE_FUNC EIGEN_STRONG_INLINE const Scalar operator() () const { return m_other; }
   template<typename PacketType>
   EIGEN_DEVICE_FUNC EIGEN_STRONG_INLINE const PacketType packetOp() const { return internal::pset1<PacketType>(m_other); }
-  const Scalar m_other;
+  Scalar m_other; // MISRA 15.0.1: non-const so that all special members are implicitly generated (no member function modifies it)
 };
 template<typename Scalar>
 struct functor_traits<scalar_constant_op<Scalar> >

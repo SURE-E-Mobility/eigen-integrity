@@ -621,7 +621,7 @@ class PlainObjectBase : public internal::dense_xpr_base<Derived>::type
     {
       EIGEN_STATIC_ASSERT_VECTOR_SPECIFIC_SIZE(PlainObjectBase, 2)
       m_storage.data()[0] = static_cast<Scalar>(val0); // MISRA 8.2.2
-      m_storage.data()[1] = Scalar(val1);
+      m_storage.data()[1] = static_cast<Scalar>(val1); // MISRA 8.2.2
     }
 
     template<typename T0, typename T1>
@@ -633,7 +633,7 @@ class PlainObjectBase : public internal::dense_xpr_base<Derived>::type
     {
       EIGEN_STATIC_ASSERT_VECTOR_SPECIFIC_SIZE(PlainObjectBase, 2)
       m_storage.data()[0] = static_cast<Scalar>(val0); // MISRA 8.2.2
-      m_storage.data()[1] = Scalar(val1);
+      m_storage.data()[1] = static_cast<Scalar>(val1); // MISRA 8.2.2
     }
 
     // The argument is convertible to the Index type and we either have a non 1x1 Matrix, or a dynamic-sized Array,
@@ -800,9 +800,11 @@ struct conservative_resize_like_impl
     if ((_this.rows() == rows) && (_this.cols() == cols)) return; // MISRA 8.0.1
     EIGEN_STATIC_ASSERT_DYNAMIC_SIZE(Derived)
 
-    if ( IsRelocatable
-          && (( (Derived::IsRowMajor != 0) && (_this.cols() == cols)) || /* MISRA 7.0.2, MISRA 8.0.1 */ // row-major and we change only the number of rows
-              ((Derived::IsRowMajor == 0) && (_this.rows() == rows)) )) /* MISRA 7.0.2, MISRA 8.0.1 */ // column-major and we change only the number of columns
+    bool isRowMajor = (Derived::IsRowMajor != 0); // MISRA 7.0.2
+    bool isRelocatable = IsRelocatable; // MISRA 7.0.2
+    if ( isRelocatable
+          && (( isRowMajor && (_this.cols() == cols)) || /* MISRA 7.0.2, MISRA 8.0.1 */ // row-major and we change only the number of rows
+              ((!isRowMajor) && (_this.rows() == rows)) )) /* MISRA 7.0.2, MISRA 8.0.1 */ // column-major and we change only the number of columns
     {
       internal::check_rows_cols_for_overflow<Derived::MaxSizeAtCompileTime>::run(rows, cols);
       _this.derived().m_storage.conservativeResize(rows*cols,rows,cols);

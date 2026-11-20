@@ -510,19 +510,22 @@ struct dense_assignment_loop<Kernel, SliceVectorizedTraversal, NoUnrolling>
       alignable = packet_traits<Scalar>::AlignedOnScalar || int(Kernel::AssignmentTraits::DstAlignment)>=sizeof(Scalar),
       dstIsAligned = int(Kernel::AssignmentTraits::DstAlignment)>=int(requestedAlignment),
       dstAlignment = alignable ? int(requestedAlignment)
-                               : int(Kernel::AssignmentTraits::DstAlignment)
+                               : int(Kernel::AssignmentTraits::DstAlignment),
+      packetAlignedMask = packetSize - 1 // MISRA 0.1.1
     };
     const Scalar *dst_ptr = kernel.dstDataPtr();
-    if((!static_cast<bool>(dstIsAligned)) && ((reinterpret_cast<UIntPtr>(dst_ptr) % sizeof(Scalar))>0)) // MISRA 8.0.1, MISRA 8.2.2
+    if(!static_cast<bool>(dstIsAligned)) // EXP50-CPP, MISRA 8.0.1, MISRA 8.2.2
     {
-      // the pointer is not aligned-on scalar, so alignment is not possible
-      return dense_assignment_loop<Kernel,DefaultTraversal,NoUnrolling>::run(kernel);
+      if((pointer_to_uintptr(dst_ptr) % sizeof(Scalar))>0) // EXP50-CPP, MISRA 8.0.1, MISRA 8.2.7, MISRA 8.2.8
+      {
+        // the pointer is not aligned-on scalar, so alignment is not possible
+        return dense_assignment_loop<Kernel,DefaultTraversal,NoUnrolling>::run(kernel);
+      }
     }
-    const Index packetAlignedMask = packetSize - 1;
-    const Index innerSize = kernel.innerSize();
-    const Index outerSize = kernel.outerSize();
-    const Index alignedStep = alignable ? ((packetSize - (kernel.outerStride() % packetSize)) & packetAlignedMask) : 0; // MISRA 8.0.1
-    Index alignedStart = ((!alignable) || bool(dstIsAligned)) ? 0 : internal::first_aligned<requestedAlignment>(dst_ptr, innerSize);
+    const Index innerSize = static_cast<Index>(kernel.innerSize()); // MISRA 7.0.5
+    const Index outerSize = static_cast<Index>(kernel.outerSize()); // MISRA 7.0.5
+    const Index alignedStep = alignable ? static_cast<Index>(static_cast<std::size_t>(static_cast<Index>(packetSize) - (static_cast<Index>(kernel.outerStride()) % static_cast<Index>(packetSize))) & static_cast<std::size_t>(packetAlignedMask)) : static_cast<Index>(0); // MISRA 7.0.4, MISRA 7.0.5, MISRA 8.0.1
+    Index alignedStart = ((!alignable) || bool(dstIsAligned)) ? static_cast<Index>(0) : static_cast<Index>(internal::first_aligned<requestedAlignment>(dst_ptr, innerSize)); // MISRA 7.0.5
 
     for(Index outer = 0; outer < outerSize; ++outer)
     {
@@ -532,14 +535,19 @@ struct dense_assignment_loop<Kernel, SliceVectorizedTraversal, NoUnrolling>
         { kernel.assignCoeffByOuterInner(outer, inner); } // MISRA 9.3.1
 
       // do the vectorizable part of the assignment
-      for(Index inner = alignedStart; inner<alignedEnd; inner+=packetSize)
-        { kernel.template assignPacketByOuterInner<dstAlignment, Unaligned, PacketType>(outer, inner); } // MISRA 9.3.1
+      Index innerVec = 0; // MISRA 10.2.3
+      innerVec = alignedStart; // MISRA 10.2.3
+      while(innerVec<alignedEnd) // MISRA 10.2.3
+      {
+        kernel.template assignPacketByOuterInner<dstAlignment, Unaligned, PacketType>(outer, innerVec); // MISRA 9.3.1
+        innerVec += static_cast<Index>(packetSize); // MISRA 10.2.3
+      }
 
       // do the non-vectorizable part of the assignment
       for(Index inner = alignedEnd; inner<innerSize ; ++inner)
         { kernel.assignCoeffByOuterInner(outer, inner); } // MISRA 9.3.1
 
-      alignedStart = numext::mini((alignedStart+alignedStep)%packetSize, innerSize);
+      alignedStart = numext::mini((alignedStart+alignedStep)%static_cast<Index>(packetSize), innerSize); // MISRA 7.0.5
     }
   }
 };
@@ -806,7 +814,7 @@ void call_assignment(const Dst& dst, const Src& src)
 // Deal with "assume-aliasing"
 template<typename Dst, typename Src, typename Func>
 EIGEN_DEVICE_FUNC EIGEN_STRONG_INLINE
-void call_assignment(Dst& dst, const Src& src, const Func& func, typename enable_if< evaluator_assume_aliasing<Src>::value, void*>::type = 0)
+void call_assignment(Dst& dst, const Src& src, const Func& func, typename enable_if< evaluator_assume_aliasing<Src>::value, void*>::type = nullptr) // MISRA 7.11.1
 {
   typename plain_matrix_type<Src>::type tmp(src);
   call_assignment_no_alias(dst, tmp, func);

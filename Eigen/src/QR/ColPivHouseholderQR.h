@@ -500,13 +500,13 @@ void ColPivHouseholderQR<MatrixType>::computeInPlace()
   for(Index k = 0; k < size; ++k)
   {
     // first, we look up in our table m_colNormsUpdated which column has the biggest norm
-    Index biggest_col_index;
+    Index biggest_col_index = 0; // MISRA 11.6.1
     RealScalar biggest_col_sq_norm = numext::abs2(m_colNormsUpdated.tail(cols-k).maxCoeff(&biggest_col_index));
     biggest_col_index += k;
 
     // Track the number of meaningful pivots but do not stop the decomposition to make
     // sure that the initial matrix is properly reproduced. See bug 941.
-    if((m_nonzero_pivots==size) && (biggest_col_sq_norm < (threshold_helper * RealScalar(rows-k)))) // MISRA 8.0.1
+    if((m_nonzero_pivots==size) && (biggest_col_sq_norm < (threshold_helper * static_cast<RealScalar>(rows-k)))) // MISRA 8.0.1, MISRA 8.2.2
       { m_nonzero_pivots = k; } // MISRA 9.3.1
 
     // apply the transposition to the columns
@@ -519,7 +519,7 @@ void ColPivHouseholderQR<MatrixType>::computeInPlace()
     }
 
     // generate the householder vector, store it below the diagonal
-    RealScalar beta;
+    RealScalar beta = RealScalar(0); // MISRA 11.6.1
     m_qr.col(k).tail(rows-k).makeHouseholderInPlace(m_hCoeffs.coeffRef(k), beta);
 
     // apply the householder transformation to the diagonal coefficient
@@ -541,7 +541,7 @@ void ColPivHouseholderQR<MatrixType>::computeInPlace()
       if (m_colNormsUpdated.coeffRef(j) != RealScalar(0)) {
         RealScalar temp = abs(m_qr.coeffRef(k, j)) / m_colNormsUpdated.coeffRef(j);
         temp = (RealScalar(1) + temp) * (RealScalar(1) - temp);
-        temp = temp <  RealScalar(0) ? RealScalar(0) : temp;
+        temp = (temp <  RealScalar(0)) ? RealScalar(0) : temp; // MISRA 8.0.1
         RealScalar temp2 = temp * numext::abs2<RealScalar>(m_colNormsUpdated.coeffRef(j) /
                                                            m_colNormsDirect.coeffRef(j));
         if (temp2 <= norm_downdate_threshold) {
@@ -556,9 +556,9 @@ void ColPivHouseholderQR<MatrixType>::computeInPlace()
     }
   }
 
-  m_colsPermutation.setIdentity(PermIndexType(cols));
+  m_colsPermutation.setIdentity(static_cast<PermIndexType>(cols)); // MISRA 8.2.2
   for(PermIndexType k = 0; k < size/*m_nonzero_pivots*/; ++k)
-    { m_colsPermutation.applyTranspositionOnTheRight(k, PermIndexType(m_colsTranspositions.coeff(k))); } // MISRA 9.3.1
+    { m_colsPermutation.applyTranspositionOnTheRight(k, static_cast<PermIndexType>(m_colsTranspositions.coeff(k))); } // MISRA 8.2.2, MISRA 9.3.1
 
   m_det_pq = ((number_of_transpositions%2) != 0) ? -1 : 1; // MISRA 7.0.2
   m_isInitialized = true;

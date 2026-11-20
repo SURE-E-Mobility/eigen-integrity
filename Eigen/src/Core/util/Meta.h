@@ -179,11 +179,13 @@ template<typename T> struct enable_if<true,T>
   */
 class noncopyable
 {
-  EIGEN_DEVICE_FUNC noncopyable(const noncopyable&) = delete; // MISRA 15.0.1
-  EIGEN_DEVICE_FUNC const noncopyable& operator=(const noncopyable&) = delete; // MISRA 15.0.1, MISRA 15.0.2
+public:
+  // MISRA 15.0.1: unmovable class — declaring the move assignment as deleted also deletes the copy constructor,
+  // the copy assignment and the move constructor, so copying stays disabled as before.
+  EIGEN_DEVICE_FUNC noncopyable& operator=(noncopyable&&) = delete; // MISRA 15.0.1
 protected:
-  EIGEN_DEVICE_FUNC noncopyable() {}
-  EIGEN_DEVICE_FUNC ~noncopyable() {}
+  EIGEN_DEVICE_FUNC noncopyable() = default; // MISRA 15.0.1
+  EIGEN_DEVICE_FUNC ~noncopyable() = default; // MISRA 15.0.1
 };
 
 /** \internal

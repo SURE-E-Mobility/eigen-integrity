@@ -91,12 +91,20 @@ EIGEN_STRONG_INLINE EIGEN_DEVICE_FUNC Tgt bit_cast(const Src& src) {
 #endif
 
   EIGEN_STATIC_ASSERT(sizeof(Src) == sizeof(Tgt), THIS_TYPE_IS_NOT_SUPPORTED);
-  Tgt tgt;
+  Tgt tgt{}; // MISRA 11.6.1
   EIGEN_USING_STD(memcpy)
   memcpy(&tgt, &src, sizeof(Tgt));
   return tgt;
 }
 }  // namespace numext
+
+namespace internal {
+/** \internal Returns the address held by \a ptr as an integer (declared in Memory.h). */
+EIGEN_DEVICE_FUNC inline std::uintptr_t pointer_to_uintptr(const void* ptr) // MISRA 8.2.7, MISRA 8.2.8
+{
+  return numext::bit_cast<std::uintptr_t>(ptr); // MISRA 8.2.7, MISRA 8.2.8
+}
+}  // namespace internal
 
 /** \class NumTraits
   * \ingroup Core_Module

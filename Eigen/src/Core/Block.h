@@ -25,7 +25,7 @@ struct traits<Block<XprType, BlockRows, BlockCols, InnerPanel> > : traits<XprTyp
   enum : int { // MISRA 10.2.1
     MatrixRows = traits<XprType>::RowsAtCompileTime,
     MatrixCols = traits<XprType>::ColsAtCompileTime,
-    RowsAtCompileTime = (MatrixRows == 0) ? 0 : BlockRows, // MISRA 8.0.1, RTE_Operator_Precedence_Logic_Error
+    RowsAtCompileTime = ((MatrixRows == 0) ? 0 : BlockRows), // MISRA 8.0.1, RTE_Operator_Precedence_Logic_Error
     ColsAtCompileTime = (MatrixCols == 0) ? 0 : BlockCols, // MISRA 8.0.1, RTE_Operator_Precedence_Logic_Error
     MaxRowsAtCompileTime = (BlockRows==0) ? 0 // MISRA 8.0.1, RTE_Operator_Precedence_Logic_Error
                          : ((RowsAtCompileTime != Dynamic) ? static_cast<int>(RowsAtCompileTime) // MISRA 8.0.1, MISRA 8.2.2, RTE_Operator_Precedence_Logic_Error

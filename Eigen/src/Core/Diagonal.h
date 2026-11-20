@@ -41,9 +41,9 @@ struct traits<Diagonal<MatrixType,DiagIndex> >
   typedef typename remove_reference<MatrixTypeNested>::type _MatrixTypeNested;
   typedef typename MatrixType::StorageKind StorageKind;
   enum : int { // MISRA 10.2.1
-    RowsAtCompileTime = ((static_cast<int>(DiagIndex) == DynamicIndex) || (static_cast<int>(MatrixType::SizeAtCompileTime) == Dynamic)) ? Dynamic // MISRA 8.0.1, MISRA 8.2.2, RTE_Operator_Precedence_Logic_Error
+    RowsAtCompileTime = (((static_cast<int>(DiagIndex) == DynamicIndex) || (static_cast<int>(MatrixType::SizeAtCompileTime) == Dynamic)) ? Dynamic // MISRA 8.0.1, MISRA 8.2.2, RTE_Operator_Precedence_Logic_Error
                       : (EIGEN_PLAIN_ENUM_MIN(MatrixType::RowsAtCompileTime - EIGEN_PLAIN_ENUM_MAX(-DiagIndex, 0),
-                                              MatrixType::ColsAtCompileTime - EIGEN_PLAIN_ENUM_MAX( DiagIndex, 0))),
+                                              MatrixType::ColsAtCompileTime - EIGEN_PLAIN_ENUM_MAX( DiagIndex, 0)))), // RTE_Operator_Precedence_Logic_Error, MISRA 8.0.1 (whole initializer parenthesized)
     ColsAtCompileTime = 1,
     MaxRowsAtCompileTime = int(MatrixType::MaxSizeAtCompileTime) == Dynamic ? Dynamic
                          : DiagIndex == DynamicIndex ? EIGEN_SIZE_MIN_PREFER_FIXED(MatrixType::MaxRowsAtCompileTime,

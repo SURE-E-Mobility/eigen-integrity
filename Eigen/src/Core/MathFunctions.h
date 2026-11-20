@@ -762,13 +762,13 @@ struct random_default_impl<Scalar, false, true>
     ScalarX divisor = 1;
     ScalarX multiplier = 1;
     const uint32_t rand_max = RAND_MAX; // MISRA 6.9.2
-    if (range <= rand_max) divisor = (rand_max + 1) / (range + 1);
-    else                   multiplier = 1 + (range / (rand_max + 1)); // MISRA 8.0.1
+    if (range <= rand_max) { divisor = (rand_max + 1) / (range + 1); } // MISRA 9.3.1
+    else                   { multiplier = 1 + (range / (rand_max + 1)); } // MISRA 8.0.1, MISRA 9.3.1
     // Rejection sampling.
     do {
-      offset = (unsigned(std::rand()) * multiplier) / divisor;
+      offset = (static_cast<unsigned>(std::rand()) * multiplier) / divisor; // MISRA 8.2.2
     } while (offset > range);
-    return Scalar(ScalarX(x) + offset);
+    return static_cast<Scalar>(static_cast<ScalarX>(x) + offset); // MISRA 8.2.2
   }
 
   static inline Scalar run()
@@ -1057,7 +1057,8 @@ T (ceil)(const T& x)
 inline int log2(int x)
 {
   eigen_assert(x>=0);
-  uint32_t v(x); // MISRA 6.9.2
+  uint32_t v = 0U; // MISRA 6.9.2, MISRA 10.2.3
+  v = static_cast<uint32_t>(x); // MISRA 4.1.3, MISRA 7.0.5, MISRA 7.0.6, MISRA 10.2.3
   static const std::array<int, 32> table = { 0, 9, 1, 10, 13, 21, 2, 29, 11, 14, 16, 18, 22, 25, 3, 30, 8, 12, 20, 28, 15, 17, 24, 7, 19, 27, 23, 6, 26, 5, 4, 31 }; // MISRA 11.3.1
   v |= v >> 1;
   v |= v >> 2;
