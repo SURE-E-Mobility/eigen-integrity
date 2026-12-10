@@ -10,6 +10,7 @@
 | `functional_tests/lu/test_determinant_modi.cpp` | 원본 검사 중 이번에 실행할 두 식과 실행 진입점 |
 | `functional_tests/lu/lu_support.hpp` | 난수 입력 생성 함수, 수치 비교 및 결과 기록 |
 | `functional_tests/lu/run_lu.sh` | GCC 빌드, 테스트 실행, gcov 결과 집계 |
+| `functional_tests/report/` | OpenCV와 같은 고객 엑셀 양식 및 보고서 생성 도구 |
 | `data/upstream/` | 커밋 `562cfe6bd5a93e133229ba824f09b6a228740306`의 대조용 원본 파일. 컴파일 시 포함 경로에서 제외 |
 | `report/lu/run_*/` | 실행할 때마다 생성하는 결과 폴더 |
 
@@ -18,6 +19,8 @@
 ## 실행
 
 Linux 또는 WSL에서 Eigen 저장소 루트로 이동합니다. Bash, C++17을 지원하는 GCC, 같은 버전의 gcov(JSON 형식 지원), gzip, jq 1.6 이상이 필요합니다.
+
+엑셀 보고서는 호스트의 `/usr/bin/python3`와 `openpyxl`을 사용합니다. Ubuntu에서 패키지가 없으면 `sudo apt install python3-openpyxl`로 설치합니다. 다른 인터프리터를 쓰려면 `REPORT_PYTHON`에 경로를 지정합니다.
 
 ```bash
 bash functional_tests/lu/run_lu.sh
@@ -46,6 +49,8 @@ bash functional_tests/lu/run_lu.sh
 ## 결과 읽기
 
 실행이 끝나면 화면에 출력된 폴더의 `summary.json`을 확인합니다.
+
+40회 관측이 모두 기록되면 같은 폴더에 `lu_test_determinant_unit_test.json`과 `SWUnitTestReport.xlsx`를 생성합니다. 행렬 규격 2종 × 검사식 2개를 4개 시험 항목으로 집계하며 각 항목은 10회 반복합니다. 한 번이라도 값이 다르면 해당 항목은 실패입니다. 빌드 실패나 관측 누락 시에는 완성 보고서를 생성하지 않습니다. 보고서 생성 상태는 요약의 `report`, 오류는 `report.log`에서 확인합니다.
 
 | 항목 | 확인 기준 |
 |---|---|

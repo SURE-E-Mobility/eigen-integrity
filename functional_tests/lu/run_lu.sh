@@ -13,6 +13,7 @@ cd "$out"
 build=ERROR
 functional=NOT_RUN
 coverage=NOT_MEASURED
+report_status=NOT_GENERATED
 environment='native GCC'
 observations=0
 passed=0
@@ -27,10 +28,10 @@ fi
 
 write_summary() {
     jq -n --arg build "$build" --arg functional "$functional" --arg coverage "$coverage" \
-        --arg environment "$environment" --argjson observations "$observations" \
+        --arg environment "$environment" --arg report "$report_status" --argjson observations "$observations" \
         --argjson passed "$passed" --argjson exit_code "$exit_code" --argjson targets "$targets" \
         '{product:"d0af77d2dde283811ff7f89fcfbd7587db61cc92", seed:12345, $environment,
-          $build, $functional, $coverage, $observations, $passed, $exit_code, $targets}' > summary.json
+          $build, $functional, $coverage, $report, $observations, $passed, $exit_code, $targets}' > summary.json
     cat summary.json
 }
 trap write_summary EXIT
@@ -53,6 +54,7 @@ mapfile -d '' -t cxx < compiler.args
 build=PASS
 functional=FAIL
 exit_code=0
+started="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 "${emulator[@]}" ./test_lu > observations.csv 2> run.log || exit_code=$?
 
 # Each matrix / repeat / source-line combination must occur exactly once.
@@ -65,6 +67,14 @@ counts="$(awk -F, '
 ' observations.csv)"
 read -r observations passed invalid <<< "$counts"
 if (( exit_code == 0 && observations == 40 && passed == 40 && invalid == 0 )); then functional=PASS; fi
+
+report_status=ERROR
+if "${REPORT_PYTHON:-/usr/bin/python3}" "$root/functional_tests/report/make_test_report.py" \
+        "$out" "$exit_code" "$started" > report.log 2>&1; then
+    report_status=GENERATED
+else
+    echo "Report generation failed: $out/report.log" >&2
+fi
 
 coverage=NO_DATA
 [[ -s lu.gcda ]] || { echo 'No runtime profile (lu.gcda)' >&2; exit 1; }
@@ -102,4 +112,4 @@ measured="$(gzip -dc -- "${archives[0]}" | jq -ce --arg header "$header" '
 targets=$measured
 coverage=INCOMPLETE
 if jq -e 'all(.[]; .status == "EXECUTED")' >/dev/null <<< "$targets"; then coverage=CONFIRMED; fi
-[[ $functional == PASS && $coverage == CONFIRMED ]]
+[[ $functional == PASS && $coverage == CONFIRMED && $report_status == GENERATED ]]
