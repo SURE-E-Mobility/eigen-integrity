@@ -9,7 +9,8 @@
 | `Eigen/` | 제품 커밋 `d0af77d2dde283811ff7f89fcfbd7587db61cc92`의 헤더 |
 | `functional_tests/lu/test_determinant_modi.cpp` | 원본 검사 중 이번에 실행할 두 식과 실행 진입점 |
 | `functional_tests/lu/lu_support.hpp` | 난수 입력 생성 함수, 수치 비교 및 결과 기록 |
-| `functional_tests/lu/run_lu.py` | 빌드, 실행, 커버리지 수집 |
+| `functional_tests/lu/run_lu.sh` | OpenCV와 같은 형식의 모듈 실행 명령 |
+| `functional_tests/lu/run_lu.py` | 셸에서 호출하는 빌드·실행·커버리지 집계 도구 |
 | `data/upstream/` | 커밋 `562cfe6bd5a93e133229ba824f09b6a228740306`의 대조용 원본 파일. 컴파일 시 포함 경로에서 제외 |
 | `report/lu/run_*/` | 실행할 때마다 생성하는 결과 폴더 |
 
@@ -20,14 +21,14 @@
 Linux 또는 WSL에서 Eigen 저장소 루트로 이동합니다. Python 3.7 이상, C++17을 지원하는 GCC와 같은 버전의 gcov(JSON 형식 지원)가 필요합니다.
 
 ```bash
-python3 functional_tests/lu/run_lu.py
+bash functional_tests/lu/run_lu.sh
 ```
 
 기존 프로젝트의 Yocto ARM64 환경에서 확인할 때는 아래 두 줄을 같은 Bash 셸에서 실행합니다. 스크립트가 SDK의 C++ 컴파일러와 sysroot를 사용하고 QEMU에서 실행합니다. SDK에 `qemu-aarch64`, 대상용 gcov 및 커버리지 런타임(libgcov)이 있어야 합니다. gcov를 별도로 지정할 때는 실행 전 `export GCOV=/경로/aarch64-oe-linux-gcov`를 설정합니다.
 
 ```bash
 source /usr/local/tda4x_yocto_sdk_10.1.0/environment-setup-aarch64-oe-linux
-python3 functional_tests/lu/run_lu.py
+bash functional_tests/lu/run_lu.sh
 ```
 
 ## 무엇을 확인하는가
