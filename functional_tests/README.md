@@ -9,8 +9,7 @@
 | `Eigen/` | 제품 커밋 `d0af77d2dde283811ff7f89fcfbd7587db61cc92`의 헤더 |
 | `functional_tests/lu/test_determinant_modi.cpp` | 원본 검사 중 이번에 실행할 두 식과 실행 진입점 |
 | `functional_tests/lu/lu_support.hpp` | 난수 입력 생성 함수, 수치 비교 및 결과 기록 |
-| `functional_tests/lu/run_lu.sh` | OpenCV와 같은 형식의 모듈 실행 명령 |
-| `functional_tests/lu/run_lu.py` | 셸에서 호출하는 빌드·실행·커버리지 집계 도구 |
+| `functional_tests/lu/run_lu.sh` | GCC 빌드, 테스트 실행, gcov 결과 집계 |
 | `data/upstream/` | 커밋 `562cfe6bd5a93e133229ba824f09b6a228740306`의 대조용 원본 파일. 컴파일 시 포함 경로에서 제외 |
 | `report/lu/run_*/` | 실행할 때마다 생성하는 결과 폴더 |
 
@@ -18,7 +17,7 @@
 
 ## 실행
 
-Linux 또는 WSL에서 Eigen 저장소 루트로 이동합니다. Python 3.7 이상, C++17을 지원하는 GCC와 같은 버전의 gcov(JSON 형식 지원)가 필요합니다.
+Linux 또는 WSL에서 Eigen 저장소 루트로 이동합니다. Bash, C++17을 지원하는 GCC, 같은 버전의 gcov(JSON 형식 지원), gzip, jq 1.6 이상이 필요합니다.
 
 ```bash
 bash functional_tests/lu/run_lu.sh
