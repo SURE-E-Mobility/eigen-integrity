@@ -119,6 +119,7 @@ void record(int upstream_line, bool passed, Actual actual, Expected expected) {
     std::cout << ',';
     expected();
     std::cout << ',' << (passed ? "PASS" : "FAIL") << '\n';
+    std::cout.flush();  // Publish each completed comparison for the terminal progress counter.
     ++checks;
     failures += !passed;
 }

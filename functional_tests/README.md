@@ -26,6 +26,8 @@ Linux 또는 WSL에서 Eigen 저장소 루트로 이동합니다. Bash, C++17을
 bash functional_tests/lu/run_lu.sh
 ```
 
+터미널에 빌드, 시험 실행, 보고서 생성, 커버리지 집계 순서가 표시됩니다. 시험 실행 중 진행률은 완료된 비교 수를 기준으로 계산합니다. 빌드와 보고서·커버리지 집계에서는 경과 시간이 표시됩니다.
+
 x86-64 WSL에서 컴파일러와 SDK를 별도로 지정하지 않으면 OpenCV와 같은 경로의 Yocto ARM64 SDK를 자동으로 불러옵니다. 다른 위치에 설치했다면 해당 SDK를 먼저 불러오세요. 설정과 실행을 나누어 진행하는 예시는 아래와 같습니다. SDK에 `qemu-aarch64`, 대상용 gcov 및 커버리지 런타임(libgcov)이 있어야 합니다. gcov를 별도로 지정할 때는 실행 전 `export GCOV=/경로/aarch64-oe-linux-gcov`를 설정합니다.
 
 ```bash
