@@ -10,6 +10,7 @@
 
 #pragma once
 #include <cassert>
+#include <complex>
 #include <cstdint>
 #include <cstdlib>
 #include <iomanip>
@@ -18,7 +19,9 @@
 #include <type_traits>
 
 // The reduced debug configuration leaves eigen_plain_assert undefined.
+#ifndef eigen_assert
 #define eigen_assert(condition) assert(condition)
+#endif
 #include <Eigen/Core>
 
 // Input generation only. Definitions copied from upstream Random.h.
@@ -72,44 +75,67 @@ inline unsigned repeat = 0;
 inline const char* suite = nullptr;
 
 template<class Scalar>
-constexpr Scalar test_precision() {
-    static_assert(std::is_same_v<Scalar, float> || std::is_same_v<Scalar, double>);
-    if constexpr (std::is_same_v<Scalar, float>) return 1e-3f;
+constexpr typename Eigen::NumTraits<Scalar>::Real test_precision() {
+    using Real = typename Eigen::NumTraits<Scalar>::Real;
+    static_assert(std::is_same_v<Real, float> || std::is_same_v<Real, double>);
+    if constexpr (std::is_same_v<Real, float>) return 1e-3f;
     else return 1e-6;
+}
+
+template<class Scalar>
+void write_scalar(const Scalar& value) {
+    using Real = typename Eigen::NumTraits<Scalar>::Real;
+    std::cout << std::setprecision(std::numeric_limits<Real>::max_digits10);
+    if constexpr (Eigen::NumTraits<Scalar>::IsComplex) {
+        std::cout << '(' << std::real(value) << ' ' << std::imag(value) << ')';
+    } else {
+        std::cout << value;
+    }
 }
 
 template<class Expression>
 void write_matrix(const Expression& expression) {
     const auto matrix = expression.eval();
-    std::cout << '[' << std::setprecision(std::numeric_limits<typename Expression::Scalar>::max_digits10);
+    if (matrix.size() > 64) {
+        std::cout << matrix.rows() << 'x' << matrix.cols() << " norm=";
+        write_scalar(matrix.norm());
+        return;
+    }
+    std::cout << '[';
     for (Eigen::Index row = 0; row < matrix.rows(); ++row) {
         if (row != 0) std::cout << "; ";
         for (Eigen::Index col = 0; col < matrix.cols(); ++col) {
             if (col != 0) std::cout << ' ';
-            std::cout << matrix.coeff(row, col);
+            write_scalar(matrix.coeff(row, col));
         }
     }
     std::cout << ']';
 }
 
-template<class A, class B>
-void verify(const A& actual, const B& expected, int upstream_line) {
+template<class Actual, class Expected>
+void record(int upstream_line, bool passed, Actual actual, Expected expected) {
     std::cout << suite << ',' << repeat << ',' << upstream_line << ',';
-    bool passed;
-    if constexpr (std::is_floating_point_v<A>) {
-        passed = Eigen::internal::isApprox(actual, expected, test_precision<A>());
-        std::cout << std::setprecision(std::numeric_limits<A>::max_digits10)
-                  << actual << ',' << expected;
-    } else {
-        using Scalar = typename A::Scalar;
-        passed = actual.isApprox(expected, test_precision<Scalar>());
-        write_matrix(actual);
-        std::cout << ',';
-        write_matrix(expected);
-    }
+    actual();
+    std::cout << ',';
+    expected();
     std::cout << ',' << (passed ? "PASS" : "FAIL") << '\n';
     ++checks;
     failures += !passed;
+}
+
+template<class A, class B>
+void verify(const A& actual, const B& expected, int upstream_line) {
+    if constexpr (std::is_floating_point_v<A> || std::is_same_v<A, std::complex<float>>
+                  || std::is_same_v<A, std::complex<double>>) {
+        const bool passed = Eigen::internal::isApprox(actual, expected, test_precision<A>());
+        record(upstream_line, passed,
+               [&] { write_scalar(actual); }, [&] { write_scalar(expected); });
+    } else {
+        using Scalar = typename A::Scalar;
+        const bool passed = actual.isApprox(expected, test_precision<Scalar>());
+        record(upstream_line, passed,
+               [&] { write_matrix(actual); }, [&] { write_matrix(expected); });
+    }
 }
 
 template<class Test>

@@ -15,29 +15,36 @@ TEMPLATE = Path(__file__).resolve().with_name("SoftwareUnitTestReport_template.x
 
 def unit_log(root, exit_code, timestamp, config):
     repeats = range(1, config["repeats"] + 1)
-    expected = {(suite["name"], line, str(i)) for suite in config["suites"]
-                for line in suite["checks"] for i in repeats}
+    checks = {
+        (suite["name"], line): {"name": spec} if isinstance(spec, str) else spec
+        for suite in config["suites"] for line, spec in suite["checks"].items()
+    }
+    expected = {(name, line, str(i)): spec.get("occurrences", 1)
+                for (name, line), spec in checks.items() for i in repeats}
     observed = {}
     with (root / "observations.csv").open(newline="", encoding="utf-8") as stream:
         for row in csv.DictReader(stream):
             key = row["matrix"], row["upstream_line"], row["repeat"]
-            if key not in expected or key in observed or row["result"] not in ("PASS", "FAIL"):
-                raise ValueError(f"Invalid or duplicate observation: {key}")
-            observed[key] = row
-    if observed.keys() != expected:
+            rows = observed.setdefault(key, [])
+            if len(rows) >= expected.get(key, 0) or row["result"] not in ("PASS", "FAIL"):
+                raise ValueError(f"Invalid or excess observation: {key}")
+            rows.append(row)
+    if {key: len(rows) for key, rows in observed.items()} != expected:
         raise ValueError("Incomplete observations; see observations.csv and run.log")
     suites = []
     for suite in config["suites"]:
         matrix = suite["name"]
         cases = []
-        for line, name in suite["checks"].items():
-            case = {"name": name, "status": "RUN", "result": "COMPLETED", "classname": matrix}
+        for line in suite["checks"]:
+            spec = checks[matrix, line]
+            upstream = spec.get("upstream", suite["upstream"])
+            case = {"name": spec["name"], "status": "RUN", "result": "COMPLETED", "classname": matrix}
             failures = []
             for i in repeats:
-                row = observed[matrix, line, str(i)]
-                if row["result"] == "FAIL":
-                    failures.append({"failure": f"test/{suite['upstream']}:{line}, repeat {i}, "
-                                     f"actual={row['actual']}, expected={row['expected']}"})
+                for index, row in enumerate(observed[matrix, line, str(i)], 1):
+                    if row["result"] == "FAIL":
+                        failures.append({"failure": f"test/{upstream}:{line}, repeat {i}, "
+                                         f"check {index}, actual={row['actual']}, expected={row['expected']}"})
             if failures:
                 case["failures"] = failures
             cases.append(case)
