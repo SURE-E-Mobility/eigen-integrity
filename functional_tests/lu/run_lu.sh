@@ -84,7 +84,7 @@ read -r observations passed invalid <<< "$counts"
 if (( exit_code == 0 && observations == 40 && passed == 40 && invalid == 0 )); then functional=PASS; fi
 
 report_status=ERROR
-if "${REPORT_PYTHON:-/usr/bin/python3}" "$root/functional_tests/report/make_test_report.py" \
+if "${REPORT_PYTHON:-/usr/bin/python3}" "$root/functional_tests/report/generate_lu_report.py" \
         "$out" "$exit_code" "$started" > report.log 2>&1; then
     report_status=GENERATED
 else
