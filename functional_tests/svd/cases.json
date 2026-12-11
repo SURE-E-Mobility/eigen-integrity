@@ -1,0 +1,26 @@
+{
+  "source": "test_jacobisvd_modi.cpp",
+  "log": "svd_test_jacobisvd_unit_test.json",
+  "repeats": 10,
+  "suites": [
+    {
+      "name": "float_3x3",
+      "upstream": "jacobisvd.cpp",
+      "checks": {
+        "69": "identity_singular_values"
+      }
+    }
+  ],
+  "targets": {
+    "JacobiSVD::compute": {
+      "file": "Eigen/src/SVD/JacobiSVD.h",
+      "line": 675,
+      "statement": "allocate(matrix.rows(), matrix.cols(), computationOptions);"
+    },
+    "MatrixBase::jacobiSvd": {
+      "file": "Eigen/src/SVD/JacobiSVD.h",
+      "line": 818,
+      "statement": "return JacobiSVD<PlainObject>(*this, computationOptions);"
+    }
+  }
+}

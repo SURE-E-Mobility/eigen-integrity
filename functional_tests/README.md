@@ -1,20 +1,20 @@
 # Eigen 기능 검증
 
-수정 후 제품에서 원본 행렬식 검사를 실행하고, 제품 함수에 실제로 진입했는지 기록합니다. 첫 대상은 LU 모듈입니다.
+수정 후 제품에서 Eigen 원본 테스트의 검사식을 실행하고 제품 함수 본문의 실행 여부를 기록합니다.
 
 ## 폴더
 
 | 위치 | 내용 |
 |---|---|
 | `Eigen/` | 제품 커밋 `d0af77d2dde283811ff7f89fcfbd7587db61cc92`의 헤더 |
-| `functional_tests/lu/test_determinant_modi.cpp` | 원본 검사 중 이번에 실행할 두 식과 실행 진입점 |
-| `functional_tests/lu/lu_support.hpp` | 난수 입력 생성 함수, 수치 비교 및 결과 기록 |
-| `functional_tests/lu/run_lu.sh` | GCC 빌드, 테스트 실행, gcov 결과 집계 |
+| `functional_tests/<모듈>/test_*_modi.cpp` | 모듈별로 선택한 원본 검사식과 실행 진입점 |
+| `functional_tests/test_support.hpp` | 공통 난수 입력 생성 함수, 원본 수치 비교 기준, 결과 기록 |
+| `functional_tests/<모듈>/run_<모듈>.sh` | 모듈의 GCC 빌드, 테스트 실행, gcov 결과 집계 |
 | `functional_tests/report/` | OpenCV와 같은 고객 엑셀 양식 및 보고서 생성 도구 |
 | `data/upstream/` | 커밋 `562cfe6bd5a93e133229ba824f09b6a228740306`의 대조용 원본 파일. 컴파일 시 포함 경로에서 제외 |
-| `report/lu/run_*/` | 실행할 때마다 생성하는 결과 폴더 |
+| `report/<모듈>/run_*/` | 실행할 때마다 생성하는 결과 폴더 |
 
-추가 모듈은 OpenCV와 같이 `functional_tests/core/`, `functional_tests/qr/` 등의 형식으로 구성합니다. 각 모듈에서 필요한 테스트 보조 구현만 해당 모듈의 `*_support.hpp` 또는 `*_support.cpp`에 둡니다.
+각 모듈의 `cases.json`에 원본 검사 위치와 gcov 확인 대상을 기록합니다. 제품에서 빠진 입력 생성용 `Random()`·`setRandom()`의 사용 범위만 원본 `Random.h`에서 가져왔습니다. 비교식과 허용 오차는 원본 테스트 기준을 적용합니다.
 
 ## 실행
 
@@ -33,29 +33,41 @@ source /usr/local/tda4x_yocto_sdk_10.1.0/environment-setup-aarch64-oe-linux
 bash functional_tests/lu/run_lu.sh
 ```
 
-## 무엇을 확인하는가
+## 모듈별 검증 범위
 
-원본 `data/upstream/test/determinant.cpp`의 26~27행 및 57~58행에서 선택했습니다. 난수 시드는 12345로 고정합니다. 두 규격에 두 검사를 적용하고 10회 반복하여 총 40회 비교합니다.
+LU부터 실행하고 같은 방식으로 다른 모듈을 실행합니다. 각 행의 시험 건수는 10회 반복 전 기준입니다.
 
-| 원본 줄 | 검사 | 입력 |
-|---|---|---|
-| 26 | 단위행렬의 행렬식이 1인지 확인 | 1×1 float, 2×2 double |
-| 27 | 두 행렬을 곱한 뒤 구한 행렬식이 각각의 행렬식을 곱한 값과 일치하는지 확인 | 같은 두 규격의 난수 행렬 |
+| 모듈 | 원본 테스트 | 이식한 검사 | 시험 건수 |
+|---|---|---|---:|
+| LU | `determinant.cpp:26–39,57–60`, `lu.cpp:155–168,224` | 1×1~4×4 단위행렬·행렬 곱, 2×2~4×4 행·열 교환, 2×2 부분 피벗 분해 후 원래 행렬 복원 | 15 |
+| Core | `product_small.cpp:14–31,294` | 고정·동적 크기 벡터의 곱 | 2 |
+| Cholesky | `cholesky.cpp:56–88,500` | 2×2 실수 행렬의 LLT 분해 후 원래 행렬 복원 | 1 |
+| Geometry | `geo_homogeneous.cpp:13–40,122` | 3차원 벡터의 동차좌표 변환 및 복원 | 2 |
+| Householder | `householder.cpp:13–44,139` | 2×2 케이스에서 반사 전후 벡터 노름 비교 | 1 |
+| Jacobi | `jacobi.cpp:14–58,63` | 3×3 실수 행렬에서 좌·우 회전의 행·열 결과 비교 | 4 |
+| QR | `qr_colpivoting.cpp:250–282,344` | 동적 크기 실수 행렬의 절대 행렬식과 로그 절대 행렬식 비교 | 2 |
+| SVD | `jacobisvd.cpp:62–69,136` | 3×3 단위행렬의 특이값 검사 | 1 |
 
-행·열 교환, 빈 행렬, 3×3 이상 및 동적 크기는 이번 실행 범위에서 제외했습니다. 원본 전체 테스트를 실행할 때와 난수 소비 순서는 다를 수 있습니다.
+각 모듈은 시드 12345로 시작합니다. 전체 upstream 스위트와는 난수 소비 순서가 다를 수 있습니다. 원본의 나머지 검사와 입력 유형(예를 들어 LU의 동적·복소수 행렬 및 FullPivLU)은 이번 범위에 포함하지 않았습니다. `misc`와 `plugins`는 구현 보조 디렉터리로, 모듈 실행 목록은 위 표를 따릅니다.
 
-입력 생성에 필요한 `DenseBase::setRandom()`, `DenseBase::Random(Index, Index)`, `scalar_random_op`와 관련 traits는 원본 `Random.h`에서 이름과 정의를 그대로 가져왔습니다. 실수 비교는 원본 `main.h`의 허용 오차(float 1e-3, double 1e-6)로 제품의 `internal::isApprox`를 호출합니다. 제품의 `Eigen/Core`와 `Eigen/src/LU/Determinant.h`를 직접 포함하며 테스트용 단언은 활성 상태로 유지합니다.
+나머지 모듈 실행 예시는 다음과 같습니다. 직전 모듈이 실패해도 다른 모듈의 실행을 계속하고 최종 실패 상태를 반환합니다.
+
+```bash
+status=0
+for module in core cholesky geometry householder jacobi qr svd; do
+    bash "functional_tests/$module/run_$module.sh" || status=1
+done
+(exit "$status")
+```
 
 ## 결과 읽기
 
-실행이 끝나면 화면에 출력된 폴더의 `summary.json`을 확인합니다.
+각 실행 폴더에 `summary.json`과 가능한 단계까지의 로그가 남습니다. 테스트가 정상 종료했고 관측이 모두 있으면 고객 형식의 `*_unit_test.json`과 `SWUnitTestReport.xlsx`를 생성합니다. 관측값이 한 번이라도 기준을 벗어나면 해당 시험 항목은 실패입니다. 엑셀은 고객 제공 템플릿과 생성 스크립트를 그대로 사용합니다.
 
-40회 관측이 모두 기록되면 같은 폴더에 `lu_test_determinant_unit_test.json`과 `SWUnitTestReport.xlsx`를 생성합니다. 행렬 규격 2종 × 검사식 2개를 4개 시험 항목으로 집계하며 각 항목은 10회 반복합니다. 한 번이라도 값이 다르면 해당 항목은 실패입니다. 빌드 실패나 관측 누락 시에는 완성 보고서를 생성하지 않습니다. 보고서 생성 상태는 요약의 `report`, 오류는 `report.log`에서 확인합니다.
-
-| 항목 | 확인 기준 |
+| 파일 | 확인 기준 |
 |---|---|
-| `build` | `PASS`이면 컴파일과 링크 완료. 오류 원문은 `build.log` |
-| `functional` | `PASS`이면 예정한 40회 비교가 모두 일치. `observations.csv`에 입력 규격, 원본 줄, 실제값, 기대값, 판정 기록 |
-| `coverage` | `CONFIRMED`이면 지정한 세 함수의 본문 실행을 모두 확인. gcov가 기록한 결과는 `targets`, 원자료는 `*.gcov.json.gz` |
+| `summary.json` | 빌드·시험·보고서 상태, `targets`의 제품 함수별 실행 위치와 횟수 |
+| `observations.csv` | 반복별 실제값·기대값 및 원본 줄. 원본 파일은 모듈의 `cases.json` 참고 |
+| `*.gcov.json.gz` | 제품 실행 계측 원자료. `NO_HIT`는 0회, `NO_DATA`는 측정 항목 없음 |
 
-실행 확인 위치는 제품 `Eigen/src/LU/Determinant.h`의 112행(공통 진입 함수), 43행(1×1 계산), 52행(2×2 계산)입니다. `line_hits`는 해당 줄 실행 횟수입니다. `NO_HIT`는 측정값 0, `NO_DATA`는 측정 자료 없음입니다. 보조 함수는 이 세 항목의 집계에서 제외합니다. 이 결과로 Eigen 전체 함수 커버리지를 산출할 수는 없습니다.
+실행 확인은 모듈마다 지정한 함수에 한정됩니다.

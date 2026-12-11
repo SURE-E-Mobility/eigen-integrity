@@ -1,0 +1,26 @@
+{
+  "source": "test_householder_modi.cpp",
+  "log": "householder_test_householder_unit_test.json",
+  "repeats": 10,
+  "suites": [
+    {
+      "name": "double_2x2",
+      "upstream": "householder.cpp",
+      "checks": {
+        "44": "left_reflection_preserves_norm"
+      }
+    }
+  ],
+  "targets": {
+    "MatrixBase::makeHouseholder": {
+      "file": "Eigen/src/Householder/Householder.h",
+      "line": 76,
+      "statement": "RealScalar tailSqNorm = (size()==1) ? RealScalar(0) : tail.squaredNorm(); // MISRA 8.0.1"
+    },
+    "MatrixBase::applyHouseholderOnTheLeft": {
+      "file": "Eigen/src/Householder/Householder.h",
+      "line": 118,
+      "statement": "if(rows() == 1)"
+    }
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "source": "test_qr_colpivoting_modi.cpp",
+  "log": "qr_test_qr_colpivoting_unit_test.json",
+  "repeats": 10,
+  "suites": [
+    {
+      "name": "double_dynamic",
+      "upstream": "qr_colpivoting.cpp",
+      "checks": {
+        "280": "absolute_determinant",
+        "281": "log_absolute_determinant"
+      }
+    }
+  ],
+  "targets": {
+    "ColPivHouseholderQR::compute": {
+      "file": "Eigen/src/QR/ColPivHouseholderQR.h",
+      "line": 460,
+      "statement": "computeInPlace();"
+    }
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "source": "test_jacobi_modi.cpp",
+  "log": "jacobi_test_jacobi_unit_test.json",
+  "repeats": 10,
+  "suites": [
+    {
+      "name": "float_3x3",
+      "upstream": "jacobi.cpp",
+      "checks": {
+        "42": "left_first_row",
+        "43": "left_second_row",
+        "55": "right_first_column",
+        "56": "right_second_column"
+      }
+    }
+  ],
+  "targets": {
+    "MatrixBase::applyOnTheLeft": {
+      "file": "Eigen/src/Jacobi/Jacobi.h",
+      "line": 275,
+      "statement": "RowXpr x(this->row(p));"
+    },
+    "MatrixBase::applyOnTheRight": {
+      "file": "Eigen/src/Jacobi/Jacobi.h",
+      "line": 290,
+      "statement": "ColXpr x(this->col(p));"
+    }
+  }
+}

@@ -1,4 +1,4 @@
-"""Test-only reporting tool adapted to the customer Google Test workbook."""
+"""Test-only reporting tool for module observations and the customer workbook."""
 import argparse
 import csv
 import json
@@ -13,10 +13,10 @@ METRICS = ("tests", "failures", "disabled", "errors")
 TEMPLATE = Path(__file__).resolve().with_name("SoftwareUnitTestReport_template.xlsx")
 
 
-def unit_log(root, exit_code, timestamp):
-    matrices = ("float_1x1", "double_2x2")
-    checks = {"26": "identity_determinant", "27": "product_determinant"}
-    expected = {(m, line, str(i)) for m in matrices for line in checks for i in range(1, 11)}
+def unit_log(root, exit_code, timestamp, config):
+    repeats = range(1, config["repeats"] + 1)
+    expected = {(suite["name"], line, str(i)) for suite in config["suites"]
+                for line in suite["checks"] for i in repeats}
     observed = {}
     with (root / "observations.csv").open(newline="", encoding="utf-8") as stream:
         for row in csv.DictReader(stream):
@@ -27,15 +27,16 @@ def unit_log(root, exit_code, timestamp):
     if observed.keys() != expected:
         raise ValueError("Incomplete observations; see observations.csv and run.log")
     suites = []
-    for matrix in matrices:
+    for suite in config["suites"]:
+        matrix = suite["name"]
         cases = []
-        for line, name in checks.items():
+        for line, name in suite["checks"].items():
             case = {"name": name, "status": "RUN", "result": "COMPLETED", "classname": matrix}
             failures = []
-            for i in range(1, 11):
+            for i in repeats:
                 row = observed[matrix, line, str(i)]
                 if row["result"] == "FAIL":
-                    failures.append({"failure": f"test/determinant.cpp:{line}, repeat {i}, "
+                    failures.append({"failure": f"test/{suite['upstream']}:{line}, repeat {i}, "
                                      f"actual={row['actual']}, expected={row['expected']}"})
             if failures:
                 case["failures"] = failures
@@ -46,7 +47,7 @@ def unit_log(root, exit_code, timestamp):
     if exit_code != int(data["failures"] > 0):
         raise ValueError(f"Process exit {exit_code} conflicts with observations or indicates a crash")
     data.update(name="AllTests", timestamp=timestamp, testsuites=suites)
-    path = root / "lu_test_determinant_unit_test.json"
+    path = root / config["log"]
     with path.open("x", encoding="utf-8") as stream:
         json.dump(data, stream, indent=2, ensure_ascii=False)
     return path
@@ -76,21 +77,23 @@ def write_customer_report(json_path, destination):
                 raise
 
 
-def generate(root, exit_code, timestamp):
+def generate(root, exit_code, timestamp, config):
     destination = root / "SWUnitTestReport.xlsx"
     if destination.exists():
         raise ValueError(f"Report already exists: {destination}")
-    write_customer_report(unit_log(root, exit_code, timestamp), destination)
+    write_customer_report(unit_log(root, exit_code, timestamp, config), destination)
     print(destination)
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="Create the Eigen LU JSON and customer workbook.")
+    parser = argparse.ArgumentParser(description="Create a module JSON log and the customer workbook.")
     parser.add_argument("results", type=Path, help="Directory containing the selected module results")
     parser.add_argument("exit_code", type=int)
     parser.add_argument("timestamp")
+    parser.add_argument("config", type=Path)
     args = parser.parse_args()
     try:
-        generate(args.results.resolve(), args.exit_code, args.timestamp)
-    except (OSError, ValueError, KeyError, TypeError) as exc:
+        generate(args.results.resolve(), args.exit_code, args.timestamp,
+                 json.loads(args.config.read_text(encoding="utf-8")))
+    except (OSError, ValueError, KeyError, TypeError, subprocess.CalledProcessError) as exc:
         sys.exit(f"Report generation failed: {exc}")
