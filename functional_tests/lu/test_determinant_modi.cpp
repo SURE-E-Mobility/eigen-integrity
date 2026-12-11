@@ -8,17 +8,9 @@
 // Public License v. 2.0. If a copy of the MPL was not distributed
 // with this file, You can obtain one at http://mozilla.org/MPL/2.0/.
 
-#include <algorithm>
 #include "lu_support.hpp"
 
 using namespace Eigen;
-
-#include "support/solverbase.h"
-#include "support/upstream_helpers.hpp"
-#include "test_partial_piv_modi.hpp"
-#include "test_inverse_modi.hpp"
-#include "test_inplace_modi.hpp"
-#include "test_prec_inverse_modi.hpp"
 
 #line 14 "upstream/test/determinant.cpp"
 template<typename MatrixType> void determinant(const MatrixType& m)
@@ -61,44 +53,13 @@ template<typename MatrixType> void determinant(const MatrixType& m)
 }
 
 #line 1 "test_determinant_modi.cpp (driver)"
-int main() {
-    std::srand(12345);
-    std::cout << "matrix,repeat,upstream_line,actual,expected,result\n";
-    for (eigen_test::repeat = 1; eigen_test::repeat <= 10; ++eigen_test::repeat) {
-        eigen_test::run("float_1x1", [] { determinant(Matrix<float, 1, 1>()); });
-        eigen_test::run("double_2x2", [] { determinant(Matrix<double, 2, 2>()); });
-        eigen_test::run("double_3x3", [] { determinant(Matrix<double, 3, 3>()); });
-        eigen_test::run("double_4x4", [] { determinant(Matrix<double, 4, 4>()); });
-        eigen_test::run("complex_double_10x10", [] { determinant(Matrix<std::complex<double>, 10, 10>()); });
-        eigen_test::run("double_dynamic_5x5", [] { determinant(MatrixXd(5, 5)); });
-        eigen_test::run("double_dynamic_1x1", [] { determinant(MatrixXd(1, 1)); });
-        eigen_test::run("partial_piv_double_2x2", [] { lu_partial_piv<Matrix2d>(); });
-        eigen_test::run("partial_piv_float_3x3", [] { lu_partial_piv<Matrix3f>(); });
-        eigen_test::run("partial_piv_double_4x4", [] { lu_partial_piv<Matrix4d>(); });
-        eigen_test::run("partial_piv_double_6x6", [] { lu_partial_piv<Matrix<double, 6, 6>>(); });
-        eigen_test::run("partial_piv_double_dynamic", [] { lu_partial_piv<MatrixXd>(internal::random<int>(1,EIGEN_TEST_MAX_SIZE)); });
-        eigen_test::run("partial_piv_complex_double_dynamic", [] { lu_partial_piv<MatrixXcd>(internal::random<int>(1,EIGEN_TEST_MAX_SIZE)); });
-        eigen_test::run("uninitialized_partial_piv_float_3x3", [] { lu_verify_assert<Matrix3f>(); });
-        eigen_test::run("uninitialized_partial_piv_double_dynamic", [] { lu_verify_assert<MatrixXd>(); });
-        eigen_test::run("uninitialized_partial_piv_complex_double_dynamic", [] { lu_verify_assert<MatrixXcd>(); });
-        eigen_test::run("inverse_double_1x1", [] { inverse(Matrix<double,1,1>()); });
-        eigen_test::run("inverse_double_2x2", [] { inverse(Matrix2d()); });
-        eigen_test::run("inverse_float_3x3", [] { inverse(Matrix3f()); });
-        eigen_test::run("inverse_float_4x4", [] { inverse(Matrix4f()); });
-        eigen_test::run("inverse_float_4x4_dontalign", [] { inverse(Matrix<float,4,4,DontAlign>()); });
-        eigen_test::run("inverse_double_4x4", [] { inverse(Matrix4d()); });
-        eigen_test::run("inverse_double_4x4_dontalign", [] { inverse(Matrix<double,4,4,DontAlign>()); });
-        eigen_test::run("inverse_complex_double_4x4", [] { inverse(Matrix4cd()); });
-        eigen_test::run("inverse_float_dynamic", [] { int s = internal::random<int>(50,320); inverse(MatrixXf(s, s)); });
-        eigen_test::run("inverse_complex_double_dynamic", [] { int s = internal::random<int>(25,100); inverse(MatrixXcd(s, s)); });
-        eigen_test::run("inverse_float_dynamic_empty", [] { inverse(MatrixXf(0, 0)); });
-        eigen_test::run("inverse_float_dynamic_1x1", [] { inverse(MatrixXf(1, 1)); });
-        eigen_test::run("inverse_zero_rhs", [] { inverse_zerosized<float>(); });
-        eigen_test::run("inplace_double_dynamic", [] { inplace<PartialPivLU<Ref<MatrixXd> >, MatrixXd>(true,false); });
-        eigen_test::run("inplace_double_4x4", [] { inplace<PartialPivLU<Ref<Matrix4d> >, Matrix4d>(true,false); });
-        eigen_test::run("inverse_permutation_float", [] { inverse_permutation_4x4<Matrix4f>(); });
-        eigen_test::run("inverse_permutation_double_rowmajor", [] { inverse_permutation_4x4<Matrix<double,4,4,RowMajor>>(); });
-        eigen_test::run("inverse_permutation_complex_float", [] { inverse_permutation_4x4<Matrix4cf>(); });
-    }
-    return eigen_test::failures == 0 ? 0 : 1;
+
+void run_determinant_cases() {
+    eigen_test::run("float_1x1", [] { determinant(Matrix<float, 1, 1>()); });
+    eigen_test::run("double_2x2", [] { determinant(Matrix<double, 2, 2>()); });
+    eigen_test::run("double_3x3", [] { determinant(Matrix<double, 3, 3>()); });
+    eigen_test::run("double_4x4", [] { determinant(Matrix<double, 4, 4>()); });
+    eigen_test::run("complex_double_10x10", [] { determinant(Matrix<std::complex<double>, 10, 10>()); });
+    eigen_test::run("double_dynamic_5x5", [] { determinant(MatrixXd(5, 5)); });
+    eigen_test::run("double_dynamic_1x1", [] { determinant(MatrixXd(1, 1)); });
 }

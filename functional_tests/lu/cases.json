@@ -1,5 +1,14 @@
 {
-  "source": "test_determinant_modi.cpp",
+  "sources": [
+    "lu_main.cpp",
+    "test_determinant_modi.cpp",
+    "test_partial_piv_modi.cpp",
+    "test_inverse_small_modi.cpp",
+    "test_inverse_fixed_modi.cpp",
+    "test_inverse_dynamic_modi.cpp",
+    "test_inplace_modi.cpp",
+    "test_prec_inverse_modi.cpp"
+  ],
   "log": "lu_test_determinant_unit_test.json",
   "repeats": 10,
   "suites": [

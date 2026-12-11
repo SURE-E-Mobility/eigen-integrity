@@ -17,7 +17,8 @@ if [[ -z ${SDKTARGETSYSROOT:-} && -z ${CXX:-} && $(uname -m) == x86_64 ]]; then
     set -u
 fi
 command -v jq >/dev/null || { echo 'jq is required (Ubuntu: sudo apt install jq).' >&2; exit 1; }
-source_file="$(jq -er .source "$config")"
+source_list="$(jq -er '(.sources // [.source])[] | strings | select(length > 0)' "$config")"
+mapfile -t source_files <<< "$source_list"
 unit_log="$(jq -er .log "$config")"
 expected_observations="$(jq -er '
     .repeats * ([.suites[].checks[]
@@ -38,6 +39,7 @@ passed=0
 exit_code=null
 targets='{}'
 progress_pid=
+build_dir="$out"
 sdk=${SDKTARGETSYSROOT:-}
 emulator=()
 if [[ -n "$sdk" ]]; then
@@ -87,6 +89,10 @@ stop_progress() {
 
 write_summary() {
     stop_progress
+    if [[ "$build_dir" != "$out" ]]; then
+        rm -f -- "$build_dir"/* || true
+        rmdir -- "$build_dir" || true
+    fi
     jq -n --arg build "$build" --arg functional "$functional" --arg coverage "$coverage" \
         --arg environment "$environment" --arg report "$report_status" --argjson observations "$observations" \
         --argjson passed "$passed" --argjson exit_code "$exit_code" --argjson targets "$targets" \
@@ -95,8 +101,8 @@ write_summary() {
     cat summary.json
 }
 trap write_summary EXIT
-trap 'exit 130' INT
-trap 'exit 143' TERM
+trap 'exit_code=130; exit 130' INT
+trap 'exit_code=143; exit 143' TERM
 
 # Yocto CXX may contain a compiler, a sysroot and quoted options.
 split_command() {
@@ -107,18 +113,38 @@ split_command() {
 split_command "${CXX:-g++}" > compiler.args
 mapfile -d '' -t cxx < compiler.args
 (( ${#cxx[@]} )) || { echo 'Empty CXX' >&2; exit 1; }
-start_progress '[1/4] Building test executable'
-if ! {
-    "${cxx[@]}" --version &&
-    "${cxx[@]}" -std=c++17 -O0 -g -UNDEBUG --coverage -fprofile-abs-path -fno-inline \
-        -I "$root" -c "$module_dir/$source_file" -o test.o &&
-    "${cxx[@]}" --coverage test.o -o test_module
-} > build.log 2>&1; then
+build_failed() {
     stop_progress
     printf 'Build failed. See %s/build.log\n' "$out" >&2
     grep -m 1 -E 'error:|undefined reference|not found' build.log >&2 || true
     exit 1
+}
+
+printf '[1/4] Building test executable\n' >&2
+debug_flag=-g
+if (( ${#source_files[@]} > 1 )); then
+    # Keep large intermediate object files off the Windows-mounted filesystem.
+    build_dir="$(mktemp -d /tmp/eigen-functional.XXXXXXXX)"
+    debug_flag=-g0
 fi
+"${cxx[@]}" --version > build.log 2>&1 || build_failed
+objects=()
+for i in "${!source_files[@]}"; do
+    source_file=${source_files[i]}
+    object=test.o
+    if (( ${#source_files[@]} > 1 )); then object="test_$i.o"; fi
+    start_progress "  Compiling $((i + 1))/${#source_files[@]}: $source_file"
+    printf '\nCompiling %s\n' "$source_file" >> build.log
+    (
+        cd -- "$build_dir" &&
+        "${cxx[@]}" -std=c++17 -O0 "$debug_flag" -UNDEBUG --coverage -fprofile-abs-path -fno-inline \
+            -I "$root" -c "$module_dir/$source_file" -o "$object"
+    ) >> build.log 2>&1 || build_failed
+    objects+=("$object")
+    stop_progress
+done
+start_progress '  Linking test executable'
+(cd -- "$build_dir" && "${cxx[@]}" --coverage "${objects[@]}" -o test_module) >> build.log 2>&1 || build_failed
 stop_progress
 printf '  Build complete\n' >&2
 build=PASS
@@ -126,7 +152,7 @@ functional=FAIL
 exit_code=0
 started="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 start_progress '[2/4] Running tests' "$expected_observations"
-"${emulator[@]}" ./test_module > observations.csv 2> run.log || exit_code=$?
+(cd -- "$build_dir" && exec "${emulator[@]}" ./test_module) > observations.csv 2> run.log || exit_code=$?
 stop_progress
 
 counts="$(awk -F, 'NR > 1 { n++; if ($6 == "PASS") passed++ }
@@ -151,7 +177,9 @@ if [[ -s "$unit_log" && $exit_code == 0 ]]; then functional=PASS; fi
 
 coverage=NO_DATA
 start_progress '[4/4] Collecting function coverage'
-[[ -s test.gcda ]] || { echo 'No runtime profile (test.gcda)' >&2; exit 1; }
+shopt -s nullglob
+profiles=("$build_dir"/*.gcda)
+(( ${#profiles[@]} > 0 )) || { echo 'No runtime profile (.gcda)' >&2; exit 1; }
 if [[ -n "${GCOV:-}" ]]; then
     split_command "$GCOV" > gcov.args
     mapfile -d '' -t gcov < gcov.args
@@ -160,14 +188,19 @@ elif [[ -n "$sdk" && -n "${TARGET_PREFIX:-}" ]] && command -v "${TARGET_PREFIX}g
 else
     gcov=("$("${cxx[@]}" -print-prog-name=gcov)")
 fi
-{
+(
+    cd -- "$build_dir"
     "${gcov[@]}" --version
-    "${gcov[@]}" --json-format test.gcda
-} > coverage.log 2>&1
-
-shopt -s nullglob
-archives=(*.gcov.json.gz)
-(( ${#archives[@]} == 1 )) || { echo 'Expected one gcov JSON archive' >&2; exit 1; }
+    for profile in "${profiles[@]}"; do
+        "${gcov[@]}" --json-format "${profile##*/}"
+    done
+) > coverage.log 2>&1
+archives=("$build_dir"/*.gcov.json.gz)
+(( ${#archives[@]} == ${#profiles[@]} )) || { echo 'Missing gcov JSON archive' >&2; exit 1; }
+if [[ "$build_dir" != "$out" ]]; then
+    mv -- "${archives[@]}" "$out/"
+    archives=("$out"/*.gcov.json.gz)
+fi
 # Check source anchors before attributing recorded lines to functions.
 anchors="$(jq -er '.targets[] | [.file, .line, .statement] | @tsv' "$config")"
 while IFS=$'\t' read -r header line statement; do
@@ -177,7 +210,8 @@ while IFS=$'\t' read -r header line statement; do
     }
 done <<< "$anchors"
 
-measured="$(gzip -dc -- "${archives[0]}" | jq -ce --arg root "$root" --slurpfile config "$config" '
+measured="$(for archive in "${archives[@]}"; do
+    gzip -dc -- "$archive" | jq -ce --arg root "$root" --slurpfile config "$config" '
     .files as $files
     | $config[0].targets | with_entries(
         .value as $t
@@ -188,6 +222,15 @@ measured="$(gzip -dc -- "${archives[0]}" | jq -ce --arg root "$root" --slurpfile
         | .value = {file:$t.file, line:$t.line, line_hits:$hits,
                     status:(if ($counts|length)==0 then "NO_DATA"
                             elif $hits>0 then "EXECUTED" else "NO_HIT" end)})
+    ' || exit 1
+done | jq -sce '
+    reduce (.[] | to_entries[]) as $entry ({}; .[$entry.key] |=
+        if . == null then $entry.value
+        else .line_hits += $entry.value.line_hits
+        | .status = (if .line_hits > 0 then "EXECUTED"
+                     elif .status == "NO_HIT" or $entry.value.status == "NO_HIT" then "NO_HIT"
+                     else "NO_DATA" end)
+        end)
 ')"
 
 targets=$measured
