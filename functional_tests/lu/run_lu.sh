@@ -4,6 +4,17 @@ set -euo pipefail
 module_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
 root="$(cd "$module_dir/../.." && pwd -P)"
 header="$root/Eigen/src/LU/Determinant.h"
+if [[ -z ${SDKTARGETSYSROOT:-} && -z ${CXX:-} && $(uname -m) == x86_64 ]]; then
+    setup=/usr/local/tda4x_yocto_sdk_10.1.0/environment-setup-aarch64-oe-linux
+    if [[ ! -r "$setup" ]]; then
+        echo "ARM64 SDK not found: $setup. Source the installed Yocto SDK and run again." >&2
+        exit 1
+    fi
+    # Yocto setup scripts may reference unset environment variables.
+    set +u
+    source "$setup"
+    set -u
+fi
 command -v jq >/dev/null || { echo 'jq is required (Ubuntu: sudo apt install jq).' >&2; exit 1; }
 mkdir -p "$root/report/lu"
 out="$(mktemp -d "$root/report/lu/run_XXXXXXXX")"
@@ -45,12 +56,16 @@ split_command() {
 split_command "${CXX:-g++}" > compiler.args
 mapfile -d '' -t cxx < compiler.args
 (( ${#cxx[@]} )) || { echo 'Empty CXX' >&2; exit 1; }
-{
-    "${cxx[@]}" --version
+if ! {
+    "${cxx[@]}" --version &&
     "${cxx[@]}" -std=c++17 -O0 -g -UNDEBUG --coverage -fprofile-abs-path -fno-inline \
-        -I "$root" -c "$module_dir/test_determinant_modi.cpp" -o lu.o
+        -I "$root" -c "$module_dir/test_determinant_modi.cpp" -o lu.o &&
     "${cxx[@]}" --coverage lu.o -o test_lu
-} > build.log 2>&1
+} > build.log 2>&1; then
+    printf 'Build failed. See %s/build.log\n' "$out" >&2
+    grep -m 1 -E 'error:|undefined reference|not found' build.log >&2 || true
+    exit 1
+fi
 build=PASS
 functional=FAIL
 exit_code=0
