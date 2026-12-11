@@ -18,6 +18,9 @@ inline bool expecting_assertion = false;
 
 #define eigen_assert(condition) ((condition) ? static_cast<void>(0) : ::lu_test::assert_failure(#condition))
 #include "../test_support.hpp"
+// The retained condition estimator instantiates both expressions in rcond().
+#include "support/CwiseUnaryView.h"
+#include "support/Select.h"
 #include <Eigen/Dense>
 
 namespace lu_test {

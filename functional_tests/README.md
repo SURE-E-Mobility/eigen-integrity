@@ -62,7 +62,7 @@ LU부터 실행하고 같은 방식으로 다른 모듈을 실행합니다. 각 
 
 동적 행렬식 호출은 원본 입력 범위 중 1×1과 5×5를 선택해 조기 반환과 일반 경로를 모두 확인합니다. 검사 함수의 연산·비교식은 원본과 같습니다. `cases.json`은 24개 제품 실행 확인 위치를 기록합니다. 64원소를 넘는 행렬은 CSV에서 크기와 노름으로 표시하며, 판정에는 전체 행렬을 사용합니다.
 
-`lu/support/`에 `check_solverbase`, `matrix_l1_norm`, `createRandomPIMatrixOfRank`와 입력 생성에 필요한 원본 `HouseholderQR.h`를 둡니다. 원본 파일은 `data/upstream/`에서 대조할 수 있습니다. `FullPivLU` 검사는 해당 제품 구현이 삭제됐고, 정밀도 난수 시험은 이를 입력 선별에 사용하므로 이번 실행 목록에서 제외했습니다. `dontalign.cpp`의 전역 비정렬 설정은 별도 빌드가 필요합니다.
+`lu/support/`에 `check_solverbase`, `matrix_l1_norm`, `createRandomPIMatrixOfRank`와 입력 생성에 필요한 원본 `HouseholderQR.h`를 둡니다. 제품의 `rcond()`가 사용하는 `Select.h`와 `CwiseUnaryView.h`도 여기에 원본 정의로 제공합니다. 원본 파일은 `data/upstream/`에서 대조할 수 있습니다. `FullPivLU` 검사는 해당 제품 구현이 삭제됐고, 정밀도 난수 시험은 이를 입력 선별에 사용하므로 이번 실행 목록에서 제외했습니다. `dontalign.cpp`의 전역 비정렬 설정은 별도 빌드가 필요합니다.
 
 나머지 모듈 실행 예시는 다음과 같습니다. 직전 모듈이 실패해도 다른 모듈의 실행을 계속하고 최종 실패 상태를 반환합니다.
 
