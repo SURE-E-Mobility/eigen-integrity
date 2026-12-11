@@ -23,6 +23,8 @@
 #define eigen_assert(condition) assert(condition)
 #endif
 #include <Eigen/Core>
+// Upstream matrix comparisons used by VERIFY_IS_APPROX and related test macros.
+#include "support/Fuzzy.h"
 
 // Input generation only. Definitions copied from upstream Random.h.
 namespace Eigen {

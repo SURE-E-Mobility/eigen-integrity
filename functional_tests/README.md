@@ -14,7 +14,7 @@
 | `data/upstream/` | 커밋 `562cfe6bd5a93e133229ba824f09b6a228740306`의 대조용 원본 파일. 컴파일 시 포함 경로에서 제외 |
 | `report/<모듈>/run_*/` | 실행할 때마다 생성하는 결과 폴더 |
 
-각 모듈의 `cases.json`에 원본 검사 위치와 gcov 확인 대상을 기록합니다. 제품에서 빠진 입력 생성용 `Random()`·`setRandom()`의 사용 범위만 원본 `Random.h`에서 가져왔습니다. 비교식과 허용 오차는 원본 테스트 기준을 적용합니다.
+각 모듈의 `cases.json`에 원본 검사 위치와 gcov 확인 대상을 기록합니다. 제품에서 빠진 입력 생성용 `Random()`·`setRandom()`의 사용 범위는 원본 `Random.h`에서 가져왔습니다. 행렬 비교에 필요한 `DenseBase::isApprox`는 원본 `Fuzzy.h`를 테스트용 `functional_tests/support/`에서 포함합니다. 비교식과 허용 오차는 원본 테스트 기준을 적용합니다.
 
 ## 실행
 
