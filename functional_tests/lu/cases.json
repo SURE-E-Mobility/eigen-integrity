@@ -2,11 +2,9 @@
   "sources": [
     "lu_main.cpp",
     "lu_support.cpp",
-    "test_determinant_modi.cpp",
+    "determinant.cpp",
     "test_partial_piv_modi.cpp",
-    "test_inverse_small_modi.cpp",
-    "test_inverse_fixed_modi.cpp",
-    "test_inverse_dynamic_modi.cpp",
+    "inverse.cpp",
     "test_inplace_modi.cpp",
     "test_prec_inverse_modi.cpp"
   ],
@@ -82,7 +80,7 @@
       }
     },
     {
-      "name": "double_dynamic_5x5",
+      "name": "double_dynamic",
       "upstream": "determinant.cpp",
       "checks": {
         "26": "identity_determinant",
@@ -94,14 +92,12 @@
         "44": "row_addition",
         "47": "row_scaling",
         "50": "empty_block"
-      }
-    },
-    {
-      "name": "double_dynamic_1x1",
-      "upstream": "determinant.cpp",
-      "checks": {
-        "26": "identity_determinant",
-        "27": "product_determinant"
+      },
+      "variants": {
+        "double_dynamic_1x1": [
+          "26",
+          "27"
+        ]
       }
     },
     {

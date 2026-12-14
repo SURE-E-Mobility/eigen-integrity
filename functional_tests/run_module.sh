@@ -3,7 +3,7 @@ set -euo pipefail
 
 module_dir="$(cd -- "$1" && pwd -P)"
 module="$(basename -- "$module_dir")"
-config="${2:-$module_dir/cases.json}"
+config="$module_dir/cases.json"
 root="$(cd "$module_dir/../.." && pwd -P)"
 if [[ -z ${SDKTARGETSYSROOT:-} && -z ${CXX:-} && $(uname -m) == x86_64 ]]; then
     setup=/usr/local/tda4x_yocto_sdk_10.1.0/environment-setup-aarch64-oe-linux

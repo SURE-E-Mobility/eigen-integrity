@@ -10,23 +10,19 @@
 
 #include "lu_support.hpp"
 
-void run_determinant_cases();
+void test_determinant();
 void run_partial_piv_cases();
-void run_inverse_small_cases();
-void run_inverse_fixed_cases();
-void run_inverse_dynamic_cases();
+void test_inverse();
 void run_inplace_cases();
 void run_prec_inverse_cases();
 
 int main() {
     std::srand(12345);
     std::cout << "matrix,repeat,upstream_line,actual,expected,result\n";
-    for (eigen_test::repeat = 1; eigen_test::repeat <= 10; ++eigen_test::repeat) {
-        run_determinant_cases();
+    test_determinant();
+    test_inverse();
+    for (eigen_test::repeat = 1; eigen_test::repeat <= EIGEN_FUNCTIONAL_TEST_REPEATS; ++eigen_test::repeat) {
         run_partial_piv_cases();
-        run_inverse_small_cases();
-        run_inverse_fixed_cases();
-        run_inverse_dynamic_cases();
         run_inplace_cases();
         run_prec_inverse_cases();
     }

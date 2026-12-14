@@ -2,26 +2,34 @@
 
 #include "../lu_support.hpp"
 
-// Build adapter for the unmodified determinant.cpp.
 using namespace Eigen;
+
+#include "upstream_helpers.hpp"
 
 inline constexpr int g_repeat = EIGEN_FUNCTIONAL_TEST_REPEATS;
 
-#define EIGEN_DECLARE_TEST(name)                       \
-    void test_##name();                               \
-    int main() { return lu_test::run_original_determinant(test_##name); } \
-    void test_##name()
+// Provide the original test entry points and label their checks for the LU report.
+#define EIGEN_DECLARE_TEST(name)                                             \
+    static void test_##name##_body(lu_test::OriginalTest source);             \
+    void test_##name() {                                                      \
+        eigen_test::repeat = 0;                                               \
+        test_##name##_body(lu_test::OriginalTest::name);                       \
+    }                                                                         \
+    static void test_##name##_body(lu_test::OriginalTest source)
+
+#define LU_RUN_ORIGINAL_SUBTEST(part, test)                                   \
+    eigen_test::run(lu_test::original_case(source, part, __LINE__, s), [&] { test; })
 
 #define CALL_SUBTEST_1(test) do { \
     ++eigen_test::repeat; \
-    eigen_test::run("float_1x1", [&] { test; }); \
+    LU_RUN_ORIGINAL_SUBTEST(1, test); \
 } while (false)
-#define CALL_SUBTEST_2(test) eigen_test::run("double_2x2", [&] { test; })
-#define CALL_SUBTEST_3(test) eigen_test::run("double_3x3", [&] { test; })
-#define CALL_SUBTEST_4(test) eigen_test::run("double_4x4", [&] { test; })
-#define CALL_SUBTEST_5(test) eigen_test::run("complex_double_10x10", [&] { test; })
-// The original test returns after two checks when its sampled dimension s is 1.
-#define CALL_SUBTEST_6(test) \
-    eigen_test::run(s == 1 ? "double_dynamic_1x1" : "double_dynamic", [&] { test; })
+#define CALL_SUBTEST_2(test) LU_RUN_ORIGINAL_SUBTEST(2, test)
+#define CALL_SUBTEST_3(test) LU_RUN_ORIGINAL_SUBTEST(3, test)
+#define CALL_SUBTEST_4(test) LU_RUN_ORIGINAL_SUBTEST(4, test)
+#define CALL_SUBTEST_5(test) LU_RUN_ORIGINAL_SUBTEST(5, test)
+#define CALL_SUBTEST_6(test) LU_RUN_ORIGINAL_SUBTEST(6, test)
+#define CALL_SUBTEST_7(test) LU_RUN_ORIGINAL_SUBTEST(7, test)
+#define CALL_SUBTEST_8(test) LU_RUN_ORIGINAL_SUBTEST(8, test)
 
 #define TEST_SET_BUT_UNUSED_VARIABLE(value) static_cast<void>(value);

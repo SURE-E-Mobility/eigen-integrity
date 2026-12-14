@@ -26,15 +26,9 @@ Linux 또는 WSL에서 Eigen 저장소 루트로 이동합니다. Bash, C++17을
 bash functional_tests/lu/run_lu.sh
 ```
 
-원본 Eigen의 행렬식 시험을 사용하려면 아래 명령을 실행합니다.
+LU는 위 명령 한 번으로 행렬식, 역행렬, 부분 피벗 분해, 제자리 분해 및 4×4 순열 검사를 실행합니다. `determinant.cpp`와 `inverse.cpp`는 원본 커밋 `562cfe6bd5a93e133229ba824f09b6a228740306`의 시험 파일을 그대로 사용합니다. `lu_support.hpp`와 `lu_support.cpp`는 결과 기록을 담당하고 `lu/data/`의 헤더가 원본 시험과 제품 헤더를 연결합니다. 나머지 시험은 원본 파일에서 현재 LU 구현으로 검증할 수 있는 검사만 가져옵니다.
 
-```bash
-bash functional_tests/lu/run_lu.sh --original-determinant
-```
-
-`functional_tests/lu/determinant.cpp`는 원본 커밋 `562cfe6bd5a93e133229ba824f09b6a228740306`의 `test/determinant.cpp`와 동일합니다. `lu_support.hpp`와 `lu_support.cpp`가 시험을 지원하고, `lu/data/main.h`와 `lu/data/Eigen/LU`가 원본의 include를 현재 시험 도구 및 제품 헤더에 연결합니다.
-
-원본의 6개 하위 시험을 시드 12345로 10회 반복합니다. 실행 중 진행률의 분모는 비교 470회의 상한입니다. 난수로 선택한 가변 크기가 1×1인 반복에서 원본 코드가 조기 반환하면, 그 반복에서 적용되는 비교 2회만 기록합니다. 결과는 `summary.json`의 `test_config`와 별도 이름의 단위 시험 JSON으로 구분합니다.
+원본 행렬식 시험에서 난수로 뽑은 행렬 크기가 1×1이면 두 비교 후 반환합니다. 이 경우 해당 반복에서 실제로 실행한 비교만 집계합니다.
 
 터미널에 빌드, 시험 실행, 보고서 생성, 커버리지 집계 순서가 표시됩니다. 시험 실행 중 진행률은 완료된 비교 수를 기준으로 계산합니다. 빌드와 보고서·커버리지 집계에서는 경과 시간이 표시됩니다.
 
@@ -53,7 +47,7 @@ LU부터 실행하고 같은 방식으로 다른 모듈을 실행합니다. 각 
 
 | 모듈 | 원본 테스트 | 이식한 검사 | 시험 건수 |
 |---|---|---|---:|
-| LU | `determinant.cpp`, `lu.cpp`, `inverse.cpp`, `inplace_decomposition.cpp`, `prec_inverse_4x4.cpp` | 행렬식, 부분 피벗 분해·풀이, 역행렬, 제자리 분해, 4×4 순열행렬 역행렬 | 297 |
+| LU | `determinant.cpp`, `lu.cpp`, `inverse.cpp`, `inplace_decomposition.cpp`, `prec_inverse_4x4.cpp` | 행렬식, 부분 피벗 분해·풀이, 역행렬, 제자리 분해, 4×4 순열행렬 역행렬 | 295 |
 | Core | `product_small.cpp:14–31,294` | 고정·동적 크기 벡터의 곱 | 2 |
 | Cholesky | `cholesky.cpp:56–88,500` | 2×2 실수 행렬의 LLT 분해 후 원래 행렬 복원 | 1 |
 | Geometry | `geo_homogeneous.cpp:13–40,122` | 3차원 벡터의 동차좌표 변환 및 복원 | 2 |
@@ -68,13 +62,13 @@ LU부터 실행하고 같은 방식으로 다른 모듈을 실행합니다. 각 
 
 | 원본 | 반영 범위 | 시험 건수 | 비교 횟수 |
 |---|---|---:|---:|
-| `determinant.cpp` | 고정·동적·복소수 크기, 행·열 교환, 전치·수반, 행 연산과 빈 블록 | 49 | 490 |
+| `determinant.cpp` | 고정·동적·복소수 크기, 행·열 교환, 전치·수반, 행 연산과 빈 블록 | 47 | 최대 470 |
 | `lu.cpp`, `solverbase.h` | 부분 피벗 분해 복원, 일반·전치·수반 풀이, 조건수, 초기화 전 단언 | 75 | 750 |
 | `inverse.cpp` | 고정·동적·복소수 역행렬, 특이행렬 판정, 블록, 중첩 대입 단언, 빈 RHS | 158 | 1,580 |
 | `inplace_decomposition.cpp` | `PartialPivLU<Ref<...>>` 고정·동적 크기 두 케이스 | 12 | 120 |
 | `prec_inverse_4x4.cpp` | 실수·복소수 세 유형에 원본 순열 24개씩 적용 | 3 | 720 |
 
-동적 행렬식 호출은 원본 입력 범위 중 1×1과 5×5를 선택해 조기 반환과 일반 경로를 모두 확인합니다. 검사 함수의 연산·비교식은 원본과 같습니다. `cases.json`은 24개 제품 실행 확인 위치를 기록합니다. 64원소를 넘는 행렬은 CSV에서 크기와 노름으로 표시하며, 판정에는 전체 행렬을 사용합니다.
+LU 시험 구성인 `cases.json`은 24개 제품 실행 확인 위치를 기록합니다. 64원소를 넘는 행렬은 CSV에서 크기와 노름으로 표시하며, 판정에는 전체 행렬을 사용합니다.
 
 `lu/data/`에 `check_solverbase`, `matrix_l1_norm`, `createRandomPIMatrixOfRank`와 입력 생성에 필요한 원본 `HouseholderQR.h`를 둡니다. 제품의 `rcond()`가 사용하는 `Select.h`와 `CwiseUnaryView.h`도 여기에 원본 정의로 제공합니다. 원본 파일은 `data/upstream/`에서 대조할 수 있습니다. `FullPivLU` 검사는 해당 제품 구현이 삭제됐고, 정밀도 난수 시험은 이를 입력 선별에 사용하므로 이번 실행 목록에서 제외했습니다. `dontalign.cpp`의 전역 비정렬 설정은 별도 빌드가 필요합니다.
 

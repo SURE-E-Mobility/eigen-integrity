@@ -5,10 +5,11 @@
 
 namespace lu_test {
 struct AssertionRaised {};
+enum class OriginalTest { determinant, inverse };
 extern bool expecting_assertion;
 [[noreturn]] void assert_failure(const char* condition);
 void check(bool passed, int line);
-int run_original_determinant(void (*test)());
+const char* original_case(OriginalTest source, int part, int line, int dimension);
 }
 
 #define eigen_assert(condition) ((condition) ? static_cast<void>(0) : ::lu_test::assert_failure(#condition))
