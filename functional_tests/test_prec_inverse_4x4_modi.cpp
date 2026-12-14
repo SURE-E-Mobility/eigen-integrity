@@ -31,7 +31,7 @@ template<typename MatrixType> void inverse_permutation_4x4()
   }
 }
 
-#line 1 "prec_inverse_4x4_modi.cpp (driver)"
+#line 1 "test_prec_inverse_4x4_modi.cpp (driver)"
 // [VERIFICATION] Run the selected test cases and publish their observations.
 int main() {
     return eigen_test::run_repeated([] {

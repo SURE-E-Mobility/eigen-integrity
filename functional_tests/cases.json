@@ -1,6 +1,6 @@
 {
   "determinant": {
-    "source": "determinant_modi.cpp",
+    "source": "test_determinant_modi.cpp",
     "log": "determinant_unit_test.json",
     "repeats": 10,
     "suites": [
@@ -153,7 +153,7 @@
     }
   },
   "inverse": {
-    "source": "inverse_modi.cpp",
+    "source": "test_inverse_modi.cpp",
     "log": "inverse_unit_test.json",
     "repeats": 10,
     "suites": [
@@ -428,7 +428,7 @@
     }
   },
   "lu": {
-    "source": "lu_modi.cpp",
+    "source": "test_lu_modi.cpp",
     "log": "lu_unit_test.json",
     "repeats": 10,
     "suites": [
@@ -709,7 +709,7 @@
     }
   },
   "inplace_decomposition": {
-    "source": "inplace_decomposition_modi.cpp",
+    "source": "test_inplace_decomposition_modi.cpp",
     "log": "inplace_decomposition_unit_test.json",
     "repeats": 10,
     "suites": [
@@ -752,7 +752,7 @@
     }
   },
   "prec_inverse_4x4": {
-    "source": "prec_inverse_4x4_modi.cpp",
+    "source": "test_prec_inverse_4x4_modi.cpp",
     "log": "prec_inverse_4x4_unit_test.json",
     "repeats": 10,
     "suites": [
@@ -796,7 +796,7 @@
     }
   },
   "product_small": {
-    "source": "product_small_modi.cpp",
+    "source": "test_product_small_modi.cpp",
     "log": "product_small_unit_test.json",
     "repeats": 10,
     "suites": [
@@ -818,7 +818,7 @@
     }
   },
   "cholesky": {
-    "source": "cholesky_modi.cpp",
+    "source": "test_cholesky_modi.cpp",
     "log": "cholesky_unit_test.json",
     "repeats": 10,
     "suites": [
@@ -839,7 +839,7 @@
     }
   },
   "geo_homogeneous": {
-    "source": "geo_homogeneous_modi.cpp",
+    "source": "test_geo_homogeneous_modi.cpp",
     "log": "geo_homogeneous_unit_test.json",
     "repeats": 10,
     "suites": [
@@ -866,7 +866,7 @@
     }
   },
   "householder": {
-    "source": "householder_modi.cpp",
+    "source": "test_householder_modi.cpp",
     "log": "householder_unit_test.json",
     "repeats": 10,
     "suites": [
@@ -892,7 +892,7 @@
     }
   },
   "jacobi": {
-    "source": "jacobi_modi.cpp",
+    "source": "test_jacobi_modi.cpp",
     "log": "jacobi_unit_test.json",
     "repeats": 10,
     "suites": [
@@ -921,7 +921,7 @@
     }
   },
   "qr_colpivoting": {
-    "source": "qr_colpivoting_modi.cpp",
+    "source": "test_qr_colpivoting_modi.cpp",
     "log": "qr_colpivoting_unit_test.json",
     "repeats": 10,
     "suites": [
@@ -943,7 +943,7 @@
     }
   },
   "jacobisvd": {
-    "source": "jacobisvd_modi.cpp",
+    "source": "test_jacobisvd_modi.cpp",
     "log": "jacobisvd_unit_test.json",
     "repeats": 10,
     "suites": [
@@ -965,6 +965,1004 @@
         "file": "Eigen/src/SVD/JacobiSVD.h",
         "line": 818,
         "statement": "return JacobiSVD<PlainObject>(*this, computationOptions);"
+      }
+    }
+  },
+  "corners": {
+    "source": "test_corners_modi.cpp",
+    "log": "corners_unit_test.json",
+    "repeats": 10,
+    "suites": [
+      {
+        "name": "float_1x1",
+        "upstream": "corners.cpp",
+        "checks": {
+          "27": {
+            "name": "top_left",
+            "occurrences": 2
+          },
+          "28": {
+            "name": "top_right",
+            "occurrences": 2
+          },
+          "29": {
+            "name": "bottom_left",
+            "occurrences": 2
+          },
+          "30": {
+            "name": "bottom_right",
+            "occurrences": 2
+          },
+          "37": {
+            "name": "top_rows",
+            "occurrences": 2
+          },
+          "38": {
+            "name": "middle_rows",
+            "occurrences": 2
+          },
+          "39": {
+            "name": "bottom_rows",
+            "occurrences": 2
+          },
+          "40": {
+            "name": "left_cols",
+            "occurrences": 2
+          },
+          "41": {
+            "name": "middle_cols",
+            "occurrences": 2
+          },
+          "42": {
+            "name": "right_cols",
+            "occurrences": 2
+          }
+        }
+      },
+      {
+        "name": "double_4x4",
+        "upstream": "corners.cpp",
+        "checks": {
+          "27": {
+            "name": "top_left",
+            "occurrences": 2
+          },
+          "28": {
+            "name": "top_right",
+            "occurrences": 2
+          },
+          "29": {
+            "name": "bottom_left",
+            "occurrences": 2
+          },
+          "30": {
+            "name": "bottom_right",
+            "occurrences": 2
+          },
+          "37": {
+            "name": "top_rows",
+            "occurrences": 2
+          },
+          "38": {
+            "name": "middle_rows",
+            "occurrences": 2
+          },
+          "39": {
+            "name": "bottom_rows",
+            "occurrences": 2
+          },
+          "40": {
+            "name": "left_cols",
+            "occurrences": 2
+          },
+          "41": {
+            "name": "middle_cols",
+            "occurrences": 2
+          },
+          "42": {
+            "name": "right_cols",
+            "occurrences": 2
+          }
+        }
+      },
+      {
+        "name": "int_10x12",
+        "upstream": "corners.cpp",
+        "checks": {
+          "27": {
+            "name": "top_left",
+            "occurrences": 2
+          },
+          "28": {
+            "name": "top_right",
+            "occurrences": 2
+          },
+          "29": {
+            "name": "bottom_left",
+            "occurrences": 2
+          },
+          "30": {
+            "name": "bottom_right",
+            "occurrences": 2
+          },
+          "37": {
+            "name": "top_rows",
+            "occurrences": 2
+          },
+          "38": {
+            "name": "middle_rows",
+            "occurrences": 2
+          },
+          "39": {
+            "name": "bottom_rows",
+            "occurrences": 2
+          },
+          "40": {
+            "name": "left_cols",
+            "occurrences": 2
+          },
+          "41": {
+            "name": "middle_cols",
+            "occurrences": 2
+          },
+          "42": {
+            "name": "right_cols",
+            "occurrences": 2
+          }
+        }
+      },
+      {
+        "name": "complex_float_dynamic_5x7",
+        "upstream": "corners.cpp",
+        "checks": {
+          "27": {
+            "name": "top_left",
+            "occurrences": 2
+          },
+          "28": {
+            "name": "top_right",
+            "occurrences": 2
+          },
+          "29": {
+            "name": "bottom_left",
+            "occurrences": 2
+          },
+          "30": {
+            "name": "bottom_right",
+            "occurrences": 2
+          },
+          "37": {
+            "name": "top_rows",
+            "occurrences": 2
+          },
+          "38": {
+            "name": "middle_rows",
+            "occurrences": 2
+          },
+          "39": {
+            "name": "bottom_rows",
+            "occurrences": 2
+          },
+          "40": {
+            "name": "left_cols",
+            "occurrences": 2
+          },
+          "41": {
+            "name": "middle_cols",
+            "occurrences": 2
+          },
+          "42": {
+            "name": "right_cols",
+            "occurrences": 2
+          }
+        }
+      },
+      {
+        "name": "float_dynamic_21x20",
+        "upstream": "corners.cpp",
+        "checks": {
+          "27": {
+            "name": "top_left",
+            "occurrences": 2
+          },
+          "28": {
+            "name": "top_right",
+            "occurrences": 2
+          },
+          "29": {
+            "name": "bottom_left",
+            "occurrences": 2
+          },
+          "30": {
+            "name": "bottom_right",
+            "occurrences": 2
+          },
+          "37": {
+            "name": "top_rows",
+            "occurrences": 2
+          },
+          "38": {
+            "name": "middle_rows",
+            "occurrences": 2
+          },
+          "39": {
+            "name": "bottom_rows",
+            "occurrences": 2
+          },
+          "40": {
+            "name": "left_cols",
+            "occurrences": 2
+          },
+          "41": {
+            "name": "middle_cols",
+            "occurrences": 2
+          },
+          "42": {
+            "name": "right_cols",
+            "occurrences": 2
+          }
+        }
+      },
+      {
+        "name": "float_fixed_1x1",
+        "upstream": "corners.cpp",
+        "checks": {
+          "59": "mutable_fixed_top_left",
+          "60": "mutable_fixed_top_right",
+          "61": "mutable_fixed_bottom_left",
+          "62": "mutable_fixed_bottom_right",
+          "64": "mutable_dynamic_cols_top_left",
+          "65": "mutable_dynamic_cols_top_right",
+          "66": "mutable_dynamic_cols_bottom_left",
+          "67": "mutable_dynamic_cols_bottom_right",
+          "69": "mutable_dynamic_rows_top_left",
+          "70": "mutable_dynamic_rows_top_right",
+          "71": "mutable_dynamic_rows_bottom_left",
+          "72": "mutable_dynamic_rows_bottom_right",
+          "74": "mutable_fixed_top_rows",
+          "75": "mutable_fixed_middle_rows",
+          "76": "mutable_fixed_bottom_rows",
+          "77": "mutable_fixed_left_cols",
+          "78": "mutable_fixed_middle_cols",
+          "79": "mutable_fixed_right_cols",
+          "81": "const_fixed_top_left",
+          "82": "const_fixed_top_right",
+          "83": "const_fixed_bottom_left",
+          "84": "const_fixed_bottom_right",
+          "86": "const_dynamic_cols_top_left",
+          "87": "const_dynamic_cols_top_right",
+          "88": "const_dynamic_cols_bottom_left",
+          "89": "const_dynamic_cols_bottom_right",
+          "91": "const_dynamic_rows_top_left",
+          "92": "const_dynamic_rows_top_right",
+          "93": "const_dynamic_rows_bottom_left",
+          "94": "const_dynamic_rows_bottom_right",
+          "96": "const_fixed_top_rows",
+          "97": "const_fixed_middle_rows",
+          "98": "const_fixed_bottom_rows",
+          "99": "const_fixed_left_cols",
+          "100": "const_fixed_middle_cols",
+          "101": "const_fixed_right_cols"
+        }
+      },
+      {
+        "name": "double_fixed_4x4",
+        "upstream": "corners.cpp",
+        "checks": {
+          "59": "mutable_fixed_top_left",
+          "60": "mutable_fixed_top_right",
+          "61": "mutable_fixed_bottom_left",
+          "62": "mutable_fixed_bottom_right",
+          "64": "mutable_dynamic_cols_top_left",
+          "65": "mutable_dynamic_cols_top_right",
+          "66": "mutable_dynamic_cols_bottom_left",
+          "67": "mutable_dynamic_cols_bottom_right",
+          "69": "mutable_dynamic_rows_top_left",
+          "70": "mutable_dynamic_rows_top_right",
+          "71": "mutable_dynamic_rows_bottom_left",
+          "72": "mutable_dynamic_rows_bottom_right",
+          "74": "mutable_fixed_top_rows",
+          "75": "mutable_fixed_middle_rows",
+          "76": "mutable_fixed_bottom_rows",
+          "77": "mutable_fixed_left_cols",
+          "78": "mutable_fixed_middle_cols",
+          "79": "mutable_fixed_right_cols",
+          "81": "const_fixed_top_left",
+          "82": "const_fixed_top_right",
+          "83": "const_fixed_bottom_left",
+          "84": "const_fixed_bottom_right",
+          "86": "const_dynamic_cols_top_left",
+          "87": "const_dynamic_cols_top_right",
+          "88": "const_dynamic_cols_bottom_left",
+          "89": "const_dynamic_cols_bottom_right",
+          "91": "const_dynamic_rows_top_left",
+          "92": "const_dynamic_rows_top_right",
+          "93": "const_dynamic_rows_bottom_left",
+          "94": "const_dynamic_rows_bottom_right",
+          "96": "const_fixed_top_rows",
+          "97": "const_fixed_middle_rows",
+          "98": "const_fixed_bottom_rows",
+          "99": "const_fixed_left_cols",
+          "100": "const_fixed_middle_cols",
+          "101": "const_fixed_right_cols"
+        }
+      },
+      {
+        "name": "int_fixed_10x12",
+        "upstream": "corners.cpp",
+        "checks": {
+          "59": "mutable_fixed_top_left",
+          "60": "mutable_fixed_top_right",
+          "61": "mutable_fixed_bottom_left",
+          "62": "mutable_fixed_bottom_right",
+          "64": "mutable_dynamic_cols_top_left",
+          "65": "mutable_dynamic_cols_top_right",
+          "66": "mutable_dynamic_cols_bottom_left",
+          "67": "mutable_dynamic_cols_bottom_right",
+          "69": "mutable_dynamic_rows_top_left",
+          "70": "mutable_dynamic_rows_top_right",
+          "71": "mutable_dynamic_rows_bottom_left",
+          "72": "mutable_dynamic_rows_bottom_right",
+          "74": "mutable_fixed_top_rows",
+          "75": "mutable_fixed_middle_rows",
+          "76": "mutable_fixed_bottom_rows",
+          "77": "mutable_fixed_left_cols",
+          "78": "mutable_fixed_middle_cols",
+          "79": "mutable_fixed_right_cols",
+          "81": "const_fixed_top_left",
+          "82": "const_fixed_top_right",
+          "83": "const_fixed_bottom_left",
+          "84": "const_fixed_bottom_right",
+          "86": "const_dynamic_cols_top_left",
+          "87": "const_dynamic_cols_top_right",
+          "88": "const_dynamic_cols_bottom_left",
+          "89": "const_dynamic_cols_bottom_right",
+          "91": "const_dynamic_rows_top_left",
+          "92": "const_dynamic_rows_top_right",
+          "93": "const_dynamic_rows_bottom_left",
+          "94": "const_dynamic_rows_bottom_right",
+          "96": "const_fixed_top_rows",
+          "97": "const_fixed_middle_rows",
+          "98": "const_fixed_bottom_rows",
+          "99": "const_fixed_left_cols",
+          "100": "const_fixed_middle_cols",
+          "101": "const_fixed_right_cols"
+        }
+      }
+    ],
+    "targets": {
+      "DenseBase::topLeftCorner(rows, cols)": {
+        "file": "Eigen/src/plugins/BlockMethods.h",
+        "line": 164,
+        "statement": "(derived(), 0, 0, internal::get_runtime_value(cRows), internal::get_runtime_value(cCols));"
+      },
+      "DenseBase::topLeftCorner(rows, cols) const": {
+        "file": "Eigen/src/plugins/BlockMethods.h",
+        "line": 177,
+        "statement": "(derived(), 0, 0, internal::get_runtime_value(cRows), internal::get_runtime_value(cCols));"
+      },
+      "DenseBase::topRightCorner(rows, cols)": {
+        "file": "Eigen/src/plugins/BlockMethods.h",
+        "line": 98,
+        "statement": "(derived(), 0, cols() - internal::get_runtime_value(cCols)"
+      },
+      "DenseBase::bottomLeftCorner(rows, cols)": {
+        "file": "Eigen/src/plugins/BlockMethods.h",
+        "line": 298,
+        "statement": "(derived(), rows() - internal::get_runtime_value(cRows), 0,"
+      },
+      "DenseBase::bottomRightCorner(rows, cols)": {
+        "file": "Eigen/src/plugins/BlockMethods.h",
+        "line": 230,
+        "statement": "(derived(), rows() - internal::get_runtime_value(cRows), cols() - internal::get_runtime_value(cCols),"
+      },
+      "DenseBase::topLeftCorner<Rows, Cols>()": {
+        "file": "Eigen/src/plugins/BlockMethods.h",
+        "line": 187,
+        "statement": "return typename FixedBlockXpr<CRows,CCols>::Type(derived(), 0, 0);"
+      },
+      "DenseBase::topLeftCorner<Rows, Cols>() const": {
+        "file": "Eigen/src/plugins/BlockMethods.h",
+        "line": 195,
+        "statement": "return typename ConstFixedBlockXpr<CRows,CCols>::Type(derived(), 0, 0);"
+      },
+      "DenseBase::topRows<N>()": {
+        "file": "Eigen/src/plugins/BlockMethods.h",
+        "line": 389,
+        "statement": "return typename NRowsBlockXpr<N>::Type(derived(), 0, 0, n, cols());"
+      },
+      "DenseBase::middleRows<N>()": {
+        "file": "Eigen/src/plugins/BlockMethods.h",
+        "line": 485,
+        "statement": "return typename NRowsBlockXpr<N>::Type(derived(), startRow, 0, n, cols());"
+      },
+      "DenseBase::middleCols<N>()": {
+        "file": "Eigen/src/plugins/BlockMethods.h",
+        "line": 629,
+        "statement": "return typename NColsBlockXpr<N>::Type(derived(), 0, startCol, rows(), n);"
+      }
+    }
+  },
+  "resize": {
+    "source": "test_resize_modi.cpp",
+    "log": "resize_unit_test.json",
+    "repeats": 1,
+    "suites": [
+      {
+        "name": "float_1x2",
+        "upstream": "resize.cpp",
+        "checks": {
+          "20": "matrix_dimensions",
+          "25": "row_vector_dimensions",
+          "29": "column_vector_dimensions"
+        }
+      },
+      {
+        "name": "float_10x20",
+        "upstream": "resize.cpp",
+        "checks": {
+          "20": "matrix_dimensions",
+          "25": "row_vector_dimensions",
+          "29": "column_vector_dimensions"
+        }
+      },
+      {
+        "name": "float_3x1",
+        "upstream": "resize.cpp",
+        "checks": {
+          "20": "matrix_dimensions",
+          "25": "row_vector_dimensions",
+          "29": "column_vector_dimensions"
+        }
+      }
+    ],
+    "targets": {
+      "PlainObjectBase::resizeLike matrix": {
+        "file": "Eigen/src/Core/PlainObjectBase.h",
+        "line": 246,
+        "statement": "resize(other.rows(), other.cols());"
+      },
+      "PlainObjectBase::resizeLike row vector": {
+        "file": "Eigen/src/Core/PlainObjectBase.h",
+        "line": 239,
+        "statement": "resize(1, othersize);"
+      },
+      "PlainObjectBase::resizeLike column vector": {
+        "file": "Eigen/src/Core/PlainObjectBase.h",
+        "line": 244,
+        "statement": "resize(othersize, 1);"
+      },
+      "PlainObjectBase::resize matrix": {
+        "file": "Eigen/src/Core/PlainObjectBase.h",
+        "line": 199,
+        "statement": "m_storage.resize(rows*cols, rows, cols);"
+      },
+      "PlainObjectBase::resize row vector": {
+        "file": "Eigen/src/Core/PlainObjectBase.h",
+        "line": 208,
+        "statement": "m_storage.resize(size, 1, size);"
+      }
+    }
+  },
+  "array_replicate": {
+    "source": "test_array_replicate_modi.cpp",
+    "log": "array_replicate_unit_test.json",
+    "repeats": 10,
+    "suites": [
+      {
+        "name": "float_1x1",
+        "upstream": "array_replicate.cpp",
+        "checks": {
+          "40": "runtime_factors",
+          "45": "fixed_2x3",
+          "49": "fixed_1x3",
+          "53": "fixed_3x1",
+          "58": "replicated_coefficient",
+          "63": "rowwise_repeat",
+          "68": "colwise_repeat"
+        }
+      },
+      {
+        "name": "float_2x1",
+        "upstream": "array_replicate.cpp",
+        "checks": {
+          "40": "runtime_factors",
+          "45": "fixed_2x3",
+          "49": "fixed_1x3",
+          "53": "fixed_3x1",
+          "58": "replicated_coefficient",
+          "63": "rowwise_repeat",
+          "68": "colwise_repeat"
+        }
+      },
+      {
+        "name": "double_3x1",
+        "upstream": "array_replicate.cpp",
+        "checks": {
+          "40": "runtime_factors",
+          "45": "fixed_2x3",
+          "49": "fixed_1x3",
+          "53": "fixed_3x1",
+          "58": "replicated_coefficient",
+          "63": "rowwise_repeat",
+          "68": "colwise_repeat"
+        }
+      },
+      {
+        "name": "float_4x1",
+        "upstream": "array_replicate.cpp",
+        "checks": {
+          "40": "runtime_factors",
+          "45": "fixed_2x3",
+          "49": "fixed_1x3",
+          "53": "fixed_3x1",
+          "58": "replicated_coefficient",
+          "63": "rowwise_repeat",
+          "68": "colwise_repeat"
+        }
+      },
+      {
+        "name": "float_dynamic_16x1",
+        "upstream": "array_replicate.cpp",
+        "checks": {
+          "40": "runtime_factors",
+          "45": "fixed_2x3",
+          "49": "fixed_1x3",
+          "53": "fixed_3x1",
+          "58": "replicated_coefficient",
+          "63": "rowwise_repeat",
+          "68": "colwise_repeat"
+        }
+      },
+      {
+        "name": "complex_double_dynamic_10x1",
+        "upstream": "array_replicate.cpp",
+        "checks": {
+          "40": "runtime_factors",
+          "45": "fixed_2x3",
+          "49": "fixed_1x3",
+          "53": "fixed_3x1",
+          "58": "replicated_coefficient",
+          "63": "rowwise_repeat",
+          "68": "colwise_repeat"
+        }
+      }
+    ],
+    "targets": {
+      "DenseBase::replicate runtime": {
+        "file": "Eigen/src/Core/DenseBase.h",
+        "line": 543,
+        "statement": "return Replicate<Derived, Dynamic, Dynamic>(derived(), rowFactor, colFactor);"
+      },
+      "DenseBase::replicate fixed": {
+        "file": "Eigen/src/Core/Replicate.h",
+        "line": 118,
+        "statement": "return Replicate<Derived,RowFactor,ColFactor>(derived());"
+      },
+      "VectorwiseOp::replicate runtime": {
+        "file": "Eigen/src/Core/Replicate.h",
+        "line": 134,
+        "statement": "(_expression(),Direction==Vertical?factor:1,Direction==Horizontal?factor:1);"
+      }
+    }
+  },
+  "diagonal": {
+    "source": "test_diagonal_modi.cpp",
+    "log": "diagonal_unit_test.json",
+    "repeats": 10,
+    "suites": [
+      {
+        "name": "float_1x1",
+        "upstream": "diagonal.cpp",
+        "checks": {
+          "25": "transpose_diagonal",
+          "69": "upper_empty_diagonal",
+          "70": "lower_empty_diagonal"
+        }
+      },
+      {
+        "name": "float_4x9",
+        "upstream": "diagonal.cpp",
+        "checks": {
+          "25": "transpose_diagonal",
+          "39": "fixed_superdiagonal_size",
+          "40": "fixed_subdiagonal_size",
+          "44": "fixed_superdiagonal_values",
+          "46": "fixed_superdiagonal_first_coefficient",
+          "51": "fixed_subdiagonal_first_coefficient",
+          "54": "runtime_superdiagonal_values",
+          "56": "runtime_superdiagonal_first_coefficient",
+          "59": "runtime_subdiagonal_values",
+          "61": "runtime_subdiagonal_first_coefficient",
+          "64": "subdiagonal_x",
+          "66": "subdiagonal_coeff_ref",
+          "69": "upper_empty_diagonal",
+          "70": "lower_empty_diagonal"
+        }
+      },
+      {
+        "name": "float_7x3",
+        "upstream": "diagonal.cpp",
+        "checks": {
+          "25": "transpose_diagonal",
+          "39": "fixed_superdiagonal_size",
+          "40": "fixed_subdiagonal_size",
+          "44": "fixed_superdiagonal_values",
+          "46": "fixed_superdiagonal_first_coefficient",
+          "51": "fixed_subdiagonal_first_coefficient",
+          "54": "runtime_superdiagonal_values",
+          "56": "runtime_superdiagonal_first_coefficient",
+          "59": "runtime_subdiagonal_values",
+          "61": "runtime_subdiagonal_first_coefficient",
+          "64": "subdiagonal_x",
+          "66": "subdiagonal_coeff_ref",
+          "69": "upper_empty_diagonal",
+          "70": "lower_empty_diagonal"
+        }
+      },
+      {
+        "name": "double_4x4",
+        "upstream": "diagonal.cpp",
+        "checks": {
+          "25": "transpose_diagonal",
+          "39": "fixed_superdiagonal_size",
+          "40": "fixed_subdiagonal_size",
+          "44": "fixed_superdiagonal_values",
+          "46": "fixed_superdiagonal_first_coefficient",
+          "51": "fixed_subdiagonal_first_coefficient",
+          "54": "runtime_superdiagonal_values",
+          "56": "runtime_superdiagonal_first_coefficient",
+          "59": "runtime_subdiagonal_values",
+          "61": "runtime_subdiagonal_first_coefficient",
+          "64": "subdiagonal_x",
+          "66": "subdiagonal_coeff_ref",
+          "69": "upper_empty_diagonal",
+          "70": "lower_empty_diagonal"
+        }
+      },
+      {
+        "name": "float_dynamic_rows_3x4",
+        "upstream": "diagonal.cpp",
+        "checks": {
+          "25": "transpose_diagonal",
+          "44": "fixed_superdiagonal_values",
+          "46": "fixed_superdiagonal_first_coefficient",
+          "51": "fixed_subdiagonal_first_coefficient",
+          "54": "runtime_superdiagonal_values",
+          "56": "runtime_superdiagonal_first_coefficient",
+          "59": "runtime_subdiagonal_values",
+          "61": "runtime_subdiagonal_first_coefficient",
+          "64": "subdiagonal_x",
+          "66": "subdiagonal_coeff_ref",
+          "69": "upper_empty_diagonal",
+          "70": "lower_empty_diagonal"
+        }
+      }
+    ],
+    "targets": {
+      "MatrixBase::diagonal main": {
+        "file": "Eigen/src/Core/Diagonal.h",
+        "line": 176,
+        "statement": "return DiagonalReturnType(derived());"
+      },
+      "MatrixBase::diagonal index": {
+        "file": "Eigen/src/Core/Diagonal.h",
+        "line": 202,
+        "statement": "return DiagonalDynamicIndexReturnType(derived(), index);"
+      },
+      "MatrixBase::diagonal<Index>": {
+        "file": "Eigen/src/Core/Diagonal.h",
+        "line": 229,
+        "statement": "return typename DiagonalIndexReturnType<Index_>::Type(derived());"
+      }
+    }
+  },
+  "array_reverse": {
+    "source": "test_array_reverse_modi.cpp",
+    "log": "array_reverse_unit_test.json",
+    "repeats": 10,
+    "suites": [
+      {
+        "name": "float_2x2",
+        "upstream": "array_reverse.cpp",
+        "checks": {
+          "33": {
+            "name": "reverse_matrix",
+            "occurrences": 4
+          },
+          "41": {
+            "name": "reverse_default",
+            "occurrences": 4
+          },
+          "49": {
+            "name": "reverse_both",
+            "occurrences": 4
+          },
+          "57": {
+            "name": "reverse_vertical",
+            "occurrences": 4
+          },
+          "65": {
+            "name": "reverse_horizontal",
+            "occurrences": 4
+          },
+          "79": {
+            "name": "reverse_colwise",
+            "occurrences": 4
+          },
+          "87": {
+            "name": "reverse_rowwise",
+            "occurrences": 4
+          },
+          "72": {
+            "name": "reverse_vector",
+            "occurrences": 2
+          },
+          "97": "reverse_assignment",
+          "101": "reverse_matrix_in_place",
+          "105": "reverse_column_in_place",
+          "109": "reverse_row_in_place",
+          "113": "reverse_rowwise_in_place",
+          "117": "reverse_colwise_in_place",
+          "120": "reverse_colwise_assignment",
+          "123": "reverse_rowwise_assignment"
+        }
+      },
+      {
+        "name": "float_4x4",
+        "upstream": "array_reverse.cpp",
+        "checks": {
+          "33": {
+            "name": "reverse_matrix",
+            "occurrences": 16
+          },
+          "41": {
+            "name": "reverse_default",
+            "occurrences": 16
+          },
+          "49": {
+            "name": "reverse_both",
+            "occurrences": 16
+          },
+          "57": {
+            "name": "reverse_vertical",
+            "occurrences": 16
+          },
+          "65": {
+            "name": "reverse_horizontal",
+            "occurrences": 16
+          },
+          "79": {
+            "name": "reverse_colwise",
+            "occurrences": 16
+          },
+          "87": {
+            "name": "reverse_rowwise",
+            "occurrences": 16
+          },
+          "72": {
+            "name": "reverse_vector",
+            "occurrences": 4
+          },
+          "97": "reverse_assignment",
+          "101": "reverse_matrix_in_place",
+          "105": "reverse_column_in_place",
+          "109": "reverse_row_in_place",
+          "113": "reverse_rowwise_in_place",
+          "117": "reverse_colwise_in_place",
+          "120": "reverse_colwise_assignment",
+          "123": "reverse_rowwise_assignment"
+        }
+      },
+      {
+        "name": "double_4x4",
+        "upstream": "array_reverse.cpp",
+        "checks": {
+          "33": {
+            "name": "reverse_matrix",
+            "occurrences": 16
+          },
+          "41": {
+            "name": "reverse_default",
+            "occurrences": 16
+          },
+          "49": {
+            "name": "reverse_both",
+            "occurrences": 16
+          },
+          "57": {
+            "name": "reverse_vertical",
+            "occurrences": 16
+          },
+          "65": {
+            "name": "reverse_horizontal",
+            "occurrences": 16
+          },
+          "79": {
+            "name": "reverse_colwise",
+            "occurrences": 16
+          },
+          "87": {
+            "name": "reverse_rowwise",
+            "occurrences": 16
+          },
+          "72": {
+            "name": "reverse_vector",
+            "occurrences": 4
+          },
+          "97": "reverse_assignment",
+          "101": "reverse_matrix_in_place",
+          "105": "reverse_column_in_place",
+          "109": "reverse_row_in_place",
+          "113": "reverse_rowwise_in_place",
+          "117": "reverse_colwise_in_place",
+          "120": "reverse_colwise_assignment",
+          "123": "reverse_rowwise_assignment"
+        }
+      }
+    ],
+    "targets": {
+      "DenseBase::reverse": {
+        "file": "Eigen/src/Core/Reverse.h",
+        "line": 122,
+        "statement": "return ReverseReturnType(derived());"
+      },
+      "DenseBase::reverseInPlace": {
+        "file": "Eigen/src/Core/Reverse.h",
+        "line": 143,
+        "statement": "if(cols()>rows())"
+      },
+      "VectorwiseOp::reverseInPlace": {
+        "file": "Eigen/src/Core/Reverse.h",
+        "line": 212,
+        "statement": "internal::vectorwise_reverse_inplace_impl<Direction>::run(m_matrix);"
+      }
+    }
+  },
+  "constructor": {
+    "source": "test_constructor_modi.cpp",
+    "log": "constructor_unit_test.json",
+    "repeats": 1,
+    "suites": [
+      {
+        "name": "scalar_and_dimensions",
+        "upstream": "constructor.cpp",
+        "checks": {
+          "52": "scalar_matrix_index_from_int",
+          "56": "scalar_matrix_index_from_double",
+          "60": "scalar_matrix_float",
+          "64": "scalar_array_index_from_int",
+          "68": "scalar_array_index_from_double",
+          "72": "scalar_array_float",
+          "76": "fixed_array_index_from_int",
+          "80": "fixed_array_index_from_double",
+          "84": "fixed_array_float",
+          "88": "dynamic_matrix_rows",
+          "89": "dynamic_matrix_cols",
+          "91": "dynamic_array_rows",
+          "92": "dynamic_array_cols",
+          "94": "dynamic_vector_size",
+          "96": "dynamic_array_vector_size"
+        }
+      }
+    ],
+    "targets": {
+      "PlainObjectBase::_init1 scalar": {
+        "file": "Eigen/src/Core/PlainObjectBase.h",
+        "line": 658,
+        "statement": "m_storage.data()[0] = val0;"
+      },
+      "PlainObjectBase::_init1 dynamic vector": {
+        "file": "Eigen/src/Core/PlainObjectBase.h",
+        "line": 650,
+        "statement": "resize(size);"
+      },
+      "PlainObjectBase::resize dimensions": {
+        "file": "Eigen/src/Core/PlainObjectBase.h",
+        "line": 199,
+        "statement": "m_storage.resize(rows*cols, rows, cols);"
+      }
+    }
+  },
+  "commainitializer": {
+    "source": "test_commainitializer_modi.cpp",
+    "log": "commainitializer_unit_test.json",
+    "repeats": 1,
+    "suites": [
+      {
+        "name": "matrix3d_values",
+        "upstream": "commainitializer.cpp",
+        "checks": {
+          "91": "scalar_values",
+          "99": "vector_columns",
+          "108": "mixed_rows_and_scalars"
+        }
+      }
+    ],
+    "targets": {
+      "DenseBase::operator<< scalar": {
+        "file": "Eigen/src/Core/CommaInitializer.h",
+        "line": 129,
+        "statement": "return CommaInitializer<Derived>(*static_cast<Derived*>(this), s);"
+      },
+      "DenseBase::operator<< expression": {
+        "file": "Eigen/src/Core/CommaInitializer.h",
+        "line": 138,
+        "statement": "return CommaInitializer<Derived>(*static_cast<Derived *>(this), other);"
+      }
+    }
+  },
+  "swap": {
+    "source": "test_swap_modi.cpp",
+    "log": "swap_unit_test.json",
+    "repeats": 1,
+    "suites": [
+      {
+        "name": "float_3x3",
+        "upstream": "swap.cpp",
+        "checks": {
+          "46": "same_type_left",
+          "47": "same_type_right",
+          "58": "different_layout_left",
+          "59": "different_layout_right",
+          "65": "matrix_and_block_left",
+          "66": "matrix_and_block_right",
+          "72": "transpose_swap_left",
+          "73": "transpose_swap_right"
+        }
+      },
+      {
+        "name": "double_4x4",
+        "upstream": "swap.cpp",
+        "checks": {
+          "46": "same_type_left",
+          "47": "same_type_right",
+          "58": "different_layout_left",
+          "59": "different_layout_right",
+          "65": "matrix_and_block_left",
+          "66": "matrix_and_block_right",
+          "72": "transpose_swap_left",
+          "73": "transpose_swap_right"
+        }
+      },
+      {
+        "name": "double_dynamic",
+        "upstream": "swap.cpp",
+        "checks": {
+          "46": "same_type_left",
+          "47": "same_type_right",
+          "58": "different_layout_left",
+          "59": "different_layout_right",
+          "65": "matrix_and_block_left",
+          "66": "matrix_and_block_right",
+          "72": "transpose_swap_left",
+          "73": "transpose_swap_right",
+          "50": "left_storage_pointer",
+          "51": "right_storage_pointer"
+        }
+      },
+      {
+        "name": "float_dynamic",
+        "upstream": "swap.cpp",
+        "checks": {
+          "46": "same_type_left",
+          "47": "same_type_right",
+          "58": "different_layout_left",
+          "59": "different_layout_right",
+          "65": "matrix_and_block_left",
+          "66": "matrix_and_block_right",
+          "72": "transpose_swap_left",
+          "73": "transpose_swap_right",
+          "50": "left_storage_pointer",
+          "51": "right_storage_pointer"
+        }
+      }
+    ],
+    "targets": {
+      "PlainObjectBase::swap": {
+        "file": "Eigen/src/Core/PlainObjectBase.h",
+        "line": 749,
+        "statement": "internal::matrix_swap_impl<Derived, OtherDerived, bool(SwapPointers)>::run(this->derived(), other.derived());"
       }
     }
   }

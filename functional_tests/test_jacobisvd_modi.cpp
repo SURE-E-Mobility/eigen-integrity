@@ -25,7 +25,7 @@ void jacobisvd_method()
   VERIFY_IS_APPROX(m.jacobiSvd().singularValues(), RealVecType::Ones());
 }
 
-#line 1 "jacobisvd_modi.cpp (driver)"
+#line 1 "test_jacobisvd_modi.cpp (driver)"
 int main() {
     return eigen_test::run_repeated([] {
         eigen_test::run("float_3x3", [] { jacobisvd_method<Matrix3f>(); });

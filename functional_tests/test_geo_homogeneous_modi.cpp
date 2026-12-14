@@ -45,7 +45,7 @@ template<typename Scalar,int Size> void homogeneous(void)
   VERIFY_IS_APPROX(v0, hv0.hnormalized());
 }
 
-#line 1 "geo_homogeneous_modi.cpp (driver)"
+#line 1 "test_geo_homogeneous_modi.cpp (driver)"
 int main() {
     return eigen_test::run_repeated([] {
         eigen_test::run("double_vector3", [] { homogeneous<double,3>(); });

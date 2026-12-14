@@ -49,7 +49,7 @@ template<typename MatrixType> void householder(const MatrixType& m)
   VERIFY_IS_APPROX(v1.norm(), v2.norm());
 }
 
-#line 1 "householder_modi.cpp (driver)"
+#line 1 "test_householder_modi.cpp (driver)"
 int main() {
     return eigen_test::run_repeated([] {
         eigen_test::run("double_2x2", [] { householder(Matrix2d()); });

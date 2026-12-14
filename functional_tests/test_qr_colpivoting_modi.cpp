@@ -47,7 +47,7 @@ template<typename MatrixType> void qr_invertible()
   VERIFY_IS_APPROX(log(absdet), qr.logAbsDeterminant());
 }
 
-#line 1 "qr_colpivoting_modi.cpp (driver)"
+#line 1 "test_qr_colpivoting_modi.cpp (driver)"
 int main() {
     return eigen_test::run_repeated([] {
         eigen_test::run("double_dynamic", [] { qr_invertible<MatrixXd>(); });

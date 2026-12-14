@@ -109,8 +109,11 @@ template<class Expression>
 void write_matrix(const Expression& expression) {
     const auto matrix = expression.eval();
     if (matrix.size() > 64) {
-        std::cout << matrix.rows() << 'x' << matrix.cols() << " norm=";
-        write_scalar(matrix.norm());
+        std::cout << matrix.rows() << 'x' << matrix.cols();
+        if constexpr (!std::is_integral_v<typename Expression::Scalar>) {
+            std::cout << " norm=";
+            write_scalar(matrix.norm());
+        }
         return;
     }
     std::cout << '[';

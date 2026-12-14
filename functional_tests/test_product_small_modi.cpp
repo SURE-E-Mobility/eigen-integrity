@@ -33,7 +33,7 @@ void product1x1()
                     matAdynamic.cwiseProduct(matBdynamic.transpose()).sum() );
 }
 
-#line 1 "product_small_modi.cpp (driver)"
+#line 1 "test_product_small_modi.cpp (driver)"
 int main() {
     return eigen_test::run_repeated([] {
         eigen_test::run("float_product1x1", [] { product1x1<0>(); });

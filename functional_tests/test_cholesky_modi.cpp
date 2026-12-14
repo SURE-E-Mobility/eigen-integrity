@@ -45,7 +45,7 @@ template<typename MatrixType> void cholesky(const MatrixType& m)
     VERIFY_IS_APPROX(symm, chollo.reconstructedMatrix());
 }
 
-#line 1 "cholesky_modi.cpp (driver)"
+#line 1 "test_cholesky_modi.cpp (driver)"
 int main() {
     return eigen_test::run_repeated([] {
         eigen_test::run("double_2x2", [] { cholesky(Matrix2d()); });

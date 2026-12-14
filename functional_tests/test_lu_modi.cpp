@@ -60,7 +60,7 @@ template<typename MatrixType> void lu_verify_assert()
   VERIFY_RAISES_ASSERT(plu.inverse())
 }
 
-#line 1 "lu_modi.cpp (driver)"
+#line 1 "test_lu_modi.cpp (driver)"
 // [VERIFICATION] Run the selected test cases and publish their observations.
 int main() {
     return eigen_test::run_repeated([] {

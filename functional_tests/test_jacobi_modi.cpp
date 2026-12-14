@@ -61,7 +61,7 @@ void jacobi(const MatrixType& m = MatrixType())
   }
 }
 
-#line 1 "jacobi_modi.cpp (driver)"
+#line 1 "test_jacobi_modi.cpp (driver)"
 int main() {
     return eigen_test::run_repeated([] {
         eigen_test::run("float_3x3", [] { jacobi<Matrix3f, float>(); });

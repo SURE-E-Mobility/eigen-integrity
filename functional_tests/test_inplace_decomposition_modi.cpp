@@ -78,7 +78,7 @@ template<typename DecType,typename MatrixType> void inplace(bool square = false,
   }
 }
 
-#line 1 "inplace_decomposition_modi.cpp (driver)"
+#line 1 "test_inplace_decomposition_modi.cpp (driver)"
 // [VERIFICATION] Run the selected test cases and publish their observations.
 int main() {
     return eigen_test::run_repeated([] {
