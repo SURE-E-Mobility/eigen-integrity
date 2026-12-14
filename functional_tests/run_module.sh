@@ -132,7 +132,7 @@ fi
 "${cxx[@]}" --version > build.log 2>&1 || build_failed
 objects=()
 test_include_flags=(-I "$root")
-if [[ -d "$module_dir/support" ]]; then test_include_flags+=(-I "$module_dir/support"); fi
+if [[ -d "$module_dir/data" ]]; then test_include_flags+=(-I "$module_dir/data"); fi
 for i in "${!source_files[@]}"; do
     source_file=${source_files[i]}
     object=test.o

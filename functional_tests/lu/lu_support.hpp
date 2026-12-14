@@ -14,8 +14,8 @@ int run_original_determinant(void (*test)());
 #define eigen_assert(condition) ((condition) ? static_cast<void>(0) : ::lu_test::assert_failure(#condition))
 #include "../test_support.hpp"
 // The retained condition estimator instantiates both expressions in rcond().
-#include "support/CwiseUnaryView.h"
-#include "support/Select.h"
+#include "data/CwiseUnaryView.h"
+#include "data/Select.h"
 #include <Eigen/Dense>
 
 namespace lu_test {

@@ -12,8 +12,8 @@
 
 using namespace Eigen;
 
-#include "support/solverbase.h"
-#include "support/upstream_helpers.hpp"
+#include "data/solverbase.h"
+#include "data/upstream_helpers.hpp"
 #include "test_partial_piv_modi.hpp"
 
 void run_partial_piv_cases() {

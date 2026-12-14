@@ -12,7 +12,7 @@
 
 using namespace Eigen;
 
-#include "support/upstream_helpers.hpp"
+#include "data/upstream_helpers.hpp"
 #include "test_inverse_modi.hpp"
 
 void run_inverse_small_cases() {
