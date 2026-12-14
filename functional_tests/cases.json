@@ -402,8 +402,8 @@
       },
       "MatrixBase::computeInverseAndDetWithCheck": {
         "file": "Eigen/src/LU/InverseImpl.h",
-        "line": 377,
-        "statement": "internal::compute_inverse_and_det_with_check<MatrixType, ResultType>::run"
+        "line": 378,
+        "statement": "(derived(), absDeterminantThreshold, inverse, determinant, invertible);"
       },
       "MatrixBase::computeInverseWithCheck": {
         "file": "Eigen/src/LU/InverseImpl.h",
