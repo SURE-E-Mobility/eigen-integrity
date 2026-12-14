@@ -1,3 +1,4 @@
+// [VERIFICATION] Selected cases from upstream test/qr_colpivoting.cpp.
 // This file is part of Eigen, a lightweight C++ template library
 // for linear algebra.
 //
@@ -8,7 +9,7 @@
 // Public License v. 2.0. If a copy of the MPL was not distributed
 // with this file, You can obtain one at http://mozilla.org/MPL/2.0/.
 
-#include "../test_support.hpp"
+#include "support/support.hpp" // [VERIFICATION] Shared test support.
 #include <Eigen/Dense>
 
 using namespace Eigen;
@@ -46,12 +47,9 @@ template<typename MatrixType> void qr_invertible()
   VERIFY_IS_APPROX(log(absdet), qr.logAbsDeterminant());
 }
 
-#line 1 "test_qr_colpivoting_modi.cpp (driver)"
+#line 1 "qr_colpivoting_modi.cpp (driver)"
 int main() {
-    std::srand(12345);
-    std::cout << "matrix,repeat,upstream_line,actual,expected,result\n";
-    for (eigen_test::repeat = 1; eigen_test::repeat <= 10; ++eigen_test::repeat) {
+    return eigen_test::run_repeated([] {
         eigen_test::run("double_dynamic", [] { qr_invertible<MatrixXd>(); });
-    }
-    return eigen_test::failures == 0 ? 0 : 1;
+    });
 }

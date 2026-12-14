@@ -1,3 +1,4 @@
+// [VERIFICATION] Selected cases from upstream test/cholesky.cpp.
 // This file is part of Eigen, a lightweight C++ template library
 // for linear algebra.
 //
@@ -8,7 +9,7 @@
 // with this file, You can obtain one at http://mozilla.org/MPL/2.0/.
 
 
-#include "../test_support.hpp"
+#include "support/support.hpp" // [VERIFICATION] Shared test support.
 #include <Eigen/Cholesky>
 
 using namespace Eigen;
@@ -44,12 +45,9 @@ template<typename MatrixType> void cholesky(const MatrixType& m)
     VERIFY_IS_APPROX(symm, chollo.reconstructedMatrix());
 }
 
-#line 1 "test_cholesky_modi.cpp (driver)"
+#line 1 "cholesky_modi.cpp (driver)"
 int main() {
-    std::srand(12345);
-    std::cout << "matrix,repeat,upstream_line,actual,expected,result\n";
-    for (eigen_test::repeat = 1; eigen_test::repeat <= 10; ++eigen_test::repeat) {
+    return eigen_test::run_repeated([] {
         eigen_test::run("double_2x2", [] { cholesky(Matrix2d()); });
-    }
-    return eigen_test::failures == 0 ? 0 : 1;
+    });
 }

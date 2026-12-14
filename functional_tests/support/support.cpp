@@ -1,6 +1,8 @@
-#include "lu_support.hpp"
+#include "support.hpp"
 
-namespace lu_test {
+#include <cstdio>
+
+namespace eigen_test {
 bool expecting_assertion = false;
 
 [[noreturn]] void assert_failure(const char* condition) {
@@ -11,7 +13,7 @@ bool expecting_assertion = false;
 }
 
 void check(bool passed, int line) {
-    eigen_test::record(line, passed, [&] { std::cout << std::boolalpha << passed; },
+    record(line, passed, [&] { std::cout << std::boolalpha << passed; },
                        [] { std::cout << "true"; });
 }
 
@@ -45,5 +47,26 @@ const char* original_case(OriginalTest source, int part, int line, int dimension
         }
     }
     assert_failure("Unrecognized original LU test case");
+}
+
+namespace {
+void begin_test() {
+    std::srand(12345);
+    std::cout << "matrix,repeat,upstream_line,actual,expected,result\n";
+}
+}
+
+int run_repeated(void (*test)()) {
+    begin_test();
+    for (repeat = 1; repeat <= EIGEN_FUNCTIONAL_TEST_REPEATS; ++repeat) {
+        test();
+    }
+    return failures == 0 ? 0 : 1;
+}
+
+int run_original(void (*test)()) {
+    begin_test();
+    test();
+    return failures == 0 ? 0 : 1;
 }
 }

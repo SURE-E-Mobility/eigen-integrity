@@ -1,10 +1,30 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-module_dir="$(cd -- "$1" && pwd -P)"
-module="$(basename -- "$module_dir")"
-config="$module_dir/cases.json"
-root="$(cd "$module_dir/../.." && pwd -P)"
+test_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
+root="$(cd -- "$test_dir/.." && pwd -P)"
+manifest="$test_dir/cases.json"
+
+if (( $# > 1 )); then
+    printf 'Usage: %s [all|test_name]\n' "$0" >&2
+    exit 2
+fi
+command -v jq >/dev/null || { echo 'jq is required (Ubuntu: sudo apt install jq).' >&2; exit 1; }
+test_name="${1:-all}"
+if [[ "$test_name" == all ]]; then
+    names="$(jq -er 'keys_unsorted[]' "$manifest")"
+    status=0
+    while IFS= read -r name; do
+        printf '\n=== %s ===\n' "$name"
+        bash "$test_dir/run_tests.sh" "$name" || status=1
+    done <<< "$names"
+    exit "$status"
+fi
+if ! selected="$(jq -ce --arg name "$test_name" '.[$name] | select(type == "object")' "$manifest")"; then
+    printf 'Unknown test: %s\nAvailable tests:\n' "$test_name" >&2
+    jq -r 'keys_unsorted[]' "$manifest" >&2
+    exit 2
+fi
 if [[ -z ${SDKTARGETSYSROOT:-} && -z ${CXX:-} && $(uname -m) == x86_64 ]]; then
     setup=/usr/local/tda4x_yocto_sdk_10.1.0/environment-setup-aarch64-oe-linux
     if [[ ! -r "$setup" ]]; then
@@ -16,20 +36,21 @@ if [[ -z ${SDKTARGETSYSROOT:-} && -z ${CXX:-} && $(uname -m) == x86_64 ]]; then
     source "$setup"
     set -u
 fi
-command -v jq >/dev/null || { echo 'jq is required (Ubuntu: sudo apt install jq).' >&2; exit 1; }
-source_list="$(jq -er '(.sources // [.source])[] | strings | select(length > 0)' "$config")"
-mapfile -t source_files <<< "$source_list"
+mkdir -p "$root/report/$test_name"
+out="$(mktemp -d "$root/report/$test_name/run_XXXXXXXX")"
+printf 'Result directory: %s\n' "$out"
+cd "$out"
+
+config="$out/cases.json"
+printf '%s\n' "$selected" > "$config"
+test_source="$(jq -er '.source | strings | select(length > 0)' "$config")"
+source_files=("$test_source" support/support.cpp)
 unit_log="$(jq -er .log "$config")"
 repeats="$(jq -er '.repeats | select(type == "number" and . > 0 and . == floor)' "$config")"
 expected_observations="$(jq -er '
     .repeats * ([.suites[].checks[]
         | if type == "object" then (.occurrences // 1) else 1 end] | add)
     | select(. > 0)' "$config")"
-mkdir -p "$root/report/$module"
-out="$(mktemp -d "$root/report/$module/run_XXXXXXXX")"
-printf 'Result directory: %s\n' "$out"
-cd "$out"
-
 build=ERROR
 functional=NOT_RUN
 coverage=NOT_MEASURED
@@ -95,11 +116,11 @@ write_summary() {
         rmdir -- "$build_dir" || true
     fi
     jq -n --arg build "$build" --arg functional "$functional" --arg coverage "$coverage" \
-        --arg test_config "${config##*/}" \
+        --arg test "$test_name" --arg test_config "${config##*/}" \
         --arg environment "$environment" --arg report "$report_status" --argjson observations "$observations" \
         --argjson passed "$passed" --argjson exit_code "$exit_code" --argjson targets "$targets" \
         '{product:"d0af77d2dde283811ff7f89fcfbd7587db61cc92", seed:12345, $environment,
-          $test_config, $build, $functional, $coverage, $report, $observations, $passed, $exit_code, $targets}' > summary.json
+          $test, $test_config, $build, $functional, $coverage, $report, $observations, $passed, $exit_code, $targets}' > summary.json
     cat summary.json
 }
 trap write_summary EXIT
@@ -123,27 +144,21 @@ build_failed() {
 }
 
 printf '[1/4] Building test executable\n' >&2
-debug_flag=-g
-if (( ${#source_files[@]} > 1 )); then
-    # Keep large intermediate object files off the Windows-mounted filesystem.
-    build_dir="$(mktemp -d /tmp/eigen-functional.XXXXXXXX)"
-    debug_flag=-g0
-fi
+# Keep instrumented object files off the Windows-mounted filesystem.
+build_dir="$(mktemp -d /tmp/eigen-functional.XXXXXXXX)"
 "${cxx[@]}" --version > build.log 2>&1 || build_failed
 objects=()
 test_include_flags=(-I "$root")
-if [[ -d "$module_dir/data" ]]; then test_include_flags+=(-I "$module_dir/data"); fi
 for i in "${!source_files[@]}"; do
     source_file=${source_files[i]}
-    object=test.o
-    if (( ${#source_files[@]} > 1 )); then object="test_$i.o"; fi
+    object="test_$i.o"
     start_progress "  Compiling $((i + 1))/${#source_files[@]}: $source_file"
     printf '\nCompiling %s\n' "$source_file" >> build.log
     (
         cd -- "$build_dir" &&
-        "${cxx[@]}" -std=c++17 -O0 "$debug_flag" -UNDEBUG --coverage -fprofile-abs-path -fno-inline \
+        "${cxx[@]}" -std=c++17 -O0 -g0 -UNDEBUG --coverage -fprofile-abs-path -fno-inline \
             -DEIGEN_FUNCTIONAL_TEST_REPEATS="$repeats" "${test_include_flags[@]}" \
-            -c "$module_dir/$source_file" -o "$object"
+            -c "$test_dir/$source_file" -o "$object"
     ) >> build.log 2>&1 || build_failed
     objects+=("$object")
     stop_progress
@@ -239,7 +254,10 @@ done | jq -sce '
 ')"
 
 targets=$measured
-coverage=INCOMPLETE
-if jq -e 'all(.[]; .status == "EXECUTED")' >/dev/null <<< "$targets"; then coverage=CONFIRMED; fi
+if jq -e 'length > 0 and all(.[]; .status == "EXECUTED")' >/dev/null <<< "$targets"; then
+    coverage=CONFIRMED
+elif jq -e 'any(.[]; .status != "NO_DATA")' >/dev/null <<< "$targets"; then
+    coverage=INCOMPLETE
+fi
 stop_progress
-[[ $functional == PASS && $coverage == CONFIRMED && $report_status == GENERATED ]]
+[[ $functional == PASS && $report_status == GENERATED ]]

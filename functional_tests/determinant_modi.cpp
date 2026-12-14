@@ -8,8 +8,8 @@
 // Public License v. 2.0. If a copy of the MPL was not distributed
 // with this file, You can obtain one at http://mozilla.org/MPL/2.0/.
 
-#include "main.h"
-#include <Eigen/LU>
+#define EIGEN_VERIFICATION_ORIGINAL_DETERMINANT // [VERIFICATION] Enable the original test macros.
+#include "support/support.hpp" // [VERIFICATION] Connect the original tests to the runner.
 
 template<typename MatrixType> void determinant(const MatrixType& m)
 {

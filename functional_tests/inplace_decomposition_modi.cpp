@@ -1,3 +1,4 @@
+// [VERIFICATION] Selected cases from upstream test/inplace_decomposition.cpp.
 // This file is part of Eigen, a lightweight C++ template library
 // for linear algebra.
 //
@@ -7,7 +8,10 @@
 // Public License v. 2.0. If a copy of the MPL was not distributed
 // with this file, You can obtain one at http://mozilla.org/MPL/2.0/.
 
-#pragma once
+#include "support/support.hpp" // [VERIFICATION] Shared test support.
+#include <Eigen/Dense>
+
+using namespace Eigen;
 
 #line 17 "upstream/test/inplace_decomposition.cpp"
 template<typename DecType,typename MatrixType> void inplace(bool square = false, bool SPD = false)
@@ -72,4 +76,13 @@ template<typename DecType,typename MatrixType> void inplace(bool square = false,
   {
     VERIFY_IS_APPROX( A0.transpose() * A0 * (x = dec.solve(b)), A0.transpose() * b );
   }
+}
+
+#line 1 "inplace_decomposition_modi.cpp (driver)"
+// [VERIFICATION] Run the selected test cases and publish their observations.
+int main() {
+    return eigen_test::run_repeated([] {
+        eigen_test::run("inplace_double_dynamic", [] { inplace<PartialPivLU<Ref<MatrixXd> >, MatrixXd>(true,false); });
+        eigen_test::run("inplace_double_4x4", [] { inplace<PartialPivLU<Ref<Matrix4d> >, Matrix4d>(true,false); });
+    });
 }

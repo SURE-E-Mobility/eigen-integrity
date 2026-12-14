@@ -8,8 +8,8 @@
 // Public License v. 2.0. If a copy of the MPL was not distributed
 // with this file, You can obtain one at http://mozilla.org/MPL/2.0/.
 
-#include "main.h"
-#include <Eigen/LU>
+#define EIGEN_VERIFICATION_ORIGINAL_INVERSE // [VERIFICATION] Enable the original inverse input helper.
+#include "support/support.hpp" // [VERIFICATION] Connect the original tests to the runner.
 
 template<typename MatrixType>
 void inverse_for_fixed_size(const MatrixType&, typename internal::enable_if<MatrixType::SizeAtCompileTime==Dynamic>::type* = 0)

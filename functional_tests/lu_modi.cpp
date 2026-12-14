@@ -1,3 +1,4 @@
+// [VERIFICATION] Selected cases from upstream test/lu.cpp.
 // This file is part of Eigen, a lightweight C++ template library
 // for linear algebra.
 //
@@ -7,7 +8,13 @@
 // Public License v. 2.0. If a copy of the MPL was not distributed
 // with this file, You can obtain one at http://mozilla.org/MPL/2.0/.
 
-#pragma once
+#include "support/support.hpp" // [VERIFICATION] Shared test support.
+#include "../data/upstream/Eigen/src/Core/CwiseUnaryView.h"
+#include "../data/upstream/Eigen/src/Core/Select.h"
+#include <Eigen/Dense>
+using namespace Eigen;
+
+#include "../data/upstream/test/solverbase.h"
 
 #line 155 "upstream/test/lu.cpp"
 template<typename MatrixType> void lu_partial_piv(Index size = MatrixType::ColsAtCompileTime)
@@ -51,4 +58,20 @@ template<typename MatrixType> void lu_verify_assert()
   VERIFY_RAISES_ASSERT(plu.adjoint().solve(tmp))
   VERIFY_RAISES_ASSERT(plu.determinant())
   VERIFY_RAISES_ASSERT(plu.inverse())
+}
+
+#line 1 "lu_modi.cpp (driver)"
+// [VERIFICATION] Run the selected test cases and publish their observations.
+int main() {
+    return eigen_test::run_repeated([] {
+        eigen_test::run("partial_piv_double_2x2", [] { lu_partial_piv<Matrix2d>(); });
+        eigen_test::run("partial_piv_float_3x3", [] { lu_partial_piv<Matrix3f>(); });
+        eigen_test::run("partial_piv_double_4x4", [] { lu_partial_piv<Matrix4d>(); });
+        eigen_test::run("partial_piv_double_6x6", [] { lu_partial_piv<Matrix<double, 6, 6>>(); });
+        eigen_test::run("partial_piv_double_dynamic", [] { lu_partial_piv<MatrixXd>(internal::random<int>(1,EIGEN_TEST_MAX_SIZE)); });
+        eigen_test::run("partial_piv_complex_double_dynamic", [] { lu_partial_piv<MatrixXcd>(internal::random<int>(1,EIGEN_TEST_MAX_SIZE)); });
+        eigen_test::run("uninitialized_partial_piv_float_3x3", [] { lu_verify_assert<Matrix3f>(); });
+        eigen_test::run("uninitialized_partial_piv_double_dynamic", [] { lu_verify_assert<MatrixXd>(); });
+        eigen_test::run("uninitialized_partial_piv_complex_double_dynamic", [] { lu_verify_assert<MatrixXcd>(); });
+    });
 }

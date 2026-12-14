@@ -1,3 +1,4 @@
+// [VERIFICATION] Selected cases from upstream test/householder.cpp.
 // This file is part of Eigen, a lightweight C++ template library
 // for linear algebra.
 //
@@ -8,7 +9,7 @@
 // with this file, You can obtain one at http://mozilla.org/MPL/2.0/.
 
 
-#include "../test_support.hpp"
+#include "support/support.hpp" // [VERIFICATION] Shared test support.
 #include <Eigen/Householder>
 
 using namespace Eigen;
@@ -48,12 +49,9 @@ template<typename MatrixType> void householder(const MatrixType& m)
   VERIFY_IS_APPROX(v1.norm(), v2.norm());
 }
 
-#line 1 "test_householder_modi.cpp (driver)"
+#line 1 "householder_modi.cpp (driver)"
 int main() {
-    std::srand(12345);
-    std::cout << "matrix,repeat,upstream_line,actual,expected,result\n";
-    for (eigen_test::repeat = 1; eigen_test::repeat <= 10; ++eigen_test::repeat) {
+    return eigen_test::run_repeated([] {
         eigen_test::run("double_2x2", [] { householder(Matrix2d()); });
-    }
-    return eigen_test::failures == 0 ? 0 : 1;
+    });
 }

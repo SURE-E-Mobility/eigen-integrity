@@ -1,0 +1,971 @@
+{
+  "determinant": {
+    "source": "determinant_modi.cpp",
+    "log": "determinant_unit_test.json",
+    "repeats": 10,
+    "suites": [
+      {
+        "name": "float_1x1",
+        "upstream": "determinant.cpp",
+        "checks": {
+          "26": "identity_determinant",
+          "27": "product_determinant"
+        }
+      },
+      {
+        "name": "double_2x2",
+        "upstream": "determinant.cpp",
+        "checks": {
+          "26": "identity_determinant",
+          "27": "product_determinant",
+          "36": "row_swap",
+          "39": "column_swap",
+          "40": "transpose",
+          "41": "adjoint",
+          "44": "row_addition",
+          "47": "row_scaling",
+          "50": "empty_block"
+        }
+      },
+      {
+        "name": "double_3x3",
+        "upstream": "determinant.cpp",
+        "checks": {
+          "26": "identity_determinant",
+          "27": "product_determinant",
+          "36": "row_swap",
+          "39": "column_swap",
+          "40": "transpose",
+          "41": "adjoint",
+          "44": "row_addition",
+          "47": "row_scaling",
+          "50": "empty_block"
+        }
+      },
+      {
+        "name": "double_4x4",
+        "upstream": "determinant.cpp",
+        "checks": {
+          "26": "identity_determinant",
+          "27": "product_determinant",
+          "36": "row_swap",
+          "39": "column_swap",
+          "40": "transpose",
+          "41": "adjoint",
+          "44": "row_addition",
+          "47": "row_scaling",
+          "50": "empty_block"
+        }
+      },
+      {
+        "name": "complex_double_10x10",
+        "upstream": "determinant.cpp",
+        "checks": {
+          "26": "identity_determinant",
+          "27": "product_determinant",
+          "36": "row_swap",
+          "39": "column_swap",
+          "40": "transpose",
+          "41": "adjoint",
+          "44": "row_addition",
+          "47": "row_scaling",
+          "50": "empty_block"
+        }
+      },
+      {
+        "name": "double_dynamic",
+        "upstream": "determinant.cpp",
+        "checks": {
+          "26": "identity_determinant",
+          "27": "product_determinant",
+          "36": "row_swap",
+          "39": "column_swap",
+          "40": "transpose",
+          "41": "adjoint",
+          "44": "row_addition",
+          "47": "row_scaling",
+          "50": "empty_block"
+        },
+        "variants": {
+          "double_dynamic_1x1": [
+            "26",
+            "27"
+          ]
+        }
+      }
+    ],
+    "targets": {
+      "MatrixBase::determinant": {
+        "file": "Eigen/src/LU/Determinant.h",
+        "line": 112,
+        "statement": "return internal::determinant_impl<typename internal::remove_all<Nested>::type>::run(derived());"
+      },
+      "determinant_impl<1>::run": {
+        "file": "Eigen/src/LU/Determinant.h",
+        "line": 43,
+        "statement": "return m.coeff(0,0);"
+      },
+      "determinant_impl<2>::run": {
+        "file": "Eigen/src/LU/Determinant.h",
+        "line": 52,
+        "statement": "return (m.coeff(0,0) * m.coeff(1,1)) - (m.coeff(1,0) * m.coeff(0,1)); // MISRA 8.0.1"
+      },
+      "determinant_impl<3>::run": {
+        "file": "Eigen/src/LU/Determinant.h",
+        "line": 61,
+        "statement": "return bruteforce_det3_helper(m,0,1,2)"
+      },
+      "bruteforce_det3_helper": {
+        "file": "Eigen/src/LU/Determinant.h",
+        "line": 22,
+        "statement": "return matrix.coeff(0,a)"
+      },
+      "determinant_impl<4>::run": {
+        "file": "Eigen/src/LU/Determinant.h",
+        "line": 74,
+        "statement": "Scalar d2_02 = det2(m, 0, 2);"
+      },
+      "determinant_impl<4>::det2": {
+        "file": "Eigen/src/LU/Determinant.h",
+        "line": 90,
+        "statement": "return (m(i0,0) * m(i1,1)) - (m(i1,0) * m(i0,1)); // MISRA 8.0.1"
+      },
+      "determinant_impl<4>::det3": {
+        "file": "Eigen/src/LU/Determinant.h",
+        "line": 96,
+        "statement": "return internal::pmadd(m(i0,2), d0, internal::pmadd(-m(i1,2), d1, m(i2,2)*d2));"
+      },
+      "determinant_impl<Dynamic>::empty": {
+        "file": "Eigen/src/LU/Determinant.h",
+        "line": 33,
+        "statement": "return typename traits<Derived>::Scalar(1);"
+      },
+      "determinant_impl<Dynamic>::run": {
+        "file": "Eigen/src/LU/Determinant.h",
+        "line": 34,
+        "statement": "return m.partialPivLu().determinant();"
+      },
+      "PartialPivLU::determinant": {
+        "file": "Eigen/src/LU/PartialPivLU.h",
+        "line": 529,
+        "statement": "return Scalar(m_det_p) * m_lu.diagonal().prod();"
+      }
+    }
+  },
+  "inverse": {
+    "source": "inverse_modi.cpp",
+    "log": "inverse_unit_test.json",
+    "repeats": 10,
+    "suites": [
+      {
+        "name": "inverse_double_1x1",
+        "upstream": "inverse.cpp",
+        "checks": {
+          "80": "inverse_of_inverse",
+          "82": "inverse_scaling",
+          "84": "left_inverse",
+          "85": "right_inverse",
+          "87": "successive_inverse",
+          "90": "inverse_transpose",
+          "37": "inverse_and_det_invertible",
+          "38": "inverse_and_det_identity",
+          "39": "determinant_comparison",
+          "43": "checked_inverse_invertible",
+          "44": "checked_inverse_identity",
+          "50": "rank_one_inverse_and_det",
+          "51": "rank_one_determinant",
+          "53": "rank_one_checked_inverse",
+          "61": "block_inverse",
+          "104": "inplace_inverse"
+        }
+      },
+      {
+        "name": "inverse_double_2x2",
+        "upstream": "inverse.cpp",
+        "checks": {
+          "80": "inverse_of_inverse",
+          "82": "inverse_scaling",
+          "84": "left_inverse",
+          "85": "right_inverse",
+          "87": "successive_inverse",
+          "90": "inverse_transpose",
+          "37": "inverse_and_det_invertible",
+          "38": "inverse_and_det_identity",
+          "39": "determinant_comparison",
+          "43": "checked_inverse_invertible",
+          "44": "checked_inverse_identity",
+          "50": "rank_one_inverse_and_det",
+          "51": "rank_one_determinant",
+          "53": "rank_one_checked_inverse",
+          "61": "block_inverse",
+          "98": "alias_assertion"
+        }
+      },
+      {
+        "name": "inverse_float_3x3",
+        "upstream": "inverse.cpp",
+        "checks": {
+          "80": "inverse_of_inverse",
+          "82": "inverse_scaling",
+          "84": "left_inverse",
+          "85": "right_inverse",
+          "87": "successive_inverse",
+          "90": "inverse_transpose",
+          "37": "inverse_and_det_invertible",
+          "38": "inverse_and_det_identity",
+          "39": "determinant_comparison",
+          "43": "checked_inverse_invertible",
+          "44": "checked_inverse_identity",
+          "50": "rank_one_inverse_and_det",
+          "51": "rank_one_determinant",
+          "53": "rank_one_checked_inverse",
+          "61": "block_inverse",
+          "98": "alias_assertion"
+        }
+      },
+      {
+        "name": "inverse_float_4x4",
+        "upstream": "inverse.cpp",
+        "checks": {
+          "80": "inverse_of_inverse",
+          "82": "inverse_scaling",
+          "84": "left_inverse",
+          "85": "right_inverse",
+          "87": "successive_inverse",
+          "90": "inverse_transpose",
+          "37": "inverse_and_det_invertible",
+          "38": "inverse_and_det_identity",
+          "39": "determinant_comparison",
+          "43": "checked_inverse_invertible",
+          "44": "checked_inverse_identity",
+          "50": "rank_one_inverse_and_det",
+          "51": "rank_one_determinant",
+          "53": "rank_one_checked_inverse",
+          "61": "block_inverse",
+          "98": "alias_assertion"
+        }
+      },
+      {
+        "name": "inverse_float_4x4_dontalign",
+        "upstream": "inverse.cpp",
+        "checks": {
+          "80": "inverse_of_inverse",
+          "82": "inverse_scaling",
+          "84": "left_inverse",
+          "85": "right_inverse",
+          "87": "successive_inverse",
+          "90": "inverse_transpose",
+          "37": "inverse_and_det_invertible",
+          "38": "inverse_and_det_identity",
+          "39": "determinant_comparison",
+          "43": "checked_inverse_invertible",
+          "44": "checked_inverse_identity",
+          "50": "rank_one_inverse_and_det",
+          "51": "rank_one_determinant",
+          "53": "rank_one_checked_inverse",
+          "61": "block_inverse",
+          "98": "alias_assertion"
+        }
+      },
+      {
+        "name": "inverse_double_4x4",
+        "upstream": "inverse.cpp",
+        "checks": {
+          "80": "inverse_of_inverse",
+          "82": "inverse_scaling",
+          "84": "left_inverse",
+          "85": "right_inverse",
+          "87": "successive_inverse",
+          "90": "inverse_transpose",
+          "37": "inverse_and_det_invertible",
+          "38": "inverse_and_det_identity",
+          "39": "determinant_comparison",
+          "43": "checked_inverse_invertible",
+          "44": "checked_inverse_identity",
+          "50": "rank_one_inverse_and_det",
+          "51": "rank_one_determinant",
+          "53": "rank_one_checked_inverse",
+          "61": "block_inverse",
+          "98": "alias_assertion"
+        }
+      },
+      {
+        "name": "inverse_double_4x4_dontalign",
+        "upstream": "inverse.cpp",
+        "checks": {
+          "80": "inverse_of_inverse",
+          "82": "inverse_scaling",
+          "84": "left_inverse",
+          "85": "right_inverse",
+          "87": "successive_inverse",
+          "90": "inverse_transpose",
+          "37": "inverse_and_det_invertible",
+          "38": "inverse_and_det_identity",
+          "39": "determinant_comparison",
+          "43": "checked_inverse_invertible",
+          "44": "checked_inverse_identity",
+          "50": "rank_one_inverse_and_det",
+          "51": "rank_one_determinant",
+          "53": "rank_one_checked_inverse",
+          "61": "block_inverse",
+          "98": "alias_assertion"
+        }
+      },
+      {
+        "name": "inverse_complex_double_4x4",
+        "upstream": "inverse.cpp",
+        "checks": {
+          "80": "inverse_of_inverse",
+          "82": "inverse_scaling",
+          "84": "left_inverse",
+          "85": "right_inverse",
+          "87": "successive_inverse",
+          "90": "inverse_transpose",
+          "37": "inverse_and_det_invertible",
+          "38": "inverse_and_det_identity",
+          "39": "determinant_comparison",
+          "43": "checked_inverse_invertible",
+          "44": "checked_inverse_identity",
+          "50": "rank_one_inverse_and_det",
+          "51": "rank_one_determinant",
+          "53": "rank_one_checked_inverse",
+          "61": "block_inverse",
+          "98": "alias_assertion"
+        }
+      },
+      {
+        "name": "inverse_float_dynamic",
+        "upstream": "inverse.cpp",
+        "checks": {
+          "80": "inverse_of_inverse",
+          "82": "inverse_scaling",
+          "84": "left_inverse",
+          "85": "right_inverse",
+          "87": "successive_inverse",
+          "90": "inverse_transpose",
+          "104": "inplace_inverse"
+        }
+      },
+      {
+        "name": "inverse_complex_double_dynamic",
+        "upstream": "inverse.cpp",
+        "checks": {
+          "80": "inverse_of_inverse",
+          "82": "inverse_scaling",
+          "84": "left_inverse",
+          "85": "right_inverse",
+          "87": "successive_inverse",
+          "90": "inverse_transpose",
+          "104": "inplace_inverse"
+        }
+      },
+      {
+        "name": "inverse_float_dynamic_empty",
+        "upstream": "inverse.cpp",
+        "checks": {
+          "80": "inverse_of_inverse",
+          "82": "inverse_scaling",
+          "84": "left_inverse",
+          "85": "right_inverse",
+          "87": "successive_inverse",
+          "90": "inverse_transpose",
+          "104": "inplace_inverse"
+        }
+      },
+      {
+        "name": "inverse_float_dynamic_1x1",
+        "upstream": "inverse.cpp",
+        "checks": {
+          "80": "inverse_of_inverse",
+          "82": "inverse_scaling",
+          "84": "left_inverse",
+          "85": "right_inverse",
+          "87": "successive_inverse",
+          "90": "inverse_transpose",
+          "104": "inplace_inverse"
+        }
+      },
+      {
+        "name": "inverse_zero_rhs",
+        "upstream": "inverse.cpp",
+        "checks": {
+          "119": "empty_rows",
+          "120": "one_column"
+        }
+      }
+    ],
+    "targets": {
+      "MatrixBase::inverse": {
+        "file": "Eigen/src/LU/InverseImpl.h",
+        "line": 336,
+        "statement": "return Inverse<Derived>(derived());"
+      },
+      "MatrixBase::computeInverseAndDetWithCheck": {
+        "file": "Eigen/src/LU/InverseImpl.h",
+        "line": 377,
+        "statement": "internal::compute_inverse_and_det_with_check<MatrixType, ResultType>::run"
+      },
+      "MatrixBase::computeInverseWithCheck": {
+        "file": "Eigen/src/LU/InverseImpl.h",
+        "line": 411,
+        "statement": "computeInverseAndDetWithCheck(inverse,determinant,invertible,absDeterminantThreshold);"
+      },
+      "compute_inverse<Dynamic>::run": {
+        "file": "Eigen/src/LU/InverseImpl.h",
+        "line": 27,
+        "statement": "result = matrix.partialPivLu().inverse();"
+      },
+      "compute_inverse<2>::run": {
+        "file": "Eigen/src/LU/InverseImpl.h",
+        "line": 90,
+        "statement": "compute_inverse_size2_helper(matrix, invdet, result);"
+      },
+      "compute_inverse<3>::run": {
+        "file": "Eigen/src/LU/InverseImpl.h",
+        "line": 165,
+        "statement": "compute_inverse_size3_helper(matrix, invdet, cofactors_col0, result);"
+      }
+    }
+  },
+  "lu": {
+    "source": "lu_modi.cpp",
+    "log": "lu_unit_test.json",
+    "repeats": 10,
+    "suites": [
+      {
+        "name": "partial_piv_double_2x2",
+        "upstream": "lu.cpp",
+        "checks": {
+          "168": "reconstruct_matrix",
+          "175": "solve_matches_inverse",
+          "180": "reciprocal_condition_estimate",
+          "12": {
+            "name": "solve_impl",
+            "upstream": "solverbase.h"
+          },
+          "15": {
+            "name": "solve",
+            "upstream": "solverbase.h"
+          },
+          "21": {
+            "name": "transpose_solve_impl",
+            "upstream": "solverbase.h"
+          },
+          "24": {
+            "name": "transpose_solve",
+            "upstream": "solverbase.h"
+          },
+          "30": {
+            "name": "adjoint_solve_impl",
+            "upstream": "solverbase.h"
+          },
+          "33": {
+            "name": "adjoint_solve",
+            "upstream": "solverbase.h"
+          }
+        }
+      },
+      {
+        "name": "partial_piv_float_3x3",
+        "upstream": "lu.cpp",
+        "checks": {
+          "168": "reconstruct_matrix",
+          "175": "solve_matches_inverse",
+          "180": "reciprocal_condition_estimate",
+          "12": {
+            "name": "solve_impl",
+            "upstream": "solverbase.h"
+          },
+          "15": {
+            "name": "solve",
+            "upstream": "solverbase.h"
+          },
+          "21": {
+            "name": "transpose_solve_impl",
+            "upstream": "solverbase.h"
+          },
+          "24": {
+            "name": "transpose_solve",
+            "upstream": "solverbase.h"
+          },
+          "30": {
+            "name": "adjoint_solve_impl",
+            "upstream": "solverbase.h"
+          },
+          "33": {
+            "name": "adjoint_solve",
+            "upstream": "solverbase.h"
+          }
+        }
+      },
+      {
+        "name": "partial_piv_double_4x4",
+        "upstream": "lu.cpp",
+        "checks": {
+          "168": "reconstruct_matrix",
+          "175": "solve_matches_inverse",
+          "180": "reciprocal_condition_estimate",
+          "12": {
+            "name": "solve_impl",
+            "upstream": "solverbase.h"
+          },
+          "15": {
+            "name": "solve",
+            "upstream": "solverbase.h"
+          },
+          "21": {
+            "name": "transpose_solve_impl",
+            "upstream": "solverbase.h"
+          },
+          "24": {
+            "name": "transpose_solve",
+            "upstream": "solverbase.h"
+          },
+          "30": {
+            "name": "adjoint_solve_impl",
+            "upstream": "solverbase.h"
+          },
+          "33": {
+            "name": "adjoint_solve",
+            "upstream": "solverbase.h"
+          }
+        }
+      },
+      {
+        "name": "partial_piv_double_6x6",
+        "upstream": "lu.cpp",
+        "checks": {
+          "168": "reconstruct_matrix",
+          "175": "solve_matches_inverse",
+          "180": "reciprocal_condition_estimate",
+          "12": {
+            "name": "solve_impl",
+            "upstream": "solverbase.h"
+          },
+          "15": {
+            "name": "solve",
+            "upstream": "solverbase.h"
+          },
+          "21": {
+            "name": "transpose_solve_impl",
+            "upstream": "solverbase.h"
+          },
+          "24": {
+            "name": "transpose_solve",
+            "upstream": "solverbase.h"
+          },
+          "30": {
+            "name": "adjoint_solve_impl",
+            "upstream": "solverbase.h"
+          },
+          "33": {
+            "name": "adjoint_solve",
+            "upstream": "solverbase.h"
+          }
+        }
+      },
+      {
+        "name": "partial_piv_double_dynamic",
+        "upstream": "lu.cpp",
+        "checks": {
+          "168": "reconstruct_matrix",
+          "175": "solve_matches_inverse",
+          "180": "reciprocal_condition_estimate",
+          "12": {
+            "name": "solve_impl",
+            "upstream": "solverbase.h"
+          },
+          "15": {
+            "name": "solve",
+            "upstream": "solverbase.h"
+          },
+          "21": {
+            "name": "transpose_solve_impl",
+            "upstream": "solverbase.h"
+          },
+          "24": {
+            "name": "transpose_solve",
+            "upstream": "solverbase.h"
+          },
+          "30": {
+            "name": "adjoint_solve_impl",
+            "upstream": "solverbase.h"
+          },
+          "33": {
+            "name": "adjoint_solve",
+            "upstream": "solverbase.h"
+          }
+        }
+      },
+      {
+        "name": "partial_piv_complex_double_dynamic",
+        "upstream": "lu.cpp",
+        "checks": {
+          "168": "reconstruct_matrix",
+          "175": "solve_matches_inverse",
+          "180": "reciprocal_condition_estimate",
+          "12": {
+            "name": "solve_impl",
+            "upstream": "solverbase.h"
+          },
+          "15": {
+            "name": "solve",
+            "upstream": "solverbase.h"
+          },
+          "21": {
+            "name": "transpose_solve_impl",
+            "upstream": "solverbase.h"
+          },
+          "24": {
+            "name": "transpose_solve",
+            "upstream": "solverbase.h"
+          },
+          "30": {
+            "name": "adjoint_solve_impl",
+            "upstream": "solverbase.h"
+          },
+          "33": {
+            "name": "adjoint_solve",
+            "upstream": "solverbase.h"
+          }
+        }
+      },
+      {
+        "name": "uninitialized_partial_piv_float_3x3",
+        "upstream": "lu.cpp",
+        "checks": {
+          "205": "matrix_lu",
+          "206": "permutation",
+          "207": "solve",
+          "208": "transpose_solve",
+          "209": "adjoint_solve",
+          "210": "determinant",
+          "211": "inverse"
+        }
+      },
+      {
+        "name": "uninitialized_partial_piv_double_dynamic",
+        "upstream": "lu.cpp",
+        "checks": {
+          "205": "matrix_lu",
+          "206": "permutation",
+          "207": "solve",
+          "208": "transpose_solve",
+          "209": "adjoint_solve",
+          "210": "determinant",
+          "211": "inverse"
+        }
+      },
+      {
+        "name": "uninitialized_partial_piv_complex_double_dynamic",
+        "upstream": "lu.cpp",
+        "checks": {
+          "205": "matrix_lu",
+          "206": "permutation",
+          "207": "solve",
+          "208": "transpose_solve",
+          "209": "adjoint_solve",
+          "210": "determinant",
+          "211": "inverse"
+        }
+      }
+    ],
+    "targets": {
+      "PartialPivLU::reconstructedMatrix": {
+        "file": "Eigen/src/LU/PartialPivLU.h",
+        "line": 540,
+        "statement": "MatrixType res = m_lu.template triangularView<UnitLower>().toDenseMatrix()"
+      },
+      "PartialPivLU::compute": {
+        "file": "Eigen/src/LU/PartialPivLU.h",
+        "line": 517,
+        "statement": "internal::partial_lu_inplace(m_lu, m_rowsTranspositions, nb_transpositions);"
+      },
+      "PartialPivLU::_solve_impl": {
+        "file": "Eigen/src/LU/PartialPivLU.h",
+        "line": 209,
+        "statement": "dst = permutationP() * rhs;"
+      },
+      "PartialPivLU::_solve_impl_transposed": {
+        "file": "Eigen/src/LU/PartialPivLU.h",
+        "line": 236,
+        "statement": "dst = permutationP().transpose() * dst;"
+      },
+      "PartialPivLU::rcond": {
+        "file": "Eigen/src/LU/PartialPivLU.h",
+        "line": 162,
+        "statement": "return internal::rcond_estimate_helper(m_l1_norm, *this);"
+      },
+      "PartialPivLU::inverse": {
+        "file": "Eigen/src/LU/PartialPivLU.h",
+        "line": 175,
+        "statement": "return Inverse<PartialPivLU>(*this);"
+      },
+      "MatrixBase::partialPivLu": {
+        "file": "Eigen/src/LU/PartialPivLU.h",
+        "line": 578,
+        "statement": "return PartialPivLU<PlainObject>(eval());"
+      }
+    }
+  },
+  "inplace_decomposition": {
+    "source": "inplace_decomposition_modi.cpp",
+    "log": "inplace_decomposition_unit_test.json",
+    "repeats": 10,
+    "suites": [
+      {
+        "name": "inplace_double_dynamic",
+        "upstream": "inplace_decomposition.cpp",
+        "checks": {
+          "43": "input_overwritten",
+          "48": "solve_after_factorization",
+          "59": "solve_after_input_change",
+          "69": "compute_preserves_new_input",
+          "70": "compute_overwrites_original_input",
+          "73": "solve_after_compute"
+        }
+      },
+      {
+        "name": "inplace_double_4x4",
+        "upstream": "inplace_decomposition.cpp",
+        "checks": {
+          "43": "input_overwritten",
+          "48": "solve_after_factorization",
+          "59": "solve_after_input_change",
+          "69": "compute_preserves_new_input",
+          "70": "compute_overwrites_original_input",
+          "73": "solve_after_compute"
+        }
+      }
+    ],
+    "targets": {
+      "PartialPivLU::compute": {
+        "file": "Eigen/src/LU/PartialPivLU.h",
+        "line": 517,
+        "statement": "internal::partial_lu_inplace(m_lu, m_rowsTranspositions, nb_transpositions);"
+      },
+      "PartialPivLU::_solve_impl": {
+        "file": "Eigen/src/LU/PartialPivLU.h",
+        "line": 209,
+        "statement": "dst = permutationP() * rhs;"
+      }
+    }
+  },
+  "prec_inverse_4x4": {
+    "source": "prec_inverse_4x4_modi.cpp",
+    "log": "prec_inverse_4x4_unit_test.json",
+    "repeats": 10,
+    "suites": [
+      {
+        "name": "inverse_permutation_float",
+        "upstream": "prec_inverse_4x4.cpp",
+        "checks": {
+          "24": {
+            "name": "permutation_inverse_error",
+            "occurrences": 24
+          }
+        }
+      },
+      {
+        "name": "inverse_permutation_double_rowmajor",
+        "upstream": "prec_inverse_4x4.cpp",
+        "checks": {
+          "24": {
+            "name": "permutation_inverse_error",
+            "occurrences": 24
+          }
+        }
+      },
+      {
+        "name": "inverse_permutation_complex_float",
+        "upstream": "prec_inverse_4x4.cpp",
+        "checks": {
+          "24": {
+            "name": "permutation_inverse_error",
+            "occurrences": 24
+          }
+        }
+      }
+    ],
+    "targets": {
+      "MatrixBase::inverse": {
+        "file": "Eigen/src/LU/InverseImpl.h",
+        "line": 336,
+        "statement": "return Inverse<Derived>(derived());"
+      }
+    }
+  },
+  "product_small": {
+    "source": "product_small_modi.cpp",
+    "log": "product_small_unit_test.json",
+    "repeats": 10,
+    "suites": [
+      {
+        "name": "float_product1x1",
+        "upstream": "product_small.cpp",
+        "checks": {
+          "22": "fixed_product",
+          "29": "dynamic_product"
+        }
+      }
+    ],
+    "targets": {
+      "ProductImpl::coeff": {
+        "file": "Eigen/src/Core/Product.h",
+        "line": 175,
+        "statement": "return internal::evaluator<Derived>(derived()).coeff(row,col);"
+      }
+    }
+  },
+  "cholesky": {
+    "source": "cholesky_modi.cpp",
+    "log": "cholesky_unit_test.json",
+    "repeats": 10,
+    "suites": [
+      {
+        "name": "double_2x2",
+        "upstream": "cholesky.cpp",
+        "checks": {
+          "88": "llt_reconstruct_lower"
+        }
+      }
+    ],
+    "targets": {
+      "LLT::reconstructedMatrix": {
+        "file": "Eigen/src/Cholesky/LLT.h",
+        "line": 517,
+        "statement": "return matrixL() * matrixL().adjoint().toDenseMatrix();"
+      }
+    }
+  },
+  "geo_homogeneous": {
+    "source": "geo_homogeneous_modi.cpp",
+    "log": "geo_homogeneous_unit_test.json",
+    "repeats": 10,
+    "suites": [
+      {
+        "name": "double_vector3",
+        "upstream": "geo_homogeneous.cpp",
+        "checks": {
+          "39": "homogeneous_vector",
+          "40": "hnormalized_vector"
+        }
+      }
+    ],
+    "targets": {
+      "MatrixBase::homogeneous": {
+        "file": "Eigen/src/Geometry/Homogeneous.h",
+        "line": 135,
+        "statement": "return HomogeneousReturnType(derived());"
+      },
+      "MatrixBase::hnormalized": {
+        "file": "Eigen/src/Geometry/Homogeneous.h",
+        "line": 177,
+        "statement": "return ConstStartMinusOne(derived(),0,0,"
+      }
+    }
+  },
+  "householder": {
+    "source": "householder_modi.cpp",
+    "log": "householder_unit_test.json",
+    "repeats": 10,
+    "suites": [
+      {
+        "name": "double_2x2",
+        "upstream": "householder.cpp",
+        "checks": {
+          "44": "left_reflection_preserves_norm"
+        }
+      }
+    ],
+    "targets": {
+      "MatrixBase::makeHouseholder": {
+        "file": "Eigen/src/Householder/Householder.h",
+        "line": 76,
+        "statement": "RealScalar tailSqNorm = (size()==1) ? RealScalar(0) : tail.squaredNorm(); // MISRA 8.0.1"
+      },
+      "MatrixBase::applyHouseholderOnTheLeft": {
+        "file": "Eigen/src/Householder/Householder.h",
+        "line": 118,
+        "statement": "if(rows() == 1)"
+      }
+    }
+  },
+  "jacobi": {
+    "source": "jacobi_modi.cpp",
+    "log": "jacobi_unit_test.json",
+    "repeats": 10,
+    "suites": [
+      {
+        "name": "float_3x3",
+        "upstream": "jacobi.cpp",
+        "checks": {
+          "42": "left_first_row",
+          "43": "left_second_row",
+          "55": "right_first_column",
+          "56": "right_second_column"
+        }
+      }
+    ],
+    "targets": {
+      "MatrixBase::applyOnTheLeft": {
+        "file": "Eigen/src/Jacobi/Jacobi.h",
+        "line": 275,
+        "statement": "RowXpr x(this->row(p));"
+      },
+      "MatrixBase::applyOnTheRight": {
+        "file": "Eigen/src/Jacobi/Jacobi.h",
+        "line": 290,
+        "statement": "ColXpr x(this->col(p));"
+      }
+    }
+  },
+  "qr_colpivoting": {
+    "source": "qr_colpivoting_modi.cpp",
+    "log": "qr_colpivoting_unit_test.json",
+    "repeats": 10,
+    "suites": [
+      {
+        "name": "double_dynamic",
+        "upstream": "qr_colpivoting.cpp",
+        "checks": {
+          "280": "absolute_determinant",
+          "281": "log_absolute_determinant"
+        }
+      }
+    ],
+    "targets": {
+      "ColPivHouseholderQR::compute": {
+        "file": "Eigen/src/QR/ColPivHouseholderQR.h",
+        "line": 460,
+        "statement": "computeInPlace();"
+      }
+    }
+  },
+  "jacobisvd": {
+    "source": "jacobisvd_modi.cpp",
+    "log": "jacobisvd_unit_test.json",
+    "repeats": 10,
+    "suites": [
+      {
+        "name": "float_3x3",
+        "upstream": "jacobisvd.cpp",
+        "checks": {
+          "69": "identity_singular_values"
+        }
+      }
+    ],
+    "targets": {
+      "JacobiSVD::compute": {
+        "file": "Eigen/src/SVD/JacobiSVD.h",
+        "line": 675,
+        "statement": "allocate(matrix.rows(), matrix.cols(), computationOptions);"
+      },
+      "MatrixBase::jacobiSvd": {
+        "file": "Eigen/src/SVD/JacobiSVD.h",
+        "line": 818,
+        "statement": "return JacobiSVD<PlainObject>(*this, computationOptions);"
+      }
+    }
+  }
+}
