@@ -5,15 +5,10 @@
 
 namespace lu_test {
 struct AssertionRaised {};
-inline bool expecting_assertion = false;
-
-[[noreturn]] inline void assert_failure(const char* condition) {
-    if (expecting_assertion) throw AssertionRaised{};
-    // The expression is retained in run.log for unexpected assertion failures.
-    std::fputs(condition, stderr);
-    std::fputc('\n', stderr);
-    std::abort();
-}
+extern bool expecting_assertion;
+[[noreturn]] void assert_failure(const char* condition);
+void check(bool passed, int line);
+int run_original_determinant(void (*test)());
 }
 
 #define eigen_assert(condition) ((condition) ? static_cast<void>(0) : ::lu_test::assert_failure(#condition))
@@ -24,11 +19,6 @@ inline bool expecting_assertion = false;
 #include <Eigen/Dense>
 
 namespace lu_test {
-inline void check(bool passed, int line) {
-    eigen_test::record(line, passed, [&] { std::cout << std::boolalpha << passed; },
-                       [] { std::cout << "true"; });
-}
-
 template<class Test>
 void verify_raises_assert(Test test, int line) {
     bool raised = false;

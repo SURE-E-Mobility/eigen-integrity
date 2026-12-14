@@ -26,9 +26,19 @@ Linux 또는 WSL에서 Eigen 저장소 루트로 이동합니다. Bash, C++17을
 bash functional_tests/lu/run_lu.sh
 ```
 
+원본 Eigen의 행렬식 시험을 사용하려면 아래 명령을 실행합니다.
+
+```bash
+bash functional_tests/lu/run_lu.sh --original-determinant
+```
+
+`functional_tests/lu/determinant.cpp`는 원본 커밋 `562cfe6bd5a93e133229ba824f09b6a228740306`의 `test/determinant.cpp`와 동일합니다. `lu_support.hpp`와 `lu_support.cpp`가 시험을 지원하고, `lu/support/main.h`와 `lu/support/Eigen/LU`가 원본의 include를 현재 시험 도구 및 제품 헤더에 연결합니다.
+
+원본의 6개 하위 시험을 시드 12345로 10회 반복합니다. 실행 중 진행률의 분모는 비교 470회의 상한입니다. 난수로 선택한 가변 크기가 1×1인 반복에서 원본 코드가 조기 반환하면, 그 반복에서 적용되는 비교 2회만 기록합니다. 결과는 `summary.json`의 `test_config`와 별도 이름의 단위 시험 JSON으로 구분합니다.
+
 터미널에 빌드, 시험 실행, 보고서 생성, 커버리지 집계 순서가 표시됩니다. 시험 실행 중 진행률은 완료된 비교 수를 기준으로 계산합니다. 빌드와 보고서·커버리지 집계에서는 경과 시간이 표시됩니다.
 
-LU는 소스 파일 8개를 WSL 내부 `/tmp`에서 순차 컴파일하고 한 실행 파일로 링크합니다. 터미널에 현재 컴파일 중인 파일과 순번이 표시됩니다. 최종 JSON·엑셀·gcov 결과는 기존 결과 폴더에 저장되며, 커버리지는 소스별 gcov 결과를 합산합니다.
+LU는 선택한 시험의 소스 파일을 WSL 내부 `/tmp`에서 순차 컴파일하고 한 실행 파일로 링크합니다. 터미널에 현재 컴파일 중인 파일과 순번이 표시됩니다. 최종 JSON·엑셀·gcov 결과는 기존 결과 폴더에 저장되며, 커버리지는 소스별 gcov 결과를 합산합니다.
 
 x86-64 WSL에서 컴파일러와 SDK를 별도로 지정하지 않으면 OpenCV와 같은 경로의 Yocto ARM64 SDK를 자동으로 불러옵니다. 다른 위치에 설치했다면 해당 SDK를 먼저 불러오세요. 설정과 실행을 나누어 진행하는 예시는 아래와 같습니다. SDK에 `qemu-aarch64`, 대상용 gcov 및 커버리지 런타임(libgcov)이 있어야 합니다. gcov를 별도로 지정할 때는 실행 전 `export GCOV=/경로/aarch64-oe-linux-gcov`를 설정합니다.
 

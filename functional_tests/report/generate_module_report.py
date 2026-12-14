@@ -21,14 +21,28 @@ def unit_log(root, exit_code, timestamp, config):
     }
     expected = {(name, line, str(i)): spec.get("occurrences", 1)
                 for (name, line), spec in checks.items() for i in repeats}
+    variants = {variant: (suite["name"], set(lines))
+                for suite in config["suites"] for variant, lines in suite.get("variants", {}).items()}
+    selected = {}
     observed = {}
     with (root / "observations.csv").open(newline="", encoding="utf-8") as stream:
         for row in csv.DictReader(stream):
-            key = row["matrix"], row["upstream_line"], row["repeat"]
+            name, line, iteration = row["matrix"], row["upstream_line"], row["repeat"]
+            suite, valid_lines = variants.get(name, (name, None))
+            if selected.setdefault((suite, iteration), name) != name:
+                raise ValueError(f"Conflicting input variants: {suite}, repeat {iteration}")
+            if valid_lines is not None and line not in valid_lines:
+                raise ValueError(f"Unexpected check for input variant: {name}:{line}")
+            key = suite, line, iteration
             rows = observed.setdefault(key, [])
             if len(rows) >= expected.get(key, 0) or row["result"] not in ("PASS", "FAIL"):
                 raise ValueError(f"Invalid or excess observation: {key}")
             rows.append(row)
+    expected = {
+        (suite, line, iteration): count for (suite, line, iteration), count in expected.items()
+        if selected.get((suite, iteration)) not in variants
+        or line in variants[selected[suite, iteration]][1]
+    }
     if {key: len(rows) for key, rows in observed.items()} != expected:
         raise ValueError("Incomplete observations; see observations.csv and run.log")
     suites = []
@@ -40,15 +54,20 @@ def unit_log(root, exit_code, timestamp, config):
             upstream = spec.get("upstream", suite["upstream"])
             case = {"name": spec["name"], "status": "RUN", "result": "COMPLETED", "classname": matrix}
             failures = []
+            recorded = False
             for i in repeats:
-                for index, row in enumerate(observed[matrix, line, str(i)], 1):
+                for index, row in enumerate(observed.get((matrix, line, str(i)), []), 1):
+                    recorded = True
                     if row["result"] == "FAIL":
                         failures.append({"failure": f"test/{upstream}:{line}, repeat {i}, "
                                          f"check {index}, actual={row['actual']}, expected={row['expected']}"})
             if failures:
                 case["failures"] = failures
+            if not recorded:
+                case.update(status="NOTRUN", result="SUPPRESSED")
             cases.append(case)
-        suites.append({"name": matrix, "tests": len(cases), "disabled": 0, "errors": 0,
+        suites.append({"name": matrix, "tests": len(cases), "errors": 0,
+                       "disabled": sum(c["status"] == "NOTRUN" for c in cases),
                        "failures": sum("failures" in c for c in cases), "testsuite": cases})
     data = {k: sum(s[k] for s in suites) for k in METRICS}
     if exit_code != int(data["failures"] > 0):

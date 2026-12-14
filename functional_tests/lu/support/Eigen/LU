@@ -1,0 +1,4 @@
+#pragma once
+
+// Expose the retained product LU declarations required by determinant.cpp.
+#include <Eigen/Dense>

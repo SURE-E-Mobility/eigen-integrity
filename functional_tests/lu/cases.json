@@ -1,6 +1,7 @@
 {
   "sources": [
     "lu_main.cpp",
+    "lu_support.cpp",
     "test_determinant_modi.cpp",
     "test_partial_piv_modi.cpp",
     "test_inverse_small_modi.cpp",

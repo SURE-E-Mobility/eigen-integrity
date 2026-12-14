@@ -1,0 +1,166 @@
+{
+  "sources": [
+    "determinant.cpp",
+    "lu_support.cpp"
+  ],
+  "log": "lu_original_determinant_unit_test.json",
+  "repeats": 10,
+  "suites": [
+    {
+      "name": "float_1x1",
+      "upstream": "determinant.cpp",
+      "checks": {
+        "26": "identity_determinant",
+        "27": "product_determinant"
+      }
+    },
+    {
+      "name": "double_2x2",
+      "upstream": "determinant.cpp",
+      "checks": {
+        "26": "identity_determinant",
+        "27": "product_determinant",
+        "36": "row_swap",
+        "39": "column_swap",
+        "40": "transpose",
+        "41": "adjoint",
+        "44": "row_addition",
+        "47": "row_scaling",
+        "50": "empty_block"
+      }
+    },
+    {
+      "name": "double_3x3",
+      "upstream": "determinant.cpp",
+      "checks": {
+        "26": "identity_determinant",
+        "27": "product_determinant",
+        "36": "row_swap",
+        "39": "column_swap",
+        "40": "transpose",
+        "41": "adjoint",
+        "44": "row_addition",
+        "47": "row_scaling",
+        "50": "empty_block"
+      }
+    },
+    {
+      "name": "double_4x4",
+      "upstream": "determinant.cpp",
+      "checks": {
+        "26": "identity_determinant",
+        "27": "product_determinant",
+        "36": "row_swap",
+        "39": "column_swap",
+        "40": "transpose",
+        "41": "adjoint",
+        "44": "row_addition",
+        "47": "row_scaling",
+        "50": "empty_block"
+      }
+    },
+    {
+      "name": "complex_double_10x10",
+      "upstream": "determinant.cpp",
+      "checks": {
+        "26": "identity_determinant",
+        "27": "product_determinant",
+        "36": "row_swap",
+        "39": "column_swap",
+        "40": "transpose",
+        "41": "adjoint",
+        "44": "row_addition",
+        "47": "row_scaling",
+        "50": "empty_block"
+      }
+    },
+    {
+      "name": "double_dynamic",
+      "upstream": "determinant.cpp",
+      "checks": {
+        "26": "identity_determinant",
+        "27": "product_determinant",
+        "36": "row_swap",
+        "39": "column_swap",
+        "40": "transpose",
+        "41": "adjoint",
+        "44": "row_addition",
+        "47": "row_scaling",
+        "50": "empty_block"
+      },
+      "variants": {
+        "double_dynamic_1x1": [
+          "26",
+          "27"
+        ]
+      }
+    }
+  ],
+  "targets": {
+    "MatrixBase::determinant": {
+      "file": "Eigen/src/LU/Determinant.h",
+      "line": 112,
+      "statement": "return internal::determinant_impl<typename internal::remove_all<Nested>::type>::run(derived());"
+    },
+    "determinant_impl<1>::run": {
+      "file": "Eigen/src/LU/Determinant.h",
+      "line": 43,
+      "statement": "return m.coeff(0,0);"
+    },
+    "determinant_impl<2>::run": {
+      "file": "Eigen/src/LU/Determinant.h",
+      "line": 52,
+      "statement": "return (m.coeff(0,0) * m.coeff(1,1)) - (m.coeff(1,0) * m.coeff(0,1)); // MISRA 8.0.1"
+    },
+    "determinant_impl<3>::run": {
+      "file": "Eigen/src/LU/Determinant.h",
+      "line": 61,
+      "statement": "return bruteforce_det3_helper(m,0,1,2)"
+    },
+    "bruteforce_det3_helper": {
+      "file": "Eigen/src/LU/Determinant.h",
+      "line": 22,
+      "statement": "return matrix.coeff(0,a)"
+    },
+    "determinant_impl<4>::run": {
+      "file": "Eigen/src/LU/Determinant.h",
+      "line": 74,
+      "statement": "Scalar d2_02 = det2(m, 0, 2);"
+    },
+    "determinant_impl<4>::det2": {
+      "file": "Eigen/src/LU/Determinant.h",
+      "line": 90,
+      "statement": "return (m(i0,0) * m(i1,1)) - (m(i1,0) * m(i0,1)); // MISRA 8.0.1"
+    },
+    "determinant_impl<4>::det3": {
+      "file": "Eigen/src/LU/Determinant.h",
+      "line": 96,
+      "statement": "return internal::pmadd(m(i0,2), d0, internal::pmadd(-m(i1,2), d1, m(i2,2)*d2));"
+    },
+    "determinant_impl<Dynamic>::empty": {
+      "file": "Eigen/src/LU/Determinant.h",
+      "line": 33,
+      "statement": "return typename traits<Derived>::Scalar(1);"
+    },
+    "determinant_impl<Dynamic>::run": {
+      "file": "Eigen/src/LU/Determinant.h",
+      "line": 34,
+      "statement": "return m.partialPivLu().determinant();"
+    },
+    "PartialPivLU::compute": {
+      "file": "Eigen/src/LU/PartialPivLU.h",
+      "line": 517,
+      "statement": "internal::partial_lu_inplace(m_lu, m_rowsTranspositions, nb_transpositions);"
+    },
+    "PartialPivLU::determinant": {
+      "file": "Eigen/src/LU/PartialPivLU.h",
+      "line": 529,
+      "statement": "return Scalar(m_det_p) * m_lu.diagonal().prod();"
+    },
+    "MatrixBase::partialPivLu": {
+      "file": "Eigen/src/LU/PartialPivLU.h",
+      "line": 578,
+      "statement": "return PartialPivLU<PlainObject>(eval());"
+    }
+  }
+}

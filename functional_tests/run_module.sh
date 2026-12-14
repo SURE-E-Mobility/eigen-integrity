@@ -3,7 +3,7 @@ set -euo pipefail
 
 module_dir="$(cd -- "$1" && pwd -P)"
 module="$(basename -- "$module_dir")"
-config="$module_dir/cases.json"
+config="${2:-$module_dir/cases.json}"
 root="$(cd "$module_dir/../.." && pwd -P)"
 if [[ -z ${SDKTARGETSYSROOT:-} && -z ${CXX:-} && $(uname -m) == x86_64 ]]; then
     setup=/usr/local/tda4x_yocto_sdk_10.1.0/environment-setup-aarch64-oe-linux
@@ -20,6 +20,7 @@ command -v jq >/dev/null || { echo 'jq is required (Ubuntu: sudo apt install jq)
 source_list="$(jq -er '(.sources // [.source])[] | strings | select(length > 0)' "$config")"
 mapfile -t source_files <<< "$source_list"
 unit_log="$(jq -er .log "$config")"
+repeats="$(jq -er '.repeats | select(type == "number" and . > 0 and . == floor)' "$config")"
 expected_observations="$(jq -er '
     .repeats * ([.suites[].checks[]
         | if type == "object" then (.occurrences // 1) else 1 end] | add)
@@ -94,10 +95,11 @@ write_summary() {
         rmdir -- "$build_dir" || true
     fi
     jq -n --arg build "$build" --arg functional "$functional" --arg coverage "$coverage" \
+        --arg test_config "${config##*/}" \
         --arg environment "$environment" --arg report "$report_status" --argjson observations "$observations" \
         --argjson passed "$passed" --argjson exit_code "$exit_code" --argjson targets "$targets" \
         '{product:"d0af77d2dde283811ff7f89fcfbd7587db61cc92", seed:12345, $environment,
-          $build, $functional, $coverage, $report, $observations, $passed, $exit_code, $targets}' > summary.json
+          $test_config, $build, $functional, $coverage, $report, $observations, $passed, $exit_code, $targets}' > summary.json
     cat summary.json
 }
 trap write_summary EXIT
@@ -129,6 +131,8 @@ if (( ${#source_files[@]} > 1 )); then
 fi
 "${cxx[@]}" --version > build.log 2>&1 || build_failed
 objects=()
+test_include_flags=(-I "$root")
+if [[ -d "$module_dir/support" ]]; then test_include_flags+=(-I "$module_dir/support"); fi
 for i in "${!source_files[@]}"; do
     source_file=${source_files[i]}
     object=test.o
@@ -138,7 +142,8 @@ for i in "${!source_files[@]}"; do
     (
         cd -- "$build_dir" &&
         "${cxx[@]}" -std=c++17 -O0 "$debug_flag" -UNDEBUG --coverage -fprofile-abs-path -fno-inline \
-            -I "$root" -c "$module_dir/$source_file" -o "$object"
+            -DEIGEN_FUNCTIONAL_TEST_REPEATS="$repeats" "${test_include_flags[@]}" \
+            -c "$module_dir/$source_file" -o "$object"
     ) >> build.log 2>&1 || build_failed
     objects+=("$object")
     stop_progress
