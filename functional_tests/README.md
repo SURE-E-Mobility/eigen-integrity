@@ -27,7 +27,7 @@ bash functional_tests/run_tests.sh \
   product_large numext special_numbers block inverse lu
 ```
 
-총 21개 파일에서 17,985회 비교를 예상합니다. 그중 `numext`는 원본의 내부 100회 반복을 포함해 8,060회입니다. 비교 횟수는 고유 시험 케이스 수와 다릅니다. 진행 도중 중단되면 위 목록에서 완료한 시험을 빼고 재실행할 수 있습니다.
+총 21개 파일에서 18,305회 비교를 예상합니다. 그중 `numext`는 원본의 내부 100회 반복을 포함해 8,060회입니다. 비교 횟수는 고유 시험 케이스 수와 다릅니다. 진행 도중 중단되면 위 목록에서 완료한 시험을 빼고 재실행할 수 있습니다.
 
 현재 PC의 시험별 최신 실행 결과와 비교 진행률은 다른 WSL 터미널에서도 조회할 수 있습니다.
 
@@ -38,7 +38,7 @@ watch -n 5 bash functional_tests/show_status.sh lu
 
 `NO_LOG`는 이 PC에 해당 시험의 실행 기록이 없음을 뜻합니다. `NO_SUMMARY`는 최종 로그가 없고 실행 프로세스도 확인되지 않은 상태입니다. `INTERRUPTED`는 종료 코드 130 또는 143이 남은 실행을 뜻합니다. 진행률은 각 실행 폴더에 저장된 `cases.json`을 기준으로 계산합니다. 조회 명령은 생성된 파일을 읽기만 하므로 `watch`에서 `Ctrl+C`를 눌러도 다른 터미널의 시험은 계속 실행됩니다.
 
-`all`은 표 순서대로 실행하며, 각 시험의 결과는 `report/<시험 이름>/run_*/`에 저장합니다. `summary.json`은 빌드·시험·커버리지 상태, `observations.csv`는 각 비교의 결과를 기록합니다. 수집한 로그를 바탕으로 고객 양식의 `SWUnitTestReport.xlsx`를 생성합니다. 함수 실행 여부는 제품 헤더의 gcov 기록으로 판단합니다. 일부 확인 위치에 실행 기록이 없어도 시험 판정과 커버리지 상태는 각각 확인할 수 있습니다.
+`all`은 표 순서대로 실행하며, 각 시험의 결과는 `report/<시험 이름>/run_*/`에 저장합니다. `summary.json`은 빌드·시험·커버리지 상태, `observations.csv`는 각 비교의 결과를 기록합니다. 수집한 로그를 바탕으로 고객 양식의 `SWUnitTestReport.xlsx`를 생성합니다. 함수 실행 여부는 제품 헤더의 gcov 기록으로 판단합니다. `block`의 반환문처럼 한 문장이 두 줄에 걸칠 때는 등록한 두 줄 중 실행 기록이 있는 한 줄만 사용합니다. 두 줄의 횟수를 더하지 않으며, 실제 집계한 줄 번호를 `summary.json`에 남깁니다. 일부 확인 위치에 실행 기록이 없어도 시험 판정과 커버리지 상태는 각각 확인할 수 있습니다.
 
 ## 적용 범위
 
@@ -85,7 +85,7 @@ watch -n 5 bash functional_tests/show_status.sh lu
 | `miscmatrices` | `miscmatrices.cpp` | `test_miscmatrices_modi.cpp` | 1×1 행렬의 상수 생성과 대각 원소 대입 |
 | `product_selfadjoint` | `product_selfadjoint.cpp` | `test_product_selfadjoint_modi.cpp` | 대칭행렬의 상·하삼각 영역과 부분 블록 갱신 |
 | `product_trmv` | `product_trmv.cpp` | `test_product_trmv_modi.cpp` | 삼각행렬과 벡터의 좌우 곱, 전치 및 켤레 |
-| `product_trsolve` | `product_trsolve.cpp` | `test_product_trsolve_modi.cpp` | 4×4 삼각행렬 연립방정식의 solveInPlace 및 solve |
+| `product_trsolve` | `product_trsolve.cpp` | `test_product_trsolve_modi.cpp` | 4×4 삼각행렬의 왼쪽·오른쪽 풀이, solveInPlace 및 solve |
 | `triangular` | `triangular.cpp` | `test_triangular_modi.cpp` | 삼각행렬 판별, 덧셈과 대입 |
 | `special_numbers` | `special_numbers.cpp` | `test_special_numbers_modi.cpp` | 일반 값·NaN·무한대 구분, 원본의 10 × g_repeat 적용 |
 | `zerosized` | `zerosized.cpp` | `test_zerosized_modi.cpp` | 빈 벡터의 합·곱·노름·크기와 최솟값·최댓값 조회 오류 |

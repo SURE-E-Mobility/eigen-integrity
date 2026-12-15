@@ -3316,7 +3316,11 @@
       "DenseBase::block(row, col, rows, cols)": {
         "file": "Eigen/src/plugins/BlockMethods.h",
         "line": 67,
-        "statement": "return typename FixedBlockXpr<internal::get_fixed_value<NRowsType>::value,internal::get_fixed_value<NColsType>::value>::Type("
+        "statement": "return typename FixedBlockXpr<internal::get_fixed_value<NRowsType>::value,internal::get_fixed_value<NColsType>::value>::Type(",
+        "continuation": {
+          "line": 68,
+          "statement": "derived(), startRow, startCol, internal::get_runtime_value(blockRows), internal::get_runtime_value(blockCols));"
+        }
       }
     }
   },
@@ -3583,6 +3587,38 @@
           "57": {
             "name": "row_major_unit_upper",
             "occurrences": 2
+          },
+          "60": {
+            "name": "right_lower_conjugate",
+            "occurrences": 2
+          },
+          "61": {
+            "name": "right_upper",
+            "occurrences": 2
+          },
+          "62": {
+            "name": "right_lower",
+            "occurrences": 2
+          },
+          "63": {
+            "name": "right_upper_conjugate",
+            "occurrences": 2
+          },
+          "65": {
+            "name": "right_unit_lower",
+            "occurrences": 2
+          },
+          "66": {
+            "name": "right_unit_upper",
+            "occurrences": 2
+          },
+          "68": {
+            "name": "right_row_major_lower",
+            "occurrences": 2
+          },
+          "69": {
+            "name": "right_row_major_unit_upper",
+            "occurrences": 2
           }
         }
       },
@@ -3628,6 +3664,38 @@
           },
           "57": {
             "name": "row_major_unit_upper",
+            "occurrences": 2
+          },
+          "60": {
+            "name": "right_lower_conjugate",
+            "occurrences": 2
+          },
+          "61": {
+            "name": "right_upper",
+            "occurrences": 2
+          },
+          "62": {
+            "name": "right_lower",
+            "occurrences": 2
+          },
+          "63": {
+            "name": "right_upper_conjugate",
+            "occurrences": 2
+          },
+          "65": {
+            "name": "right_unit_lower",
+            "occurrences": 2
+          },
+          "66": {
+            "name": "right_unit_upper",
+            "occurrences": 2
+          },
+          "68": {
+            "name": "right_row_major_lower",
+            "occurrences": 2
+          },
+          "69": {
+            "name": "right_row_major_unit_upper",
             "occurrences": 2
           }
         }

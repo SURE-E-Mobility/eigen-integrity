@@ -21,6 +21,18 @@ using namespace Eigen;
     (XB) = (TRI).solve(XB); \
     VERIFY_IS_APPROX((TRI).toDenseMatrix() * (XB), ref); \
   }
+
+// [VERIFICATION] Use the original explicit-side solve to exercise evalTo.
+#line 21 "upstream/test/product_trsolve.cpp"
+#define VERIFY_TRSM_ONTHERIGHT(TRI,XB) { \
+    (XB).setRandom(); ref = (XB); \
+    (TRI).transpose().template solveInPlace<OnTheRight>(XB.transpose()); \
+    VERIFY_IS_APPROX((XB).transpose() * (TRI).transpose().toDenseMatrix(), ref.transpose()); \
+    (XB).setRandom(); ref = (XB); \
+    (XB).transpose() = (TRI).transpose().template solve<OnTheRight>(XB.transpose()); \
+    VERIFY_IS_APPROX((XB).transpose() * (TRI).transpose().toDenseMatrix(), ref.transpose()); \
+  }
+
 #line 30 "upstream/test/product_trsolve.cpp"
 template<typename Scalar,int Size, int Cols> void trsolve(int size=Size,int cols=Cols)
 {
@@ -50,6 +62,18 @@ template<typename Scalar,int Size, int Cols> void trsolve(int size=Size,int cols
 
   VERIFY_TRSM(rmLhs            .template triangularView<Lower>(), cmRhs);
   VERIFY_TRSM(rmLhs.conjugate().template triangularView<UnitUpper>(), rmRhs);
+
+#line 60 "upstream/test/product_trsolve.cpp"
+  VERIFY_TRSM_ONTHERIGHT(cmLhs.conjugate().template triangularView<Lower>(), cmRhs);
+  VERIFY_TRSM_ONTHERIGHT(cmLhs            .template triangularView<Upper>(), cmRhs);
+  VERIFY_TRSM_ONTHERIGHT(cmLhs            .template triangularView<Lower>(), rmRhs);
+  VERIFY_TRSM_ONTHERIGHT(cmLhs.conjugate().template triangularView<Upper>(), rmRhs);
+
+  VERIFY_TRSM_ONTHERIGHT(cmLhs.conjugate().template triangularView<UnitLower>(), cmRhs);
+  VERIFY_TRSM_ONTHERIGHT(cmLhs            .template triangularView<UnitUpper>(), rmRhs);
+
+  VERIFY_TRSM_ONTHERIGHT(rmLhs            .template triangularView<Lower>(), cmRhs);
+  VERIFY_TRSM_ONTHERIGHT(rmLhs.conjugate().template triangularView<UnitUpper>(), rmRhs);
 #line 100 "upstream/test/product_trsolve.cpp"
 }
 

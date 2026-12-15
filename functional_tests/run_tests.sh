@@ -232,7 +232,8 @@ if [[ "$build_dir" != "$out" ]]; then
     archives=("$out"/*.gcov.json.gz)
 fi
 # Check source anchors before attributing recorded lines to functions.
-anchors="$(jq -er '.targets[] | [.file, .line, .statement] | @tsv' "$config")"
+anchors="$(jq -er '.targets[] | .file as $file | (., .continuation // empty)
+    | [$file, .line, .statement] | @tsv' "$config")"
 while IFS=$'\t' read -r header line statement; do
     [[ $(sed -n "${line}p" "$root/$header") == *"$statement"* ]] || {
         echo "Product source differs: $header:$line" >&2
@@ -247,20 +248,21 @@ measured="$(for archive in "${archives[@]}"; do
         .value as $t
         | [$files[] | select(.file == ($root + "/" + $t.file))] as $matches
         | if ($matches|length) > 1 then error("Ambiguous product header: " + $t.file) else . end
-        | [($matches[0].lines // [])[] | select(.line_number == $t.line) | .count] as $counts
-        | ($counts | add // 0) as $hits
-        | .value = {file:$t.file, line:$t.line, line_hits:$hits,
-                    status:(if ($counts|length)==0 then "NO_DATA"
-                            elif $hits>0 then "EXECUTED" else "NO_HIT" end)})
+        | .value = [($t.line, $t.continuation.line // empty) as $line
+            | [($matches[0].lines // [])[] | select(.line_number == $line) | .count] as $counts
+            | {file:$t.file, line:$line, hits:($counts | add)}])
     ' || exit 1
 done | jq -sce '
-    reduce (.[] | to_entries[]) as $entry ({}; .[$entry.key] |=
-        if . == null then $entry.value
-        else .line_hits += $entry.value.line_hits
-        | .status = (if .line_hits > 0 then "EXECUTED"
-                     elif .status == "NO_HIT" or $entry.value.status == "NO_HIT" then "NO_HIT"
-                     else "NO_DATA" end)
-        end)
+    # Combine translation units per line first. Never add two lines of one statement.
+    . as $archives | .[0] | with_entries(
+        .key as $key
+        | [.value[] as $site
+           | [$archives[][$key][] | select(.line == $site.line) | .hits] | add as $hits
+           | {file:$site.file, line:$site.line, line_hits:($hits // 0),
+              status:(if $hits == null then "NO_DATA"
+                      elif $hits > 0 then "EXECUTED" else "NO_HIT" end)}] as $sites
+        | .value = (first($sites[] | select(.status == "EXECUTED")) //
+                    first($sites[] | select(.status == "NO_HIT")) // $sites[0]))
 ')"
 
 targets=$measured
