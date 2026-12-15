@@ -1,4 +1,4 @@
-// [VERIFICATION] Selected cases from upstream test/geo_homogeneous.cpp.
+// [VERIFICATION] Retain original 3D and 8D vector and columnwise homogeneous coordinate checks.
 // This file is part of Eigen, a lightweight C++ template library
 // for linear algebra.
 //
@@ -43,11 +43,26 @@ template<typename Scalar,int Size> void homogeneous(void)
   hv0 << v0, 1;
   VERIFY_IS_APPROX(v0.homogeneous(), hv0);
   VERIFY_IS_APPROX(v0, hv0.hnormalized());
+
+  VERIFY_IS_APPROX(v0.homogeneous().sum(), hv0.sum());
+  VERIFY_IS_APPROX(v0.homogeneous().minCoeff(), hv0.minCoeff());
+  VERIFY_IS_APPROX(v0.homogeneous().maxCoeff(), hv0.maxCoeff());
+
+  hm0 << m0, ones.transpose();
+  VERIFY_IS_APPROX(m0.colwise().homogeneous(), hm0);
+  VERIFY_IS_APPROX(m0, hm0.colwise().hnormalized());
+  hm0.row(Size-1).setRandom();
+  for(int j=0; j<Size; ++j)
+    m0.col(j) = hm0.col(j).head(Size) / hm0(Size,j);
+  VERIFY_IS_APPROX(m0, hm0.colwise().hnormalized());
+
+#line 116 "upstream/test/geo_homogeneous.cpp"
 }
 
 #line 1 "test_geo_homogeneous_modi.cpp (driver)"
 int main() {
     return eigen_test::run_repeated([] {
         eigen_test::run("double_vector3", [] { homogeneous<double,3>(); });
+        eigen_test::run("double_vector8", [] { homogeneous<double,8>(); });
     });
 }

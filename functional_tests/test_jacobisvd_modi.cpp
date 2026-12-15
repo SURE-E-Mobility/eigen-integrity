@@ -1,4 +1,4 @@
-// [VERIFICATION] Selected cases from upstream test/jacobisvd.cpp.
+// [VERIFICATION] Retain the one-time original MatrixBase test for singular values and SVD solves.
 // This file is part of Eigen, a lightweight C++ template library
 // for linear algebra.
 //
@@ -23,6 +23,11 @@ void jacobisvd_method()
   typedef Matrix<RealScalar, Size, 1> RealVecType;
   MatrixType m = MatrixType::Identity();
   VERIFY_IS_APPROX(m.jacobiSvd().singularValues(), RealVecType::Ones());
+  VERIFY_RAISES_ASSERT(m.jacobiSvd().matrixU());
+  VERIFY_RAISES_ASSERT(m.jacobiSvd().matrixV());
+  VERIFY_IS_APPROX(m.jacobiSvd(ComputeFullU|ComputeFullV).solve(m), m);
+  VERIFY_IS_APPROX(m.jacobiSvd(ComputeFullU|ComputeFullV).transpose().solve(m), m);
+  VERIFY_IS_APPROX(m.jacobiSvd(ComputeFullU|ComputeFullV).adjoint().solve(m), m);
 }
 
 #line 1 "test_jacobisvd_modi.cpp (driver)"
