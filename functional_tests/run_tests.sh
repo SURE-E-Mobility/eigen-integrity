@@ -5,19 +5,29 @@ test_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
 root="$(cd -- "$test_dir/.." && pwd -P)"
 manifest="$test_dir/cases.json"
 
-if (( $# > 1 )); then
-    printf 'Usage: %s [all|test_name]\n' "$0" >&2
-    exit 2
-fi
 command -v jq >/dev/null || { echo 'jq is required (Ubuntu: sudo apt install jq).' >&2; exit 1; }
 test_name="${1:-all}"
-if [[ "$test_name" == all ]]; then
-    names="$(jq -er 'keys_unsorted[]' "$manifest")"
+if (( $# > 1 )) || [[ "$test_name" == all ]]; then
+    if (( $# > 1 )); then
+        # Validate the entire selection before starting a long batch.
+        names=("$@")
+        for name in "${names[@]}"; do
+            if [[ -z "$name" || "$name" == all ]] ||
+               ! jq -e --arg name "$name" '.[$name] | type == "object"' "$manifest" >/dev/null; then
+                printf 'Invalid batch item: %s\nUsage: %s [all|test_name ...]\n' "$name" "$0" >&2
+                exit 2
+            fi
+        done
+    else
+        listed="$(jq -er 'keys_unsorted[]' "$manifest")"
+        mapfile -t names <<< "$listed"
+    fi
     status=0
-    while IFS= read -r name; do
-        printf '\n=== %s ===\n' "$name"
+    index=0
+    for name in "${names[@]}"; do
+        printf '\n=== [%d/%d] %s ===\n' "$((++index))" "${#names[@]}" "$name"
         bash "$test_dir/run_tests.sh" "$name" || status=1
-    done <<< "$names"
+    done
     exit "$status"
 fi
 if ! selected="$(jq -ce --arg name "$test_name" '.[$name] | select(type == "object")' "$manifest")"; then

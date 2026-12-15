@@ -16,6 +16,19 @@ bash functional_tests/run_tests.sh inverse
 bash functional_tests/run_tests.sh all
 ```
 
+시험 이름을 여러 개 넘기면 목록 전체를 확인한 뒤 지정한 순서대로 하나씩 실행합니다. 개별 시험이 실패해도 다음 시험을 진행합니다. 아래는 7c80c2b 이후 신규 18개와 기존 커버리지 미확인 3개를 재확인하는 예입니다. `inverse`는 기존에 수정한 집계 위치로 다시 확인합니다.
+
+```bash
+bash functional_tests/run_tests.sh \
+  basicstuff miscmatrices integer_types dense_storage \
+  initializer_list_construction diagonal_matrix_variadic_ctor \
+  first_aligned dynalloc zerosized array_cwise array_for_matrix \
+  triangular product_selfadjoint product_trmv product_trsolve \
+  product_large numext special_numbers block inverse lu
+```
+
+총 21개 파일에서 17,985회 비교를 예상합니다. 그중 `numext`는 원본의 내부 100회 반복을 포함해 8,060회입니다. 비교 횟수는 고유 시험 케이스 수와 다릅니다. 진행 도중 중단되면 위 목록에서 완료한 시험을 빼고 재실행할 수 있습니다.
+
 현재 PC의 시험별 최신 실행 결과와 비교 진행률은 다른 WSL 터미널에서도 조회할 수 있습니다.
 
 ```bash
@@ -68,7 +81,25 @@ watch -n 5 bash functional_tests/show_status.sh lu
 | `vectorwiseop` | `vectorwiseop.cpp` | `test_vectorwiseop_modi.cpp` | 행·열 단위 벡터 대입, 덧셈, 뺄셈 |
 | `block` | `block.cpp` | `test_block_modi.cpp` | 행·열·블록과 중첩 블록, 고정 크기 벡터 구간 |
 | `is_same_dense` | `is_same_dense.cpp` | `test_is_same_dense_modi.cpp` | 행렬·블록·Ref가 같은 메모리 구간을 참조하는지 확인 |
+| `basicstuff` | `basicstuff.cpp` | `test_basicstuff_modi.cpp` | 행렬과 벡터의 요소 읽기·쓰기, 근사 비교 |
+| `miscmatrices` | `miscmatrices.cpp` | `test_miscmatrices_modi.cpp` | 1×1 행렬의 상수 생성과 대각 원소 대입 |
+| `product_selfadjoint` | `product_selfadjoint.cpp` | `test_product_selfadjoint_modi.cpp` | 대칭행렬의 상·하삼각 영역과 부분 블록 갱신 |
+| `product_trmv` | `product_trmv.cpp` | `test_product_trmv_modi.cpp` | 삼각행렬과 벡터의 좌우 곱, 전치 및 켤레 |
+| `product_trsolve` | `product_trsolve.cpp` | `test_product_trsolve_modi.cpp` | 4×4 삼각행렬 연립방정식의 solveInPlace 및 solve |
+| `triangular` | `triangular.cpp` | `test_triangular_modi.cpp` | 삼각행렬 판별, 덧셈과 대입 |
+| `special_numbers` | `special_numbers.cpp` | `test_special_numbers_modi.cpp` | 일반 값·NaN·무한대 구분, 원본의 10 × g_repeat 적용 |
+| `zerosized` | `zerosized.cpp` | `test_zerosized_modi.cpp` | 빈 벡터의 합·곱·노름·크기와 최솟값·최댓값 조회 오류 |
+| `dense_storage` | `dense_storage.cpp` | `test_dense_storage_modi.cpp` | 고정·동적 저장 공간의 복사 생성, 대입 및 크기가 다른 두 저장 공간 교환 |
+| `initializer_list_construction` | `initializer_list_construction.cpp` | `test_initializer_list_construction_modi.cpp` | 초기화 목록으로 길이 4 벡터와 배열, 고정·동적 5×4 행렬 생성 |
+| `diagonal_matrix_variadic_ctor` | `diagonal_matrix_variadic_ctor.cpp` | `test_diagonal_matrix_variadic_ctor_modi.cpp` | 크기 3·4·7 대각행렬 생성과 대각 원소 확인 |
+| `array_cwise` | `array_cwise.cpp` | `test_array_cwise_modi.cpp` | 배열 복사, 스칼라 연산과 Map을 통한 원소별 연산 |
+| `array_for_matrix` | `array_for_matrix.cpp` | `test_array_for_matrix_modi.cpp` | 벡터 노름과 행렬·배열의 원소별 최솟값 및 최댓값 |
+| `dynalloc` | `dynalloc.cpp` | `test_dynalloc_modi.cpp` | 1~999바이트 할당 시 주소 정렬과 메모리 쓰기·해제 |
+| `integer_types` | `integer_types.cpp` | `test_integer_types_modi.cpp` | 부호 없는 정수 행렬의 형식과 동등 비교, 덧셈·뺄셈 |
+| `product_large` | `product_large.cpp` | `test_product_large_modi.cpp` | 입력과 출력이 같은 행렬·벡터 곱, 역행렬 곱 회귀 검사 1622 |
+| `numext` | `numext.cpp` | `test_numext_modi.cpp` | 실수의 절댓값과 절댓값 제곱, 원본 내부 반복 100회 |
+| `first_aligned` | `first_aligned.cpp` | `test_first_aligned_modi.cpp` | 서로 다른 시작 위치 및 비정렬 주소에서 정렬되는 첫 원소 탐색 |
 
-추가 시험의 각 비교는 원본 파일과 줄 번호에 연결됩니다. 표에는 이번에 선택한 범위를 표시했습니다. 개별 시험은 `bash functional_tests/run_tests.sh <시험 이름>`으로 실행합니다. 원본 시험에 반복문 밖에서 실행하도록 정의된 항목은 1회로 등록했습니다.
+원본에서 가져온 비교는 원본 파일과 줄 번호에 연결됩니다. `block.cpp`의 211~214행은 크기가 0인 행·열 블록을 검사합니다. `lu`에는 원본 750회 비교와 별도로 `supplemental_partial_piv_lu`를 등록했습니다. 고정된 2×2 행렬로 `partialPivLu()`를 호출해 복원 결과를 10회 확인하며, 원본 이식 건수에 포함하지 않습니다. 표에는 이번에 선택한 범위를 표시했습니다. 개별 시험은 `bash functional_tests/run_tests.sh <시험 이름>`으로 실행합니다. 원본 시험에 반복문 밖에서 실행하도록 정의된 항목은 1회로 등록했습니다.
 
 `lu.cpp`의 `FullPivLU` 검사와, 난수 행렬 선별에 `FullPivLU`를 사용하는 `prec_inverse_4x4.cpp`의 정밀도 검사는 제품에서 해당 구현이 삭제되어 제외했습니다. `inplace_decomposition.cpp`에서는 기존 검증 범위인 부분 피벗 LU 검사만 가져왔습니다. 추가한 일부 이식 시험은 현재 남아 있는 기능을 확인하는 원본 케이스를 선택했습니다. 원본 파일과 브랜치 파일의 1대1 대응은 위 표에서 확인할 수 있으며, 등록은 빌드·시험 통과 여부와 별도로 관리합니다. 원본과 수정 후 제품의 리포트 비교는 동일한 시험 케이스와 실행 조건으로 진행합니다.

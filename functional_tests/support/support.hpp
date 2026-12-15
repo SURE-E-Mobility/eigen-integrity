@@ -112,7 +112,8 @@ void write_matrix(const Expression& expression) {
         std::cout << matrix.rows() << 'x' << matrix.cols();
         if constexpr (!std::is_integral_v<typename Expression::Scalar>) {
             std::cout << " norm=";
-            write_scalar(matrix.norm());
+            // [VERIFICATION] Array expressions need a matrix view for the log norm.
+            write_scalar(matrix.matrix().norm());
         }
         return;
     }

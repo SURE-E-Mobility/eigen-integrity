@@ -668,6 +668,13 @@
           "210": "determinant",
           "211": "inverse"
         }
+      },
+      {
+        "name": "supplemental_partial_piv_lu",
+        "upstream": "test_lu_modi.cpp",
+        "checks": {
+          "70": "partial_piv_lu_reconstruction"
+        }
       }
     ],
     "targets": {
@@ -3287,7 +3294,11 @@
           "179": "transpose_top_rows",
           "180": "transpose_left_columns",
           "181": "transpose_middle_rows",
-          "182": "transpose_middle_columns"
+          "182": "transpose_middle_columns",
+          "211": "empty_column_block",
+          "212": "empty_row_block",
+          "213": "empty_column_expression_block",
+          "214": "empty_row_expression_block"
         }
       }
     ],
@@ -3334,6 +3345,1113 @@
         "file": "Eigen/src/Core/util/XprHelper.h",
         "line": 672,
         "statement": "return (mat1.data()==mat2.data()) && (mat1.innerStride()==mat2.innerStride()) && (mat1.outerStride()==mat2.outerStride());"
+      }
+    }
+  },
+  "basicstuff": {
+    "source": "test_basicstuff_modi.cpp",
+    "log": "basicstuff_unit_test.json",
+    "repeats": 10,
+    "suites": [
+      {
+        "name": "float_1x1",
+        "upstream": "basicstuff.cpp",
+        "checks": {
+          "42": "matrix_coeff",
+          "44": "matrix_parentheses",
+          "46": "vector_coeff",
+          "48": "vector_parentheses",
+          "50": "vector_index",
+          "68": "vector_self",
+          "69": "vector_scaled",
+          "73": "vector_difference",
+          "74": "matrix_self",
+          "75": "matrix_scaled",
+          "78": "matrix_difference"
+        }
+      },
+      {
+        "name": "double_4x4",
+        "upstream": "basicstuff.cpp",
+        "checks": {
+          "42": "matrix_coeff",
+          "44": "matrix_parentheses",
+          "46": "vector_coeff",
+          "48": "vector_parentheses",
+          "50": "vector_index",
+          "68": "vector_self",
+          "69": "vector_scaled",
+          "73": "vector_difference",
+          "74": "matrix_self",
+          "75": "matrix_scaled",
+          "78": "matrix_difference"
+        }
+      }
+    ],
+    "targets": {
+      "PlainObjectBase::coeff(row,col)": {
+        "file": "Eigen/src/Core/PlainObjectBase.h",
+        "line": 113,
+        "statement": "{ return m_storage.data()[rowId + (colId * m_storage.rows())]; } // MISRA 8.0.1, MISRA 9.3.1"
+      },
+      "PlainObjectBase::coeff(index)": {
+        "file": "Eigen/src/Core/PlainObjectBase.h",
+        "line": 118,
+        "statement": "return m_storage.data()[index];"
+      },
+      "PlainObjectBase::coeffRef(row,col)": {
+        "file": "Eigen/src/Core/PlainObjectBase.h",
+        "line": 126,
+        "statement": "{ return m_storage.data()[rowId + (colId * m_storage.rows())]; } // MISRA 8.0.1, MISRA 9.3.1"
+      },
+      "PlainObjectBase::coeffRef(index)": {
+        "file": "Eigen/src/Core/PlainObjectBase.h",
+        "line": 131,
+        "statement": "return m_storage.data()[index];"
+      }
+    }
+  },
+  "miscmatrices": {
+    "source": "test_miscmatrices_modi.cpp",
+    "log": "miscmatrices_unit_test.json",
+    "repeats": 10,
+    "suites": [
+      {
+        "name": "float_1x1",
+        "upstream": "miscmatrices.cpp",
+        "checks": {
+          "23": "ones_expression",
+          "25": "ones_value",
+          "30": "diagonal_entry",
+          "34": "identity"
+        }
+      }
+    ],
+    "targets": {
+      "DenseBase::Ones(rows,cols)": {
+        "file": "Eigen/src/Core/CwiseNullaryOp.h",
+        "line": 634,
+        "statement": "return Constant(rows, cols, Scalar(1));"
+      },
+      "MatrixBase::asDiagonal": {
+        "file": "Eigen/src/Core/DiagonalMatrix.h",
+        "line": 275,
+        "statement": "return DiagonalWrapper<const Derived>(derived());"
+      }
+    }
+  },
+  "product_selfadjoint": {
+    "source": "test_product_selfadjoint_modi.cpp",
+    "log": "product_selfadjoint_unit_test.json",
+    "repeats": 10,
+    "suites": [
+      {
+        "name": "float_2x2",
+        "upstream": "product_selfadjoint.cpp",
+        "checks": {
+          "42": "lower_rank_two",
+          "46": "upper_scaled",
+          "50": "upper_row_vectors",
+          "58": "lower_block"
+        }
+      },
+      {
+        "name": "double_3x3",
+        "upstream": "product_selfadjoint.cpp",
+        "checks": {
+          "42": "lower_rank_two",
+          "46": "upper_scaled",
+          "50": "upper_row_vectors",
+          "58": "lower_block"
+        }
+      }
+    ],
+    "targets": {
+      "SelfAdjointView::rankUpdate(u,v,alpha)": {
+        "file": "Eigen/src/Core/products/SelfadjointRank2Update.h",
+        "line": 87,
+        "statement": "::run(_expression().const_cast_derived().data(),_expression().outerStride(),UType(actualU),VType(actualV),actualAlpha);"
+      }
+    }
+  },
+  "product_trmv": {
+    "source": "test_product_trmv_modi.cpp",
+    "log": "product_trmv_unit_test.json",
+    "repeats": 10,
+    "suites": [
+      {
+        "name": "float_2x2",
+        "upstream": "product_trmv.cpp",
+        "checks": {
+          "33": "lower",
+          "35": "upper",
+          "37": "unit_lower",
+          "39": "unit_upper",
+          "43": "conjugate_scaled",
+          "45": "conjugate_upper",
+          "49": "transpose_lower",
+          "51": "transpose_upper",
+          "53": "transpose_unit_lower",
+          "55": "transpose_unit_upper",
+          "59": "adjoint_lower",
+          "61": "adjoint_scaled",
+          "66": "transpose_vector",
+          "67": "adjoint_vector",
+          "68": "adjoint_both"
+        }
+      },
+      {
+        "name": "double_3x3",
+        "upstream": "product_trmv.cpp",
+        "checks": {
+          "33": "lower",
+          "35": "upper",
+          "37": "unit_lower",
+          "39": "unit_upper",
+          "43": "conjugate_scaled",
+          "45": "conjugate_upper",
+          "49": "transpose_lower",
+          "51": "transpose_upper",
+          "53": "transpose_unit_lower",
+          "55": "transpose_unit_upper",
+          "59": "adjoint_lower",
+          "61": "adjoint_scaled",
+          "66": "transpose_vector",
+          "67": "adjoint_vector",
+          "68": "adjoint_both"
+        }
+      }
+    ],
+    "targets": {
+      "TriangularView::operator*(vector)": {
+        "file": "Eigen/src/Core/TriangularMatrix.h",
+        "line": 388,
+        "statement": "return Product<TriangularViewType,OtherDerived>(derived(), rhs.derived());"
+      },
+      "operator*(vector,TriangularView)": {
+        "file": "Eigen/src/Core/TriangularMatrix.h",
+        "line": 396,
+        "statement": "return Product<OtherDerived,TriangularViewType>(lhs.derived(),rhs.derived());"
+      }
+    }
+  },
+  "product_trsolve": {
+    "source": "test_product_trsolve_modi.cpp",
+    "log": "product_trsolve_unit_test.json",
+    "repeats": 10,
+    "suites": [
+      {
+        "name": "float_4x1",
+        "upstream": "product_trsolve.cpp",
+        "checks": {
+          "46": {
+            "name": "lower_conjugate",
+            "occurrences": 2
+          },
+          "47": {
+            "name": "lower_adjoint",
+            "occurrences": 2
+          },
+          "48": {
+            "name": "upper",
+            "occurrences": 2
+          },
+          "49": {
+            "name": "lower",
+            "occurrences": 2
+          },
+          "50": {
+            "name": "upper_conjugate",
+            "occurrences": 2
+          },
+          "51": {
+            "name": "upper_adjoint",
+            "occurrences": 2
+          },
+          "53": {
+            "name": "unit_lower",
+            "occurrences": 2
+          },
+          "54": {
+            "name": "unit_upper",
+            "occurrences": 2
+          },
+          "56": {
+            "name": "row_major_lower",
+            "occurrences": 2
+          },
+          "57": {
+            "name": "row_major_unit_upper",
+            "occurrences": 2
+          }
+        }
+      },
+      {
+        "name": "double_4x1",
+        "upstream": "product_trsolve.cpp",
+        "checks": {
+          "46": {
+            "name": "lower_conjugate",
+            "occurrences": 2
+          },
+          "47": {
+            "name": "lower_adjoint",
+            "occurrences": 2
+          },
+          "48": {
+            "name": "upper",
+            "occurrences": 2
+          },
+          "49": {
+            "name": "lower",
+            "occurrences": 2
+          },
+          "50": {
+            "name": "upper_conjugate",
+            "occurrences": 2
+          },
+          "51": {
+            "name": "upper_adjoint",
+            "occurrences": 2
+          },
+          "53": {
+            "name": "unit_lower",
+            "occurrences": 2
+          },
+          "54": {
+            "name": "unit_upper",
+            "occurrences": 2
+          },
+          "56": {
+            "name": "row_major_lower",
+            "occurrences": 2
+          },
+          "57": {
+            "name": "row_major_unit_upper",
+            "occurrences": 2
+          }
+        }
+      }
+    ],
+    "targets": {
+      "triangular_solver_selector::run(unrolled)": {
+        "file": "Eigen/src/Core/SolveTriangular.h",
+        "line": 144,
+        "statement": "{ triangular_solver_unroller<Lhs,Rhs,Mode,0,Rhs::SizeAtCompileTime>::run(lhs,rhs); }"
+      },
+      "triangular_solve_retval::evalTo": {
+        "file": "Eigen/src/Core/SolveTriangular.h",
+        "line": 225,
+        "statement": "m_triangularMatrix.template solveInPlace<Side>(dst);"
+      }
+    }
+  },
+  "triangular": {
+    "source": "test_triangular_modi.cpp",
+    "log": "triangular_unit_test.json",
+    "repeats": 10,
+    "suites": [
+      {
+        "name": "float_2x2",
+        "upstream": "triangular.cpp",
+        "checks": {
+          "64": "upper_check",
+          "65": "transpose_lower_check",
+          "66": "reject_non_lower",
+          "76": "upper_add",
+          "82": "upper_assign",
+          "87": "lower_assign",
+          "89": "lower_conjugate"
+        }
+      },
+      {
+        "name": "double_3x3",
+        "upstream": "triangular.cpp",
+        "checks": {
+          "64": "upper_check",
+          "65": "transpose_lower_check",
+          "66": "reject_non_lower",
+          "76": "upper_add",
+          "82": "upper_assign",
+          "87": "lower_assign",
+          "89": "lower_conjugate"
+        }
+      }
+    ],
+    "targets": {
+      "TriangularView::operator+=": {
+        "file": "Eigen/src/Core/TriangularMatrix.h",
+        "line": 328,
+        "statement": "internal::call_assignment_no_alias(derived(), other.derived(), internal::add_assign_op<Scalar,typename Other::Scalar>());"
+      },
+      "TriangularView::operator=": {
+        "file": "Eigen/src/Core/TriangularMatrix.h",
+        "line": 489,
+        "statement": "internal::call_assignment_no_alias(derived(), other.derived(), internal::assign_op<Scalar,typename OtherDerived::Scalar>());"
+      },
+      "MatrixBase::triangularView": {
+        "file": "Eigen/src/Core/TriangularMatrix.h",
+        "line": 559,
+        "statement": "return typename TriangularViewReturnType<Mode>::Type(derived());"
+      }
+    }
+  },
+  "special_numbers": {
+    "source": "test_special_numbers_modi.cpp",
+    "log": "special_numbers_unit_test.json",
+    "repeats": 100,
+    "suites": [
+      {
+        "name": "float_dynamic",
+        "upstream": "special_numbers.cpp",
+        "checks": {
+          "35": "normal_no_nan",
+          "36": "normal_finite",
+          "38": "nan_present",
+          "39": "scaled_nan",
+          "40": "infinity_no_nan",
+          "41": "scaled_infinity_no_nan",
+          "42": "mixed_nan",
+          "43": "array_nan",
+          "45": "nan_not_finite",
+          "46": "infinity_not_finite",
+          "47": "difference_not_finite",
+          "48": "mixed_not_finite",
+          "49": "array_not_finite"
+        }
+      },
+      {
+        "name": "double_dynamic",
+        "upstream": "special_numbers.cpp",
+        "checks": {
+          "35": "normal_no_nan",
+          "36": "normal_finite",
+          "38": "nan_present",
+          "39": "scaled_nan",
+          "40": "infinity_no_nan",
+          "41": "scaled_infinity_no_nan",
+          "42": "mixed_nan",
+          "43": "array_nan",
+          "45": "nan_not_finite",
+          "46": "infinity_not_finite",
+          "47": "difference_not_finite",
+          "48": "mixed_not_finite",
+          "49": "array_not_finite"
+        }
+      }
+    ],
+    "targets": {
+      "DenseBase::hasNaN": {
+        "file": "Eigen/src/Core/BooleanRedux.h",
+        "line": 145,
+        "statement": "return !((derived().array()==derived().array()).all());"
+      },
+      "DenseBase::allFinite": {
+        "file": "Eigen/src/Core/BooleanRedux.h",
+        "line": 158,
+        "statement": "return !((derived()-derived()).hasNaN());"
+      }
+    }
+  },
+  "zerosized": {
+    "source": "test_zerosized_modi.cpp",
+    "log": "zerosized_unit_test.json",
+    "repeats": 1,
+    "suites": [
+      {
+        "name": "float_empty_vector",
+        "upstream": "zerosized.cpp",
+        "checks": {
+          "15": {
+            "name": "all",
+            "occurrences": 2
+          },
+          "16": {
+            "name": "any",
+            "occurrences": 2
+          },
+          "17": {
+            "name": "product",
+            "occurrences": 2
+          },
+          "18": {
+            "name": "sum",
+            "occurrences": 2
+          },
+          "19": {
+            "name": "norm",
+            "occurrences": 2
+          },
+          "20": {
+            "name": "squared_norm",
+            "occurrences": 2
+          },
+          "21": {
+            "name": "count",
+            "occurrences": 2
+          },
+          "22": {
+            "name": "all_finite",
+            "occurrences": 2
+          },
+          "23": {
+            "name": "no_nan",
+            "occurrences": 2
+          },
+          "24": {
+            "name": "min_assert",
+            "occurrences": 2
+          },
+          "25": {
+            "name": "max_assert",
+            "occurrences": 2
+          },
+          "27": {
+            "name": "min_index_assert",
+            "occurrences": 2
+          },
+          "28": {
+            "name": "max_index_assert",
+            "occurrences": 2
+          },
+          "84": "default_size",
+          "86": "explicit_size",
+          "89": "equal_empty"
+        }
+      }
+    ],
+    "targets": {
+      "DenseBase::count": {
+        "file": "Eigen/src/Core/BooleanRedux.h",
+        "line": 133,
+        "statement": "return derived().template cast<bool>().template cast<Index>().sum();"
+      },
+      "DenseBase::sum(empty)": {
+        "file": "Eigen/src/Core/Redux.h",
+        "line": 442,
+        "statement": "{ return Scalar(0); } // MISRA 9.3.1"
+      },
+      "DenseBase::prod(empty)": {
+        "file": "Eigen/src/Core/Redux.h",
+        "line": 476,
+        "statement": "{ return Scalar(1); } // MISRA 9.3.1"
+      },
+      "MatrixBase::squaredNorm": {
+        "file": "Eigen/src/Core/Dot.h",
+        "line": 95,
+        "statement": "return numext::real((*this).cwiseAbs2().sum());"
+      }
+    }
+  },
+  "dense_storage": {
+    "source": "test_dense_storage_modi.cpp",
+    "log": "dense_storage_unit_test.json",
+    "repeats": 1,
+    "suites": [
+      {
+        "name": "int_storage",
+        "upstream": "dense_storage.cpp",
+        "checks": {
+          "41": {
+            "name": "copy",
+            "occurrences": 120
+          },
+          "59": {
+            "name": "assignment",
+            "occurrences": 120
+          },
+          "82": {
+            "name": "swap_first",
+            "occurrences": 180
+          },
+          "86": {
+            "name": "swap_second",
+            "occurrences": 180
+          }
+        }
+      },
+      {
+        "name": "float_storage",
+        "upstream": "dense_storage.cpp",
+        "checks": {
+          "41": {
+            "name": "copy",
+            "occurrences": 120
+          },
+          "59": {
+            "name": "assignment",
+            "occurrences": 120
+          },
+          "82": {
+            "name": "swap_first",
+            "occurrences": 180
+          },
+          "86": {
+            "name": "swap_second",
+            "occurrences": 180
+          }
+        }
+      }
+    ],
+    "targets": {
+      "DenseStorage::copy(fixed_capacity)": {
+        "file": "Eigen/src/Core/DenseStorage.h",
+        "line": 271,
+        "statement": "internal::plain_array_helper::copy(other.m_data, m_rows * m_cols, m_data);"
+      },
+      "DenseStorage::copy(dynamic)": {
+        "file": "Eigen/src/Core/DenseStorage.h",
+        "line": 392,
+        "statement": "internal::smart_copy(other.m_data, other.m_data+(other.m_rows*other.m_cols), m_data); // MISRA 8.0.1"
+      },
+      "DenseStorage::swap(dynamic)": {
+        "file": "Eigen/src/Core/DenseStorage.h",
+        "line": 424,
+        "statement": "numext::swap(m_data,other.m_data);"
+      }
+    }
+  },
+  "initializer_list_construction": {
+    "source": "test_initializer_list_construction_modi.cpp",
+    "log": "initializer_list_construction_unit_test.json",
+    "repeats": 1,
+    "suites": [
+      {
+        "name": "float_vector",
+        "upstream": "initializer_list_construction.cpp",
+        "checks": {
+          "115": {
+            "name": "vector_elements",
+            "occurrences": 4
+          },
+          "118": {
+            "name": "array_elements",
+            "occurrences": 4
+          },
+          "120": "vector_equal",
+          "121": "array_equal"
+        }
+      },
+      {
+        "name": "double_vector",
+        "upstream": "initializer_list_construction.cpp",
+        "checks": {
+          "115": {
+            "name": "vector_elements",
+            "occurrences": 4
+          },
+          "118": {
+            "name": "array_elements",
+            "occurrences": 4
+          },
+          "120": "vector_equal",
+          "121": "array_equal"
+        }
+      },
+      {
+        "name": "float_matrix",
+        "upstream": "initializer_list_construction.cpp",
+        "checks": {
+          "173": "empty_cols",
+          "174": "empty_rows",
+          "175": "empty_equal",
+          "196": {
+            "name": "fixed_elements",
+            "occurrences": 20
+          },
+          "200": "fixed_matrix",
+          "211": "dynamic_cols",
+          "212": "dynamic_rows",
+          "216": {
+            "name": "dynamic_elements",
+            "occurrences": 20
+          },
+          "229": "dynamic_matrix"
+        }
+      },
+      {
+        "name": "double_matrix",
+        "upstream": "initializer_list_construction.cpp",
+        "checks": {
+          "173": "empty_cols",
+          "174": "empty_rows",
+          "175": "empty_equal",
+          "196": {
+            "name": "fixed_elements",
+            "occurrences": 20
+          },
+          "200": "fixed_matrix",
+          "211": "dynamic_cols",
+          "212": "dynamic_rows",
+          "216": {
+            "name": "dynamic_elements",
+            "occurrences": 20
+          },
+          "229": "dynamic_matrix"
+        }
+      }
+    ],
+    "targets": {
+      "PlainObjectBase::PlainObjectBase(list)": {
+        "file": "Eigen/src/Core/PlainObjectBase.h",
+        "line": 390,
+        "statement": "resize(list.size(), list_size);"
+      },
+      "Array::Array(list)": {
+        "file": "Eigen/src/Core/Array.h",
+        "line": 146,
+        "statement": "EIGEN_STRONG_INLINE Array(const std::initializer_list<std::initializer_list<Scalar>>& list) : Base(list) {}"
+      },
+      "Matrix::Matrix(list)": {
+        "file": "Eigen/src/Core/Matrix.h",
+        "line": 286,
+        "statement": "explicit EIGEN_STRONG_INLINE Matrix(const std::initializer_list<std::initializer_list<Scalar>>& list) : Base(list) {}"
+      }
+    }
+  },
+  "diagonal_matrix_variadic_ctor": {
+    "source": "test_diagonal_matrix_variadic_ctor_modi.cpp",
+    "log": "diagonal_matrix_variadic_ctor_unit_test.json",
+    "repeats": 1,
+    "suites": [
+      {
+        "name": "float_diagonal",
+        "upstream": "diagonal_matrix_variadic_ctor.cpp",
+        "checks": {
+          "135": "three_rows",
+          "136": "three_cols",
+          "138": {
+            "name": "three_values",
+            "occurrences": 3
+          },
+          "142": "four_rows",
+          "143": "four_cols",
+          "145": {
+            "name": "four_values",
+            "occurrences": 4
+          },
+          "158": "dynamic_rows",
+          "159": "dynamic_rows_again",
+          "161": {
+            "name": "dynamic_values",
+            "occurrences": 7
+          }
+        }
+      },
+      {
+        "name": "int_diagonal",
+        "upstream": "diagonal_matrix_variadic_ctor.cpp",
+        "checks": {
+          "81": "three_rows",
+          "82": "three_cols",
+          "84": {
+            "name": "three_values",
+            "occurrences": 3
+          },
+          "88": "four_rows",
+          "89": "four_cols",
+          "91": {
+            "name": "four_values",
+            "occurrences": 4
+          },
+          "104": "dynamic_rows",
+          "105": "dynamic_rows_again",
+          "107": {
+            "name": "dynamic_values",
+            "occurrences": 7
+          }
+        }
+      }
+    ],
+    "targets": {
+      "DiagonalMatrix::DiagonalMatrix(list)": {
+        "file": "Eigen/src/Core/DiagonalMatrix.h",
+        "line": 171,
+        "statement": ": m_diagonal(list) {}"
+      },
+      "DiagonalBase::toDenseMatrix": {
+        "file": "Eigen/src/Core/DiagonalMatrix.h",
+        "line": 43,
+        "statement": "DenseMatrixType toDenseMatrix() const { return derived(); }"
+      }
+    }
+  },
+  "array_cwise": {
+    "source": "test_array_cwise_modi.cpp",
+    "log": "array_cwise_unit_test.json",
+    "repeats": 10,
+    "suites": [
+      {
+        "name": "float_2x2",
+        "upstream": "array_cwise.cpp",
+        "checks": {
+          "99": "copy",
+          "108": "scalar_add",
+          "109": "constant_add",
+          "110": "scalar_minus_array",
+          "111": "array_minus_scalar",
+          "112": "constant_minus_array",
+          "113": "multiply_subtract",
+          "124": "map_subtract",
+          "128": "map_add",
+          "132": "map_multiply"
+        }
+      },
+      {
+        "name": "double_4x4",
+        "upstream": "array_cwise.cpp",
+        "checks": {
+          "99": "copy",
+          "108": "scalar_add",
+          "109": "constant_add",
+          "110": "scalar_minus_array",
+          "111": "array_minus_scalar",
+          "112": "constant_minus_array",
+          "113": "multiply_subtract",
+          "124": "map_subtract",
+          "128": "map_add",
+          "132": "map_multiply"
+        }
+      }
+    ],
+    "targets": {
+      "ArrayBase::operator-=": {
+        "file": "Eigen/src/Core/ArrayBase.h",
+        "line": 174,
+        "statement": "call_assignment(derived(), other.derived(), internal::sub_assign_op<Scalar,typename OtherDerived::Scalar>());"
+      },
+      "ArrayBase::operator+=": {
+        "file": "Eigen/src/Core/ArrayBase.h",
+        "line": 187,
+        "statement": "call_assignment(derived(), other.derived(), internal::add_assign_op<Scalar,typename OtherDerived::Scalar>());"
+      },
+      "ArrayBase::operator*=": {
+        "file": "Eigen/src/Core/ArrayBase.h",
+        "line": 200,
+        "statement": "call_assignment(derived(), other.derived(), internal::mul_assign_op<Scalar,typename OtherDerived::Scalar>());"
+      }
+    }
+  },
+  "array_for_matrix": {
+    "source": "test_array_for_matrix_modi.cpp",
+    "log": "array_for_matrix_unit_test.json",
+    "repeats": 10,
+    "suites": [
+      {
+        "name": "float_2x2",
+        "upstream": "array_for_matrix.cpp",
+        "checks": {
+          "191": "min_constant",
+          "192": "min_preserve",
+          "194": "max_constant",
+          "195": "max_preserve",
+          "198": "scalar_min",
+          "199": "scalar_min_preserve",
+          "200": "negative_min",
+          "201": "negative_array_min",
+          "203": "scalar_max",
+          "204": "scalar_max_preserve",
+          "205": "negative_max",
+          "206": "negative_array_max",
+          "208": "array_min",
+          "209": "array_min_preserve",
+          "211": "array_max",
+          "212": "array_max_preserve"
+        }
+      },
+      {
+        "name": "double_4x4",
+        "upstream": "array_for_matrix.cpp",
+        "checks": {
+          "191": "min_constant",
+          "192": "min_preserve",
+          "194": "max_constant",
+          "195": "max_preserve",
+          "198": "scalar_min",
+          "199": "scalar_min_preserve",
+          "200": "negative_min",
+          "201": "negative_array_min",
+          "203": "scalar_max",
+          "204": "scalar_max_preserve",
+          "205": "negative_max",
+          "206": "negative_array_max",
+          "208": "array_min",
+          "209": "array_min_preserve",
+          "211": "array_max",
+          "212": "array_max_preserve"
+        }
+      },
+      {
+        "name": "float_vector_2",
+        "upstream": "array_for_matrix.cpp",
+        "checks": {
+          "170": "norm_infinity",
+          "173": "norm_one",
+          "174": "norm_two",
+          "175": "norm_five"
+        }
+      },
+      {
+        "name": "double_vector_3",
+        "upstream": "array_for_matrix.cpp",
+        "checks": {
+          "170": "norm_infinity",
+          "173": "norm_one",
+          "174": "norm_two",
+          "175": "norm_five"
+        }
+      },
+      {
+        "name": "float_vector_4",
+        "upstream": "array_for_matrix.cpp",
+        "checks": {
+          "170": "norm_infinity",
+          "173": "norm_one",
+          "174": "norm_two",
+          "175": "norm_five"
+        }
+      }
+    ],
+    "targets": {
+      "MatrixBase::lpNorm": {
+        "file": "Eigen/src/Core/Dot.h",
+        "line": 261,
+        "statement": "return internal::lpNorm_selector<Derived, p>::run(*this);"
+      },
+      "MatrixBase::cwiseMin(matrix)": {
+        "file": "Eigen/src/plugins/MatrixCwiseBinaryOps.h",
+        "line": 76,
+        "statement": "return CwiseBinaryOp<internal::scalar_min_op<Scalar,Scalar>, const Derived, const OtherDerived>(derived(), other.derived());"
+      },
+      "MatrixBase::cwiseMin(scalar)": {
+        "file": "Eigen/src/plugins/MatrixCwiseBinaryOps.h",
+        "line": 82,
+        "statement": "return cwiseMin(Derived::Constant(rows(), cols(), other));"
+      },
+      "MatrixBase::cwiseMax(matrix)": {
+        "file": "Eigen/src/plugins/MatrixCwiseBinaryOps.h",
+        "line": 96,
+        "statement": "return CwiseBinaryOp<internal::scalar_max_op<Scalar,Scalar>, const Derived, const OtherDerived>(derived(), other.derived());"
+      },
+      "MatrixBase::cwiseMax(scalar)": {
+        "file": "Eigen/src/plugins/MatrixCwiseBinaryOps.h",
+        "line": 102,
+        "statement": "return cwiseMax(Derived::Constant(rows(), cols(), other));"
+      }
+    }
+  },
+  "dynalloc": {
+    "source": "test_dynalloc_modi.cpp",
+    "log": "dynalloc_unit_test.json",
+    "repeats": 1,
+    "suites": [
+      {
+        "name": "handmade_aligned_malloc",
+        "upstream": "dynalloc.cpp",
+        "checks": {
+          "26": {
+            "name": "aligned_address",
+            "occurrences": 999
+          }
+        }
+      }
+    ],
+    "targets": {
+      "internal::handmade_aligned_malloc": {
+        "file": "Eigen/src/Core/util/Memory.h",
+        "line": 98,
+        "statement": "return aligned;"
+      },
+      "internal::handmade_aligned_free": {
+        "file": "Eigen/src/Core/util/Memory.h",
+        "line": 106,
+        "statement": "free(*(reinterpret_cast<void**>(ptr) - 1));"
+      }
+    }
+  },
+  "integer_types": {
+    "source": "test_integer_types_modi.cpp",
+    "log": "integer_types_unit_test.json",
+    "repeats": 10,
+    "suites": [
+      {
+        "name": "uint_1x1",
+        "upstream": "integer_types.cpp",
+        "checks": {
+          "53": "integer_trait",
+          "55": "signed_trait",
+          "100": "self_equal",
+          "101": "different",
+          "102": "not_equal_other",
+          "103": "not_different_self",
+          "105": "equal_after_assign",
+          "106": "not_different_after_assign",
+          "115": "double_sum",
+          "116": "subtract_sum",
+          "117": "scalar_multiply",
+          "118": "distributive"
+        }
+      },
+      {
+        "name": "ulong_3x4",
+        "upstream": "integer_types.cpp",
+        "checks": {
+          "53": "integer_trait",
+          "55": "signed_trait",
+          "100": "self_equal",
+          "101": "different",
+          "102": "not_equal_other",
+          "103": "not_different_self",
+          "105": "equal_after_assign",
+          "106": "not_different_after_assign",
+          "115": "double_sum",
+          "116": "subtract_sum",
+          "117": "scalar_multiply",
+          "118": "distributive"
+        }
+      }
+    ],
+    "targets": {
+      "MatrixBase::operator==": {
+        "file": "Eigen/src/Core/MatrixBase.h",
+        "line": 269,
+        "statement": "{ return cwiseEqual(other).all(); }"
+      },
+      "MatrixBase::operator!=": {
+        "file": "Eigen/src/Core/MatrixBase.h",
+        "line": 277,
+        "statement": "{ return cwiseNotEqual(other).any(); }"
+      }
+    }
+  },
+  "product_large": {
+    "source": "test_product_large_modi.cpp",
+    "log": "product_large_unit_test.json",
+    "repeats": 10,
+    "suites": [
+      {
+        "name": "float_aliasing",
+        "upstream": "product_large.cpp",
+        "checks": {
+          "25": "add_self_product",
+          "28": "scaled_self_product"
+        }
+      },
+      {
+        "name": "inverse_product_1622",
+        "upstream": "product_large.cpp",
+        "checks": {
+          "98": "inverse_product_result_shape"
+        }
+      }
+    ],
+    "targets": {
+      "MatrixBase::operator*": {
+        "file": "Eigen/src/Core/GeneralProduct.h",
+        "line": 392,
+        "statement": "return Product<Derived, OtherDerived>(derived(), other.derived());"
+      },
+      "MatrixBase::inverse": {
+        "file": "Eigen/src/LU/InverseImpl.h",
+        "line": 336,
+        "statement": "return Inverse<Derived>(derived());"
+      }
+    }
+  },
+  "numext": {
+    "source": "test_numext_modi.cpp",
+    "log": "numext_unit_test.json",
+    "repeats": 10,
+    "suites": [
+      {
+        "name": "float_abs",
+        "upstream": "numext.cpp",
+        "checks": {
+          "45": "negative_one",
+          "46": "zero",
+          "47": "one",
+          "56": {
+            "name": "absolute_symmetry",
+            "occurrences": 100
+          },
+          "57": {
+            "name": "negative_nonnegative",
+            "occurrences": 100
+          },
+          "59": {
+            "name": "absolute_nonnegative",
+            "occurrences": 100
+          },
+          "60": {
+            "name": "squared_absolute",
+            "occurrences": 100
+          }
+        }
+      },
+      {
+        "name": "double_abs",
+        "upstream": "numext.cpp",
+        "checks": {
+          "45": "negative_one",
+          "46": "zero",
+          "47": "one",
+          "56": {
+            "name": "absolute_symmetry",
+            "occurrences": 100
+          },
+          "57": {
+            "name": "negative_nonnegative",
+            "occurrences": 100
+          },
+          "59": {
+            "name": "absolute_nonnegative",
+            "occurrences": 100
+          },
+          "60": {
+            "name": "squared_absolute",
+            "occurrences": 100
+          }
+        }
+      }
+    ],
+    "targets": {
+      "numext::abs": {
+        "file": "Eigen/src/Core/MathFunctions.h",
+        "line": 1114,
+        "statement": "return abs(x);"
+      },
+      "abs2_impl::run": {
+        "file": "Eigen/src/Core/MathFunctions.h",
+        "line": 261,
+        "statement": "return abs2_impl_default<Scalar,NumTraits<Scalar>::IsComplex>::run(x);"
+      }
+    }
+  },
+  "first_aligned": {
+    "source": "test_first_aligned_modi.cpp",
+    "log": "first_aligned_unit_test.json",
+    "repeats": 1,
+    "suites": [
+      {
+        "name": "alignment",
+        "upstream": "first_aligned.cpp",
+        "checks": {
+          "16": {
+            "name": "first_aligned",
+            "occurrences": 10
+          },
+          "24": {
+            "name": "no_aligned",
+            "occurrences": 3
+          }
+        }
+      }
+    ],
+    "targets": {
+      "internal::first_default_aligned": {
+        "file": "Eigen/src/Core/util/Memory.h",
+        "line": 486,
+        "statement": "return first_aligned<unpacket_traits<DefaultPacketType>::alignment>(array, size);"
       }
     }
   }

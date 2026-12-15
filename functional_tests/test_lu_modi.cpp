@@ -60,6 +60,16 @@ template<typename MatrixType> void lu_verify_assert()
   VERIFY_RAISES_ASSERT(plu.inverse())
 }
 
+#line 64 "test_lu_modi.cpp"
+// [VERIFICATION] Supplemental entry point check, separate from upstream lu.cpp.
+// Exercise the MatrixBase wrapper with a nonsingular input requiring a pivot.
+// The fixed input leaves the upstream random sequence unchanged.
+static void check_partial_piv_lu_entry() {
+    Matrix2d m1;
+    m1 << 0.0, 2.0, 3.0, 4.0;
+    VERIFY_IS_APPROX(m1, m1.partialPivLu().reconstructedMatrix());
+}
+
 #line 1 "test_lu_modi.cpp (driver)"
 // [VERIFICATION] Run the selected test cases and publish their observations.
 int main() {
@@ -73,5 +83,6 @@ int main() {
         eigen_test::run("uninitialized_partial_piv_float_3x3", [] { lu_verify_assert<Matrix3f>(); });
         eigen_test::run("uninitialized_partial_piv_double_dynamic", [] { lu_verify_assert<MatrixXd>(); });
         eigen_test::run("uninitialized_partial_piv_complex_double_dynamic", [] { lu_verify_assert<MatrixXcd>(); });
+        eigen_test::run("supplemental_partial_piv_lu", [] { check_partial_piv_lu_entry(); });
     });
 }
