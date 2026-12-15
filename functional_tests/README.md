@@ -40,6 +40,31 @@ watch -n 5 bash functional_tests/show_status.sh lu
 
 `all`은 표 순서대로 실행하며, 각 시험의 결과는 `report/<시험 이름>/run_*/`에 저장합니다. `summary.json`은 빌드·시험·커버리지 상태, `observations.csv`는 각 비교의 결과를 기록합니다. 수집한 로그를 바탕으로 고객 양식의 `SWUnitTestReport.xlsx`를 생성합니다. 함수 실행 여부는 제품 헤더의 gcov 기록으로 판단합니다. `block`의 반환문처럼 한 문장이 두 줄에 걸칠 때는 등록한 두 줄 중 실행 기록이 있는 한 줄만 사용합니다. 두 줄의 횟수를 더하지 않으며, 실제 집계한 줄 번호를 `summary.json`에 남깁니다. 일부 확인 위치에 실행 기록이 없어도 시험 판정과 커버리지 상태는 각각 확인할 수 있습니다.
 
+## 4단계 추가 시험
+
+기존 55개 시험의 실행 폴더를 유지한 채 아래 16개만 순서대로 실행합니다. 원본 검사를 선별한 범위는 아래 표에 기재했습니다. 예상 기록 15,333건에는 `mapstaticmethods` 보완 검사 17건이 포함됩니다. 반복 비교 횟수와 고유 시험 수는 다릅니다. `blasutil`은 7×8 행렬에서 패킷별로 모든 원소를 비교한 뒤 결과 1건을 기록합니다. `product_notemporary`는 수치 결과만 확인하며 임시 객체 개수는 확인하지 않습니다.
+
+```bash
+bash functional_tests/run_tests.sh \
+  mapstaticmethods blasutil symbolic_index rvalue_types rand \
+  array_of_string fastmath meta nesting_ops sizeof mixingtypes product_symm
+
+bash functional_tests/run_tests.sh \
+  product_mmtr product_syrk product_trmm product_notemporary
+```
+
+두 번째 묶음은 큰 행렬 연산이 반복되어 시간이 오래 걸릴 수 있습니다. 중단되면 `bash functional_tests/show_status.sh`로 확인 후 완료하지 않은 이름만 지정합니다.
+
+`type_alias.cpp`는 정적 타입 검사만 수행합니다. SDK를 불러온 뒤 별도로 컴파일 검사하고 종료 상태를 확인합니다. 실행 목록, 비교 건수, gcov 및 고객 리포트에 포함하지 않습니다.
+
+```bash
+read -r -a sdk_cxx <<< "$CXX"
+"${sdk_cxx[@]}" -std=c++17 -I . -fsyntax-only functional_tests/test_type_alias_modi.cpp &&
+  echo 'type_alias compile PASS'
+```
+
+`io.cpp`의 주 검증 대상인 출력 기능은 제품에서 삭제되어 보류했습니다. 해당 기능을 지원 코드로 대체하지 않습니다. `mapstaticmethods`의 보완 검사는 연속 영역의 최종 상태만 판정합니다. 개별 오버로드는 실행 기록을 확인하며 각 오버로드의 산출값까지 독립적으로 검증하지 않습니다.
+
 ## 적용 범위
 
 | 실행 이름 | 원본 `test/` 파일 | 브랜치의 실행 파일 | 반영 범위 |
@@ -99,6 +124,22 @@ watch -n 5 bash functional_tests/show_status.sh lu
 | `product_large` | `product_large.cpp` | `test_product_large_modi.cpp` | 입력과 출력이 같은 행렬·벡터 곱, 역행렬 곱 회귀 검사 1622 |
 | `numext` | `numext.cpp` | `test_numext_modi.cpp` | 실수의 절댓값과 절댓값 제곱, 원본 내부 반복 100회 |
 | `first_aligned` | `first_aligned.cpp` | `test_first_aligned_modi.cpp` | 서로 다른 시작 위치 및 비정렬 주소에서 정렬되는 첫 원소 탐색 |
+| `mapstaticmethods` | `mapstaticmethods.cpp` | `test_mapstaticmethods_modi.cpp` | 원본 17개 입력과 Map 계열 24개 진입 위치. 원본 147행의 무조건 통과 대신 연속 구간의 0 기록을 보완 검사로 구분 (17건) |
+| `blasutil` | `blasutil.cpp` | `test_blasutil_modi.cpp` | 실수 2종, 행·열 우선 7×8, 오프셋 (2,3), 블록 4. 패킷의 모든 원소를 비교하고 패킷당 결과 1건 기록 (7,600건) |
+| `product_symm` | `product_symm.cpp` | `test_product_symm_modi.cpp` | 상·하삼각에서 대칭행렬 복원 2건만 반영. 대칭행렬 곱 구현이 없어 곱셈은 제외 (40건) |
+| `symbolic_index` | `symbolic_index.cpp` | `test_symbolic_index_modi.cpp` | C++17 fix 고정 인덱스의 산술·비트 연산 결과 타입 7건. 삭제된 last와 lastp1 제외 (7건) |
+| `mixingtypes` | `mixingtypes.cpp` | `test_mixingtypes_modi.cpp` | 3×3 및 4×4 실수·복소수 배열 곱·합·차, 대입과 복합 대입. 컴파일러 플러그인 및 부정 시험 제외 (200건) |
+| `product_notemporary` | `product_notemporary.cpp` | `test_product_notemporary_modi.cpp` | 원본 스칼라 조합과 1×1 블록의 수치 비교. DenseStorage 계측 지점 삭제로 임시 객체 생성 횟수 제외 (3,000건) |
+| `product_mmtr` | `product_mmtr.cpp` | `test_product_mmtr_modi.cpp` | 실수 행·열 우선 삼각 영역의 곱, 누적, 차감, 대각선 제외 및 별칭 검사. 삼각 피연산자 조합은 제외 (560건) |
+| `rvalue_types` | `rvalue_types.cpp` | `test_rvalue_types_modi.cpp` | 이동 생성 후 동적 행렬·배열의 주소와 원본 상태 및 고정 배열의 값. 삭제된 할당 금지 스위치, 순열과 별도 스칼라 제외 (300건) |
+| `rand` | `rand.cpp` | `test_rand_modi.cpp` | 부호 있는 정수 4종의 -5~5 범위와 모든 값 출현 여부. 대규모 반복과 히스토그램 제외 (2,820건) |
+| `array_of_string` | `array_of_string.cpp` | `test_array_of_string_modi.cpp` | 문자열 배열 결합, 복합 대입, 교환 후 결과 비교. 삭제된 스트림 출력 검사 제외 (4건) |
+| `fastmath` | `fastmath.cpp` | `test_fastmath_modi.cpp` | 원본 NaN, 무한대, NaN 제거 후 판정 3종 실수. 진단 출력과 실패 완화 제외. 기본 SDK 옵션 사용 (45건) |
+| `product_syrk` | `product_syrk.cpp` | `test_product_syrk_modi.cpp` | 실수 상·하삼각 rank-k 갱신, 열 벡터 rank-1 갱신, 행 우선 및 보폭 적용. 복소수·행 벡터 조합 제외 (280건) |
+| `product_trmm` | `product_trmm.cpp` | `test_product_trmm_modi.cpp` | 실수 상삼각 열 우선 및 하삼각 행 우선의 좌·우 곱, 누적, 전치, 보폭 적용. 단위 대각선 및 벡터 조합 제외 (320건) |
+| `meta` | `meta.cpp` | `test_meta_modi.cpp` | 타입 특성, 변환 가능 여부, 반환 타입과 정수 제곱근. 정적 검사는 비교 건수에서 제외 (57건) |
+| `nesting_ops` | `nesting_ops.cpp` | `test_nesting_ops_modi.cpp` | 중첩 표현식과 평가 타입, 디버그 단언 검사. 삭제된 임시 객체 생성 횟수 검사 제외 (60건) |
+| `sizeof` | `sizeof.cpp` | `test_sizeof_modi.cpp` | 전체 객체 크기 21건과 복소수 배치 2건. 실행 위치는 동적 객체 구성 과정에 해당 (23건) |
 
 원본에서 가져온 비교는 원본 파일과 줄 번호에 연결됩니다. `block.cpp`의 211~214행은 크기가 0인 행·열 블록을 검사합니다. `lu`에는 원본 750회 비교와 별도로 `supplemental_partial_piv_lu`를 등록했습니다. 고정된 2×2 행렬로 `partialPivLu()`를 호출해 복원 결과를 10회 확인하며, 원본 이식 건수에 포함하지 않습니다. 표에는 이번에 선택한 범위를 표시했습니다. 개별 시험은 `bash functional_tests/run_tests.sh <시험 이름>`으로 실행합니다. 원본 시험에 반복문 밖에서 실행하도록 정의된 항목은 1회로 등록했습니다.
 

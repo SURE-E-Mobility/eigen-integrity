@@ -4522,5 +4522,1555 @@
         "statement": "return first_aligned<unpacket_traits<DefaultPacketType>::alignment>(array, size);"
       }
     }
+  },
+  "mapstaticmethods": {
+    "source": "test_mapstaticmethods_modi.cpp",
+    "log": "mapstaticmethods_unit_test.json",
+    "repeats": 1,
+    "suites": [
+      {
+        "name": "supplemental_matrix1",
+        "upstream": "test_mapstaticmethods_modi.cpp",
+        "checks": {
+          "157": "mapped_region_zero"
+        }
+      },
+      {
+        "name": "supplemental_vector2",
+        "upstream": "test_mapstaticmethods_modi.cpp",
+        "checks": {
+          "157": "mapped_region_zero"
+        }
+      },
+      {
+        "name": "supplemental_vector3",
+        "upstream": "test_mapstaticmethods_modi.cpp",
+        "checks": {
+          "157": "mapped_region_zero"
+        }
+      },
+      {
+        "name": "supplemental_matrix2",
+        "upstream": "test_mapstaticmethods_modi.cpp",
+        "checks": {
+          "157": "mapped_region_zero"
+        }
+      },
+      {
+        "name": "supplemental_matrix4",
+        "upstream": "test_mapstaticmethods_modi.cpp",
+        "checks": {
+          "157": "mapped_region_zero"
+        }
+      },
+      {
+        "name": "supplemental_array4",
+        "upstream": "test_mapstaticmethods_modi.cpp",
+        "checks": {
+          "157": "mapped_region_zero"
+        }
+      },
+      {
+        "name": "supplemental_array3",
+        "upstream": "test_mapstaticmethods_modi.cpp",
+        "checks": {
+          "157": "mapped_region_zero"
+        }
+      },
+      {
+        "name": "supplemental_array33",
+        "upstream": "test_mapstaticmethods_modi.cpp",
+        "checks": {
+          "157": "mapped_region_zero"
+        }
+      },
+      {
+        "name": "supplemental_array44",
+        "upstream": "test_mapstaticmethods_modi.cpp",
+        "checks": {
+          "157": "mapped_region_zero"
+        }
+      },
+      {
+        "name": "supplemental_vector_1",
+        "upstream": "test_mapstaticmethods_modi.cpp",
+        "checks": {
+          "157": "mapped_region_zero"
+        }
+      },
+      {
+        "name": "supplemental_vector_8",
+        "upstream": "test_mapstaticmethods_modi.cpp",
+        "checks": {
+          "157": "mapped_region_zero"
+        }
+      },
+      {
+        "name": "supplemental_matrix_1x1",
+        "upstream": "test_mapstaticmethods_modi.cpp",
+        "checks": {
+          "157": "mapped_region_zero"
+        }
+      },
+      {
+        "name": "supplemental_matrix_5x7",
+        "upstream": "test_mapstaticmethods_modi.cpp",
+        "checks": {
+          "157": "mapped_region_zero"
+        }
+      },
+      {
+        "name": "supplemental_array_1",
+        "upstream": "test_mapstaticmethods_modi.cpp",
+        "checks": {
+          "157": "mapped_region_zero"
+        }
+      },
+      {
+        "name": "supplemental_array_5",
+        "upstream": "test_mapstaticmethods_modi.cpp",
+        "checks": {
+          "157": "mapped_region_zero"
+        }
+      },
+      {
+        "name": "supplemental_array_1x1",
+        "upstream": "test_mapstaticmethods_modi.cpp",
+        "checks": {
+          "157": "mapped_region_zero"
+        }
+      },
+      {
+        "name": "supplemental_array_8x6",
+        "upstream": "test_mapstaticmethods_modi.cpp",
+        "checks": {
+          "157": "mapped_region_zero"
+        }
+      }
+    ],
+    "targets": {
+      "PlainObjectBase::Map(fixed, const)": {
+        "file": "Eigen/src/Core/PlainObjectBase.h",
+        "line": 461,
+        "statement": "{ return ConstMapType(data); }"
+      },
+      "PlainObjectBase::Map(fixed, mutable)": {
+        "file": "Eigen/src/Core/PlainObjectBase.h",
+        "line": 463,
+        "statement": "{ return MapType(data); }"
+      },
+      "PlainObjectBase::Map(size, const)": {
+        "file": "Eigen/src/Core/PlainObjectBase.h",
+        "line": 465,
+        "statement": "{ return ConstMapType(data, size); }"
+      },
+      "PlainObjectBase::Map(size, mutable)": {
+        "file": "Eigen/src/Core/PlainObjectBase.h",
+        "line": 467,
+        "statement": "{ return MapType(data, size); }"
+      },
+      "PlainObjectBase::Map(rows_cols, const)": {
+        "file": "Eigen/src/Core/PlainObjectBase.h",
+        "line": 469,
+        "statement": "{ return ConstMapType(data, rows, cols); }"
+      },
+      "PlainObjectBase::Map(rows_cols, mutable)": {
+        "file": "Eigen/src/Core/PlainObjectBase.h",
+        "line": 471,
+        "statement": "{ return MapType(data, rows, cols); }"
+      },
+      "PlainObjectBase::MapAligned(fixed, const)": {
+        "file": "Eigen/src/Core/PlainObjectBase.h",
+        "line": 474,
+        "statement": "{ return ConstAlignedMapType(data); }"
+      },
+      "PlainObjectBase::MapAligned(fixed, mutable)": {
+        "file": "Eigen/src/Core/PlainObjectBase.h",
+        "line": 476,
+        "statement": "{ return AlignedMapType(data); }"
+      },
+      "PlainObjectBase::MapAligned(size, const)": {
+        "file": "Eigen/src/Core/PlainObjectBase.h",
+        "line": 478,
+        "statement": "{ return ConstAlignedMapType(data, size); }"
+      },
+      "PlainObjectBase::MapAligned(size, mutable)": {
+        "file": "Eigen/src/Core/PlainObjectBase.h",
+        "line": 480,
+        "statement": "{ return AlignedMapType(data, size); }"
+      },
+      "PlainObjectBase::MapAligned(rows_cols, const)": {
+        "file": "Eigen/src/Core/PlainObjectBase.h",
+        "line": 482,
+        "statement": "{ return ConstAlignedMapType(data, rows, cols); }"
+      },
+      "PlainObjectBase::MapAligned(rows_cols, mutable)": {
+        "file": "Eigen/src/Core/PlainObjectBase.h",
+        "line": 484,
+        "statement": "{ return AlignedMapType(data, rows, cols); }"
+      },
+      "PlainObjectBase::Map(fixed_stride, const)": {
+        "file": "Eigen/src/Core/PlainObjectBase.h",
+        "line": 488,
+        "statement": "{ return typename StridedConstMapType<Stride<Outer, Inner> >::type(data, stride); }"
+      },
+      "PlainObjectBase::Map(fixed_stride, mutable)": {
+        "file": "Eigen/src/Core/PlainObjectBase.h",
+        "line": 491,
+        "statement": "{ return typename StridedMapType<Stride<Outer, Inner> >::type(data, stride); }"
+      },
+      "PlainObjectBase::Map(size_stride, const)": {
+        "file": "Eigen/src/Core/PlainObjectBase.h",
+        "line": 494,
+        "statement": "{ return typename StridedConstMapType<Stride<Outer, Inner> >::type(data, size, stride); }"
+      },
+      "PlainObjectBase::Map(size_stride, mutable)": {
+        "file": "Eigen/src/Core/PlainObjectBase.h",
+        "line": 497,
+        "statement": "{ return typename StridedMapType<Stride<Outer, Inner> >::type(data, size, stride); }"
+      },
+      "PlainObjectBase::Map(rows_cols_stride, const)": {
+        "file": "Eigen/src/Core/PlainObjectBase.h",
+        "line": 500,
+        "statement": "{ return typename StridedConstMapType<Stride<Outer, Inner> >::type(data, rows, cols, stride); }"
+      },
+      "PlainObjectBase::Map(rows_cols_stride, mutable)": {
+        "file": "Eigen/src/Core/PlainObjectBase.h",
+        "line": 503,
+        "statement": "{ return typename StridedMapType<Stride<Outer, Inner> >::type(data, rows, cols, stride); }"
+      },
+      "PlainObjectBase::MapAligned(fixed_stride, const)": {
+        "file": "Eigen/src/Core/PlainObjectBase.h",
+        "line": 507,
+        "statement": "{ return typename StridedConstAlignedMapType<Stride<Outer, Inner> >::type(data, stride); }"
+      },
+      "PlainObjectBase::MapAligned(fixed_stride, mutable)": {
+        "file": "Eigen/src/Core/PlainObjectBase.h",
+        "line": 510,
+        "statement": "{ return typename StridedAlignedMapType<Stride<Outer, Inner> >::type(data, stride); }"
+      },
+      "PlainObjectBase::MapAligned(size_stride, const)": {
+        "file": "Eigen/src/Core/PlainObjectBase.h",
+        "line": 513,
+        "statement": "{ return typename StridedConstAlignedMapType<Stride<Outer, Inner> >::type(data, size, stride); }"
+      },
+      "PlainObjectBase::MapAligned(size_stride, mutable)": {
+        "file": "Eigen/src/Core/PlainObjectBase.h",
+        "line": 516,
+        "statement": "{ return typename StridedAlignedMapType<Stride<Outer, Inner> >::type(data, size, stride); }"
+      },
+      "PlainObjectBase::MapAligned(rows_cols_stride, const)": {
+        "file": "Eigen/src/Core/PlainObjectBase.h",
+        "line": 519,
+        "statement": "{ return typename StridedConstAlignedMapType<Stride<Outer, Inner> >::type(data, rows, cols, stride); }"
+      },
+      "PlainObjectBase::MapAligned(rows_cols_stride, mutable)": {
+        "file": "Eigen/src/Core/PlainObjectBase.h",
+        "line": 522,
+        "statement": "{ return typename StridedAlignedMapType<Stride<Outer, Inner> >::type(data, rows, cols, stride); }"
+      }
+    }
+  },
+  "blasutil": {
+    "source": "test_blasutil_modi.cpp",
+    "log": "blasutil_unit_test.json",
+    "repeats": 10,
+    "suites": [
+      {
+        "name": "float_RowMajor",
+        "upstream": "blasutil.cpp",
+        "checks": {
+          "35": {
+            "name": "load_and_store_packets",
+            "occurrences": 60
+          },
+          "90": {
+            "name": "mapper",
+            "occurrences": 56
+          },
+          "106": {
+            "name": "sub_mapper",
+            "occurrences": 25
+          },
+          "107": {
+            "name": "linear_mapper",
+            "occurrences": 25
+          },
+          "134": {
+            "name": "gather_packet",
+            "occurrences": 12
+          },
+          "150": {
+            "name": "scatter_packet",
+            "occurrences": 12
+          }
+        }
+      },
+      {
+        "name": "float_ColMajor",
+        "upstream": "blasutil.cpp",
+        "checks": {
+          "35": {
+            "name": "load_and_store_packets",
+            "occurrences": 60
+          },
+          "90": {
+            "name": "mapper",
+            "occurrences": 56
+          },
+          "106": {
+            "name": "sub_mapper",
+            "occurrences": 25
+          },
+          "107": {
+            "name": "linear_mapper",
+            "occurrences": 25
+          },
+          "134": {
+            "name": "gather_packet",
+            "occurrences": 12
+          },
+          "150": {
+            "name": "scatter_packet",
+            "occurrences": 12
+          }
+        }
+      },
+      {
+        "name": "double_RowMajor",
+        "upstream": "blasutil.cpp",
+        "checks": {
+          "35": {
+            "name": "load_and_store_packets",
+            "occurrences": 60
+          },
+          "90": {
+            "name": "mapper",
+            "occurrences": 56
+          },
+          "106": {
+            "name": "sub_mapper",
+            "occurrences": 25
+          },
+          "107": {
+            "name": "linear_mapper",
+            "occurrences": 25
+          },
+          "134": {
+            "name": "gather_packet",
+            "occurrences": 12
+          },
+          "150": {
+            "name": "scatter_packet",
+            "occurrences": 12
+          }
+        }
+      },
+      {
+        "name": "double_ColMajor",
+        "upstream": "blasutil.cpp",
+        "checks": {
+          "35": {
+            "name": "load_and_store_packets",
+            "occurrences": 60
+          },
+          "90": {
+            "name": "mapper",
+            "occurrences": 56
+          },
+          "106": {
+            "name": "sub_mapper",
+            "occurrences": 25
+          },
+          "107": {
+            "name": "linear_mapper",
+            "occurrences": 25
+          },
+          "134": {
+            "name": "gather_packet",
+            "occurrences": 12
+          },
+          "150": {
+            "name": "scatter_packet",
+            "occurrences": 12
+          }
+        }
+      }
+    ],
+    "targets": {
+      "blas_data_mapper::operator()": {
+        "file": "Eigen/src/Core/util/BlasUtil.h",
+        "line": 191,
+        "statement": "return m_data[(StorageOrder==RowMajor) ? (j + (i*m_stride)) : (i + (j*m_stride))];"
+      },
+      "blas_data_mapper::getSubMapper": {
+        "file": "Eigen/src/Core/util/BlasUtil.h",
+        "line": 178,
+        "statement": "return blas_data_mapper<Scalar, Index, StorageOrder, AlignmentType>(&operator()(i, j), m_stride);"
+      },
+      "blas_data_mapper::getLinearMapper": {
+        "file": "Eigen/src/Core/util/BlasUtil.h",
+        "line": 182,
+        "statement": "return LinearMapper(&operator()(i, j));"
+      },
+      "BlasLinearMapper::operator()": {
+        "file": "Eigen/src/Core/util/BlasUtil.h",
+        "line": 92,
+        "statement": "return m_data[i];"
+      },
+      "blas_data_mapper::loadPacket": {
+        "file": "Eigen/src/Core/util/BlasUtil.h",
+        "line": 196,
+        "statement": "return ploadt<PacketType, AlignmentType>(&operator()(i, j));"
+      },
+      "blas_data_mapper::scatterPacket": {
+        "file": "Eigen/src/Core/util/BlasUtil.h",
+        "line": 206,
+        "statement": "pscatter<Scalar, SubPacket>(&operator()(i, j), p, m_stride);"
+      },
+      "blas_data_mapper::gatherPacket": {
+        "file": "Eigen/src/Core/util/BlasUtil.h",
+        "line": 211,
+        "statement": "return pgather<Scalar, SubPacket>(&operator()(i, j), m_stride);"
+      },
+      "blas_data_mapper::storePacketBlock": {
+        "file": "Eigen/src/Core/util/BlasUtil.h",
+        "line": 227,
+        "statement": "pbm.store(m_data, m_stride, i, j, block);"
+      }
+    }
+  },
+  "product_symm": {
+    "source": "test_product_symm_modi.cpp",
+    "log": "product_symm_unit_test.json",
+    "repeats": 10,
+    "suites": [
+      {
+        "name": "float_dynamic",
+        "upstream": "product_symm.cpp",
+        "checks": {
+          "37": "lower_reconstruction",
+          "61": "upper_reconstruction"
+        }
+      },
+      {
+        "name": "double_dynamic",
+        "upstream": "product_symm.cpp",
+        "checks": {
+          "37": "lower_reconstruction",
+          "61": "upper_reconstruction"
+        }
+      }
+    ],
+    "targets": {
+      "MatrixBase::selfadjointView": {
+        "file": "Eigen/src/Core/SelfAdjointView.h",
+        "line": 320,
+        "statement": "return typename SelfAdjointViewReturnType<UpLo>::Type(derived());"
+      }
+    }
+  },
+  "symbolic_index": {
+    "source": "test_symbolic_index_modi.cpp",
+    "log": "symbolic_index_unit_test.json",
+    "repeats": 1,
+    "suites": [
+      {
+        "name": "fixed_index",
+        "upstream": "symbolic_index.cpp",
+        "checks": {
+          "52": "negate_divide",
+          "53": "multiply_divide",
+          "54": "divide",
+          "55": "modulo",
+          "56": "bit_and",
+          "57": "bit_or",
+          "58": "divide_int"
+        }
+      }
+    ],
+    "targets": {
+      "FixedInt::operatorunary -": {
+        "file": "Eigen/src/Core/util/IntegralConstant.h",
+        "line": 64,
+        "statement": "FixedInt<-N> operator-() const { return FixedInt<-N>(); }"
+      },
+      "FixedInt::operator-": {
+        "file": "Eigen/src/Core/util/IntegralConstant.h",
+        "line": 68,
+        "statement": "FixedInt<N-M> operator-( FixedInt<M>) const { return FixedInt<N-M>(); }"
+      },
+      "FixedInt::operator*": {
+        "file": "Eigen/src/Core/util/IntegralConstant.h",
+        "line": 70,
+        "statement": "FixedInt<N*M> operator*( FixedInt<M>) const { return FixedInt<N*M>(); }"
+      },
+      "FixedInt::operator/": {
+        "file": "Eigen/src/Core/util/IntegralConstant.h",
+        "line": 72,
+        "statement": "FixedInt<N/M> operator/( FixedInt<M>) const { return FixedInt<N/M>(); }"
+      },
+      "FixedInt::operator%": {
+        "file": "Eigen/src/Core/util/IntegralConstant.h",
+        "line": 74,
+        "statement": "FixedInt<N%M> operator%( FixedInt<M>) const { return FixedInt<N%M>(); }"
+      },
+      "FixedInt::operator|": {
+        "file": "Eigen/src/Core/util/IntegralConstant.h",
+        "line": 76,
+        "statement": "FixedInt<N|M> operator|( FixedInt<M>) const { return FixedInt<N|M>(); }"
+      },
+      "FixedInt::operator&": {
+        "file": "Eigen/src/Core/util/IntegralConstant.h",
+        "line": 78,
+        "statement": "FixedInt<N&M> operator&( FixedInt<M>) const { return FixedInt<N&M>(); }"
+      }
+    }
+  },
+  "mixingtypes": {
+    "source": "test_mixingtypes_modi.cpp",
+    "log": "mixingtypes_unit_test.json",
+    "repeats": 10,
+    "suites": [
+      {
+        "name": "mixed_3",
+        "upstream": "mixingtypes.cpp",
+        "checks": {
+          "255": "real_mul",
+          "256": "complex_mul",
+          "258": "real_add",
+          "259": "complex_add",
+          "261": "real_sub",
+          "262": "complex_sub",
+          "283": "assign",
+          "285": "assign_add",
+          "287": "assign_sub",
+          "289": "assign_mul"
+        }
+      },
+      {
+        "name": "mixed_4",
+        "upstream": "mixingtypes.cpp",
+        "checks": {
+          "255": "real_mul",
+          "256": "complex_mul",
+          "258": "real_add",
+          "259": "complex_add",
+          "261": "real_sub",
+          "262": "complex_sub",
+          "283": "assign",
+          "285": "assign_add",
+          "287": "assign_sub",
+          "289": "assign_mul"
+        }
+      }
+    ],
+    "targets": {
+      "CwiseBinaryOp::CwiseBinaryOp": {
+        "file": "Eigen/src/Core/CwiseBinaryOp.h",
+        "line": 112,
+        "statement": "m_lhs(aLhs), m_rhs(aRhs), m_functor(func)"
+      }
+    }
+  },
+  "product_notemporary": {
+    "source": "test_product_notemporary_modi.cpp",
+    "log": "product_notemporary_unit_test.json",
+    "repeats": 10,
+    "suites": [
+      {
+        "name": "float_scalar_multiples",
+        "upstream": "product_notemporary.cpp",
+        "checks": {
+          "18": {
+            "name": "assign",
+            "occurrences": 50
+          },
+          "20": {
+            "name": "accumulate",
+            "occurrences": 50
+          },
+          "22": {
+            "name": "subtract",
+            "occurrences": 50
+          }
+        }
+      },
+      {
+        "name": "double_scalar_multiples",
+        "upstream": "product_notemporary.cpp",
+        "checks": {
+          "18": {
+            "name": "assign",
+            "occurrences": 50
+          },
+          "20": {
+            "name": "accumulate",
+            "occurrences": 50
+          },
+          "22": {
+            "name": "subtract",
+            "occurrences": 50
+          }
+        }
+      }
+    ],
+    "targets": {
+      "NoAlias::operator=": {
+        "file": "Eigen/src/Core/NoAlias.h",
+        "line": 41,
+        "statement": "call_assignment_no_alias(m_expression, other.derived(), internal::assign_op<Scalar,typename OtherDerived::Scalar>());"
+      },
+      "NoAlias::operator+=": {
+        "file": "Eigen/src/Core/NoAlias.h",
+        "line": 48,
+        "statement": "call_assignment_no_alias(m_expression, other.derived(), internal::add_assign_op<Scalar,typename OtherDerived::Scalar>());"
+      },
+      "NoAlias::operator-=": {
+        "file": "Eigen/src/Core/NoAlias.h",
+        "line": 55,
+        "statement": "call_assignment_no_alias(m_expression, other.derived(), internal::sub_assign_op<Scalar,typename OtherDerived::Scalar>());"
+      }
+    }
+  },
+  "product_mmtr": {
+    "source": "test_product_mmtr_modi.cpp",
+    "log": "product_mmtr_unit_test.json",
+    "repeats": 10,
+    "suites": [
+      {
+        "name": "float_dynamic",
+        "upstream": "product_mmtr.cpp",
+        "checks": {
+          "48": {
+            "name": "triangular_update_48",
+            "occurrences": 2
+          },
+          "49": {
+            "name": "triangular_update_49",
+            "occurrences": 2
+          },
+          "50": {
+            "name": "triangular_update_50",
+            "occurrences": 2
+          },
+          "51": {
+            "name": "triangular_update_51",
+            "occurrences": 2
+          },
+          "53": {
+            "name": "triangular_update_53",
+            "occurrences": 2
+          },
+          "54": {
+            "name": "triangular_update_54",
+            "occurrences": 2
+          },
+          "55": {
+            "name": "triangular_update_55",
+            "occurrences": 2
+          },
+          "56": {
+            "name": "triangular_update_56",
+            "occurrences": 2
+          },
+          "58": {
+            "name": "triangular_update_58",
+            "occurrences": 2
+          },
+          "59": {
+            "name": "triangular_update_59",
+            "occurrences": 2
+          },
+          "60": {
+            "name": "triangular_update_60",
+            "occurrences": 2
+          },
+          "61": {
+            "name": "triangular_update_61",
+            "occurrences": 2
+          },
+          "93": {
+            "name": "triangular_update_93",
+            "occurrences": 2
+          },
+          "78": "upper_alias",
+          "84": "lower_alias"
+        }
+      },
+      {
+        "name": "double_dynamic",
+        "upstream": "product_mmtr.cpp",
+        "checks": {
+          "48": {
+            "name": "triangular_update_48",
+            "occurrences": 2
+          },
+          "49": {
+            "name": "triangular_update_49",
+            "occurrences": 2
+          },
+          "50": {
+            "name": "triangular_update_50",
+            "occurrences": 2
+          },
+          "51": {
+            "name": "triangular_update_51",
+            "occurrences": 2
+          },
+          "53": {
+            "name": "triangular_update_53",
+            "occurrences": 2
+          },
+          "54": {
+            "name": "triangular_update_54",
+            "occurrences": 2
+          },
+          "55": {
+            "name": "triangular_update_55",
+            "occurrences": 2
+          },
+          "56": {
+            "name": "triangular_update_56",
+            "occurrences": 2
+          },
+          "58": {
+            "name": "triangular_update_58",
+            "occurrences": 2
+          },
+          "59": {
+            "name": "triangular_update_59",
+            "occurrences": 2
+          },
+          "60": {
+            "name": "triangular_update_60",
+            "occurrences": 2
+          },
+          "61": {
+            "name": "triangular_update_61",
+            "occurrences": 2
+          },
+          "93": {
+            "name": "triangular_update_93",
+            "occurrences": 2
+          },
+          "78": "upper_alias",
+          "84": "lower_alias"
+        }
+      }
+    ],
+    "targets": {
+      "general_product_to_triangular_selector::run": {
+        "file": "Eigen/src/Core/products/GeneralMatrixMatrixTriangular.h",
+        "line": 273,
+        "statement": "typename ProductType::Scalar actualAlpha = alpha * LhsBlasTraits::extractScalarFactor(prod.lhs().derived()) * RhsBlasTraits::extractScalarFactor(prod.rhs().derived());"
+      }
+    }
+  },
+  "rvalue_types": {
+    "source": "test_rvalue_types_modi.cpp",
+    "log": "rvalue_types_unit_test.json",
+    "repeats": 10,
+    "suites": [
+      {
+        "name": "matrix",
+        "upstream": "rvalue_types.cpp",
+        "checks": {
+          "40": "moved_storage",
+          "41": "empty_source",
+          "42": "null_source",
+          "47": "preserved_values"
+        }
+      },
+      {
+        "name": "array",
+        "upstream": "rvalue_types.cpp",
+        "checks": {
+          "40": "moved_storage",
+          "41": "empty_source",
+          "42": "null_source",
+          "47": "preserved_values"
+        }
+      },
+      {
+        "name": "matrix_row",
+        "upstream": "rvalue_types.cpp",
+        "checks": {
+          "40": "moved_storage",
+          "41": "empty_source",
+          "42": "null_source",
+          "47": "preserved_values"
+        }
+      },
+      {
+        "name": "array_row",
+        "upstream": "rvalue_types.cpp",
+        "checks": {
+          "40": "moved_storage",
+          "41": "empty_source",
+          "42": "null_source",
+          "47": "preserved_values"
+        }
+      },
+      {
+        "name": "matrix_col",
+        "upstream": "rvalue_types.cpp",
+        "checks": {
+          "40": "moved_storage",
+          "41": "empty_source",
+          "42": "null_source",
+          "47": "preserved_values"
+        }
+      },
+      {
+        "name": "array_col",
+        "upstream": "rvalue_types.cpp",
+        "checks": {
+          "40": "moved_storage",
+          "41": "empty_source",
+          "42": "null_source",
+          "47": "preserved_values"
+        }
+      },
+      {
+        "name": "array2",
+        "upstream": "rvalue_types.cpp",
+        "checks": {
+          "47": "preserved_values"
+        }
+      },
+      {
+        "name": "array3",
+        "upstream": "rvalue_types.cpp",
+        "checks": {
+          "47": "preserved_values"
+        }
+      },
+      {
+        "name": "array4",
+        "upstream": "rvalue_types.cpp",
+        "checks": {
+          "47": "preserved_values"
+        }
+      },
+      {
+        "name": "array22",
+        "upstream": "rvalue_types.cpp",
+        "checks": {
+          "47": "preserved_values"
+        }
+      },
+      {
+        "name": "array33",
+        "upstream": "rvalue_types.cpp",
+        "checks": {
+          "47": "preserved_values"
+        }
+      },
+      {
+        "name": "array44",
+        "upstream": "rvalue_types.cpp",
+        "checks": {
+          "47": "preserved_values"
+        }
+      }
+    ],
+    "targets": {
+      "DenseStorage::move(dynamic)": {
+        "file": "Eigen/src/Core/DenseStorage.h",
+        "line": 409,
+        "statement": "other.m_data = nullptr;"
+      },
+      "DenseStorage::move(dynamic_cols)": {
+        "file": "Eigen/src/Core/DenseStorage.h",
+        "line": 486,
+        "statement": "other.m_data = nullptr;"
+      },
+      "DenseStorage::move(dynamic_rows)": {
+        "file": "Eigen/src/Core/DenseStorage.h",
+        "line": 557,
+        "statement": "other.m_data = nullptr;"
+      }
+    }
+  },
+  "rand": {
+    "source": "test_rand_modi.cpp",
+    "log": "rand_unit_test.json",
+    "repeats": 1,
+    "suites": [
+      {
+        "name": "signed_char",
+        "upstream": "rand.cpp",
+        "checks": {
+          "17": {
+            "name": "lower_bound",
+            "occurrences": 352
+          },
+          "20": {
+            "name": "upper_bound",
+            "occurrences": 352
+          },
+          "37": "reached_every_value"
+        }
+      },
+      {
+        "name": "short_int",
+        "upstream": "rand.cpp",
+        "checks": {
+          "17": {
+            "name": "lower_bound",
+            "occurrences": 352
+          },
+          "20": {
+            "name": "upper_bound",
+            "occurrences": 352
+          },
+          "37": "reached_every_value"
+        }
+      },
+      {
+        "name": "integer",
+        "upstream": "rand.cpp",
+        "checks": {
+          "17": {
+            "name": "lower_bound",
+            "occurrences": 352
+          },
+          "20": {
+            "name": "upper_bound",
+            "occurrences": 352
+          },
+          "37": "reached_every_value"
+        }
+      },
+      {
+        "name": "long_int",
+        "upstream": "rand.cpp",
+        "checks": {
+          "17": {
+            "name": "lower_bound",
+            "occurrences": 352
+          },
+          "20": {
+            "name": "upper_bound",
+            "occurrences": 352
+          },
+          "37": "reached_every_value"
+        }
+      }
+    ],
+    "targets": {
+      "random_default_impl::run(integer)": {
+        "file": "Eigen/src/Core/MathFunctions.h",
+        "line": 769,
+        "statement": "offset = (static_cast<unsigned>(std::rand()) * multiplier) / divisor;"
+      }
+    }
+  },
+  "array_of_string": {
+    "source": "test_array_of_string_modi.cpp",
+    "log": "array_of_string_unit_test.json",
+    "repeats": 1,
+    "suites": [
+      {
+        "name": "string_array",
+        "upstream": "array_of_string.cpp",
+        "checks": {
+          "23": "concatenate",
+          "27": "append",
+          "30": "swap_left",
+          "31": "swap_right"
+        }
+      }
+    ],
+    "targets": {
+      "DenseBase::all(dynamic)": {
+        "file": "Eigen/src/Core/BooleanRedux.h",
+        "line": 94,
+        "statement": "{ if (!evaluator.coeff(i, j)) return false; }"
+      }
+    }
+  },
+  "fastmath": {
+    "source": "test_fastmath_modi.cpp",
+    "log": "fastmath_unit_test.json",
+    "repeats": 1,
+    "suites": [
+      {
+        "name": "float",
+        "upstream": "fastmath.cpp",
+        "checks": {
+          "46": "nan_finite",
+          "47": "nan_inf",
+          "48": "nan_nan",
+          "49": "nan_all_finite",
+          "50": "nan_has_nan",
+          "65": "infinity_finite",
+          "66": "infinity_inf",
+          "67": "infinity_nan",
+          "68": "infinity_all_finite",
+          "69": "infinity_has_nan",
+          "83": "cleared_nan_finite",
+          "84": "cleared_nan_inf",
+          "85": "cleared_nan_nan",
+          "86": "cleared_nan_all_finite",
+          "87": "cleared_nan_has_nan"
+        }
+      },
+      {
+        "name": "double",
+        "upstream": "fastmath.cpp",
+        "checks": {
+          "46": "nan_finite",
+          "47": "nan_inf",
+          "48": "nan_nan",
+          "49": "nan_all_finite",
+          "50": "nan_has_nan",
+          "65": "infinity_finite",
+          "66": "infinity_inf",
+          "67": "infinity_nan",
+          "68": "infinity_all_finite",
+          "69": "infinity_has_nan",
+          "83": "cleared_nan_finite",
+          "84": "cleared_nan_inf",
+          "85": "cleared_nan_nan",
+          "86": "cleared_nan_all_finite",
+          "87": "cleared_nan_has_nan"
+        }
+      },
+      {
+        "name": "long_double",
+        "upstream": "fastmath.cpp",
+        "checks": {
+          "46": "nan_finite",
+          "47": "nan_inf",
+          "48": "nan_nan",
+          "49": "nan_all_finite",
+          "50": "nan_has_nan",
+          "65": "infinity_finite",
+          "66": "infinity_inf",
+          "67": "infinity_nan",
+          "68": "infinity_all_finite",
+          "69": "infinity_has_nan",
+          "83": "cleared_nan_finite",
+          "84": "cleared_nan_inf",
+          "85": "cleared_nan_nan",
+          "86": "cleared_nan_all_finite",
+          "87": "cleared_nan_has_nan"
+        }
+      }
+    ],
+    "targets": {
+      "DenseBase::hasNaN": {
+        "file": "Eigen/src/Core/BooleanRedux.h",
+        "line": 145,
+        "statement": "return !((derived().array()==derived().array()).all());"
+      },
+      "DenseBase::allFinite": {
+        "file": "Eigen/src/Core/BooleanRedux.h",
+        "line": 158,
+        "statement": "return !((derived()-derived()).hasNaN());"
+      },
+      "numext::isnan": {
+        "file": "Eigen/src/Core/MathFunctions.h",
+        "line": 1018,
+        "statement": "template<typename T> EIGEN_DEVICE_FUNC bool (isnan)   (const T &x) { return internal::isnan_impl(x); }"
+      },
+      "numext::isinf": {
+        "file": "Eigen/src/Core/MathFunctions.h",
+        "line": 1019,
+        "statement": "template<typename T> EIGEN_DEVICE_FUNC bool (isinf)   (const T &x) { return internal::isinf_impl(x); }"
+      },
+      "numext::isfinite": {
+        "file": "Eigen/src/Core/MathFunctions.h",
+        "line": 1020,
+        "statement": "template<typename T> EIGEN_DEVICE_FUNC bool (isfinite)(const T &x) { return internal::isfinite_impl(x); }"
+      }
+    }
+  },
+  "product_syrk": {
+    "source": "test_product_syrk_modi.cpp",
+    "log": "product_syrk_unit_test.json",
+    "repeats": 10,
+    "suites": [
+      {
+        "name": "float_rank_updates",
+        "upstream": "product_syrk.cpp",
+        "checks": {
+          "37": "lower_rank_k",
+          "40": "lower_add",
+          "45": "upper_rank_k",
+          "48": "upper_add",
+          "53": "lower_adj",
+          "56": "lower_adj_add",
+          "61": "upper_adj",
+          "63": "upper_adj_assign",
+          "68": "lower_row_major",
+          "72": "upper_row_major",
+          "76": "lower_column",
+          "80": "upper_column",
+          "83": "upper_row_dest",
+          "126": "strided_rank_k"
+        }
+      },
+      {
+        "name": "double_rank_updates",
+        "upstream": "product_syrk.cpp",
+        "checks": {
+          "37": "lower_rank_k",
+          "40": "lower_add",
+          "45": "upper_rank_k",
+          "48": "upper_add",
+          "53": "lower_adj",
+          "56": "lower_adj_add",
+          "61": "upper_adj",
+          "63": "upper_adj_assign",
+          "68": "lower_row_major",
+          "72": "upper_row_major",
+          "76": "lower_column",
+          "80": "upper_column",
+          "83": "upper_row_dest",
+          "126": "strided_rank_k"
+        }
+      }
+    ],
+    "targets": {
+      "SelfAdjointView::rankUpdate": {
+        "file": "Eigen/src/Core/products/SelfadjointProduct.h",
+        "line": 126,
+        "statement": "selfadjoint_product_selector<MatrixType,DerivedU,UpLo>::run(_expression().const_cast_derived(), u.derived(), alpha);"
+      },
+      "selfadjoint_product_selector::run(matrix)": {
+        "file": "Eigen/src/Core/products/SelfadjointProduct.h",
+        "line": 93,
+        "statement": "Scalar actualAlpha = alpha * OtherBlasTraits::extractScalarFactor(other.derived());"
+      }
+    }
+  },
+  "product_trmm": {
+    "source": "test_product_trmm_modi.cpp",
+    "log": "product_trmm_unit_test.json",
+    "repeats": 10,
+    "suites": [
+      {
+        "name": "float_Upper",
+        "upstream": "product_trmm.cpp",
+        "checks": {
+          "50": "left",
+          "51": "right",
+          "53": "left_noalias",
+          "54": "right_noalias",
+          "57": "adjoint_scale",
+          "59": "transpose_scale",
+          "60": "right_scale",
+          "62": "right_transpose",
+          "63": "right_adjoint",
+          "67": "adjoint_add",
+          "69": "transpose_add",
+          "73": "right_subtract",
+          "76": "left_adjoint",
+          "77": "left_transpose",
+          "84": "contiguous",
+          "89": "strided"
+        }
+      },
+      {
+        "name": "float_Lower",
+        "upstream": "product_trmm.cpp",
+        "checks": {
+          "50": "left",
+          "51": "right",
+          "53": "left_noalias",
+          "54": "right_noalias",
+          "57": "adjoint_scale",
+          "59": "transpose_scale",
+          "60": "right_scale",
+          "62": "right_transpose",
+          "63": "right_adjoint",
+          "67": "adjoint_add",
+          "69": "transpose_add",
+          "73": "right_subtract",
+          "76": "left_adjoint",
+          "77": "left_transpose",
+          "84": "contiguous",
+          "89": "strided"
+        }
+      }
+    ],
+    "targets": {
+      "triangular matrix product scaling": {
+        "file": "Eigen/src/Core/products/TriangularMatrixMatrix.h",
+        "line": 407,
+        "statement": "Scalar actualAlpha = alpha * lhs_alpha * rhs_alpha;"
+      }
+    }
+  },
+  "meta": {
+    "source": "test_meta_modi.cpp",
+    "log": "meta_unit_test.json",
+    "repeats": 1,
+    "suites": [
+      {
+        "name": "traits",
+        "upstream": "meta.cpp",
+        "checks": {
+          "32": "type_traits_32",
+          "33": "type_traits_33",
+          "34": "type_traits_34",
+          "35": "type_traits_35",
+          "36": "type_traits_36",
+          "38": "type_traits_38",
+          "39": "type_traits_39",
+          "40": "type_traits_40",
+          "41": "type_traits_41",
+          "42": "type_traits_42",
+          "43": "type_traits_43",
+          "44": "type_traits_44",
+          "47": "type_traits_47",
+          "48": "type_traits_48",
+          "49": "type_traits_49",
+          "50": "type_traits_50",
+          "53": "type_traits_53",
+          "54": "type_traits_54",
+          "55": "type_traits_55",
+          "58": "type_traits_58",
+          "59": "type_traits_59",
+          "61": "type_traits_61",
+          "62": "type_traits_62",
+          "64": "type_traits_64",
+          "65": "type_traits_65",
+          "67": "type_traits_67",
+          "68": "type_traits_68",
+          "69": "type_traits_69",
+          "70": "type_traits_70",
+          "71": "type_traits_71",
+          "102": "convertible_102",
+          "103": "convertible_103",
+          "104": "convertible_104",
+          "105": "convertible_105",
+          "130": "convertible_130",
+          "131": "convertible_131",
+          "135": "return_type_135",
+          "136": "return_type_136",
+          "137": "return_type_137",
+          "138": "return_type_138",
+          "140": "integer_sqrt_140",
+          "142": "integer_sqrt_142",
+          "143": "integer_sqrt_143",
+          "144": "integer_sqrt_144",
+          "145": "integer_sqrt_145",
+          "146": "integer_sqrt_146",
+          "147": "integer_sqrt_147",
+          "148": "integer_sqrt_148",
+          "149": "integer_sqrt_149",
+          "150": "integer_sqrt_150",
+          "151": "integer_sqrt_151",
+          "152": "integer_sqrt_152",
+          "153": "integer_sqrt_153",
+          "154": "integer_sqrt_154",
+          "155": "integer_sqrt_155",
+          "156": "integer_sqrt_156",
+          "157": "integer_sqrt_157"
+        }
+      }
+    ],
+    "targets": {
+      "MatrixBase::dot": {
+        "file": "Eigen/src/Core/Dot.h",
+        "line": 81,
+        "statement": "return internal::dot_nocheck<Derived,OtherDerived>::run(*this, other);"
+      }
+    }
+  },
+  "nesting_ops": {
+    "source": "test_nesting_ops_modi.cpp",
+    "log": "nesting_ops_unit_test.json",
+    "repeats": 1,
+    "suites": [
+      {
+        "name": "float_dynamic_expression",
+        "upstream": "nesting_ops.cpp",
+        "checks": {
+          "38": "assert_enabled",
+          "42": "diagonal_sum",
+          "43": "absolute_diagonal_sum",
+          "45": "absolute_sum"
+        }
+      },
+      {
+        "name": "complex_dynamic_expression",
+        "upstream": "nesting_ops.cpp",
+        "checks": {
+          "38": "assert_enabled",
+          "42": "diagonal_sum",
+          "43": "absolute_diagonal_sum",
+          "45": "absolute_sum"
+        }
+      },
+      {
+        "name": "float4_expression",
+        "upstream": "nesting_ops.cpp",
+        "checks": {
+          "38": "assert_enabled",
+          "42": "diagonal_sum",
+          "43": "absolute_diagonal_sum",
+          "45": "absolute_sum"
+        }
+      },
+      {
+        "name": "double2_expression",
+        "upstream": "nesting_ops.cpp",
+        "checks": {
+          "38": "assert_enabled",
+          "42": "diagonal_sum",
+          "43": "absolute_diagonal_sum",
+          "45": "absolute_sum"
+        }
+      },
+      {
+        "name": "float_dynamic_type",
+        "upstream": "nesting_ops.cpp",
+        "checks": {
+          "70": "nested_type_70",
+          "73": "nested_type_73",
+          "74": "nested_type_74",
+          "81": "nested_type_81",
+          "82": "nested_type_82",
+          "83": "nested_type_83",
+          "84": "nested_type_84",
+          "85": "nested_type_85",
+          "86": "nested_type_86",
+          "88": "nested_type_88",
+          "89": "nested_type_89"
+        }
+      },
+      {
+        "name": "complex_dynamic_type",
+        "upstream": "nesting_ops.cpp",
+        "checks": {
+          "70": "nested_type_70",
+          "78": "nested_type_78",
+          "79": "nested_type_79",
+          "81": "nested_type_81",
+          "82": "nested_type_82",
+          "83": "nested_type_83",
+          "84": "nested_type_84",
+          "85": "nested_type_85",
+          "86": "nested_type_86",
+          "88": "nested_type_88",
+          "89": "nested_type_89"
+        }
+      },
+      {
+        "name": "float4_type",
+        "upstream": "nesting_ops.cpp",
+        "checks": {
+          "70": "nested_type_70",
+          "73": "nested_type_73",
+          "74": "nested_type_74",
+          "81": "nested_type_81",
+          "82": "nested_type_82",
+          "83": "nested_type_83",
+          "84": "nested_type_84",
+          "85": "nested_type_85",
+          "86": "nested_type_86",
+          "88": "nested_type_88",
+          "89": "nested_type_89"
+        }
+      },
+      {
+        "name": "double2_type",
+        "upstream": "nesting_ops.cpp",
+        "checks": {
+          "70": "nested_type_70",
+          "73": "nested_type_73",
+          "74": "nested_type_74",
+          "81": "nested_type_81",
+          "82": "nested_type_82",
+          "83": "nested_type_83",
+          "84": "nested_type_84",
+          "85": "nested_type_85",
+          "86": "nested_type_86",
+          "88": "nested_type_88",
+          "89": "nested_type_89"
+        }
+      }
+    ],
+    "targets": {
+      "DenseBase::transpose": {
+        "file": "Eigen/src/Core/Transpose.h",
+        "line": 183,
+        "statement": "return TransposeReturnType(derived());"
+      }
+    }
+  },
+  "sizeof": {
+    "source": "test_sizeof_modi.cpp",
+    "log": "sizeof_unit_test.json",
+    "repeats": 1,
+    "suites": [
+      {
+        "name": "object_23",
+        "upstream": "sizeof.cpp",
+        "checks": {
+          "16": "fixed_layout"
+        }
+      },
+      {
+        "name": "object_24",
+        "upstream": "sizeof.cpp",
+        "checks": {
+          "16": "fixed_layout"
+        }
+      },
+      {
+        "name": "object_25",
+        "upstream": "sizeof.cpp",
+        "checks": {
+          "16": "fixed_layout"
+        }
+      },
+      {
+        "name": "object_26",
+        "upstream": "sizeof.cpp",
+        "checks": {
+          "16": "fixed_layout"
+        }
+      },
+      {
+        "name": "object_27",
+        "upstream": "sizeof.cpp",
+        "checks": {
+          "16": "fixed_layout"
+        }
+      },
+      {
+        "name": "object_28",
+        "upstream": "sizeof.cpp",
+        "checks": {
+          "16": "fixed_layout"
+        }
+      },
+      {
+        "name": "object_29",
+        "upstream": "sizeof.cpp",
+        "checks": {
+          "16": "fixed_layout"
+        }
+      },
+      {
+        "name": "object_30",
+        "upstream": "sizeof.cpp",
+        "checks": {
+          "16": "fixed_layout"
+        }
+      },
+      {
+        "name": "object_31",
+        "upstream": "sizeof.cpp",
+        "checks": {
+          "16": "fixed_layout"
+        }
+      },
+      {
+        "name": "object_32",
+        "upstream": "sizeof.cpp",
+        "checks": {
+          "16": "fixed_layout"
+        }
+      },
+      {
+        "name": "object_33",
+        "upstream": "sizeof.cpp",
+        "checks": {
+          "16": "fixed_layout"
+        }
+      },
+      {
+        "name": "object_34",
+        "upstream": "sizeof.cpp",
+        "checks": {
+          "16": "fixed_layout"
+        }
+      },
+      {
+        "name": "object_35",
+        "upstream": "sizeof.cpp",
+        "checks": {
+          "16": "fixed_layout"
+        }
+      },
+      {
+        "name": "object_36",
+        "upstream": "sizeof.cpp",
+        "checks": {
+          "16": "fixed_layout"
+        }
+      },
+      {
+        "name": "object_37",
+        "upstream": "sizeof.cpp",
+        "checks": {
+          "16": "fixed_layout"
+        }
+      },
+      {
+        "name": "object_38",
+        "upstream": "sizeof.cpp",
+        "checks": {
+          "16": "fixed_layout"
+        }
+      },
+      {
+        "name": "object_39",
+        "upstream": "sizeof.cpp",
+        "checks": {
+          "16": "fixed_layout"
+        }
+      },
+      {
+        "name": "object_40",
+        "upstream": "sizeof.cpp",
+        "checks": {
+          "18": "dynamic_layout"
+        }
+      },
+      {
+        "name": "object_41",
+        "upstream": "sizeof.cpp",
+        "checks": {
+          "18": "dynamic_layout"
+        }
+      },
+      {
+        "name": "object_42",
+        "upstream": "sizeof.cpp",
+        "checks": {
+          "18": "dynamic_layout"
+        }
+      },
+      {
+        "name": "object_43",
+        "upstream": "sizeof.cpp",
+        "checks": {
+          "16": "fixed_layout"
+        }
+      },
+      {
+        "name": "complex_layout",
+        "upstream": "sizeof.cpp",
+        "checks": {
+          "45": "complex_float",
+          "46": "complex_double"
+        }
+      }
+    ],
+    "targets": {
+      "PlainObjectBase::resize(rows,cols)": {
+        "file": "Eigen/src/Core/PlainObjectBase.h",
+        "line": 199,
+        "statement": "m_storage.resize(rows*cols, rows, cols);"
+      }
+    }
   }
 }

@@ -215,6 +215,19 @@ void much_smaller(const A& a, const B& b, int line) {
 #define VERIFY_IS_MUCH_SMALLER_THAN(a,b) ::eigen_test::much_smaller((a), (b), __LINE__)
 #define VERIFY_RAISES_ASSERT(a) ::eigen_test::verify_raises_assert([&] { static_cast<void>(a); }, __LINE__);
 
+#ifdef EIGEN_TEST_FIXED_INDEX_TYPES
+// [VERIFICATION] Original Eigen test/main.h helper for test/symbolic_index.cpp.
+// Copyright (C) 2006-2008 Benoit Jacob, 2008 Gael Guennebaud. MPL-2.0.
+namespace Eigen {
+template<typename T1,typename T2>
+typename internal::enable_if<internal::is_same<T1,T2>::value,bool>::type
+is_same_type(const T1&, const T2&)
+{
+  return true;
+}
+}
+#endif
+
 // Original helper from test/lu.cpp.
 namespace Eigen {
 template<typename MatrixType>
