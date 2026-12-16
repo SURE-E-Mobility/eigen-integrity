@@ -142,6 +142,26 @@ void testVectorType(const VectorType& base)
     VERIFY(m.size()==n0);
 
   }
+  // [VERIFICATION] Restore the non-empty vector after the zero-size checks.
+#line 177 "upstream/test/nullary.cpp"
+    m.setLinSpaced(size,low,low);
+#line 196 "upstream/test/nullary.cpp"
+  // test setUnit()
+  if(m.size()>0)
+  {
+    for(Index k=0; k<10; ++k)
+    {
+      Index i = internal::random<Index>(0,m.size()-1);
+      m.setUnit(i);
+      VERIFY_IS_APPROX( m, VectorType::Unit(m.size(), i) );
+    }
+    if(VectorType::SizeAtCompileTime==Dynamic)
+    {
+      Index i = internal::random<Index>(0,2*m.size()-1);
+      m.setUnit(2*m.size(),i);
+      VERIFY_IS_APPROX( m, VectorType::Unit(m.size(),i) );
+    }
+  }
 }
 
 #line 1 "test_nullary_modi.cpp (driver)"

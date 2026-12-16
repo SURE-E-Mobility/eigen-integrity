@@ -44,11 +44,32 @@ void bug_1622() {
   VERIFY_IS_APPROX(K1,K2);
 }
 
+// [VERIFICATION] Isolate the original cache settings from other repetitions.
+template<int> void product_large_regressions()
+{
+  const std::ptrdiff_t old_l1 = l1CacheSize();
+  const std::ptrdiff_t old_l2 = l2CacheSize();
+  const std::ptrdiff_t old_l3 = l3CacheSize();
+#line 52 "upstream/test/product_large.cpp"
+  {
+    // check the functions to setup blocking sizes compile and do not segfault
+    // FIXME check they do what they are supposed to do !!
+    std::ptrdiff_t l1 = internal::random<int>(10000,20000);
+    std::ptrdiff_t l2 = internal::random<int>(100000,200000);
+    std::ptrdiff_t l3 = internal::random<int>(1000000,2000000);
+    setCpuCacheSizes(l1,l2,l3);
+    VERIFY(l1==l1CacheSize());
+    VERIFY(l2==l2CacheSize());
+  }
+  setCpuCacheSizes(old_l1,old_l2,old_l3);
+}
+
 #line 1 "test_product_large_modi.cpp (driver)"
 // [VERIFICATION] Record each selected upstream call separately.
 int main() {
     return eigen_test::run_repeated([] {
         eigen_test::run("float_aliasing", [] { test_aliasing<float>(); });
         eigen_test::run("inverse_product_1622", [] { bug_1622<1>(); });
+        eigen_test::run("cache_sizes", [] { product_large_regressions<0>(); });
     });
 }

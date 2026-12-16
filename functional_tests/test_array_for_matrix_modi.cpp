@@ -18,6 +18,15 @@ template<typename VectorType> void lpNorm(const VectorType& v)
   using std::sqrt;
   typedef typename VectorType::RealScalar RealScalar;
   VectorType u = VectorType::Random(v.size());
+#line 161 "upstream/test/array_for_matrix.cpp"
+  if(v.size()==0)
+  {
+    VERIFY_IS_APPROX(u.template lpNorm<Infinity>(), RealScalar(0));
+    VERIFY_IS_APPROX(u.template lpNorm<1>(), RealScalar(0));
+    VERIFY_IS_APPROX(u.template lpNorm<2>(), RealScalar(0));
+    VERIFY_IS_APPROX(u.template lpNorm<5>(), RealScalar(0));
+    return;  // [VERIFICATION] Keep the empty case separate from the non-empty reductions.
+  }
 #line 170 "upstream/test/array_for_matrix.cpp"
     VERIFY_IS_APPROX(u.template lpNorm<Infinity>(), u.cwiseAbs().maxCoeff());
 #line 173 "upstream/test/array_for_matrix.cpp"
@@ -73,5 +82,6 @@ int main() {
         eigen_test::run("float_vector_2", [] { lpNorm(Vector2f()); });
         eigen_test::run("double_vector_3", [] { lpNorm(Vector3d()); });
         eigen_test::run("float_vector_4", [] { lpNorm(Vector4f()); });
+        eigen_test::run("empty_vector_float", [] { lpNorm(VectorXf(0)); });
     });
 }

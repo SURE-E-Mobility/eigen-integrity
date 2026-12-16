@@ -31,6 +31,25 @@ template<typename MatrixType> void inverse_permutation_4x4()
   }
 }
 
+// [VERIFICATION] Only the independent 5x5 block case, without the FullPivLU loop.
+template<typename MatrixType> void inverse_general_4x4_block()
+{
+  typedef typename MatrixType::Scalar Scalar;
+#line 56 "upstream/test/prec_inverse_4x4.cpp"
+  {
+    int s = 5;//internal::random<int>(4,10);
+    int i = 0;//internal::random<int>(0,s-4);
+    int j = 0;//internal::random<int>(0,s-4);
+    Matrix<Scalar,5,5> mat(s,s);
+    mat.setRandom();
+    MatrixType submat = mat.template block<4,4>(i,j);
+    MatrixType mat_inv = mat.template block<4,4>(i,j).inverse();
+    VERIFY_IS_APPROX(mat_inv, submat.inverse());
+    mat.template block<4,4>(i,j) = submat.inverse();
+    VERIFY_IS_APPROX(mat_inv, (mat.template block<4,4>(i,j)));
+  }
+}
+
 #line 1 "test_prec_inverse_4x4_modi.cpp (driver)"
 // [VERIFICATION] Run the selected test cases and publish their observations.
 int main() {
@@ -38,5 +57,6 @@ int main() {
         eigen_test::run("inverse_permutation_float", [] { inverse_permutation_4x4<Matrix4f>(); });
         eigen_test::run("inverse_permutation_double_rowmajor", [] { inverse_permutation_4x4<Matrix<double,4,4,RowMajor>>(); });
         eigen_test::run("inverse_permutation_complex_float", [] { inverse_permutation_4x4<Matrix4cf>(); });
+        eigen_test::run("double_block_4x4", [] { inverse_general_4x4_block<Matrix<double,4,4,ColMajor>>(); });
     });
 }

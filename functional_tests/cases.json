@@ -814,6 +814,14 @@
             "occurrences": 24
           }
         }
+      },
+      {
+        "name": "double_block_4x4",
+        "upstream": "prec_inverse_4x4.cpp",
+        "checks": {
+          "64": "block_inverse",
+          "66": "assigned_block_inverse"
+        }
       }
     ],
     "targets": {
@@ -879,7 +887,11 @@
           "176": "ldlt_reconstruct_upper",
           "178": "ldlt_solve_vector",
           "180": "ldlt_solve_matrix",
-          "188": "ldlt_rcond_upper"
+          "188": "ldlt_rcond_upper",
+          "131": "llt_solve_add",
+          "134": "llt_solve_subtract",
+          "137": "llt_noalias_add",
+          "140": "llt_noalias_subtract"
         }
       },
       {
@@ -941,6 +953,22 @@
           "403": "negative_semidefinite_is_negative",
           "404": "negative_semidefinite_is_positive",
           "405": "negative_semidefinite_reconstruction"
+        }
+      },
+      {
+        "name": "ldlt_failure_cases",
+        "upstream": "cholesky.cpp",
+        "checks": {
+          "419": "indefinite_reconstruction",
+          "420": "indefinite_info",
+          "429": "near_singular_info",
+          "430": "near_singular_reconstruction",
+          "439": "singular_info",
+          "440": "singular_reconstruction",
+          "454": "eight_info",
+          "455": "eight_reconstruction",
+          "466": "bug1479_info",
+          "467": "bug1479_reconstruction"
         }
       }
     ],
@@ -1009,6 +1037,11 @@
         "file": "Eigen/src/Cholesky/LDLT.h",
         "line": 666,
         "statement": "return LDLT<PlainObject>(derived());"
+      },
+      "SelfAdjointView::llt": {
+        "file": "Eigen/src/Cholesky/LLT.h",
+        "line": 539,
+        "statement": "return LLT<PlainObject,UpLo>(m_matrix);"
       }
     }
   },
@@ -2324,7 +2357,16 @@
           "119": "transpose_in_place",
           "121": "transpose_twice",
           "137": "adjoint_in_place",
-          "139": "adjoint_then_transpose"
+          "139": "adjoint_then_transpose",
+          "37": "squared_norm",
+          "39": "normalized_scale",
+          "42": "normalize_scale",
+          "43": "normalize_matches",
+          "44": "normalized_length",
+          "47": "zero_normalized",
+          "50": "tiny_norm",
+          "51": "tiny_normalized",
+          "54": "tiny_normalize"
         }
       },
       {
@@ -2401,6 +2443,11 @@
         "file": "Eigen/src/Core/Dot.h",
         "line": 95,
         "statement": "return numext::real((*this).cwiseAbs2().sum());"
+      },
+      "MatrixBase::normalize": {
+        "file": "Eigen/src/Core/Dot.h",
+        "line": 147,
+        "statement": "derived() /= numext::sqrt(z);"
       }
     }
   },
@@ -2834,6 +2881,28 @@
           "67": "block_ref_assignment",
           "72": "const_ref_observes_matrix_write"
         }
+      },
+      {
+        "name": "fixed_vectors_3x5",
+        "upstream": "ref.cpp",
+        "checks": {
+          "163": "row_rm",
+          "165": "row_cm",
+          "169": "col_rm",
+          "171": "col_cm",
+          "175": "transposed_row_rm",
+          "177": "transposed_row_cm",
+          "181": "transposed_col_rm",
+          "183": "transposed_col_cm",
+          "187": "const_row_rm",
+          "189": "const_row_cm",
+          "192": "const_col_rm",
+          "194": "const_col_cm",
+          "197": "const_transposed_row_rm",
+          "199": "const_transposed_row_cm",
+          "202": "const_transposed_col_rm",
+          "204": "const_transposed_col_cm"
+        }
       }
     ],
     "targets": {
@@ -3044,6 +3113,14 @@
           "173": {
             "name": "empty_range_size",
             "occurrences": 100
+          },
+          "203": {
+            "name": "set_unit_index",
+            "occurrences": 1000
+          },
+          "209": {
+            "name": "set_unit_resized",
+            "occurrences": 100
           }
         }
       }
@@ -3078,6 +3155,16 @@
         "file": "Eigen/src/Core/CwiseNullaryOp.h",
         "line": 451,
         "statement": "return setLinSpaced(size(), low, high);"
+      },
+      "MatrixBase::setUnit(index)": {
+        "file": "Eigen/src/Core/CwiseNullaryOp.h",
+        "line": 978,
+        "statement": "return derived();"
+      },
+      "MatrixBase::setUnit(size, index)": {
+        "file": "Eigen/src/Core/CwiseNullaryOp.h",
+        "line": 996,
+        "statement": "return setUnit(i);"
       }
     }
   },
@@ -3168,6 +3255,30 @@
           "92": "propagate_nan_max_position",
           "93": "propagate_nan_min",
           "94": "propagate_nan_max"
+        }
+      },
+      {
+        "name": "float_vector_4",
+        "upstream": "visitor.cpp",
+        "checks": {
+          "132": "min_index",
+          "133": "max_index",
+          "134": "min_value",
+          "135": "max_value",
+          "136": "plain_min",
+          "137": "plain_max",
+          "147": "tied_min_index",
+          "148": "tied_max_index",
+          "160": "number_min_index",
+          "161": "number_max_index",
+          "162": "number_min",
+          "163": "number_max",
+          "164": "number_plain_min",
+          "165": "number_plain_max",
+          "169": "nan_min_index",
+          "170": "nan_max_index",
+          "171": "nan_min",
+          "172": "nan_max"
         }
       }
     ],
@@ -3525,7 +3636,48 @@
           "194": "column_subtract_matrix",
           "195": "column_subtract_vector",
           "205": "row_subtract_matrix",
-          "206": "row_subtract_vector"
+          "206": "row_subtract_vector",
+          "223": {
+            "name": "sum",
+            "occurrences": 8
+          },
+          "224": {
+            "name": "prod",
+            "occurrences": 8
+          },
+          "225": {
+            "name": "mean",
+            "occurrences": 8
+          },
+          "226": {
+            "name": "min_coeff",
+            "occurrences": 8
+          },
+          "227": {
+            "name": "max_coeff",
+            "occurrences": 8
+          },
+          "228": {
+            "name": "norm",
+            "occurrences": 8
+          },
+          "229": {
+            "name": "squared_norm",
+            "occurrences": 8
+          },
+          "230": {
+            "name": "scalar_sum_redux",
+            "occurrences": 8
+          },
+          "232": "col_l1",
+          "233": "row_l1",
+          "234": "col_inf",
+          "235": "row_inf",
+          "238": "sum_x",
+          "242": "col_normalized",
+          "244": "row_normalized",
+          "249": "col_normalize",
+          "252": "row_normalize"
         }
       },
       {
@@ -3548,6 +3700,25 @@
           "195": "column_subtract_vector",
           "205": "row_subtract_matrix",
           "206": "row_subtract_vector"
+        }
+      },
+      {
+        "name": "array_float_3x4",
+        "upstream": "vectorwiseop.cpp",
+        "checks": {
+          "74": "col_mul_matrix",
+          "75": "col_mul_vector",
+          "82": "row_mul_matrix",
+          "83": "row_mul_vector",
+          "92": "col_div_matrix",
+          "93": "col_div_vector",
+          "100": "row_div_matrix",
+          "101": "row_div_vector",
+          "113": "aliased_sum_div",
+          "119": "col_all",
+          "121": "row_all",
+          "124": "col_any",
+          "126": "row_any"
         }
       }
     ],
@@ -3576,6 +3747,86 @@
         "file": "Eigen/src/Core/VectorwiseOp.h",
         "line": 462,
         "statement": "return m_matrix -= extendedTo(other.derived());"
+      },
+      "VectorwiseOp::all": {
+        "file": "Eigen/src/Core/VectorwiseOp.h",
+        "line": 397,
+        "statement": "{ return AllReturnType(_expression()); }"
+      },
+      "VectorwiseOp::any": {
+        "file": "Eigen/src/Core/VectorwiseOp.h",
+        "line": 400,
+        "statement": "{ return AnyReturnType(_expression()); }"
+      },
+      "VectorwiseOp::operator*=": {
+        "file": "Eigen/src/Core/VectorwiseOp.h",
+        "line": 473,
+        "statement": "return m_matrix;"
+      },
+      "VectorwiseOp::operator/=": {
+        "file": "Eigen/src/Core/VectorwiseOp.h",
+        "line": 484,
+        "statement": "return m_matrix;"
+      },
+      "VectorwiseOp::operator*": {
+        "file": "Eigen/src/Core/VectorwiseOp.h",
+        "line": 522,
+        "statement": "return m_matrix * extendedTo(other.derived());"
+      },
+      "VectorwiseOp::operator/": {
+        "file": "Eigen/src/Core/VectorwiseOp.h",
+        "line": 536,
+        "statement": "return m_matrix / extendedTo(other.derived());"
+      },
+      "VectorwiseOp::redux": {
+        "file": "Eigen/src/Core/VectorwiseOp.h",
+        "line": 325,
+        "statement": "return typename ReduxReturnType<BinaryOp>::Type(_expression(), internal::member_redux<BinaryOp,Scalar>(func));"
+      },
+      "VectorwiseOp::minCoeff": {
+        "file": "Eigen/src/Core/VectorwiseOp.h",
+        "line": 351,
+        "statement": "return MinCoeffReturnType(_expression());"
+      },
+      "VectorwiseOp::maxCoeff": {
+        "file": "Eigen/src/Core/VectorwiseOp.h",
+        "line": 357,
+        "statement": "return MaxCoeffReturnType(_expression());"
+      },
+      "VectorwiseOp::squaredNorm": {
+        "file": "Eigen/src/Core/VectorwiseOp.h",
+        "line": 361,
+        "statement": "{ return SquaredNormReturnType(m_matrix.cwiseAbs2()); }"
+      },
+      "VectorwiseOp::norm": {
+        "file": "Eigen/src/Core/VectorwiseOp.h",
+        "line": 364,
+        "statement": "{ return NormReturnType(squaredNorm()); }"
+      },
+      "VectorwiseOp::lpNorm": {
+        "file": "Eigen/src/Core/VectorwiseOp.h",
+        "line": 376,
+        "statement": "{ return typename LpNormReturnType<p>::Type(_expression()); }"
+      },
+      "VectorwiseOp::mean": {
+        "file": "Eigen/src/Core/VectorwiseOp.h",
+        "line": 394,
+        "statement": "{ return sum() / static_cast<Scalar>(Direction==Vertical?m_matrix.rows():m_matrix.cols()); }"
+      },
+      "VectorwiseOp::prod": {
+        "file": "Eigen/src/Core/VectorwiseOp.h",
+        "line": 406,
+        "statement": "{ return ProdReturnType(_expression()); }"
+      },
+      "VectorwiseOp::normalized": {
+        "file": "Eigen/src/Core/VectorwiseOp.h",
+        "line": 542,
+        "statement": "normalized() const { return m_matrix.cwiseQuotient(extendedToOpposite(this->norm())); }"
+      },
+      "VectorwiseOp::normalize": {
+        "file": "Eigen/src/Core/VectorwiseOp.h",
+        "line": 549,
+        "statement": "m_matrix = this->normalized();"
       }
     }
   },
@@ -3967,6 +4218,22 @@
           },
           "69": {
             "name": "right_row_major_unit_upper",
+            "occurrences": 2
+          },
+          "72": {
+            "name": "row_major_lower_col",
+            "occurrences": 2
+          },
+          "73": {
+            "name": "col_major_lower_col",
+            "occurrences": 2
+          },
+          "83": {
+            "name": "lower_strided_col",
+            "occurrences": 2
+          },
+          "85": {
+            "name": "lower_strided_row",
             "occurrences": 2
           }
         }
@@ -4564,7 +4831,21 @@
           "283": "not_all_less",
           "284": "not_all_greater",
           "286": "exclusive_order",
-          "287": "total_order"
+          "287": "total_order",
+          "290": "array_ne",
+          "291": "array_gt",
+          "292": "array_lt",
+          "293": "array_eq",
+          "296": "scalar_ne",
+          "297": "scalar_lt",
+          "298": "scalar_gt",
+          "299": "scalar_eq",
+          "319": "count_all",
+          "322": "count_neither",
+          "323": "count_either",
+          "325": "count_outside_mean",
+          "330": "column_counts",
+          "331": "row_counts"
         }
       },
       {
@@ -4577,6 +4858,16 @@
           "284": "not_all_greater",
           "286": "exclusive_order",
           "287": "total_order"
+        }
+      },
+      {
+        "name": "real_float_2x2",
+        "upstream": "array_cwise.cpp",
+        "checks": {
+          "398": "logical_not",
+          "421": "sign_negated",
+          "422": "sign_to_abs",
+          "423": "sign_times_abs"
         }
       }
     ],
@@ -4610,6 +4901,21 @@
         "file": "Eigen/src/plugins/ArrayCwiseBinaryOps.h",
         "line": 173,
         "statement": "EIGEN_MAKE_CWISE_COMP_R_OP(operator>=, operator<=, LE)"
+      },
+      "VectorwiseOp::count": {
+        "file": "Eigen/src/Core/VectorwiseOp.h",
+        "line": 403,
+        "statement": "{ return CountReturnType(_expression()); }"
+      },
+      "ArrayBase::sign": {
+        "file": "Eigen/src/plugins/ArrayCwiseUnaryOps.h",
+        "line": 114,
+        "statement": "return SignReturnType(derived());"
+      },
+      "ArrayBase::operator!": {
+        "file": "Eigen/src/plugins/ArrayCwiseUnaryOps.h",
+        "line": 301,
+        "statement": "return BooleanNotReturnType(derived());"
       }
     }
   },
@@ -4690,6 +4996,16 @@
           "173": "norm_one",
           "174": "norm_two",
           "175": "norm_five"
+        }
+      },
+      {
+        "name": "empty_vector_float",
+        "upstream": "array_for_matrix.cpp",
+        "checks": {
+          "163": "empty_infinity",
+          "164": "empty_one",
+          "165": "empty_two",
+          "166": "empty_five"
         }
       }
     ],
@@ -4824,6 +5140,14 @@
         "checks": {
           "98": "inverse_product_result_shape"
         }
+      },
+      {
+        "name": "cache_sizes",
+        "upstream": "product_large.cpp",
+        "checks": {
+          "59": "l1_cache_size",
+          "60": "l2_cache_size"
+        }
       }
     ],
     "targets": {
@@ -4836,6 +5160,21 @@
         "file": "Eigen/src/LU/InverseImpl.h",
         "line": 336,
         "statement": "return Inverse<Derived>(derived());"
+      },
+      "l1CacheSize": {
+        "file": "Eigen/src/Core/products/GeneralBlockPanelKernel.h",
+        "line": 2605,
+        "statement": "internal::manage_caching_sizes(GetAction, &l1, &l2, &l3);"
+      },
+      "l2CacheSize": {
+        "file": "Eigen/src/Core/products/GeneralBlockPanelKernel.h",
+        "line": 2616,
+        "statement": "internal::manage_caching_sizes(GetAction, &l1, &l2, &l3);"
+      },
+      "setCpuCacheSizes": {
+        "file": "Eigen/src/Core/products/GeneralBlockPanelKernel.h",
+        "line": 2639,
+        "statement": "internal::manage_caching_sizes(SetAction, &l1, &l2, &l3);"
       }
     }
   },
@@ -6540,6 +6879,48 @@
           "220": "positive_inf",
           "221": "negative_inf"
         }
+      },
+      {
+        "name": "basic_functions",
+        "upstream": "half_float.cpp",
+        "checks": {
+          "227": "numext_abs_first",
+          "228": "direct_abs_first",
+          "229": "numext_abs_second",
+          "230": "direct_abs_second",
+          "232": "numext_floor_first",
+          "233": "direct_floor_first",
+          "234": "numext_floor_second",
+          "235": "direct_floor_second",
+          "237": "numext_ceil_first",
+          "238": "direct_ceil_first",
+          "239": "numext_ceil_second",
+          "240": "direct_ceil_second",
+          "242": "numext_sqrt_first",
+          "243": "direct_sqrt_first",
+          "244": "numext_sqrt_second",
+          "245": "direct_sqrt_second",
+          "247": "numext_pow_first",
+          "248": "direct_pow_first",
+          "249": "numext_pow_second",
+          "250": "direct_pow_second",
+          "252": "numext_exp_first",
+          "253": "direct_exp_first",
+          "254": "numext_exp_second",
+          "255": "direct_exp_second",
+          "257": "numext_expm1_first",
+          "258": "direct_expm1_first",
+          "259": "numext_expm1_second",
+          "260": "direct_expm1_second",
+          "262": "numext_log_first",
+          "263": "direct_log_first",
+          "264": "numext_log_second",
+          "265": "direct_log_second",
+          "267": "numext_log1p_first",
+          "268": "direct_log1p_first",
+          "269": "numext_log1p_second",
+          "270": "direct_log1p_second"
+        }
       }
     ],
     "targets": {
@@ -6602,6 +6983,51 @@
         "file": "Eigen/src/Core/arch/Default/Half.h",
         "line": 334,
         "statement": "--a;"
+      },
+      "half_impl::abs": {
+        "file": "Eigen/src/Core/arch/Default/Half.h",
+        "line": 484,
+        "statement": "result.x = static_cast<numext::uint16_t>(static_cast<unsigned int>(a.x) & 0x7FFFU);"
+      },
+      "half_impl::exp": {
+        "file": "Eigen/src/Core/arch/Default/Half.h",
+        "line": 492,
+        "statement": "return half(::expf(static_cast<float>(a)));"
+      },
+      "half_impl::expm1": {
+        "file": "Eigen/src/Core/arch/Default/Half.h",
+        "line": 496,
+        "statement": "return half(numext::expm1(static_cast<float>(a)));"
+      },
+      "half_impl::log": {
+        "file": "Eigen/src/Core/arch/Default/Half.h",
+        "line": 502,
+        "statement": "return half(::logf(static_cast<float>(a)));"
+      },
+      "half_impl::log1p": {
+        "file": "Eigen/src/Core/arch/Default/Half.h",
+        "line": 506,
+        "statement": "return half(numext::log1p(static_cast<float>(a)));"
+      },
+      "half_impl::sqrt": {
+        "file": "Eigen/src/Core/arch/Default/Half.h",
+        "line": 519,
+        "statement": "return half(::sqrtf(static_cast<float>(a)));"
+      },
+      "half_impl::pow": {
+        "file": "Eigen/src/Core/arch/Default/Half.h",
+        "line": 523,
+        "statement": "return half(::powf(static_cast<float>(a), static_cast<float>(b)));"
+      },
+      "half_impl::floor": {
+        "file": "Eigen/src/Core/arch/Default/Half.h",
+        "line": 547,
+        "statement": "return half(::floorf(static_cast<float>(a)));"
+      },
+      "half_impl::ceil": {
+        "file": "Eigen/src/Core/arch/Default/Half.h",
+        "line": 554,
+        "statement": "return half(::ceilf(static_cast<float>(a)));"
       }
     }
   },
@@ -6651,6 +7077,48 @@
           "254": "positive_inf",
           "255": "negative_inf"
         }
+      },
+      {
+        "name": "basic_functions",
+        "upstream": "bfloat16_float.cpp",
+        "checks": {
+          "261": "numext_abs_first",
+          "262": "direct_abs_first",
+          "263": "numext_abs_second",
+          "264": "direct_abs_second",
+          "266": "numext_floor_first",
+          "267": "direct_floor_first",
+          "268": "numext_floor_second",
+          "269": "direct_floor_second",
+          "271": "numext_ceil_first",
+          "272": "direct_ceil_first",
+          "273": "numext_ceil_second",
+          "274": "direct_ceil_second",
+          "276": "numext_sqrt_first",
+          "277": "direct_sqrt_first",
+          "278": "numext_sqrt_second",
+          "279": "direct_sqrt_second",
+          "281": "numext_pow_first",
+          "282": "direct_pow_first",
+          "283": "numext_pow_second",
+          "284": "direct_pow_second",
+          "286": "numext_exp_first",
+          "287": "direct_exp_first",
+          "288": "numext_exp_second",
+          "289": "direct_exp_second",
+          "291": "numext_expm1_first",
+          "292": "direct_expm1_first",
+          "293": "numext_expm1_second",
+          "294": "direct_expm1_second",
+          "296": "numext_log_first",
+          "297": "direct_log_first",
+          "298": "numext_log_second",
+          "299": "direct_log_second",
+          "301": "numext_log1p_first",
+          "302": "direct_log1p_first",
+          "303": "numext_log1p_second",
+          "304": "direct_log1p_second"
+        }
       }
     ],
     "targets": {
@@ -6693,6 +7161,51 @@
         "file": "Eigen/src/Core/arch/Default/BFloat16.h",
         "line": 226,
         "statement": "return static_cast<float>(a) > static_cast<float>(b);"
+      },
+      "bfloat16_impl::abs": {
+        "file": "Eigen/src/Core/arch/Default/BFloat16.h",
+        "line": 472,
+        "statement": "result.value = static_cast<unsigned short>(static_cast<unsigned int>(a.value) & 0x7FFFU);"
+      },
+      "bfloat16_impl::exp": {
+        "file": "Eigen/src/Core/arch/Default/BFloat16.h",
+        "line": 476,
+        "statement": "return bfloat16(::expf(static_cast<float>(a)));"
+      },
+      "bfloat16_impl::expm1": {
+        "file": "Eigen/src/Core/arch/Default/BFloat16.h",
+        "line": 479,
+        "statement": "return bfloat16(numext::expm1(static_cast<float>(a)));"
+      },
+      "bfloat16_impl::log": {
+        "file": "Eigen/src/Core/arch/Default/BFloat16.h",
+        "line": 482,
+        "statement": "return bfloat16(::logf(static_cast<float>(a)));"
+      },
+      "bfloat16_impl::log1p": {
+        "file": "Eigen/src/Core/arch/Default/BFloat16.h",
+        "line": 485,
+        "statement": "return bfloat16(numext::log1p(static_cast<float>(a)));"
+      },
+      "bfloat16_impl::sqrt": {
+        "file": "Eigen/src/Core/arch/Default/BFloat16.h",
+        "line": 494,
+        "statement": "return bfloat16(::sqrtf(static_cast<float>(a)));"
+      },
+      "bfloat16_impl::pow": {
+        "file": "Eigen/src/Core/arch/Default/BFloat16.h",
+        "line": 497,
+        "statement": "return bfloat16(::powf(static_cast<float>(a), static_cast<float>(b)));"
+      },
+      "bfloat16_impl::floor": {
+        "file": "Eigen/src/Core/arch/Default/BFloat16.h",
+        "line": 538,
+        "statement": "return bfloat16(::floorf(static_cast<float>(a)));"
+      },
+      "bfloat16_impl::ceil": {
+        "file": "Eigen/src/Core/arch/Default/BFloat16.h",
+        "line": 541,
+        "statement": "return bfloat16(::ceilf(static_cast<float>(a)));"
       }
     }
   },
@@ -6934,7 +7447,16 @@
           "1244": {
             "name": "gather",
             "occurrences": 4
-          }
+          },
+          "295": "lt_or_nan_mask",
+          "302": "lt_or_nan_zero",
+          "309": "lt_or_nan_nan",
+          "325": "le_mask",
+          "326": "lt_mask",
+          "333": "le_zero",
+          "334": "lt_zero",
+          "341": "le_nan",
+          "342": "lt_nan"
         }
       },
       {
@@ -7007,7 +7529,16 @@
           "1244": {
             "name": "gather",
             "occurrences": 2
-          }
+          },
+          "295": "lt_or_nan_mask",
+          "302": "lt_or_nan_zero",
+          "309": "lt_or_nan_nan",
+          "325": "le_mask",
+          "326": "lt_mask",
+          "333": "le_zero",
+          "334": "lt_zero",
+          "341": "le_nan",
+          "342": "lt_nan"
         }
       },
       {
@@ -7442,6 +7973,36 @@
         "file": "Eigen/src/Core/GenericPacketMath.h",
         "line": 271,
         "statement": "return ptrue_impl<Packet>::run(a);"
+      },
+      "pcmp_le (Packet4f)": {
+        "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
+        "line": 1193,
+        "statement": "{ return vreinterpretq_f32_u32(vcleq_f32(a,b)); }"
+      },
+      "pcmp_lt (Packet4f)": {
+        "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
+        "line": 1248,
+        "statement": "{ return vreinterpretq_f32_u32(vcltq_f32(a,b)); }"
+      },
+      "pcmp_lt_or_nan (Packet4f)": {
+        "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
+        "line": 1358,
+        "statement": "{ return vreinterpretq_f32_u32(vmvnq_u32(vcgeq_f32(a,b))); }"
+      },
+      "pcmp_le (Packet2d)": {
+        "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
+        "line": 3582,
+        "statement": "{ return vreinterpretq_f64_u64(vcleq_f64(a,b)); }"
+      },
+      "pcmp_lt (Packet2d)": {
+        "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
+        "line": 3585,
+        "statement": "{ return vreinterpretq_f64_u64(vcltq_f64(a,b)); }"
+      },
+      "pcmp_lt_or_nan (Packet2d)": {
+        "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
+        "line": 3588,
+        "statement": "{ return vreinterpretq_f64_u32(vmvnq_u32(vreinterpretq_u32_u64(vcgeq_f64(a,b)))); }"
       }
     }
   },
