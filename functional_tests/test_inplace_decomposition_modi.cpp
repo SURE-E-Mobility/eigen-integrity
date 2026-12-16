@@ -81,8 +81,10 @@ template<typename DecType,typename MatrixType> void inplace(bool square = false,
 #line 1 "test_inplace_decomposition_modi.cpp (driver)"
 // [VERIFICATION] Run the selected test cases and publish their observations.
 int main() {
+    typedef Matrix<double,4,3> Matrix43d; // [VERIFICATION] Upstream line 84.
     return eigen_test::run_repeated([] {
         eigen_test::run("inplace_double_dynamic", [] { inplace<PartialPivLU<Ref<MatrixXd> >, MatrixXd>(true,false); });
         eigen_test::run("inplace_double_4x4", [] { inplace<PartialPivLU<Ref<Matrix4d> >, Matrix4d>(true,false); });
+        eigen_test::run("inplace_qr_double_4x3", [] { inplace<ColPivHouseholderQR<Ref<Matrix43d> >, Matrix43d>(false,false); });
     });
 }

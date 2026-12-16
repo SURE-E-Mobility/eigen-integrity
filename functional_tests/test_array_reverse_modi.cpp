@@ -123,6 +123,16 @@ template<typename MatrixType> void reverse(const MatrixType& m)
   VERIFY_IS_APPROX(x, m1(r, cols - 1 - c));
 }
 
+#line 126 "upstream/test/array_reverse.cpp"
+template<int>
+void array_reverse_extra()
+{
+  Vector4f x; x << 1, 2, 3, 4;
+  Vector4f y; y << 4, 3, 2, 1;
+  VERIFY(x.reverse()[1] == 3);
+  VERIFY(x.reverse() == y);
+}
+
 #line 1 "test_array_reverse_modi.cpp (driver)"
 // [VERIFICATION] Register the original calls and record their checks.
 int main() {
@@ -130,5 +140,6 @@ int main() {
         eigen_test::run("float_2x2", [] { reverse(Matrix2f()); });
         eigen_test::run("float_4x4", [] { reverse(Matrix4f()); });
         eigen_test::run("double_4x4", [] { reverse(Matrix4d()); });
+        eigen_test::run("extra_vector4f", [] { array_reverse_extra<0>(); });
     });
 }

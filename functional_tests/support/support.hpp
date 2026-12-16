@@ -98,8 +98,10 @@ inline const char* suite = nullptr;
 template<class Scalar>
 constexpr typename Eigen::NumTraits<Scalar>::Real test_precision() {
     using Real = typename Eigen::NumTraits<Scalar>::Real;
-    static_assert(std::is_same_v<Real, float> || std::is_same_v<Real, double>);
-    if constexpr (std::is_same_v<Real, float>) return 1e-3f;
+    // [VERIFICATION] Integer maps use the upstream Fuzzy.h exact comparison.
+    static_assert(std::is_integral_v<Real> || std::is_same_v<Real, float> || std::is_same_v<Real, double>);
+    if constexpr (std::is_integral_v<Real>) return Real(0);
+    else if constexpr (std::is_same_v<Real, float>) return 1e-3f;
     else return 1e-6;
 }
 
@@ -253,11 +255,12 @@ typename MatrixType::RealScalar matrix_l1_norm(const MatrixType& m) {
 }
 }
 
-#if defined(EIGEN_VERIFICATION_ORIGINAL_DETERMINANT) || defined(EIGEN_VERIFICATION_ORIGINAL_INVERSE)
+#if defined(EIGEN_VERIFICATION_ORIGINAL_DETERMINANT) || defined(EIGEN_VERIFICATION_ORIGINAL_INVERSE) || defined(EIGEN_VERIFICATION_QR_RANK)
 #include <Eigen/Dense>
 using namespace Eigen;
+#endif
 
-#ifdef EIGEN_VERIFICATION_ORIGINAL_INVERSE
+#if defined(EIGEN_VERIFICATION_ORIGINAL_INVERSE) || defined(EIGEN_VERIFICATION_QR_RANK)
 #include "../../data/upstream/Eigen/src/QR/HouseholderQR.h"
 
 // Original input helper from test/main.h.
@@ -301,6 +304,7 @@ void createRandomPIMatrixOfRank(Index desired_rank, Index rows, Index cols, Matr
 }
 #endif
 
+#if defined(EIGEN_VERIFICATION_ORIGINAL_DETERMINANT) || defined(EIGEN_VERIFICATION_ORIGINAL_INVERSE)
 inline constexpr int g_repeat = EIGEN_FUNCTIONAL_TEST_REPEATS;
 
 // Provide the original test entry points and label their checks in the report.

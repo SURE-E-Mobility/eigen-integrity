@@ -10,9 +10,9 @@
 
 `feature/oss_verification`의 `Eigen/src/`에 구현이 남아 있는 기능을 대상으로 원본 검사를 선별합니다. 선언만 남은 기능이나 삭제된 구현을 직접 검사하는 케이스는 제외합니다. 같은 파일에 유효한 다른 검사가 있으면 해당 검사와 원본 줄 번호를 유지합니다.
 
-- `support/`와 `data/upstream/`에서 가져온 코드는 검증 대상과 커버리지 집계에서 제외합니다. `Random.h`는 입력 생성, `Fuzzy.h`는 결과 비교, `HouseholderQR.h`는 역행렬 시험의 입력 구성에만 사용합니다.
+- `support/`와 `data/upstream/`에서 가져온 코드는 검증 대상과 커버리지 집계에서 제외합니다. `Random.h`는 입력 생성, `Fuzzy.h`는 결과 비교, `HouseholderQR.h`는 역행렬 및 열 피벗 QR 시험의 입력 구성에만 사용합니다.
 - `rand`는 제품 `Core/MathFunctions.h`의 정수 난수 생성을 검사합니다. 지원 코드에 있는 행렬 `Random()`의 범위 검사는 제외합니다.
-- `lu`의 `PartialPivLU::rcond()`는 제품에 남아 있습니다. 조건수 추정 과정에 필요한 `Select.h`와 `CwiseUnaryView.h`는 시험용 의존성입니다. 이 결과는 해당 의존성을 제공한 환경에서의 확인이며, 제품만으로 빌드할 수 있다는 근거로 사용하지 않습니다.
+- `lu`와 `cholesky`의 조건수 추정 함수 `rcond()`는 제품에 남아 있습니다. 조건수 추정 과정에 필요한 `Select.h`와 `CwiseUnaryView.h`는 시험용 의존성입니다. 이 결과는 해당 의존성을 제공한 환경에서의 확인이며, 제품만으로 빌드할 수 있다는 근거로 사용하지 않습니다.
 
 ## 실행
 
@@ -35,7 +35,7 @@ bash functional_tests/run_tests.sh \
   product_large numext special_numbers block inverse lu
 ```
 
-총 21개 파일에서 18,305회 비교를 예상합니다. 그중 `numext`는 원본의 내부 100회 반복을 포함해 8,060회입니다. 비교 횟수는 고유 시험 케이스 수와 다릅니다. 진행 도중 중단되면 위 목록에서 완료한 시험을 빼고 재실행할 수 있습니다.
+총 21개 파일에서 18,545회 비교를 예상합니다. 그중 `numext`는 원본의 내부 100회 반복을 포함해 8,060회입니다. 비교 횟수는 고유 시험 케이스 수와 다릅니다. 진행 도중 중단되면 위 목록에서 완료한 시험을 빼고 재실행할 수 있습니다.
 
 현재 PC의 시험별 최신 실행 결과와 비교 진행률은 다른 WSL 터미널에서도 조회할 수 있습니다.
 
@@ -47,6 +47,26 @@ watch -n 5 bash functional_tests/show_status.sh lu
 `NO_LOG`는 이 PC에 해당 시험의 실행 기록이 없음을 뜻합니다. `NO_SUMMARY`는 최종 로그가 없고 실행 프로세스도 확인되지 않은 상태입니다. `INTERRUPTED`는 종료 코드 130 또는 143이 남은 실행을 뜻합니다. 진행률은 각 실행 폴더에 저장된 `cases.json`을 기준으로 계산합니다. 조회 명령은 생성된 파일을 읽기만 하므로 `watch`에서 `Ctrl+C`를 눌러도 다른 터미널의 시험은 계속 실행됩니다.
 
 `all`은 표 순서대로 실행하며, 각 시험의 결과는 `report/<시험 이름>/run_*/`에 저장합니다. `summary.json`은 빌드·시험·커버리지 상태, `observations.csv`는 각 비교의 결과를 기록합니다. 수집한 로그를 바탕으로 고객 양식의 `SWUnitTestReport.xlsx`를 생성합니다. 함수 실행 여부는 제품 헤더의 gcov 기록으로 판단합니다. `block`의 반환문처럼 한 문장이 두 줄에 걸칠 때는 등록한 두 줄 중 실행 기록이 있는 한 줄만 사용합니다. 두 줄의 횟수를 더하지 않으며, 실제 집계한 줄 번호를 `summary.json`에 남깁니다. 일부 확인 위치에 실행 기록이 없어도 시험 판정과 커버리지 상태는 각각 확인할 수 있습니다.
+
+## 원본 검사 보강 후 재실행 (기준 커밋 a741084)
+
+기존 82개 중 아래 13개만 다시 실행합니다. 선별한 17개 묶음의 원본 검사 위치는 총 110곳입니다. 이 중 106곳은 검사 코드를 추가했고 4곳은 기존 코드의 입력을 추가했습니다. 예상 비교 횟수는 기존 21,386회에서 24,246회로 증가합니다. 다음 명령은 각각 750회, 6,756회, 240회, 16,500회를 수행합니다.
+
+```bash
+bash functional_tests/run_tests.sh cholesky
+bash functional_tests/run_tests.sh array_cwise nullary geo_homogeneous miscmatrices \
+  inplace_decomposition product_trsolve householder product_small array_reverse mapstride
+bash functional_tests/run_tests.sh qr_colpivoting
+bash functional_tests/run_tests.sh packetmath
+```
+
+원본 대조 시 두 버전에 동일한 시험 코드·입력·시드·실행 환경을 사용합니다. 아래 조건은 현재 이식한 범위에만 적용합니다.
+
+- `cholesky`는 원본처럼 LDLT 검사 후 부호를 되돌립니다. 갱신 시험에만 대각 원소에 21을 더합니다. 2차원 벡터의 각 원소와 계수의 절댓값은 1 이하이므로 10회 차감 시 최대 감소량은 20입니다. 양의 정부호가 유지되도록 입력을 설정해 상·하삼각의 갱신 결과를 모두 기록합니다. 원본의 조기 종료 조건은 유지합니다.
+- `miscmatrices`는 4×4에서 두 인덱스가 같으면 두 번째 인덱스를 다음 행으로 옮깁니다. `inplace_decomposition`은 4×3 입력으로 원본의 직사각형 분기를 확인합니다.
+- `nullary`의 동적 벡터는 길이 2~30,000으로 100회 검사합니다. 같은 함수 내부에서 길이 0과 1을 별도 확인합니다. `product_small`의 bool 행렬 B는 5×4로 고정하고 원소와 A의 행 수는 무작위로 생성합니다.
+- `product_trsolve`의 동적 입력은 원본 88~99행의 빈 행렬 분기만 추가했습니다. `qr_colpivoting`의 초기화 전 접근 및 `array_reverse`의 벡터 회귀 검사는 원본에서 한 번 호출되며 여기서는 기존 실행기의 반복 단위에 맞추어 10회 호출합니다.
+- `qr_colpivoting`의 초기화 전 접근은 예외 검출을 위한 검사입니다. 해당 함수의 정상 결과까지 확인했다는 의미는 아닙니다. 실제 실행 여부는 새 실행 폴더의 `summary.json`과 gcov 자료를 대조합니다. 기존 실행 결과와 중복 합산하지 않습니다.
 
 ## 4단계 추가 시험
 
@@ -80,31 +100,31 @@ read -r -a sdk_cxx <<< "$CXX"
 | `determinant` | `determinant.cpp` | `test_determinant_modi.cpp` | 원본 전체 검사와 가변 크기 입력 |
 | `inverse` | `inverse.cpp` | `test_inverse_modi.cpp` | 원본 전체 검사 |
 | `lu` | `lu.cpp` | `test_lu_modi.cpp` | 부분 피벗 LU의 분해·복원·풀이·조건수·초기화 검사 |
-| `inplace_decomposition` | `inplace_decomposition.cpp` | `test_inplace_decomposition_modi.cpp` | 부분 피벗 LU의 고정·가변 크기 제자리 분해 |
+| `inplace_decomposition` | `inplace_decomposition.cpp` | `test_inplace_decomposition_modi.cpp` | 부분 피벗 LU의 제자리 분해, 4×3 열 피벗 QR 제자리 분해 및 최소제곱 풀이 |
 | `prec_inverse_4x4` | `prec_inverse_4x4.cpp` | `test_prec_inverse_4x4_modi.cpp` | 원본 4×4 순열행렬 검사 |
-| `product_small` | `product_small.cpp` | `test_product_small_modi.cpp` | 고정·가변 크기 벡터의 곱 |
-| `cholesky` | `cholesky.cpp` | `test_cholesky_modi.cpp` | 실수 2×2 LLT·LDLT의 상·하삼각 복원 및 연립방정식 풀이 |
-| `geo_homogeneous` | `geo_homogeneous.cpp` | `test_geo_homogeneous_modi.cpp` | 3차원·8차원 벡터와 열 단위 동차좌표 변환·정규화 |
-| `householder` | `householder.cpp` | `test_householder_modi.cpp` | 실수 2×2 Householder 반사 변환 |
+| `product_small` | `product_small.cpp` | `test_product_small_modi.cpp` | 고정·가변 크기 벡터 곱, 동적 bool 행렬 누적 곱과 전치 |
+| `cholesky` | `cholesky.cpp` | `test_cholesky_modi.cpp` | 2×2 LLT·LDLT의 복원·풀이·조건수·갱신, 부호 판정 및 결함 241 재검사 |
+| `geo_homogeneous` | `geo_homogeneous.cpp` | `test_geo_homogeneous_modi.cpp` | 3차원·8차원 동차좌표 변환, 정규화 및 좌우 행렬 곱 |
+| `householder` | `householder.cpp` | `test_householder_modi.cpp` | 실수 2×2 반사 변환, 길이 보존, 좌우 적용 결과 및 명시적 행렬 비교 |
 | `jacobi` | `jacobi.cpp` | `test_jacobi_modi.cpp` | 실수 3×3 Jacobi 회전 |
-| `qr_colpivoting` | `qr_colpivoting.cpp` | `test_qr_colpivoting_modi.cpp` | 실수 가변 크기 열 피벗 QR |
+| `qr_colpivoting` | `qr_colpivoting.cpp` | `test_qr_colpivoting_modi.cpp` | 열 피벗 QR의 행렬식, 랭크, 영공간 차원, 가역성과 초기화 전 접근 검사 |
 | `jacobisvd` | `jacobisvd.cpp` | `test_jacobisvd_modi.cpp` | 실수 3×3의 특잇값과 일반·전치·켤레전치 연립방정식 풀이 |
 | `corners` | `corners.cpp` | `test_corners_modi.cpp` | 원본 전체 검사. 가변·고정 크기와 const·비const 코너 및 행·열 블록 |
 | `resize` | `resize.cpp` | `test_resize_modi.cpp` | 원본 전체 검사. 행렬과 행·열 벡터의 resizeLike 및 크기 확인 |
 | `array_replicate` | `array_replicate.cpp` | `test_array_replicate_modi.cpp` | 원본 전체 검사. 가변·고정 반복과 행별·열별 반복 |
 | `diagonal` | `diagonal.cpp` | `test_diagonal_modi.cpp` | 크기가 정해진 입력의 주 대각선, 위·아래 대각선과 빈 대각선 검사 |
-| `array_reverse` | `array_reverse.cpp` | `test_array_reverse_modi.cpp` | 원본 고정 크기 2×2 및 4×4 반전, 제자리 반전과 역순 대입 |
+| `array_reverse` | `array_reverse.cpp` | `test_array_reverse_modi.cpp` | 고정 크기 행렬 반전, 제자리 반전, 역순 대입, 4원소 벡터 역순 확인 |
 | `constructor` | `constructor.cpp` | `test_constructor_modi.cpp` | 원본의 스칼라 초기화와 가변 크기 생성자 검사 |
 | `commainitializer` | `commainitializer.cpp` | `test_commainitializer_modi.cpp` | 원본 3×3 정상 입력 검사. 스칼라와 열 벡터 및 행 표현식 입력 |
 | `swap` | `swap.cpp` | `test_swap_modi.cpp` | 원본 고정·가변 크기의 정상 교환, 저장 순서가 다른 행렬 및 블록·전치 표현식 |
 | `adjoint` | `adjoint.cpp` | `test_adjoint_modi.cpp` | 전치·켤레전치, 내적과 제자리 변환 |
 | `conservative_resize` | `conservative_resize.cpp` | `test_conservative_resize_modi.cpp` | 가변 행렬과 행벡터의 크기 변경 전후 데이터 보존 |
 | `mapped_matrix` | `mapped_matrix.cpp` | `test_mapped_matrix_modi.cpp` | 정렬·비정렬 메모리의 행렬 뷰 읽기와 쓰기 |
-| `mapstride` | `mapstride.cpp` | `test_mapstride_modi.cpp` | 고정·가변 간격으로 벡터 데이터를 읽고 쓰는 Map |
+| `mapstride` | `mapstride.cpp` | `test_mapstride_modi.cpp` | 고정·가변 간격의 벡터 Map과 행렬 저장 순서별 간격 비교(결함 1453) |
 | `ref` | `ref.cpp` | `test_ref_modi.cpp` | Ref로 원본 행렬과 블록 참조 및 변경 전파 |
 | `redux` | `redux.cpp` | `test_redux_modi.cpp` | 합·평균·곱·최솟값·최댓값과 빈 블록의 집계 |
 | `product_extra` | `product_extra.cpp` | `test_product_extra_modi.cpp` | 행렬 곱과 스칼라 곱을 섞은 원본 회귀 시험 |
-| `nullary` | `nullary.cpp` | `test_nullary_modi.cpp` | 단위행렬·상수행렬 생성, 동적 벡터의 LinSpaced 회귀 시험 |
+| `nullary` | `nullary.cpp` | `test_nullary_modi.cpp` | 단위·상수행렬, LinSpaced 및 setLinSpaced의 크기 변경과 경계값 |
 | `visitor` | `visitor.cpp` | `test_visitor_modi.cpp` | 최솟값·최댓값과 위치, NaN 전파 옵션 |
 | `linearstructure` | `linearstructure.cpp` | `test_linearstructure_modi.cpp` | 행렬·벡터의 사칙연산과 복합 대입 |
 | `selfadjoint` | `selfadjoint.cpp` | `test_selfadjoint_modi.cpp` | 상·하삼각 뷰에서 대칭 행렬 생성과 더하기·빼기 |
@@ -115,17 +135,17 @@ read -r -a sdk_cxx <<< "$CXX"
 | `block` | `block.cpp` | `test_block_modi.cpp` | 행·열·블록과 중첩 블록, 고정 크기 벡터 구간 |
 | `is_same_dense` | `is_same_dense.cpp` | `test_is_same_dense_modi.cpp` | 행렬·블록·Ref가 같은 메모리 구간을 참조하는지 확인 |
 | `basicstuff` | `basicstuff.cpp` | `test_basicstuff_modi.cpp` | 행렬과 벡터의 요소 읽기·쓰기, 근사 비교 |
-| `miscmatrices` | `miscmatrices.cpp` | `test_miscmatrices_modi.cpp` | 1×1 행렬의 상수 생성과 대각 원소 대입 |
+| `miscmatrices` | `miscmatrices.cpp` | `test_miscmatrices_modi.cpp` | 1×1 대각 원소와 4×4 비대각 원소, 단위행렬 생성 |
 | `product_selfadjoint` | `product_selfadjoint.cpp` | `test_product_selfadjoint_modi.cpp` | 대칭행렬의 상·하삼각 영역과 부분 블록 갱신 |
 | `product_trmv` | `product_trmv.cpp` | `test_product_trmv_modi.cpp` | 삼각행렬과 벡터의 좌우 곱, 전치 및 켤레 |
-| `product_trsolve` | `product_trsolve.cpp` | `test_product_trsolve_modi.cpp` | 4×4 삼각행렬의 왼쪽·오른쪽 풀이, solveInPlace 및 solve |
+| `product_trsolve` | `product_trsolve.cpp` | `test_product_trsolve_modi.cpp` | 4×4 삼각행렬의 좌우 풀이, 0×0 동적 삼각행렬의 solve 및 solveInPlace |
 | `triangular` | `triangular.cpp` | `test_triangular_modi.cpp` | 삼각행렬 판별, 덧셈과 대입 |
 | `special_numbers` | `special_numbers.cpp` | `test_special_numbers_modi.cpp` | 일반 값·NaN·무한대 구분, 원본의 10 × g_repeat 적용 |
 | `zerosized` | `zerosized.cpp` | `test_zerosized_modi.cpp` | 빈 벡터의 합·곱·노름·크기와 최솟값·최댓값 조회 오류 |
 | `dense_storage` | `dense_storage.cpp` | `test_dense_storage_modi.cpp` | 고정·동적 저장 공간의 복사 생성, 대입 및 크기가 다른 두 저장 공간 교환 |
 | `initializer_list_construction` | `initializer_list_construction.cpp` | `test_initializer_list_construction_modi.cpp` | 초기화 목록으로 길이 4 벡터와 배열, 고정·동적 5×4 행렬 생성 |
 | `diagonal_matrix_variadic_ctor` | `diagonal_matrix_variadic_ctor.cpp` | `test_diagonal_matrix_variadic_ctor_modi.cpp` | 크기 3·4·7 대각행렬 생성과 대각 원소 확인 |
-| `array_cwise` | `array_cwise.cpp` | `test_array_cwise_modi.cpp` | 배열 복사, 스칼라 연산과 Map을 통한 원소별 연산 |
+| `array_cwise` | `array_cwise.cpp` | `test_array_cwise_modi.cpp` | 배열 복사, 스칼라·Map 연산, 대소 비교와 논리 연산 |
 | `array_for_matrix` | `array_for_matrix.cpp` | `test_array_for_matrix_modi.cpp` | 벡터 노름과 행렬·배열의 원소별 최솟값 및 최댓값 |
 | `dynalloc` | `dynalloc.cpp` | `test_dynalloc_modi.cpp` | 1~999바이트 할당 시 주소 정렬과 메모리 쓰기·해제 |
 | `integer_types` | `integer_types.cpp` | `test_integer_types_modi.cpp` | 부호 없는 정수 행렬의 형식과 동등 비교, 덧셈·뺄셈 |
@@ -151,7 +171,7 @@ read -r -a sdk_cxx <<< "$CXX"
 | `half_float` | `half_float.cpp` | `test_half_float_modi.cpp` | 162~185행 산술·증감 및 187~223행 비교. GCC 기준 38건 × 10회 |
 | `bfloat16_float` | `bfloat16_float.cpp` | `test_bfloat16_float_modi.cpp` | 210~219행 산술 및 221~257행 비교. GCC 기준 30건 × 10회 |
 | `evaluators` | `evaluators.cpp` | `test_evaluators_modi.cpp` | 복사, 전치, 블록, 대입, 곱셈 및 연산 비용 검사 124건. 원본 144행 Random 범위, 339행 CwiseUnaryView 쓰기, 342행 Select, 489행 행렬 × 대각행렬 등 제외 |
-| `packetmath` | `packetmath.cpp` | `test_packetmath_modi.cpp` | ARM64 NEON 실수 2종과 정수 8종의 적재·저장, 연산 및 분산 저장·수집 등 16,400건 |
+| `packetmath` | `packetmath.cpp` | `test_packetmath_modi.cpp` | ARM64 NEON 실수 2종과 정수 8종의 연산, 분산 저장·수집, 실수 마스크 비교 등 16,500건 |
 | `sizeoverflow` | `sizeoverflow.cpp` | `test_sizeoverflow_modi.cpp` | 64비트 행렬·벡터 크기 초과와 bad_alloc 처리 27건 |
 | `ctorleak` | `ctorleak.cpp` | `test_ctorleak_modi.cpp` | 생성 도중 예외 발생과 객체 정리 60건 |
 | `exceptions` | `exceptions.cpp` | `test_exceptions_modi.cpp` | 곱셈·내적 중 예외 발생 및 임시 객체 정리 7건 |
@@ -161,13 +181,13 @@ read -r -a sdk_cxx <<< "$CXX"
 | `stdlist` | `stdlist.cpp` | `test_stdlist_modi.cpp` | 원본 15~43행. 앞뒤 원소, 반복자를 통한 복사 결과, 크기 변경 및 원소 추가 확인. 11종 × 24건 |
 | `stddeque` | `stddeque.cpp` | `test_stddeque_modi.cpp` | 원본 15~43행. 앞뒤 원소, 반복자를 통한 복사 결과, 크기 변경 및 원소 추가 확인. 11종 × 24건 |
 
-원본에서 가져온 비교는 원본 파일과 줄 번호에 연결됩니다. `block.cpp`의 211~214행은 크기가 0인 행·열 블록을 검사합니다. `lu`에는 원본 750회 비교와 별도로 `supplemental_partial_piv_lu`를 등록했습니다. 고정된 2×2 행렬로 `partialPivLu()`를 호출해 복원 결과를 10회 확인하며, 원본 이식 건수에 포함하지 않습니다. 표에는 이번에 선택한 범위를 표시했습니다. 개별 시험은 `bash functional_tests/run_tests.sh <시험 이름>`으로 실행합니다. 원본 시험에 반복문 밖에서 실행하도록 정의된 항목은 1회로 등록했습니다.
+원본에서 가져온 비교는 원본 파일과 줄 번호에 연결됩니다. `block.cpp`의 211~214행은 크기가 0인 행·열 블록을 검사합니다. `lu`에는 원본 750회 비교와 별도로 `supplemental_partial_piv_lu`를 등록했습니다. 고정된 2×2 행렬로 `partialPivLu()`를 호출해 복원 결과를 10회 확인하며, 원본 이식 건수에 포함하지 않습니다. 표에는 이번에 선택한 범위를 표시했습니다. 개별 시험은 `bash functional_tests/run_tests.sh <시험 이름>`으로 실행합니다. 반복 횟수와 검사별 기록 수는 `cases.json`의 `repeats`와 `occurrences`를 기준으로 합니다. 원본과 달라진 조건은 위 보강 내역을 참고합니다.
 
 `lu.cpp`의 `FullPivLU` 검사와, 난수 행렬 선별에 `FullPivLU`를 사용하는 `prec_inverse_4x4.cpp`의 정밀도 검사는 제품에서 해당 구현이 삭제되어 제외했습니다. `inplace_decomposition.cpp`에서는 기존 검증 범위인 부분 피벗 LU 검사만 가져왔습니다. 추가한 일부 이식 시험은 현재 남아 있는 기능을 확인하는 원본 케이스를 선택했습니다. 원본 파일과 브랜치 파일의 1대1 대응은 위 표에서 확인할 수 있으며, 등록은 빌드·시험 통과 여부와 별도로 관리합니다. 원본과 수정 후 제품의 리포트 비교는 동일한 시험 케이스와 실행 조건으로 진행합니다.
 
 ## ab0f613 이후 추가한 기능시험 12개
 
-등록된 83개 중 `all`은 보류 사유를 출력한 뒤 82개를 실행합니다. 아래 명령은 추가한 12개 중 보류 1개를 제외한 11개를 실행합니다. 예상 비교는 21,473건입니다. 시험별 실행 폴더가 새로 생성되며 기존 결과는 유지됩니다.
+등록된 83개 중 `all`은 보류 사유를 출력한 뒤 82개를 실행합니다. 아래 명령은 추가한 12개 중 보류 1개를 제외한 11개를 실행합니다. 예상 비교는 21,573건입니다. 시험별 실행 폴더가 새로 생성되며 기존 결과는 유지됩니다.
 
 ```bash
 bash functional_tests/run_tests.sh \
@@ -183,7 +203,7 @@ bash functional_tests/run_tests.sh \
 
 제품 `d0af77d` 기준으로 원본 파일 31개 중 9개에서 기능 검사를 선별했습니다. 링크 전용 2개는 기능시험에서 제외하고 20개는 아래 사유로 보류했습니다. 등록 수는 원본 파일별로 집계하며 파일 안의 모든 검사를 이식했다는 의미는 아닙니다.
 
-기존 시험이 끝난 후 변경 사항을 받고 SDK를 불러옵니다. 아래 첫 묶음은 예상 비교 970건이며, 비교가 많은 `packetmath` 16,400건은 따로 실행할 수 있습니다. 실행 결과와 실제 추가 확인 함수 수는 로그로 확인합니다.
+기존 시험이 끝난 후 변경 사항을 받고 SDK를 불러옵니다. 아래 첫 묶음은 예상 비교 970건이며, 비교가 많은 `packetmath` 16,500건은 따로 실행할 수 있습니다. 실행 결과와 실제 추가 확인 함수 수는 로그로 확인합니다.
 
 ```bash
 bash functional_tests/run_tests.sh half_float bfloat16_float evaluators ctorleak exceptions sizeoverflow vectorization_logic

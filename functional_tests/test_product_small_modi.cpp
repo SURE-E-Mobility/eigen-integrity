@@ -33,9 +33,38 @@ void product1x1()
                     matAdynamic.cwiseProduct(matBdynamic.transpose()).sum() );
 }
 
+#line 59 "upstream/test/product_small.cpp"
+void test_dynamic_bool()
+{
+  int rows = internal::random<int>(1,64);
+  // [VERIFICATION] Select a 5x4 dynamic B from the upstream size range.
+  // Keep random rows and values, and record all 20 comparisons at line 80.
+  const int cols = 4;
+  const int depth = 5;
+#line 64 "upstream/test/product_small.cpp"
+
+  typedef Matrix<bool,Dynamic,Dynamic> MatrixX;
+  MatrixX A(rows,depth); A.setRandom();
+  MatrixX B(depth,cols); B.setRandom();
+  MatrixX C(rows,cols);  C.setRandom();
+  MatrixX D(C);
+  for(Index i=0;i<C.rows();++i)
+    for(Index j=0;j<C.cols();++j)
+      for(Index k=0;k<A.cols();++k)
+       D.coeffRef(i,j) |= A.coeff(i,k) & B.coeff(k,j);
+  C += A * B;
+  VERIFY_IS_EQUAL(C, D);
+
+  MatrixX E = B.transpose();
+  for(Index i=0;i<B.rows();++i)
+    for(Index j=0;j<B.cols();++j)
+      VERIFY_IS_EQUAL(B(i,j), E(j,i));
+}
+
 #line 1 "test_product_small_modi.cpp (driver)"
 int main() {
     return eigen_test::run_repeated([] {
         eigen_test::run("float_product1x1", [] { product1x1<0>(); });
+        eigen_test::run("dynamic_bool", [] { test_dynamic_bool(); });
     });
 }

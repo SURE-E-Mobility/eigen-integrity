@@ -77,11 +77,37 @@ template<typename Scalar,int Size, int Cols> void trsolve(int size=Size,int cols
 #line 100 "upstream/test/product_trsolve.cpp"
 }
 
+// [VERIFICATION] Exercise only the empty-size branch of the dynamic
+// calls at lines 107-108. No nonempty solver iterations are duplicated.
+template<typename Scalar> void trsolve_empty(int size, int cols)
+{
+  enum { Size = Dynamic, Cols = Dynamic, colmajor = ColMajor };
+#line 34 "upstream/test/product_trsolve.cpp"
+  Matrix<Scalar,Size,Size,ColMajor> cmLhs(size,size);
+#line 39 "upstream/test/product_trsolve.cpp"
+  Matrix<Scalar,Size,Cols,colmajor> cmRhs(size,cols);
+#line 88 "upstream/test/product_trsolve.cpp"
+  if(Size==Dynamic)
+  {
+    cmLhs.resize(0,0);
+    cmRhs.resize(0,cmRhs.cols());
+    Matrix<Scalar,Size,Cols,colmajor> res = cmLhs.template triangularView<Lower>().solve(cmRhs);
+    VERIFY_IS_EQUAL(res.rows(),0);
+    VERIFY_IS_EQUAL(res.cols(),cmRhs.cols());
+    res = cmRhs;
+    cmLhs.template triangularView<Lower>().solveInPlace(res);
+    VERIFY_IS_EQUAL(res.rows(),0);
+    VERIFY_IS_EQUAL(res.cols(),cmRhs.cols());
+  }
+}
+
 #line 1 "test_product_trsolve_modi.cpp (driver)"
 // [VERIFICATION] Record each selected upstream call separately.
 int main() {
     return eigen_test::run_repeated([] {
         eigen_test::run("float_4x1", [] { (trsolve<float,4,1>()); });
         eigen_test::run("double_4x1", [] { (trsolve<double,4,1>()); });
+        eigen_test::run("float_empty", [] { trsolve_empty<float>(internal::random<int>(1,EIGEN_TEST_MAX_SIZE), internal::random<int>(1,EIGEN_TEST_MAX_SIZE)); });
+        eigen_test::run("double_empty", [] { trsolve_empty<double>(internal::random<int>(1,EIGEN_TEST_MAX_SIZE), internal::random<int>(1,EIGEN_TEST_MAX_SIZE)); });
     });
 }

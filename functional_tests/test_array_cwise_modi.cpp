@@ -58,11 +58,44 @@ template<typename ArrayType> void array(const ArrayType& m)
 #line 256 "upstream/test/array_cwise.cpp"
 }
 
+#line 258 "upstream/test/array_cwise.cpp"
+template<typename ArrayType> void comparisons(const ArrayType& m)
+{
+  using std::abs;
+  typedef typename ArrayType::Scalar Scalar;
+  typedef typename NumTraits<Scalar>::Real RealScalar;
+
+  Index rows = m.rows();
+  Index cols = m.cols();
+
+  Index r = internal::random<Index>(0, rows-1),
+        c = internal::random<Index>(0, cols-1);
+
+  ArrayType m1 = ArrayType::Random(rows, cols),
+            m2 = ArrayType::Random(rows, cols),
+            m3(rows, cols);
+  // [VERIFICATION] The unused m4 and its select() belong to later checks.
+#line 277 "upstream/test/array_cwise.cpp"
+  VERIFY(((m1 + Scalar(1)) > m1).all());
+  VERIFY(((m1 - Scalar(1)) < m1).all());
+  if (rows*cols>1)
+  {
+    m3 = m1;
+    m3(r,c) += 1;
+    VERIFY(! (m1 < m3).all() );
+    VERIFY(! (m1 > m3).all() );
+  }
+  VERIFY(!(m1 > m2 && m1 < m2).any());
+  VERIFY((m1 <= m2 || m1 >= m2).all());
+}
+
 #line 1 "test_array_cwise_modi.cpp (driver)"
 // [VERIFICATION] Record each selected upstream call separately.
 int main() {
     return eigen_test::run_repeated([] {
         eigen_test::run("float_2x2", [] { array(Array22f()); });
         eigen_test::run("double_4x4", [] { array(Array44d()); });
+        eigen_test::run("compare_float_2x2", [] { comparisons(Array22f()); });
+        eigen_test::run("compare_double_4x4", [] { comparisons(Array44d()); });
     });
 }

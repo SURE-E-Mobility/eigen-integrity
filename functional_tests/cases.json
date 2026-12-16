@@ -743,6 +743,18 @@
           "70": "compute_overwrites_original_input",
           "73": "solve_after_compute"
         }
+      },
+      {
+        "name": "inplace_qr_double_4x3",
+        "upstream": "inplace_decomposition.cpp",
+        "checks": {
+          "43": "input_overwritten",
+          "52": "least_squares",
+          "63": "modified_input_breaks_solve",
+          "69": "compute_preserves_new_input",
+          "70": "compute_overwrites_original_input",
+          "77": "least_squares_after_compute"
+        }
       }
     ],
     "targets": {
@@ -755,6 +767,16 @@
         "file": "Eigen/src/LU/PartialPivLU.h",
         "line": 209,
         "statement": "dst = permutationP() * rhs;"
+      },
+      "ColPivHouseholderQR::_solve_impl": {
+        "file": "Eigen/src/QR/ColPivHouseholderQR.h",
+        "line": 582,
+        "statement": "c.applyOnTheLeft(householderQ().setLength(nonzero_pivots).adjoint() );"
+      },
+      "ColPivHouseholderQR::compute": {
+        "file": "Eigen/src/QR/ColPivHouseholderQR.h",
+        "line": 460,
+        "statement": "computeInPlace();"
       }
     }
   },
@@ -814,6 +836,17 @@
           "22": "fixed_product",
           "29": "dynamic_product"
         }
+      },
+      {
+        "name": "dynamic_bool",
+        "upstream": "product_small.cpp",
+        "checks": {
+          "75": "bool_product_accumulate",
+          "80": {
+            "name": "bool_transpose_entry",
+            "occurrences": 20
+          }
+        }
       }
     ],
     "targets": {
@@ -834,15 +867,80 @@
         "upstream": "cholesky.cpp",
         "checks": {
           "88": "llt_reconstruct_lower",
+          "99": "llt_rcond_lower",
           "103": "llt_reconstruct_upper",
           "105": "llt_solve_vector",
           "107": "llt_solve_matrix",
+          "115": "llt_rcond_upper",
           "159": "ldlt_lower_status",
           "160": "ldlt_reconstruct_lower",
+          "171": "ldlt_rcond_lower",
           "175": "ldlt_upper_status",
           "176": "ldlt_reconstruct_upper",
           "178": "ldlt_solve_vector",
-          "180": "ldlt_solve_matrix"
+          "180": "ldlt_solve_matrix",
+          "188": "ldlt_rcond_upper"
+        }
+      },
+      {
+        "name": "llt_update_2x2",
+        "upstream": "cholesky.cpp",
+        "checks": {
+          "49": {
+            "name": "update_lower",
+            "occurrences": 10
+          },
+          "52": {
+            "name": "update_upper",
+            "occurrences": 10
+          }
+        }
+      },
+      {
+        "name": "ldlt_update_2x2",
+        "upstream": "cholesky.cpp",
+        "checks": {
+          "49": {
+            "name": "update_lower",
+            "occurrences": 10
+          },
+          "52": {
+            "name": "update_upper",
+            "occurrences": 10
+          }
+        }
+      },
+      {
+        "name": "bug241_2x2",
+        "upstream": "cholesky.cpp",
+        "checks": {
+          "355": "singular_consistent_solve"
+        }
+      },
+      {
+        "name": "definiteness_2x2",
+        "upstream": "cholesky.cpp",
+        "checks": {
+          "370": "mixed_diagonal_status",
+          "371": "mixed_diagonal_is_negative",
+          "372": "mixed_diagonal_is_positive",
+          "373": "mixed_diagonal_reconstruction",
+          "378": "indefinite_status",
+          "379": "indefinite_is_negative",
+          "380": "indefinite_is_positive",
+          "381": "indefinite_reconstruction",
+          "386": "zero_status",
+          "387": "zero_is_negative",
+          "388": "zero_is_positive",
+          "389": "zero_reconstruction",
+          "394": "positive_semidefinite_status",
+          "395": "positive_semidefinite_is_negative",
+          "396": "positive_semidefinite_is_positive",
+          "397": "positive_semidefinite_reconstruction",
+          "402": "negative_semidefinite_status",
+          "403": "negative_semidefinite_is_negative",
+          "404": "negative_semidefinite_is_positive",
+          "405": "negative_semidefinite_reconstruction"
         }
       }
     ],
@@ -876,6 +974,41 @@
         "file": "Eigen/src/Cholesky/LDLT.h",
         "line": 552,
         "statement": "_solve_impl_transposed<true>(rhs, dst);"
+      },
+      "LLT::rankUpdate": {
+        "file": "Eigen/src/Cholesky/LLT.h",
+        "line": 460,
+        "statement": "if(internal::llt_inplace<typename MatrixType::Scalar, UpLo>::rankUpdate(m_matrix,v,sigma)>=0)"
+      },
+      "LDLT::rankUpdate": {
+        "file": "Eigen/src/Cholesky/LDLT.h",
+        "line": 542,
+        "statement": "internal::ldlt_inplace<UpLo>::update(m_matrix, m_transpositions, m_temporary, w, sigma);"
+      },
+      "LLT::rcond": {
+        "file": "Eigen/src/Cholesky/LLT.h",
+        "line": 155,
+        "statement": "return internal::rcond_estimate_helper(m_l1_norm, *this);"
+      },
+      "LDLT::rcond": {
+        "file": "Eigen/src/Cholesky/LDLT.h",
+        "line": 204,
+        "statement": "return internal::rcond_estimate_helper(m_l1_norm, *this);"
+      },
+      "LDLT::isPositive": {
+        "file": "Eigen/src/Cholesky/LDLT.h",
+        "line": 181,
+        "statement": "return m_sign == internal::SignMatrix::PositiveSemiDef || m_sign == internal::SignMatrix::ZeroSign;"
+      },
+      "LDLT::isNegative": {
+        "file": "Eigen/src/Cholesky/LDLT.h",
+        "line": 188,
+        "statement": "return m_sign == internal::SignMatrix::NegativeSemiDef || m_sign == internal::SignMatrix::ZeroSign;"
+      },
+      "MatrixBase::ldlt": {
+        "file": "Eigen/src/Cholesky/LDLT.h",
+        "line": 666,
+        "statement": "return LDLT<PlainObject>(derived());"
       }
     }
   },
@@ -895,7 +1028,15 @@
           "44": "homogeneous_max",
           "47": "homogeneous_columns",
           "48": "hnormalized_columns",
-          "52": "hnormalized_column_ratios"
+          "52": "hnormalized_column_ratios",
+          "55": "t1_vector",
+          "56": "t1_columns",
+          "59": "t2_vector",
+          "60": "t2_columns",
+          "64": "row_vector_t2",
+          "66": "rows_t2",
+          "70": "row_vector_t3",
+          "72": "rows_t3"
         }
       },
       {
@@ -909,7 +1050,15 @@
           "44": "homogeneous_max",
           "47": "homogeneous_columns",
           "48": "hnormalized_columns",
-          "52": "hnormalized_column_ratios"
+          "52": "hnormalized_column_ratios",
+          "55": "t1_vector",
+          "56": "t1_columns",
+          "59": "t2_vector",
+          "60": "t2_columns",
+          "64": "row_vector_t2",
+          "66": "rows_t2",
+          "70": "row_vector_t3",
+          "72": "rows_t3"
         }
       }
     ],
@@ -933,6 +1082,16 @@
         "file": "Eigen/src/Geometry/Homogeneous.h",
         "line": 200,
         "statement": "return HNormalized_Block(_expression(),0,0,"
+      },
+      "Homogeneous::operator*(matrix)": {
+        "file": "Eigen/src/Geometry/Homogeneous.h",
+        "line": 87,
+        "statement": "return Product<Homogeneous,Rhs>(*this,rhs.derived());"
+      },
+      "operator*(matrix, Homogeneous)": {
+        "file": "Eigen/src/Geometry/Homogeneous.h",
+        "line": 95,
+        "statement": "return Product<Lhs,Homogeneous>(lhs.derived(),rhs);"
       }
     }
   },
@@ -945,7 +1104,11 @@
         "name": "double_2x2",
         "upstream": "householder.cpp",
         "checks": {
-          "44": "left_reflection_preserves_norm"
+          "44": "left_reflection_preserves_norm",
+          "45": "tail_zero",
+          "49": "second_norm",
+          "59": "left_right_match",
+          "60": "explicit_reflector"
         }
       }
     ],
@@ -959,6 +1122,11 @@
         "file": "Eigen/src/Householder/Householder.h",
         "line": 118,
         "statement": "if(rows() == 1)"
+      },
+      "MatrixBase::applyHouseholderOnTheRight": {
+        "file": "Eigen/src/Householder/Householder.h",
+        "line": 169,
+        "statement": "this->col(0) -= tau * tmp;"
       }
     }
   },
@@ -1003,6 +1171,46 @@
           "280": "absolute_determinant",
           "281": "log_absolute_determinant"
         }
+      },
+      {
+        "name": "double_dynamic_rank",
+        "upstream": "qr_colpivoting.cpp",
+        "checks": {
+          "114": "rank",
+          "115": "kernel_dimension",
+          "116": "not_injective",
+          "117": "not_invertible",
+          "118": "not_surjective"
+        }
+      },
+      {
+        "name": "double_6x2_rank",
+        "upstream": "qr_colpivoting.cpp",
+        "checks": {
+          "172": "rank",
+          "173": "kernel_dimension",
+          "174": "is_injective",
+          "175": "is_surjective",
+          "176": "is_invertible"
+        }
+      },
+      {
+        "name": "double_uninitialized",
+        "upstream": "qr_colpivoting.cpp",
+        "checks": {
+          "289": "matrix_qr",
+          "290": "solve",
+          "291": "transpose_solve",
+          "292": "adjoint_solve",
+          "293": "householder_q",
+          "294": "kernel_dimension",
+          "295": "is_injective",
+          "296": "is_surjective",
+          "297": "is_invertible",
+          "298": "inverse",
+          "299": "abs_determinant",
+          "300": "log_abs_determinant"
+        }
       }
     ],
     "targets": {
@@ -1010,6 +1218,41 @@
         "file": "Eigen/src/QR/ColPivHouseholderQR.h",
         "line": 460,
         "statement": "computeInPlace();"
+      },
+      "ColPivHouseholderQR::rank": {
+        "file": "Eigen/src/QR/ColPivHouseholderQR.h",
+        "line": 246,
+        "statement": "return result;"
+      },
+      "ColPivHouseholderQR::dimensionOfKernel": {
+        "file": "Eigen/src/QR/ColPivHouseholderQR.h",
+        "line": 258,
+        "statement": "return cols() - rank();"
+      },
+      "ColPivHouseholderQR::isInjective": {
+        "file": "Eigen/src/QR/ColPivHouseholderQR.h",
+        "line": 271,
+        "statement": "return rank() == cols();"
+      },
+      "ColPivHouseholderQR::isSurjective": {
+        "file": "Eigen/src/QR/ColPivHouseholderQR.h",
+        "line": 284,
+        "statement": "return rank() == rows();"
+      },
+      "ColPivHouseholderQR::isInvertible": {
+        "file": "Eigen/src/QR/ColPivHouseholderQR.h",
+        "line": 296,
+        "statement": "return isInjective() && isSurjective();"
+      },
+      "ColPivHouseholderQR::matrixQR": {
+        "file": "Eigen/src/QR/ColPivHouseholderQR.h",
+        "line": 174,
+        "statement": "eigen_assert(m_isInitialized && \"ColPivHouseholderQR is not initialized.\");"
+      },
+      "ColPivHouseholderQR::inverse": {
+        "file": "Eigen/src/QR/ColPivHouseholderQR.h",
+        "line": 306,
+        "statement": "eigen_assert(m_isInitialized && \"ColPivHouseholderQR is not initialized.\");"
       }
     }
   },
@@ -1772,6 +2015,10 @@
             "name": "reverse_horizontal",
             "occurrences": 4
           },
+          "72": {
+            "name": "reverse_vector",
+            "occurrences": 2
+          },
           "79": {
             "name": "reverse_colwise",
             "occurrences": 4
@@ -1779,10 +2026,6 @@
           "87": {
             "name": "reverse_rowwise",
             "occurrences": 4
-          },
-          "72": {
-            "name": "reverse_vector",
-            "occurrences": 2
           },
           "97": "reverse_assignment",
           "101": "reverse_matrix_in_place",
@@ -1818,6 +2061,10 @@
             "name": "reverse_horizontal",
             "occurrences": 16
           },
+          "72": {
+            "name": "reverse_vector",
+            "occurrences": 4
+          },
           "79": {
             "name": "reverse_colwise",
             "occurrences": 16
@@ -1825,10 +2072,6 @@
           "87": {
             "name": "reverse_rowwise",
             "occurrences": 16
-          },
-          "72": {
-            "name": "reverse_vector",
-            "occurrences": 4
           },
           "97": "reverse_assignment",
           "101": "reverse_matrix_in_place",
@@ -1864,6 +2107,10 @@
             "name": "reverse_horizontal",
             "occurrences": 16
           },
+          "72": {
+            "name": "reverse_vector",
+            "occurrences": 4
+          },
           "79": {
             "name": "reverse_colwise",
             "occurrences": 16
@@ -1871,10 +2118,6 @@
           "87": {
             "name": "reverse_rowwise",
             "occurrences": 16
-          },
-          "72": {
-            "name": "reverse_vector",
-            "occurrences": 4
           },
           "97": "reverse_assignment",
           "101": "reverse_matrix_in_place",
@@ -1884,6 +2127,14 @@
           "117": "reverse_colwise_in_place",
           "120": "reverse_colwise_assignment",
           "123": "reverse_rowwise_assignment"
+        }
+      },
+      {
+        "name": "extra_vector4f",
+        "upstream": "array_reverse.cpp",
+        "checks": {
+          "131": "reverse_index",
+          "132": "reverse_full_vector"
         }
       }
     ],
@@ -2491,6 +2742,28 @@
             "occurrences": 4
           }
         }
+      },
+      {
+        "name": "bug1453_strides",
+        "upstream": "mapstride.cpp",
+        "checks": {
+          "205": "dynamic_column_2x3_static_stride",
+          "206": "dynamic_column_2x3_dynamic_stride",
+          "207": "dynamic_column_3x2_static_stride",
+          "208": "dynamic_column_3x2_dynamic_stride",
+          "210": "dynamic_row_2x3_static_stride",
+          "211": "dynamic_row_2x3_dynamic_stride",
+          "212": "dynamic_row_3x2_static_stride",
+          "213": "dynamic_row_3x2_dynamic_stride",
+          "215": "fixed_column_2x3_static_stride",
+          "216": "fixed_column_2x3_dynamic_stride",
+          "217": "fixed_column_3x2_static_stride",
+          "218": "fixed_column_3x2_dynamic_stride",
+          "220": "fixed_row_2x3_static_stride",
+          "221": "fixed_row_2x3_dynamic_stride",
+          "222": "fixed_row_3x2_static_stride",
+          "223": "fixed_row_3x2_dynamic_stride"
+        }
       }
     ],
     "targets": {
@@ -2508,6 +2781,16 @@
         "file": "Eigen/src/Core/Map.h",
         "line": 109,
         "statement": "return (StrideType::InnerStrideAtCompileTime != 0) ? m_stride.inner() : 1; // MISRA 8.0.1"
+      },
+      "PlainObjectBase::Map(const data, stride)": {
+        "file": "Eigen/src/Core/PlainObjectBase.h",
+        "line": 488,
+        "statement": "{ return typename StridedConstMapType<Stride<Outer, Inner> >::type(data, stride); }"
+      },
+      "PlainObjectBase::Map(const data, rows, cols, stride)": {
+        "file": "Eigen/src/Core/PlainObjectBase.h",
+        "line": 500,
+        "statement": "{ return typename StridedConstMapType<Stride<Outer, Inner> >::type(data, rows, cols, stride); }"
       }
     }
   },
@@ -2717,6 +3000,52 @@
         "checks": {
           "247": "linspaced_row_assignment"
         }
+      },
+      {
+        "name": "double_dynamic_linspaced",
+        "upstream": "nullary.cpp",
+        "checks": {
+          "139": {
+            "name": "row_column",
+            "occurrences": 100
+          },
+          "143": {
+            "name": "resize",
+            "occurrences": 100
+          },
+          "148": {
+            "name": "singleton_set",
+            "occurrences": 100
+          },
+          "149": {
+            "name": "singleton_expr",
+            "occurrences": 100
+          },
+          "154": {
+            "name": "tail_endpoint",
+            "occurrences": 100
+          },
+          "162": {
+            "name": "empty_size",
+            "occurrences": 100
+          },
+          "166": {
+            "name": "empty_integer_sum",
+            "occurrences": 100
+          },
+          "167": {
+            "name": "empty_range_sum",
+            "occurrences": 100
+          },
+          "171": {
+            "name": "empty_set_size",
+            "occurrences": 100
+          },
+          "173": {
+            "name": "empty_range_size",
+            "occurrences": 100
+          }
+        }
       }
     ],
     "targets": {
@@ -2739,6 +3068,16 @@
         "file": "Eigen/src/Core/CwiseNullaryOp.h",
         "line": 285,
         "statement": "return DenseBase<Derived>::NullaryExpr(size, internal::linspaced_op<Scalar>(low,high,size));"
+      },
+      "DenseBase::setLinSpaced(size, low, high)": {
+        "file": "Eigen/src/Core/CwiseNullaryOp.h",
+        "line": 431,
+        "statement": "return derived() = Derived::NullaryExpr(newSize, internal::linspaced_op<Scalar>(low,high,newSize));"
+      },
+      "DenseBase::setLinSpaced(low, high)": {
+        "file": "Eigen/src/Core/CwiseNullaryOp.h",
+        "line": 451,
+        "statement": "return setLinSpaced(size(), low, high);"
       }
     }
   },
@@ -3429,6 +3768,16 @@
           "30": "diagonal_entry",
           "34": "identity"
         }
+      },
+      {
+        "name": "double_4x4_off_diagonal",
+        "upstream": "miscmatrices.cpp",
+        "checks": {
+          "23": "ones_expression",
+          "25": "ones_value",
+          "31": "off_diagonal_zero",
+          "34": "identity"
+        }
       }
     ],
     "targets": {
@@ -3699,6 +4048,26 @@
             "occurrences": 2
           }
         }
+      },
+      {
+        "name": "float_empty",
+        "upstream": "product_trsolve.cpp",
+        "checks": {
+          "93": "solve_zero_rows",
+          "94": "solve_preserves_cols",
+          "97": "inplace_zero_rows",
+          "98": "inplace_preserves_cols"
+        }
+      },
+      {
+        "name": "double_empty",
+        "upstream": "product_trsolve.cpp",
+        "checks": {
+          "93": "solve_zero_rows",
+          "94": "solve_preserves_cols",
+          "97": "inplace_zero_rows",
+          "98": "inplace_preserves_cols"
+        }
       }
     ],
     "targets": {
@@ -3711,6 +4080,11 @@
         "file": "Eigen/src/Core/SolveTriangular.h",
         "line": 225,
         "statement": "m_triangularMatrix.template solveInPlace<Side>(dst);"
+      },
+      "TriangularView::solveInPlace(empty)": {
+        "file": "Eigen/src/Core/SolveTriangular.h",
+        "line": 176,
+        "statement": "{ return; }"
       }
     }
   },
@@ -4180,6 +4554,30 @@
           "128": "map_add",
           "132": "map_multiply"
         }
+      },
+      {
+        "name": "compare_float_2x2",
+        "upstream": "array_cwise.cpp",
+        "checks": {
+          "277": "increment_greater",
+          "278": "decrement_less",
+          "283": "not_all_less",
+          "284": "not_all_greater",
+          "286": "exclusive_order",
+          "287": "total_order"
+        }
+      },
+      {
+        "name": "compare_double_4x4",
+        "upstream": "array_cwise.cpp",
+        "checks": {
+          "277": "increment_greater",
+          "278": "decrement_less",
+          "283": "not_all_less",
+          "284": "not_all_greater",
+          "286": "exclusive_order",
+          "287": "total_order"
+        }
       }
     ],
     "targets": {
@@ -4197,6 +4595,21 @@
         "file": "Eigen/src/Core/ArrayBase.h",
         "line": 200,
         "statement": "call_assignment(derived(), other.derived(), internal::mul_assign_op<Scalar,typename OtherDerived::Scalar>());"
+      },
+      "ArrayBase::operator>(array)": {
+        "file": "Eigen/src/plugins/ArrayCwiseBinaryOps.h",
+        "line": 164,
+        "statement": "EIGEN_MAKE_CWISE_COMP_R_OP(operator>, operator<, LT)"
+      },
+      "ArrayBase::operator<=(array)": {
+        "file": "Eigen/src/plugins/ArrayCwiseBinaryOps.h",
+        "line": 155,
+        "statement": "EIGEN_MAKE_CWISE_COMP_OP(operator<=, LE)"
+      },
+      "ArrayBase::operator>=(array)": {
+        "file": "Eigen/src/plugins/ArrayCwiseBinaryOps.h",
+        "line": 173,
+        "statement": "EIGEN_MAKE_CWISE_COMP_R_OP(operator>=, operator<=, LE)"
       }
     }
   },
@@ -6451,6 +6864,11 @@
         "name": "neon_float",
         "upstream": "packetmath.cpp",
         "checks": {
+          "258": "true_mask",
+          "259": "and_not",
+          "265": "equal_mask",
+          "272": "signed_zero_mask",
+          "279": "nan_mask",
           "364": "negative_zero_add",
           "419": "aligned_load_store",
           "423": {
@@ -6523,6 +6941,11 @@
         "name": "neon_double",
         "upstream": "packetmath.cpp",
         "checks": {
+          "258": "true_mask",
+          "259": "and_not",
+          "265": "equal_mask",
+          "272": "signed_zero_mask",
+          "279": "nan_mask",
           "364": "negative_zero_add",
           "419": "aligned_load_store",
           "423": {
@@ -6994,6 +7417,31 @@
         "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
         "line": 2167,
         "statement": "vst1q_lane_u64(to + (stride*0), from, 0);"
+      },
+      "pcmp_eq(Packet4f)": {
+        "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
+        "line": 1303,
+        "statement": "{ return vreinterpretq_f32_u32(vceqq_f32(a,b)); }"
+      },
+      "pandnot(Packet4f)": {
+        "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
+        "line": 1463,
+        "statement": "{ return vreinterpretq_f32_u32(vbicq_u32(vreinterpretq_u32_f32(a),vreinterpretq_u32_f32(b))); }"
+      },
+      "pcmp_eq(Packet2d)": {
+        "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
+        "line": 3591,
+        "statement": "{ return vreinterpretq_f64_u64(vceqq_f64(a,b)); }"
+      },
+      "pandnot(Packet2d)": {
+        "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
+        "line": 3579,
+        "statement": "{ return vreinterpretq_f64_u64(vbicq_u64(vreinterpretq_u64_f64(a),vreinterpretq_u64_f64(b))); }"
+      },
+      "ptrue": {
+        "file": "Eigen/src/Core/GenericPacketMath.h",
+        "line": 271,
+        "statement": "return ptrue_impl<Packet>::run(a);"
       }
     }
   },

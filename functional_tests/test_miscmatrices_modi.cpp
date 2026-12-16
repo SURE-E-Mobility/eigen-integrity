@@ -24,6 +24,10 @@ template<typename MatrixType> void miscMatrices(const MatrixType& m)
   Index cols = m.cols();
 
   Index r = internal::random<Index>(0, rows-1), r2 = internal::random<Index>(0, rows-1), c = internal::random<Index>(0, cols-1);
+  // [VERIFICATION] The 1x1 call keeps the diagonal case. Select distinct
+  // indices for Matrix4d to guarantee the original off-diagonal check.
+  if (rows > 1 && r == r2) r2 = (r + 1) % rows;
+#line 23 "upstream/test/miscmatrices.cpp"
   VERIFY_IS_APPROX(MatrixType::Ones(rows,cols)(r,c), static_cast<Scalar>(1));
   MatrixType m1 = MatrixType::Ones(rows,cols);
   VERIFY_IS_APPROX(m1(r,c), static_cast<Scalar>(1));
@@ -43,5 +47,6 @@ template<typename MatrixType> void miscMatrices(const MatrixType& m)
 int main() {
     return eigen_test::run_repeated([] {
         eigen_test::run("float_1x1", [] { miscMatrices(Matrix<float, 1, 1>()); });
+        eigen_test::run("double_4x4_off_diagonal", [] { miscMatrices(Matrix4d()); });
     });
 }
