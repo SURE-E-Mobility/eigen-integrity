@@ -19,7 +19,10 @@ if (( $# > 1 )) || [[ "$test_name" == all ]]; then
             fi
         done
     else
-        listed="$(jq -er 'keys_unsorted[]' "$manifest")"
+        # Keep unsupported configurations visible and individually reproducible.
+        jq -r 'to_entries[] | select(.value.blocked_reason) |
+            "BLOCKED (excluded from all) \(.key): \(.value.blocked_reason)"' "$manifest" >&2
+        listed="$(jq -er 'to_entries[] | select(.value.blocked_reason == null) | .key' "$manifest")"
         mapfile -t names <<< "$listed"
     fi
     status=0

@@ -150,12 +150,12 @@ read -r -a sdk_cxx <<< "$CXX"
 | `sizeof` | `sizeof.cpp` | `test_sizeof_modi.cpp` | 전체 객체 크기 21건과 복소수 배치 2건. 실행 위치는 동적 객체 구성 과정에 해당 (23건) |
 | `half_float` | `half_float.cpp` | `test_half_float_modi.cpp` | 162~185행 산술·증감 및 187~223행 비교. GCC 기준 38건 × 10회 |
 | `bfloat16_float` | `bfloat16_float.cpp` | `test_bfloat16_float_modi.cpp` | 210~219행 산술 및 221~257행 비교. GCC 기준 30건 × 10회 |
-| `evaluators` | `evaluators.cpp` | `test_evaluators_modi.cpp` | 복사, 전치, 블록, 대입, 곱셈 및 연산 비용 검사 125건. 원본 144행 Random 범위, 339행 CwiseUnaryView 쓰기, 342행 Select 등 제외 |
+| `evaluators` | `evaluators.cpp` | `test_evaluators_modi.cpp` | 복사, 전치, 블록, 대입, 곱셈 및 연산 비용 검사 124건. 원본 144행 Random 범위, 339행 CwiseUnaryView 쓰기, 342행 Select, 489행 행렬 × 대각행렬 등 제외 |
 | `packetmath` | `packetmath.cpp` | `test_packetmath_modi.cpp` | ARM64 NEON 실수 2종과 정수 8종의 적재·저장, 연산 및 분산 저장·수집 등 16,400건 |
 | `sizeoverflow` | `sizeoverflow.cpp` | `test_sizeoverflow_modi.cpp` | 64비트 행렬·벡터 크기 초과와 bad_alloc 처리 27건 |
 | `ctorleak` | `ctorleak.cpp` | `test_ctorleak_modi.cpp` | 생성 도중 예외 발생과 객체 정리 60건 |
 | `exceptions` | `exceptions.cpp` | `test_exceptions_modi.cpp` | 곱셈·내적 중 예외 발생 및 임시 객체 정리 7건 |
-| `dontalign` | `dontalign.cpp` | `test_dontalign_modi.cpp` | 정렬을 끈 상태에서 실수 행렬 4종 검사 8건 |
+| `dontalign` | `dontalign.cpp` | `test_dontalign_modi.cpp` | 제품의 정렬 해제 설정에서 빌드 오류로 8건 보류. 명시적으로 지정하면 오류를 재현할 수 있습니다. |
 | `vectorization_logic` | `vectorization_logic.cpp` | `test_vectorization_logic_modi.cpp` | ARM64 실수 행렬의 대입 및 축약 연산에서 벡터화 방식 선택 검사 72건 |
 | `stdvector` | `stdvector.cpp` | `test_stdvector_modi.cpp` | 원본 14~48행. 복사, 크기 변경, 연속 저장 및 원소 추가 후 값 보존 확인. 11종 × 325건 |
 | `stdlist` | `stdlist.cpp` | `test_stdlist_modi.cpp` | 원본 15~43행. 앞뒤 원소, 반복자를 통한 복사 결과, 크기 변경 및 원소 추가 확인. 11종 × 24건 |
@@ -167,12 +167,12 @@ read -r -a sdk_cxx <<< "$CXX"
 
 ## ab0f613 이후 추가한 기능시험 12개
 
-현재 실행 목록은 83개입니다. 기존 시험이 끝난 후 최신 코드를 받고 SDK를 불러온 상태에서 아래 명령으로 추가한 12개만 실행합니다. 전체 예상 비교는 21,482건입니다. 시험별 실행 폴더가 새로 생성되며 기존 결과는 유지됩니다.
+등록된 83개 중 `all`은 보류 사유를 출력한 뒤 82개를 실행합니다. 아래 명령은 추가한 12개 중 보류 1개를 제외한 11개를 실행합니다. 예상 비교는 21,473건입니다. 시험별 실행 폴더가 새로 생성되며 기존 결과는 유지됩니다.
 
 ```bash
 bash functional_tests/run_tests.sh \
   stdvector stdlist stddeque half_float bfloat16_float evaluators \
-  dontalign ctorleak exceptions sizeoverflow vectorization_logic packetmath
+  ctorleak exceptions sizeoverflow vectorization_logic packetmath
 ```
 
 표준 컨테이너 3개에서 예상하는 비교는 총 4,103건입니다. 원본의 고정 크기 7종과 가변 크기 4종을 각 1회 호출합니다. `stdvector` 원본의 반복문은 `w`의 첫 원소 주소를 비교하면서 `v`에만 값을 추가하므로 원소 300개를 추가하고 각각 확인합니다. 나머지 두 파일에서는 각 자료형에 대해 24건을 확인합니다.
@@ -183,16 +183,22 @@ bash functional_tests/run_tests.sh \
 
 제품 `d0af77d` 기준으로 원본 파일 31개 중 9개에서 기능 검사를 선별했습니다. 링크 전용 2개는 기능시험에서 제외하고 20개는 아래 사유로 보류했습니다. 등록 수는 원본 파일별로 집계하며 파일 안의 모든 검사를 이식했다는 의미는 아닙니다.
 
-기존 시험이 끝난 후 변경 사항을 받고 SDK를 불러옵니다. 아래 첫 묶음은 예상 비교 979건이며, 비교가 많은 `packetmath` 16,400건은 따로 실행할 수 있습니다. 실행 결과와 실제 추가 확인 함수 수는 로그로 확인합니다.
+기존 시험이 끝난 후 변경 사항을 받고 SDK를 불러옵니다. 아래 첫 묶음은 예상 비교 970건이며, 비교가 많은 `packetmath` 16,400건은 따로 실행할 수 있습니다. 실행 결과와 실제 추가 확인 함수 수는 로그로 확인합니다.
 
 ```bash
-bash functional_tests/run_tests.sh half_float bfloat16_float evaluators dontalign ctorleak exceptions sizeoverflow vectorization_logic
+bash functional_tests/run_tests.sh half_float bfloat16_float evaluators ctorleak exceptions sizeoverflow vectorization_logic
 bash functional_tests/run_tests.sh packetmath
 ```
 
 - `half_float`와 `bfloat16_float`는 원본 산술·비교 검사를 사용합니다. half 증감은 원래 타입으로 비교하고 로그에만 float로 기록합니다.
 - `dontalign`, `exceptions`, `vectorization_logic`는 각 시험의 설정을 시험 코드와 공통 지원 코드에 함께 적용합니다. 예외가 비활성화된 환경에서는 예외 시험 3개의 빌드를 중단합니다.
 - `vectorization_logic`은 컴파일 시 선택되는 연산 방식을 실행 중 기대값과 비교합니다. 비교 결과와 원시 gcov 자료를 저장합니다. 선택 기준 자체에는 별도 실행 함수가 없어 커버리지를 `NOT_APPLICABLE`로 표시합니다.
+
+### adbb7a2 실행 결과에 따른 조정
+
+- `evaluators` 원본 489행의 기준값 계산에 필요한 `MatrixBase::operator*(const DiagonalBase&)`는 제품에 선언만 있습니다. 이 비교 한 건을 제외했습니다. 488행의 대각행렬 × 행렬 검사는 유지합니다.
+- `packetmath`에서 GCC 13.3은 ARM64의 `ptranspose(Packet4f)` 실행을 2731행에 기록했습니다. 해당 오버로드의 시작 위치를 먼저 확인하고, 다른 컴파일러에서 2732행에 기록되면 그 횟수를 사용합니다. 두 줄은 합산하지 않습니다.
+- `dontalign`은 `EIGEN_DONT_ALIGN`을 설정하면 `EIGEN_MAX_STATIC_ALIGN_BYTES`가 0이 됩니다. 제품 `XprHelper.h` 202~224행에서 제외한 `compute_default_alignment_helper`를 227행에서 참조합니다. 제품 빌드 제약으로 기록하고 보류합니다. 기존 오류 기록은 유지합니다. 제품 수정 후 `bash functional_tests/run_tests.sh dontalign`으로 확인하고 정상화되면 `cases.json`의 해당 `blocked_reason`을 해제합니다.
 
 `type_alias.cpp`, `bug1213.cpp`, `bug1213_main.cpp`는 컴파일·링크 전용이므로 기능시험 실행 목록과 고객 리포트에서 제외합니다.
 

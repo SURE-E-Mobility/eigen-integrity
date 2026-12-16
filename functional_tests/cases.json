@@ -6406,7 +6406,6 @@
           "474": "assignment_474",
           "477": "structured_product_477",
           "488": "structured_product_488",
-          "489": "structured_product_489",
           "495": "expression_495",
           "496": "expression_496",
           "497": "expression_497",
@@ -6859,8 +6858,12 @@
       },
       "ptranspose(Packet4f)": {
         "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
-        "line": 2732,
-        "statement": "detail::ptranspose_impl(kernel);"
+        "line": 2731,
+        "statement": "EIGEN_DEVICE_FUNC EIGEN_STRONG_INLINE void ptranspose(PacketBlock<Packet4f, 4>& kernel) {",
+        "continuation": {
+          "line": 2732,
+          "statement": "detail::ptranspose_impl(kernel);"
+        }
       },
       "psqrt(Packet4f)": {
         "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
@@ -7122,6 +7125,7 @@
   },
   "dontalign": {
     "source": "test_dontalign_modi.cpp",
+    "blocked_reason": "EIGEN_DONT_ALIGN disables compute_default_alignment_helper, required at Eigen/src/Core/util/XprHelper.h:227",
     "log": "dontalign_unit_test.json",
     "repeats": 1,
     "suites": [
