@@ -78,6 +78,15 @@ DenseBase<Derived>::Random()
   return NullaryExpr(RowsAtCompileTime, ColsAtCompileTime, internal::scalar_random_op<Scalar>());
 }
 
+// [VERIFICATION] Upstream Random.h, input generation for the evaluator cases.
+template<typename Derived>
+EIGEN_STRONG_INLINE Derived&
+PlainObjectBase<Derived>::setRandom(Index rows, Index cols)
+{
+  resize(rows, cols);
+  return setRandom();
+}
+
 } // namespace Eigen
 
 namespace eigen_test {
@@ -179,6 +188,14 @@ void verify_raises_assert(Test test, int line) {
     expecting_assertion = false;
     check(raised, line);
 }
+
+#ifdef EIGEN_TEST_HALF_SCALAR
+// [VERIFICATION] Compare the original half values first. Only widen the logged values.
+inline void equal(const Eigen::half& a, const Eigen::half& b, int line) {
+    record(line, a == b, [&] { write_scalar(static_cast<float>(a)); },
+           [&] { write_scalar(static_cast<float>(b)); });
+}
+#endif
 
 template<class A, class B>
 void equal(const A& a, const B& b, int line) {

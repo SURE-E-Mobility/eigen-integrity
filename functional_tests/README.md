@@ -6,6 +6,14 @@
 - `cases.json`은 시험별 원본 검사 위치, 반복 횟수와 커버리지 확인 위치를 관리합니다.
 - `report/`는 고객 엑셀 양식과 리포트 생성 코드입니다.
 
+## 시험 선별 기준
+
+`feature/oss_verification`의 `Eigen/src/`에 구현이 남아 있는 기능을 대상으로 원본 검사를 선별합니다. 선언만 남은 기능이나 삭제된 구현을 직접 검사하는 케이스는 제외합니다. 같은 파일에 유효한 다른 검사가 있으면 해당 검사와 원본 줄 번호를 유지합니다.
+
+- `support/`와 `data/upstream/`에서 가져온 코드는 검증 대상과 커버리지 집계에서 제외합니다. `Random.h`는 입력 생성, `Fuzzy.h`는 결과 비교, `HouseholderQR.h`는 역행렬 시험의 입력 구성에만 사용합니다.
+- `rand`는 제품 `Core/MathFunctions.h`의 정수 난수 생성을 검사합니다. 지원 코드에 있는 행렬 `Random()`의 범위 검사는 제외합니다.
+- `lu`의 `PartialPivLU::rcond()`는 제품에 남아 있습니다. 조건수 추정 과정에 필요한 `Select.h`와 `CwiseUnaryView.h`는 시험용 의존성입니다. 이 결과는 해당 의존성을 제공한 환경에서의 확인이며, 제품만으로 빌드할 수 있다는 근거로 사용하지 않습니다.
+
 ## 실행
 
 WSL에서 Eigen 저장소 루트로 이동합니다. Bash, jq 1.6 이상, C++17을 지원하는 GCC, JSON 출력이 가능한 gcov, gzip과 `openpyxl`이 필요합니다. 기본 SDK 경로는 `/usr/local/tda4x_yocto_sdk_10.1.0/environment-setup-aarch64-oe-linux`입니다. ARM64 실행에는 `qemu-aarch64`가 필요합니다. SDK를 다른 위치에 설치했다면 실행 전에 해당 SDK 환경을 불러옵니다. 리포트에 사용할 Python은 필요에 따라 `REPORT_PYTHON`으로 지정합니다.
@@ -140,7 +148,59 @@ read -r -a sdk_cxx <<< "$CXX"
 | `meta` | `meta.cpp` | `test_meta_modi.cpp` | 타입 특성, 변환 가능 여부, 반환 타입과 정수 제곱근. 정적 검사는 비교 건수에서 제외 (57건) |
 | `nesting_ops` | `nesting_ops.cpp` | `test_nesting_ops_modi.cpp` | 중첩 표현식과 평가 타입, 디버그 단언 검사. 삭제된 임시 객체 생성 횟수 검사 제외 (60건) |
 | `sizeof` | `sizeof.cpp` | `test_sizeof_modi.cpp` | 전체 객체 크기 21건과 복소수 배치 2건. 실행 위치는 동적 객체 구성 과정에 해당 (23건) |
+| `half_float` | `half_float.cpp` | `test_half_float_modi.cpp` | 162~185행 산술·증감 및 187~223행 비교. GCC 기준 38건 × 10회 |
+| `bfloat16_float` | `bfloat16_float.cpp` | `test_bfloat16_float_modi.cpp` | 210~219행 산술 및 221~257행 비교. GCC 기준 30건 × 10회 |
+| `evaluators` | `evaluators.cpp` | `test_evaluators_modi.cpp` | 복사, 전치, 블록, 대입, 곱셈 및 연산 비용 검사 125건. 원본 144행 Random 범위, 339행 CwiseUnaryView 쓰기, 342행 Select 등 제외 |
+| `packetmath` | `packetmath.cpp` | `test_packetmath_modi.cpp` | ARM64 NEON 실수 2종과 정수 8종의 적재·저장, 연산 및 분산 저장·수집 등 16,400건 |
+| `sizeoverflow` | `sizeoverflow.cpp` | `test_sizeoverflow_modi.cpp` | 64비트 행렬·벡터 크기 초과와 bad_alloc 처리 27건 |
+| `ctorleak` | `ctorleak.cpp` | `test_ctorleak_modi.cpp` | 생성 도중 예외 발생과 객체 정리 60건 |
+| `exceptions` | `exceptions.cpp` | `test_exceptions_modi.cpp` | 곱셈·내적 중 예외 발생 및 임시 객체 정리 7건 |
+| `dontalign` | `dontalign.cpp` | `test_dontalign_modi.cpp` | 정렬을 끈 상태에서 실수 행렬 4종 검사 8건 |
+| `vectorization_logic` | `vectorization_logic.cpp` | `test_vectorization_logic_modi.cpp` | ARM64 실수 행렬의 대입 및 축약 연산에서 벡터화 방식 선택 검사 72건 |
+| `stdvector` | `stdvector.cpp` | `test_stdvector_modi.cpp` | 원본 14~48행. 복사, 크기 변경, 연속 저장 및 원소 추가 후 값 보존 확인. 11종 × 325건 |
+| `stdlist` | `stdlist.cpp` | `test_stdlist_modi.cpp` | 원본 15~43행. 앞뒤 원소, 반복자를 통한 복사 결과, 크기 변경 및 원소 추가 확인. 11종 × 24건 |
+| `stddeque` | `stddeque.cpp` | `test_stddeque_modi.cpp` | 원본 15~43행. 앞뒤 원소, 반복자를 통한 복사 결과, 크기 변경 및 원소 추가 확인. 11종 × 24건 |
 
 원본에서 가져온 비교는 원본 파일과 줄 번호에 연결됩니다. `block.cpp`의 211~214행은 크기가 0인 행·열 블록을 검사합니다. `lu`에는 원본 750회 비교와 별도로 `supplemental_partial_piv_lu`를 등록했습니다. 고정된 2×2 행렬로 `partialPivLu()`를 호출해 복원 결과를 10회 확인하며, 원본 이식 건수에 포함하지 않습니다. 표에는 이번에 선택한 범위를 표시했습니다. 개별 시험은 `bash functional_tests/run_tests.sh <시험 이름>`으로 실행합니다. 원본 시험에 반복문 밖에서 실행하도록 정의된 항목은 1회로 등록했습니다.
 
 `lu.cpp`의 `FullPivLU` 검사와, 난수 행렬 선별에 `FullPivLU`를 사용하는 `prec_inverse_4x4.cpp`의 정밀도 검사는 제품에서 해당 구현이 삭제되어 제외했습니다. `inplace_decomposition.cpp`에서는 기존 검증 범위인 부분 피벗 LU 검사만 가져왔습니다. 추가한 일부 이식 시험은 현재 남아 있는 기능을 확인하는 원본 케이스를 선택했습니다. 원본 파일과 브랜치 파일의 1대1 대응은 위 표에서 확인할 수 있으며, 등록은 빌드·시험 통과 여부와 별도로 관리합니다. 원본과 수정 후 제품의 리포트 비교는 동일한 시험 케이스와 실행 조건으로 진행합니다.
+
+## ab0f613 이후 추가한 기능시험 12개
+
+현재 실행 목록은 83개입니다. 기존 시험이 끝난 후 최신 코드를 받고 SDK를 불러온 상태에서 아래 명령으로 추가한 12개만 실행합니다. 전체 예상 비교는 21,482건입니다. 시험별 실행 폴더가 새로 생성되며 기존 결과는 유지됩니다.
+
+```bash
+bash functional_tests/run_tests.sh \
+  stdvector stdlist stddeque half_float bfloat16_float evaluators \
+  dontalign ctorleak exceptions sizeoverflow vectorization_logic packetmath
+```
+
+표준 컨테이너 3개에서 예상하는 비교는 총 4,103건입니다. 원본의 고정 크기 7종과 가변 크기 4종을 각 1회 호출합니다. `stdvector` 원본의 반복문은 `w`의 첫 원소 주소를 비교하면서 `v`에만 값을 추가하므로 원소 300개를 추가하고 각각 확인합니다. 나머지 두 파일에서는 각 자료형에 대해 24건을 확인합니다.
+
+제품 `Eigen/Core`의 `aligned_allocator`와 C++17 표준 컨테이너를 사용합니다. 세 파일 모두 `Eigen/src/Core/util/Memory.h`의 `allocate`와 `deallocate` 실행 위치를 집계합니다. 제품에 없는 변환·쿼터니언과 컴파일 경고 전용 검사는 제외합니다. 지원 코드에 할당 함수를 별도로 구현하지 않습니다.
+
+## 의존성 검토 대상 31개 파일
+
+제품 `d0af77d` 기준으로 원본 파일 31개 중 9개에서 기능 검사를 선별했습니다. 링크 전용 2개는 기능시험에서 제외하고 20개는 아래 사유로 보류했습니다. 등록 수는 원본 파일별로 집계하며 파일 안의 모든 검사를 이식했다는 의미는 아닙니다.
+
+기존 시험이 끝난 후 변경 사항을 받고 SDK를 불러옵니다. 아래 첫 묶음은 예상 비교 979건이며, 비교가 많은 `packetmath` 16,400건은 따로 실행할 수 있습니다. 실행 결과와 실제 추가 확인 함수 수는 로그로 확인합니다.
+
+```bash
+bash functional_tests/run_tests.sh half_float bfloat16_float evaluators dontalign ctorleak exceptions sizeoverflow vectorization_logic
+bash functional_tests/run_tests.sh packetmath
+```
+
+- `half_float`와 `bfloat16_float`는 원본 산술·비교 검사를 사용합니다. half 증감은 원래 타입으로 비교하고 로그에만 float로 기록합니다.
+- `dontalign`, `exceptions`, `vectorization_logic`는 각 시험의 설정을 시험 코드와 공통 지원 코드에 함께 적용합니다. 예외가 비활성화된 환경에서는 예외 시험 3개의 빌드를 중단합니다.
+- `vectorization_logic`은 컴파일 시 선택되는 연산 방식을 실행 중 기대값과 비교합니다. 비교 결과와 원시 gcov 자료를 저장합니다. 선택 기준 자체에는 별도 실행 함수가 없어 커버리지를 `NOT_APPLICABLE`로 표시합니다.
+
+`type_alias.cpp`, `bug1213.cpp`, `bug1213_main.cpp`는 컴파일·링크 전용이므로 기능시험 실행 목록과 고객 리포트에서 제외합니다.
+
+| 구분 | 원본 파일 이름(.cpp) | 검토 근거 및 처리 |
+|---|---|---|
+| 보류 | `unalignedcount` | 원본 계측 분기는 AVX512·AVX·SSE용입니다. 다른 환경에서 상수 비교만 통과하는 경로는 ARM64 검증에 사용하지 않습니다. |
+| 보류 | `geo_alignedbox`, `geo_transformations`, `geo_quaternion`, `geo_eulerangles`, `umeyama`, `geo_orthomethods`, `geo_hyperplane`, `geo_parametrizedline` | Geometry에는 Homogeneous만 남았습니다. 해당 시험들의 박스, 변환, 회전, 정합, 직교 연산, 평면 및 직선의 주 구현이 없습니다. |
+| 보류 | `bdcsvd`, `upperbidiagonalization` | SVD에는 JacobiSVD와 SVDBase만 남았습니다. BDCSVD와 UpperBidiagonalization을 지원 코드에서 대신 실행하지 않습니다. |
+| 보류 | `qr_fullpivoting`, `qr` | QR에는 ColPivHouseholderQR만 남았습니다. 다른 QR 구현을 호출하면 원본과 검증 대상이 달라집니다. |
+| 보류 | `stl_iterators`, `indexed_view`, `reshape` | 기본 반복자 구현, 인덱스 수열·뷰 또는 reshape 구현이 없습니다. 별도 고정 인덱스 검사는 symbolic_index에서 관리합니다. |
+| 보류 | `stable_norm`, `bandmatrix`, `nestbyvalue`, `eigen2support` | 각각 StableNorm, BandMatrix, NestByValue, Eigen 2 호환 연산의 주 구현이 없어 보류합니다. |

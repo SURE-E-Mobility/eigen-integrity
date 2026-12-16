@@ -6072,5 +6072,1776 @@
         "statement": "m_storage.resize(rows*cols, rows, cols);"
       }
     }
+  },
+  "half_float": {
+    "source": "test_half_float_modi.cpp",
+    "log": "half_float_unit_test.json",
+    "repeats": 10,
+    "suites": [
+      {
+        "name": "arithmetic",
+        "upstream": "half_float.cpp",
+        "checks": {
+          "164": "sum",
+          "165": "cancellation",
+          "166": "rounded_sum",
+          "167": "product",
+          "168": "quotient",
+          "169": "negate_positive",
+          "170": "negate_negative",
+          "174": "prefix_inc_value",
+          "175": "prefix_inc_result",
+          "177": "prefix_dec_value",
+          "178": "prefix_dec_result",
+          "180": "postfix_inc_value",
+          "181": "postfix_inc_result",
+          "183": "postfix_dec_value",
+          "184": "postfix_dec_result"
+        }
+      },
+      {
+        "name": "comparison",
+        "upstream": "half_float.cpp",
+        "checks": {
+          "189": "greater",
+          "190": "less",
+          "191": "not_less",
+          "192": "not_greater",
+          "194": "equal_not_greater",
+          "195": "equal_not_less",
+          "197": "positive_zero_less",
+          "198": "negative_zero_less",
+          "199": "positive_zero_greater",
+          "200": "negative_zero_greater",
+          "202": "mixed_greater",
+          "203": "mixed_less",
+          "204": "negative_less",
+          "206": "equal",
+          "207": "unequal",
+          "212": "nan_equal",
+          "213": "nan_unequal",
+          "215": "finite_equal_nan",
+          "216": "finite_less_nan",
+          "217": "finite_greater_nan",
+          "218": "finite_unequal_nan",
+          "220": "positive_inf",
+          "221": "negative_inf"
+        }
+      }
+    ],
+    "targets": {
+      "half operator+": {
+        "file": "Eigen/src/Core/arch/Default/Half.h",
+        "line": 254,
+        "statement": "return half(static_cast<float>(a) + static_cast<float>(b));"
+      },
+      "half operator*": {
+        "file": "Eigen/src/Core/arch/Default/Half.h",
+        "line": 257,
+        "statement": "return half(static_cast<float>(a) * static_cast<float>(b));"
+      },
+      "half operator/": {
+        "file": "Eigen/src/Core/arch/Default/Half.h",
+        "line": 263,
+        "statement": "return half(static_cast<float>(a) / static_cast<float>(b));"
+      },
+      "half operator- (unary)": {
+        "file": "Eigen/src/Core/arch/Default/Half.h",
+        "line": 268,
+        "statement": "return result;"
+      },
+      "half operator==": {
+        "file": "Eigen/src/Core/arch/Default/Half.h",
+        "line": 287,
+        "statement": "return numext::equal_strict(static_cast<float>(a),static_cast<float>(b));"
+      },
+      "half operator!=": {
+        "file": "Eigen/src/Core/arch/Default/Half.h",
+        "line": 290,
+        "statement": "return numext::not_equal_strict(static_cast<float>(a), static_cast<float>(b));"
+      },
+      "half operator<": {
+        "file": "Eigen/src/Core/arch/Default/Half.h",
+        "line": 293,
+        "statement": "return static_cast<float>(a) < static_cast<float>(b);"
+      },
+      "half operator>": {
+        "file": "Eigen/src/Core/arch/Default/Half.h",
+        "line": 299,
+        "statement": "return static_cast<float>(a) > static_cast<float>(b);"
+      },
+      "half operator++ (prefix)": {
+        "file": "Eigen/src/Core/arch/Default/Half.h",
+        "line": 317,
+        "statement": "a += half(1);"
+      },
+      "half operator-- (prefix)": {
+        "file": "Eigen/src/Core/arch/Default/Half.h",
+        "line": 322,
+        "statement": "a -= half(1);"
+      },
+      "half operator++ (postfix)": {
+        "file": "Eigen/src/Core/arch/Default/Half.h",
+        "line": 328,
+        "statement": "++a;"
+      },
+      "half operator-- (postfix)": {
+        "file": "Eigen/src/Core/arch/Default/Half.h",
+        "line": 334,
+        "statement": "--a;"
+      }
+    }
+  },
+  "bfloat16_float": {
+    "source": "test_bfloat16_float_modi.cpp",
+    "log": "bfloat16_float_unit_test.json",
+    "repeats": 10,
+    "suites": [
+      {
+        "name": "arithmetic",
+        "upstream": "bfloat16_float.cpp",
+        "checks": {
+          "212": "sum",
+          "213": "cancellation",
+          "214": "rounded_sum",
+          "215": "product",
+          "216": "quotient",
+          "217": "negate_positive",
+          "218": "negate_negative"
+        }
+      },
+      {
+        "name": "comparison",
+        "upstream": "bfloat16_float.cpp",
+        "checks": {
+          "223": "greater",
+          "224": "less",
+          "225": "not_less",
+          "226": "not_greater",
+          "228": "equal_not_greater",
+          "229": "equal_not_less",
+          "231": "positive_zero_less",
+          "232": "negative_zero_less",
+          "233": "positive_zero_greater",
+          "234": "negative_zero_greater",
+          "236": "mixed_greater",
+          "237": "mixed_less",
+          "238": "negative_less",
+          "240": "equal",
+          "241": "unequal",
+          "246": "nan_equal",
+          "247": "nan_unequal",
+          "249": "finite_equal_nan",
+          "250": "finite_less_nan",
+          "251": "finite_greater_nan",
+          "252": "finite_unequal_nan",
+          "254": "positive_inf",
+          "255": "negative_inf"
+        }
+      }
+    ],
+    "targets": {
+      "bfloat16 operator+": {
+        "file": "Eigen/src/Core/arch/Default/BFloat16.h",
+        "line": 157,
+        "statement": "return bfloat16(static_cast<float>(a) + static_cast<float>(b));"
+      },
+      "bfloat16 operator*": {
+        "file": "Eigen/src/Core/arch/Default/BFloat16.h",
+        "line": 166,
+        "statement": "return bfloat16(static_cast<float>(a) * static_cast<float>(b));"
+      },
+      "bfloat16 operator/": {
+        "file": "Eigen/src/Core/arch/Default/BFloat16.h",
+        "line": 172,
+        "statement": "return bfloat16(static_cast<float>(a) / static_cast<float>(b));"
+      },
+      "bfloat16 operator- (unary)": {
+        "file": "Eigen/src/Core/arch/Default/BFloat16.h",
+        "line": 177,
+        "statement": "return result;"
+      },
+      "bfloat16 operator==": {
+        "file": "Eigen/src/Core/arch/Default/BFloat16.h",
+        "line": 214,
+        "statement": "return numext::equal_strict(static_cast<float>(a),static_cast<float>(b));"
+      },
+      "bfloat16 operator!=": {
+        "file": "Eigen/src/Core/arch/Default/BFloat16.h",
+        "line": 217,
+        "statement": "return numext::not_equal_strict(static_cast<float>(a), static_cast<float>(b));"
+      },
+      "bfloat16 operator<": {
+        "file": "Eigen/src/Core/arch/Default/BFloat16.h",
+        "line": 220,
+        "statement": "return static_cast<float>(a) < static_cast<float>(b);"
+      },
+      "bfloat16 operator>": {
+        "file": "Eigen/src/Core/arch/Default/BFloat16.h",
+        "line": 226,
+        "statement": "return static_cast<float>(a) > static_cast<float>(b);"
+      }
+    }
+  },
+  "evaluators": {
+    "source": "test_evaluators_modi.cpp",
+    "log": "evaluators_unit_test.json",
+    "repeats": 1,
+    "suites": [
+      {
+        "name": "dense_evaluators",
+        "upstream": "evaluators.cpp",
+        "checks": {
+          "118": "copy_118",
+          "119": "copy_119",
+          "122": "copy_122",
+          "123": "copy_123",
+          "126": "copy_126",
+          "129": "copy_129",
+          "138": "copy_138",
+          "140": "copy_140",
+          "146": "copy_146",
+          "148": "copy_148",
+          "151": "copy_151",
+          "162": "copy_162",
+          "163": "copy_163",
+          "164": "product_164",
+          "165": "product_165",
+          "166": "product_166",
+          "167": "product_167",
+          "168": "product_168",
+          "169": "product_169",
+          "174": "copy_174",
+          "180": "copy_180",
+          "185": "copy_185",
+          "201": "product_201",
+          "202": "product_202",
+          "205": "product_205",
+          "207": "product_207",
+          "211": "product_211",
+          "213": "product_213",
+          "214": "product_214",
+          "221": "product_221",
+          "227": "product_227",
+          "240": "dense_240",
+          "241": "dense_241",
+          "242": "dense_242",
+          "243": "dense_243",
+          "246": "dense_246",
+          "247": "dense_247",
+          "251": "dense_251",
+          "252": "dense_252",
+          "254": "dense_254",
+          "257": "dense_257",
+          "258": "dense_258",
+          "262": "dense_262",
+          "264": "dense_264",
+          "269": "dense_269",
+          "271": "dense_271",
+          "272": "dense_272",
+          "273": "dense_273",
+          "274": "dense_274",
+          "277": "dense_277",
+          "278": "dense_278",
+          "279": "dense_279",
+          "280": "dense_280",
+          "281": "dense_281",
+          "286": "dense_286",
+          "287": "dense_287",
+          "288": "dense_288",
+          "290": "dense_290",
+          "291": "dense_291",
+          "296": "dense_296",
+          "297": "dense_297",
+          "298": "dense_298",
+          "299": "dense_299",
+          "300": "dense_300",
+          "301": "dense_301",
+          "304": "dense_304",
+          "305": "dense_305",
+          "310": "dense_310",
+          "317": "dense_317",
+          "324": "dense_324",
+          "325": "dense_325",
+          "327": "dense_327",
+          "328": "dense_328",
+          "329": "dense_329",
+          "348": "assignment_348",
+          "350": "assignment_350",
+          "351": "assignment_351",
+          "355": "assignment_355",
+          "356": "assignment_356",
+          "361": "assignment_361",
+          "362": "assignment_362",
+          "363": "assignment_363",
+          "364": "assignment_364",
+          "366": "assignment_366",
+          "368": "assignment_368",
+          "371": "assignment_371",
+          "372": "assignment_372",
+          "373": "assignment_373",
+          "375": "assignment_375",
+          "377": "assignment_377",
+          "380": "assignment_380",
+          "382": "assignment_382",
+          "383": "assignment_383",
+          "389": "assignment_389",
+          "393": "assignment_393",
+          "403": "assignment_403",
+          "404": "assignment_404",
+          "408": "assignment_408",
+          "409": "assignment_409",
+          "413": "assignment_413",
+          "414": "assignment_414",
+          "424": "assignment_424",
+          "428": "assignment_428",
+          "435": "assignment_435",
+          "439": "assignment_439",
+          "446": "triangular_446",
+          "449": "triangular_449",
+          "452": "triangular_452",
+          "457": "assignment_457",
+          "462": "assignment_462",
+          "468": "assignment_468",
+          "474": "assignment_474",
+          "477": "structured_product_477",
+          "488": "structured_product_488",
+          "489": "structured_product_489",
+          "495": "expression_495",
+          "496": "expression_496",
+          "497": "expression_497",
+          "498": "expression_498",
+          "499": "expression_499",
+          "500": "expression_500",
+          "501": "expression_501",
+          "502": "expression_502",
+          "503": "expression_503",
+          "522": "expression_522"
+        }
+      }
+    ],
+    "targets": {
+      "PlainObjectBase::resizeLike": {
+        "file": "Eigen/src/Core/PlainObjectBase.h",
+        "line": 234,
+        "statement": "internal::check_rows_cols_for_overflow<MaxSizeAtCompileTime>::run(other.rows(), other.cols());"
+      },
+      "call_assignment (temporary)": {
+        "file": "Eigen/src/Core/AssignEvaluator.h",
+        "line": 820,
+        "statement": "call_assignment_no_alias(dst, tmp, func);"
+      },
+      "call_assignment (direct)": {
+        "file": "Eigen/src/Core/AssignEvaluator.h",
+        "line": 827,
+        "statement": "call_assignment_no_alias(dst, src, func);"
+      },
+      "call_restricted_packet_assignment_no_alias": {
+        "file": "Eigen/src/Core/AssignEvaluator.h",
+        "line": 879,
+        "statement": "dense_assignment_loop<Kernel>::run(kernel);"
+      }
+    }
+  },
+  "packetmath": {
+    "source": "test_packetmath_modi.cpp",
+    "log": "packetmath_unit_test.json",
+    "repeats": 10,
+    "suites": [
+      {
+        "name": "neon_float",
+        "upstream": "packetmath.cpp",
+        "checks": {
+          "364": "negative_zero_add",
+          "419": "aligned_load_store",
+          "423": {
+            "name": "unaligned_load",
+            "occurrences": 4
+          },
+          "428": {
+            "name": "unaligned_store",
+            "occurrences": 4
+          },
+          "458": "has_add",
+          "459": "has_sub",
+          "460": "has_mul",
+          "462": "add",
+          "463": "sub",
+          "464": "mul",
+          "465": "div",
+          "467": "negate",
+          "468": "conjugate",
+          "473": {
+            "name": "broadcast_scalar",
+            "occurrences": 3
+          },
+          "484": "broadcast_four",
+          "493": "broadcast_two",
+          "496": "first",
+          "503": {
+            "name": "duplicate",
+            "occurrences": 4
+          },
+          "513": {
+            "name": "quad",
+            "occurrences": 4
+          },
+          "519": "sum",
+          "531": "product",
+          "535": "reverse",
+          "545": {
+            "name": "transpose",
+            "occurrences": 16
+          },
+          "605": "zero",
+          "606": "bit_or",
+          "607": "bit_xor",
+          "608": "bit_and",
+          "617": "sqrt",
+          "1024": "has_min",
+          "1025": "has_max",
+          "1027": "min",
+          "1028": "max",
+          "1032": "abs",
+          "1037": "reduce_min",
+          "1040": "reduce_max",
+          "1044": "linear_set",
+          "1232": {
+            "name": "scatter_written",
+            "occurrences": 4
+          },
+          "1234": {
+            "name": "scatter_untouched",
+            "occurrences": 76
+          },
+          "1244": {
+            "name": "gather",
+            "occurrences": 4
+          }
+        }
+      },
+      {
+        "name": "neon_double",
+        "upstream": "packetmath.cpp",
+        "checks": {
+          "364": "negative_zero_add",
+          "419": "aligned_load_store",
+          "423": {
+            "name": "unaligned_load",
+            "occurrences": 2
+          },
+          "428": {
+            "name": "unaligned_store",
+            "occurrences": 2
+          },
+          "458": "has_add",
+          "459": "has_sub",
+          "460": "has_mul",
+          "462": "add",
+          "463": "sub",
+          "464": "mul",
+          "465": "div",
+          "467": "negate",
+          "468": "conjugate",
+          "473": {
+            "name": "broadcast_scalar",
+            "occurrences": 3
+          },
+          "484": "broadcast_four",
+          "493": "broadcast_two",
+          "496": "first",
+          "503": {
+            "name": "duplicate",
+            "occurrences": 4
+          },
+          "519": "sum",
+          "531": "product",
+          "535": "reverse",
+          "545": {
+            "name": "transpose",
+            "occurrences": 4
+          },
+          "605": "zero",
+          "606": "bit_or",
+          "607": "bit_xor",
+          "608": "bit_and",
+          "617": "sqrt",
+          "1024": "has_min",
+          "1025": "has_max",
+          "1027": "min",
+          "1028": "max",
+          "1032": "abs",
+          "1037": "reduce_min",
+          "1040": "reduce_max",
+          "1044": "linear_set",
+          "1232": {
+            "name": "scatter_written",
+            "occurrences": 2
+          },
+          "1234": {
+            "name": "scatter_untouched",
+            "occurrences": 38
+          },
+          "1244": {
+            "name": "gather",
+            "occurrences": 2
+          }
+        }
+      },
+      {
+        "name": "neon_int8_t",
+        "upstream": "packetmath.cpp",
+        "checks": {
+          "419": "aligned_load_store",
+          "423": {
+            "name": "unaligned_load",
+            "occurrences": 16
+          },
+          "428": {
+            "name": "unaligned_store",
+            "occurrences": 16
+          },
+          "462": "add",
+          "463": "sub",
+          "1232": {
+            "name": "scatter_written",
+            "occurrences": 16
+          },
+          "1234": {
+            "name": "scatter_untouched",
+            "occurrences": 304
+          },
+          "1244": {
+            "name": "gather",
+            "occurrences": 16
+          }
+        }
+      },
+      {
+        "name": "neon_uint8_t",
+        "upstream": "packetmath.cpp",
+        "checks": {
+          "419": "aligned_load_store",
+          "423": {
+            "name": "unaligned_load",
+            "occurrences": 16
+          },
+          "428": {
+            "name": "unaligned_store",
+            "occurrences": 16
+          },
+          "462": "add",
+          "463": "sub",
+          "1232": {
+            "name": "scatter_written",
+            "occurrences": 16
+          },
+          "1234": {
+            "name": "scatter_untouched",
+            "occurrences": 304
+          },
+          "1244": {
+            "name": "gather",
+            "occurrences": 16
+          }
+        }
+      },
+      {
+        "name": "neon_int16_t",
+        "upstream": "packetmath.cpp",
+        "checks": {
+          "419": "aligned_load_store",
+          "423": {
+            "name": "unaligned_load",
+            "occurrences": 8
+          },
+          "428": {
+            "name": "unaligned_store",
+            "occurrences": 8
+          },
+          "462": "add",
+          "463": "sub",
+          "1232": {
+            "name": "scatter_written",
+            "occurrences": 8
+          },
+          "1234": {
+            "name": "scatter_untouched",
+            "occurrences": 152
+          },
+          "1244": {
+            "name": "gather",
+            "occurrences": 8
+          }
+        }
+      },
+      {
+        "name": "neon_uint16_t",
+        "upstream": "packetmath.cpp",
+        "checks": {
+          "419": "aligned_load_store",
+          "423": {
+            "name": "unaligned_load",
+            "occurrences": 8
+          },
+          "428": {
+            "name": "unaligned_store",
+            "occurrences": 8
+          },
+          "462": "add",
+          "463": "sub",
+          "1232": {
+            "name": "scatter_written",
+            "occurrences": 8
+          },
+          "1234": {
+            "name": "scatter_untouched",
+            "occurrences": 152
+          },
+          "1244": {
+            "name": "gather",
+            "occurrences": 8
+          }
+        }
+      },
+      {
+        "name": "neon_int32_t",
+        "upstream": "packetmath.cpp",
+        "checks": {
+          "419": "aligned_load_store",
+          "423": {
+            "name": "unaligned_load",
+            "occurrences": 4
+          },
+          "428": {
+            "name": "unaligned_store",
+            "occurrences": 4
+          },
+          "462": "add",
+          "463": "sub",
+          "1232": {
+            "name": "scatter_written",
+            "occurrences": 4
+          },
+          "1234": {
+            "name": "scatter_untouched",
+            "occurrences": 76
+          },
+          "1244": {
+            "name": "gather",
+            "occurrences": 4
+          }
+        }
+      },
+      {
+        "name": "neon_uint32_t",
+        "upstream": "packetmath.cpp",
+        "checks": {
+          "419": "aligned_load_store",
+          "423": {
+            "name": "unaligned_load",
+            "occurrences": 4
+          },
+          "428": {
+            "name": "unaligned_store",
+            "occurrences": 4
+          },
+          "462": "add",
+          "463": "sub",
+          "1232": {
+            "name": "scatter_written",
+            "occurrences": 4
+          },
+          "1234": {
+            "name": "scatter_untouched",
+            "occurrences": 76
+          },
+          "1244": {
+            "name": "gather",
+            "occurrences": 4
+          }
+        }
+      },
+      {
+        "name": "neon_int64_t",
+        "upstream": "packetmath.cpp",
+        "checks": {
+          "419": "aligned_load_store",
+          "423": {
+            "name": "unaligned_load",
+            "occurrences": 2
+          },
+          "428": {
+            "name": "unaligned_store",
+            "occurrences": 2
+          },
+          "462": "add",
+          "463": "sub",
+          "1232": {
+            "name": "scatter_written",
+            "occurrences": 2
+          },
+          "1234": {
+            "name": "scatter_untouched",
+            "occurrences": 38
+          },
+          "1244": {
+            "name": "gather",
+            "occurrences": 2
+          }
+        }
+      },
+      {
+        "name": "neon_uint64_t",
+        "upstream": "packetmath.cpp",
+        "checks": {
+          "419": "aligned_load_store",
+          "423": {
+            "name": "unaligned_load",
+            "occurrences": 2
+          },
+          "428": {
+            "name": "unaligned_store",
+            "occurrences": 2
+          },
+          "462": "add",
+          "463": "sub",
+          "1232": {
+            "name": "scatter_written",
+            "occurrences": 2
+          },
+          "1234": {
+            "name": "scatter_untouched",
+            "occurrences": 38
+          },
+          "1244": {
+            "name": "gather",
+            "occurrences": 2
+          }
+        }
+      }
+    ],
+    "targets": {
+      "pset1(Packet4f)": {
+        "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
+        "line": 656,
+        "statement": "template<> EIGEN_STRONG_INLINE Packet4f pset1<Packet4f>(const float& from) { return vdupq_n_f32(from); }"
+      },
+      "padd(Packet4f)": {
+        "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
+        "line": 767,
+        "statement": "template<> EIGEN_STRONG_INLINE Packet4f padd<Packet4f>(const Packet4f& a, const Packet4f& b) { return vaddq_f32(a,b); }"
+      },
+      "psub(Packet4f)": {
+        "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
+        "line": 796,
+        "statement": "template<> EIGEN_STRONG_INLINE Packet4f psub<Packet4f>(const Packet4f& a, const Packet4f& b) { return vsubq_f32(a,b); }"
+      },
+      "pmul(Packet4f)": {
+        "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
+        "line": 872,
+        "statement": "template<> EIGEN_STRONG_INLINE Packet4f pmul<Packet4f>(const Packet4f& a, const Packet4f& b) { return vmulq_f32(a,b); }"
+      },
+      "pdiv(Packet4f)": {
+        "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
+        "line": 918,
+        "statement": "return vdivq_f32(a,b);"
+      },
+      "pfirst(Packet4f)": {
+        "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
+        "line": 2182,
+        "statement": "template<> EIGEN_STRONG_INLINE float pfirst<Packet4f>(const Packet4f& a) { return vgetq_lane_f32(a,0); }"
+      },
+      "pabs(Packet4f)": {
+        "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
+        "line": 2252,
+        "statement": "template<> EIGEN_STRONG_INLINE Packet4f pabs(const Packet4f& a) { return vabsq_f32(a); }"
+      },
+      "ptranspose(Packet4f)": {
+        "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
+        "line": 2732,
+        "statement": "detail::ptranspose_impl(kernel);"
+      },
+      "psqrt(Packet4f)": {
+        "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
+        "line": 3016,
+        "statement": "template<> EIGEN_STRONG_INLINE Packet4f psqrt(const Packet4f& _x){return vsqrtq_f32(_x);}"
+      },
+      "pset1(Packet2d)": {
+        "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
+        "line": 3519,
+        "statement": "template<> EIGEN_STRONG_INLINE Packet2d pset1<Packet2d>(const double&  from) { return vdupq_n_f64(from); }"
+      },
+      "padd(Packet2d)": {
+        "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
+        "line": 3527,
+        "statement": "template<> EIGEN_STRONG_INLINE Packet2d padd<Packet2d>(const Packet2d& a, const Packet2d& b) { return vaddq_f64(a,b); }"
+      },
+      "psub(Packet2d)": {
+        "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
+        "line": 3529,
+        "statement": "template<> EIGEN_STRONG_INLINE Packet2d psub<Packet2d>(const Packet2d& a, const Packet2d& b) { return vsubq_f64(a,b); }"
+      },
+      "pmul(Packet2d)": {
+        "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
+        "line": 3541,
+        "statement": "template<> EIGEN_STRONG_INLINE Packet2d pmul<Packet2d>(const Packet2d& a, const Packet2d& b) { return vmulq_f64(a,b); }"
+      },
+      "pdiv(Packet2d)": {
+        "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
+        "line": 3543,
+        "statement": "template<> EIGEN_STRONG_INLINE Packet2d pdiv<Packet2d>(const Packet2d& a, const Packet2d& b) { return vdivq_f64(a,b); }"
+      },
+      "pfirst(Packet2d)": {
+        "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
+        "line": 3623,
+        "statement": "template<> EIGEN_STRONG_INLINE double pfirst<Packet2d>(const Packet2d& a) { return vgetq_lane_f64(a,0); }"
+      },
+      "pabs(Packet2d)": {
+        "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
+        "line": 3628,
+        "statement": "template<> EIGEN_STRONG_INLINE Packet2d pabs(const Packet2d& a) { return vabsq_f64(a); }"
+      },
+      "ptranspose(Packet2d)": {
+        "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
+        "line": 3656,
+        "statement": "const float64x2_t tmp1 = vzip1q_f64(kernel.packet[0], kernel.packet[1]);"
+      },
+      "psqrt(Packet2d)": {
+        "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
+        "line": 3695,
+        "statement": "template<> EIGEN_STRONG_INLINE Packet2d psqrt(const Packet2d& _x){ return vsqrtq_f64(_x); }"
+      },
+      "pgather(int8_t)": {
+        "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
+        "line": 1880,
+        "statement": "Packet16c res = vld1q_dup_s8(from);"
+      },
+      "pscatter(int8_t)": {
+        "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
+        "line": 2048,
+        "statement": "vst1q_lane_s8(to + (stride*0), from, 0);"
+      },
+      "pgather(uint8_t)": {
+        "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
+        "line": 1919,
+        "statement": "Packet16uc res = vld1q_dup_u8(from);"
+      },
+      "pscatter(uint8_t)": {
+        "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
+        "line": 2083,
+        "statement": "vst1q_lane_u8(to + (stride*0), from, 0);"
+      },
+      "pgather(int16_t)": {
+        "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
+        "line": 1947,
+        "statement": "Packet8s res = vld1q_dup_s16(from);"
+      },
+      "pscatter(int16_t)": {
+        "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
+        "line": 2109,
+        "statement": "vst1q_lane_s16(to + (stride*0), from, 0);"
+      },
+      "pgather(uint16_t)": {
+        "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
+        "line": 1967,
+        "statement": "Packet8us res = vld1q_dup_u16(from);"
+      },
+      "pscatter(uint16_t)": {
+        "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
+        "line": 2127,
+        "statement": "vst1q_lane_u16(to + (stride*0), from, 0);"
+      },
+      "pgather(int32_t)": {
+        "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
+        "line": 1985,
+        "statement": "Packet4i res = vld1q_dup_s32(from);"
+      },
+      "pscatter(int32_t)": {
+        "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
+        "line": 2143,
+        "statement": "vst1q_lane_s32(to + (stride*0), from, 0);"
+      },
+      "pgather(uint32_t)": {
+        "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
+        "line": 1999,
+        "statement": "Packet4ui res = vld1q_dup_u32(from);"
+      },
+      "pscatter(uint32_t)": {
+        "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
+        "line": 2155,
+        "statement": "vst1q_lane_u32(to + (stride*0), from, 0);"
+      },
+      "pgather(int64_t)": {
+        "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
+        "line": 2007,
+        "statement": "Packet2l res = vld1q_dup_s64(from);"
+      },
+      "pscatter(int64_t)": {
+        "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
+        "line": 2162,
+        "statement": "vst1q_lane_s64(to + (stride*0), from, 0);"
+      },
+      "pgather(uint64_t)": {
+        "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
+        "line": 2013,
+        "statement": "Packet2ul res = vld1q_dup_u64(from);"
+      },
+      "pscatter(uint64_t)": {
+        "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
+        "line": 2167,
+        "statement": "vst1q_lane_u64(to + (stride*0), from, 0);"
+      }
+    }
+  },
+  "sizeoverflow": {
+    "source": "test_sizeoverflow_modi.cpp",
+    "log": "sizeoverflow_unit_test.json",
+    "repeats": 1,
+    "suites": [
+      {
+        "name": "index_and_bytes",
+        "upstream": "sizeoverflow.cpp",
+        "checks": {
+          "24": {
+            "name": "matrix_constructor",
+            "occurrences": 6
+          },
+          "25": {
+            "name": "matrix_resize",
+            "occurrences": 6
+          },
+          "26": {
+            "name": "matrix_conservative_resize",
+            "occurrences": 6
+          },
+          "32": {
+            "name": "vector_constructor",
+            "occurrences": 2
+          },
+          "33": {
+            "name": "vector_resize",
+            "occurrences": 2
+          },
+          "34": {
+            "name": "vector_conservative_resize",
+            "occurrences": 2
+          },
+          "45": "index_product_wrap",
+          "48": "float_bytes_wrap",
+          "51": "double_bytes_wrap"
+        }
+      }
+    ],
+    "targets": {
+      "throw_std_bad_alloc": {
+        "file": "Eigen/src/Core/util/Memory.h",
+        "line": 74,
+        "statement": "throw std::bad_alloc();"
+      },
+      "check_size_for_overflow": {
+        "file": "Eigen/src/Core/util/Memory.h",
+        "line": 304,
+        "statement": "{ throw_std_bad_alloc(); }"
+      },
+      "check_rows_cols_for_overflow::run": {
+        "file": "Eigen/src/Core/PlainObjectBase.h",
+        "line": 46,
+        "statement": "{ throw_std_bad_alloc(); }"
+      }
+    }
+  },
+  "ctorleak": {
+    "source": "test_ctorleak_modi.cpp",
+    "log": "ctorleak_unit_test.json",
+    "repeats": 10,
+    "suites": [
+      {
+        "name": "construction_and_cleanup",
+        "upstream": "ctorleak.cpp",
+        "checks": {
+          "62": "construction_failed_as_expected",
+          "67": "partial_cleanup",
+          "72": "matrix_count",
+          "74": "row_copy_count",
+          "76": "column_assign_count",
+          "78": "final_cleanup"
+        }
+      }
+    ],
+    "targets": {
+      "construct_elements_of_array (cleanup)": {
+        "file": "Eigen/src/Core/util/Memory.h",
+        "line": 290,
+        "statement": "destruct_elements_of_array(ptr, i);"
+      },
+      "conditional_aligned_new_auto (cleanup)": {
+        "file": "Eigen/src/Core/util/Memory.h",
+        "line": 398,
+        "statement": "conditional_aligned_free<Align>(result);"
+      }
+    }
+  },
+  "exceptions": {
+    "source": "test_exceptions_modi.cpp",
+    "log": "exceptions_unit_test.json",
+    "repeats": 1,
+    "suites": [
+      {
+        "name": "temporary_cleanup",
+        "upstream": "exceptions.cpp",
+        "checks": {
+          "44": {
+            "name": "matrix_vector_cleanup_and_throw",
+            "occurrences": 2
+          },
+          "45": {
+            "name": "matrix_product_cleanup_and_throw",
+            "occurrences": 2
+          },
+          "46": {
+            "name": "dot_cleanup_and_throw",
+            "occurrences": 2
+          },
+          "48": "final_cleanup"
+        }
+      }
+    ],
+    "targets": {
+      "destruct_elements_of_array": {
+        "file": "Eigen/src/Core/util/Memory.h",
+        "line": 274,
+        "statement": "{ while(size) { ptr[--size].~T(); } }"
+      },
+      "construct_elements_of_array": {
+        "file": "Eigen/src/Core/util/Memory.h",
+        "line": 285,
+        "statement": "for (i = 0; i < size; ++i) { ::new (ptr + i) T; }"
+      }
+    }
+  },
+  "dontalign": {
+    "source": "test_dontalign_modi.cpp",
+    "log": "dontalign_unit_test.json",
+    "repeats": 1,
+    "suites": [
+      {
+        "name": "double_3",
+        "upstream": "dontalign.cpp",
+        "checks": {
+          "33": "col_pivot_qr_solution",
+          "39": "nonzero_determinant"
+        }
+      },
+      {
+        "name": "float_4",
+        "upstream": "dontalign.cpp",
+        "checks": {
+          "33": "col_pivot_qr_solution",
+          "39": "nonzero_determinant"
+        }
+      },
+      {
+        "name": "float_32",
+        "upstream": "dontalign.cpp",
+        "checks": {
+          "33": "col_pivot_qr_solution",
+          "39": "nonzero_determinant"
+        }
+      },
+      {
+        "name": "double_dynamic_32",
+        "upstream": "dontalign.cpp",
+        "checks": {
+          "33": "col_pivot_qr_solution",
+          "39": "nonzero_determinant"
+        }
+      }
+    ],
+    "targets": {
+      "MatrixBase::colPivHouseholderQr": {
+        "file": "Eigen/src/QR/ColPivHouseholderQR.h",
+        "line": 652,
+        "statement": "return ColPivHouseholderQR<PlainObject>(eval());"
+      },
+      "MatrixBase::determinant": {
+        "file": "Eigen/src/LU/Determinant.h",
+        "line": 112,
+        "statement": "return internal::determinant_impl<typename internal::remove_all<Nested>::type>::run(derived());"
+      }
+    }
+  },
+  "vectorization_logic": {
+    "source": "test_vectorization_logic_modi.cpp",
+    "log": "vectorization_logic_unit_test.json",
+    "repeats": 1,
+    "suites": [
+      {
+        "name": "neon_float",
+        "upstream": "vectorization_logic.cpp",
+        "checks": {
+          "145": "traversal_145",
+          "147": "traversal_147",
+          "149": "traversal_149",
+          "151": "traversal_151",
+          "154": "traversal_154",
+          "157": "traversal_157",
+          "161": "traversal_161",
+          "165": "traversal_165",
+          "169": "traversal_169",
+          "172": "traversal_172",
+          "179": "traversal_179",
+          "181": "traversal_181",
+          "183": "traversal_183",
+          "188": "traversal_188",
+          "191": "traversal_191",
+          "197": "traversal_197",
+          "200": "traversal_200",
+          "203": "traversal_203",
+          "206": "traversal_206",
+          "210": "traversal_210",
+          "213": "traversal_213",
+          "216": "traversal_216",
+          "219": "traversal_219",
+          "222": "traversal_222",
+          "225": "traversal_225",
+          "229": "traversal_229",
+          "232": "traversal_232",
+          "236": "traversal_236",
+          "239": "traversal_239",
+          "242": "traversal_242",
+          "247": "traversal_247",
+          "252": "traversal_252",
+          "256": "traversal_256",
+          "259": "traversal_259"
+        }
+      },
+      {
+        "name": "neon_double",
+        "upstream": "vectorization_logic.cpp",
+        "checks": {
+          "145": "traversal_145",
+          "147": "traversal_147",
+          "149": "traversal_149",
+          "151": "traversal_151",
+          "154": "traversal_154",
+          "157": "traversal_157",
+          "161": "traversal_161",
+          "165": "traversal_165",
+          "169": "traversal_169",
+          "172": "traversal_172",
+          "179": "traversal_179",
+          "181": "traversal_181",
+          "183": "traversal_183",
+          "188": "traversal_188",
+          "191": "traversal_191",
+          "197": "traversal_197",
+          "200": "traversal_200",
+          "203": "traversal_203",
+          "206": "traversal_206",
+          "210": "traversal_210",
+          "213": "traversal_213",
+          "216": "traversal_216",
+          "219": "traversal_219",
+          "222": "traversal_222",
+          "225": "traversal_225",
+          "229": "traversal_229",
+          "232": "traversal_232",
+          "236": "traversal_236",
+          "239": "traversal_239",
+          "242": "traversal_242",
+          "247": "traversal_247",
+          "252": "traversal_252",
+          "256": "traversal_256",
+          "259": "traversal_259"
+        }
+      },
+      {
+        "name": "neon_small_matrices",
+        "upstream": "vectorization_logic.cpp",
+        "checks": {
+          "412": "small_matrix_412",
+          "415": "small_matrix_415",
+          "421": "small_matrix_421",
+          "424": "small_matrix_424"
+        }
+      }
+    ],
+    "targets": {},
+    "coverage_kind": "traits_only"
+  },
+  "stdvector": {
+    "source": "test_stdvector_modi.cpp",
+    "log": "stdvector_unit_test.json",
+    "repeats": 1,
+    "suites": [
+      {
+        "name": "Vector2f",
+        "upstream": "stdvector.cpp",
+        "checks": {
+          "23": "assigned_element",
+          "27": {
+            "name": "copied_element",
+            "occurrences": 20
+          },
+          "32": "resize_default",
+          "34": "resize_fill",
+          "36": "push_back",
+          "37": "contiguous_storage",
+          "46": {
+            "name": "after_reallocation",
+            "occurrences": 300
+          }
+        }
+      },
+      {
+        "name": "Matrix3f",
+        "upstream": "stdvector.cpp",
+        "checks": {
+          "23": "assigned_element",
+          "27": {
+            "name": "copied_element",
+            "occurrences": 20
+          },
+          "32": "resize_default",
+          "34": "resize_fill",
+          "36": "push_back",
+          "37": "contiguous_storage",
+          "46": {
+            "name": "after_reallocation",
+            "occurrences": 300
+          }
+        }
+      },
+      {
+        "name": "Matrix3d",
+        "upstream": "stdvector.cpp",
+        "checks": {
+          "23": "assigned_element",
+          "27": {
+            "name": "copied_element",
+            "occurrences": 20
+          },
+          "32": "resize_default",
+          "34": "resize_fill",
+          "36": "push_back",
+          "37": "contiguous_storage",
+          "46": {
+            "name": "after_reallocation",
+            "occurrences": 300
+          }
+        }
+      },
+      {
+        "name": "Matrix2f",
+        "upstream": "stdvector.cpp",
+        "checks": {
+          "23": "assigned_element",
+          "27": {
+            "name": "copied_element",
+            "occurrences": 20
+          },
+          "32": "resize_default",
+          "34": "resize_fill",
+          "36": "push_back",
+          "37": "contiguous_storage",
+          "46": {
+            "name": "after_reallocation",
+            "occurrences": 300
+          }
+        }
+      },
+      {
+        "name": "Vector4f",
+        "upstream": "stdvector.cpp",
+        "checks": {
+          "23": "assigned_element",
+          "27": {
+            "name": "copied_element",
+            "occurrences": 20
+          },
+          "32": "resize_default",
+          "34": "resize_fill",
+          "36": "push_back",
+          "37": "contiguous_storage",
+          "46": {
+            "name": "after_reallocation",
+            "occurrences": 300
+          }
+        }
+      },
+      {
+        "name": "Matrix4f",
+        "upstream": "stdvector.cpp",
+        "checks": {
+          "23": "assigned_element",
+          "27": {
+            "name": "copied_element",
+            "occurrences": 20
+          },
+          "32": "resize_default",
+          "34": "resize_fill",
+          "36": "push_back",
+          "37": "contiguous_storage",
+          "46": {
+            "name": "after_reallocation",
+            "occurrences": 300
+          }
+        }
+      },
+      {
+        "name": "Matrix4d",
+        "upstream": "stdvector.cpp",
+        "checks": {
+          "23": "assigned_element",
+          "27": {
+            "name": "copied_element",
+            "occurrences": 20
+          },
+          "32": "resize_default",
+          "34": "resize_fill",
+          "36": "push_back",
+          "37": "contiguous_storage",
+          "46": {
+            "name": "after_reallocation",
+            "occurrences": 300
+          }
+        }
+      },
+      {
+        "name": "MatrixXd",
+        "upstream": "stdvector.cpp",
+        "checks": {
+          "23": "assigned_element",
+          "27": {
+            "name": "copied_element",
+            "occurrences": 20
+          },
+          "32": "resize_default",
+          "34": "resize_fill",
+          "36": "push_back",
+          "37": "contiguous_storage",
+          "46": {
+            "name": "after_reallocation",
+            "occurrences": 300
+          }
+        }
+      },
+      {
+        "name": "VectorXd",
+        "upstream": "stdvector.cpp",
+        "checks": {
+          "23": "assigned_element",
+          "27": {
+            "name": "copied_element",
+            "occurrences": 20
+          },
+          "32": "resize_default",
+          "34": "resize_fill",
+          "36": "push_back",
+          "37": "contiguous_storage",
+          "46": {
+            "name": "after_reallocation",
+            "occurrences": 300
+          }
+        }
+      },
+      {
+        "name": "RowVectorXf",
+        "upstream": "stdvector.cpp",
+        "checks": {
+          "23": "assigned_element",
+          "27": {
+            "name": "copied_element",
+            "occurrences": 20
+          },
+          "32": "resize_default",
+          "34": "resize_fill",
+          "36": "push_back",
+          "37": "contiguous_storage",
+          "46": {
+            "name": "after_reallocation",
+            "occurrences": 300
+          }
+        }
+      },
+      {
+        "name": "MatrixXcf",
+        "upstream": "stdvector.cpp",
+        "checks": {
+          "23": "assigned_element",
+          "27": {
+            "name": "copied_element",
+            "occurrences": 20
+          },
+          "32": "resize_default",
+          "34": "resize_fill",
+          "36": "push_back",
+          "37": "contiguous_storage",
+          "46": {
+            "name": "after_reallocation",
+            "occurrences": 300
+          }
+        }
+      }
+    ],
+    "targets": {
+      "aligned_allocator::allocate": {
+        "file": "Eigen/src/Core/util/Memory.h",
+        "line": 891,
+        "statement": "return static_cast<pointer>( internal::aligned_malloc(num * sizeof(T)) );"
+      },
+      "aligned_allocator::deallocate": {
+        "file": "Eigen/src/Core/util/Memory.h",
+        "line": 896,
+        "statement": "internal::aligned_free(p);"
+      }
+    }
+  },
+  "stdlist": {
+    "source": "test_stdlist_modi.cpp",
+    "log": "stdlist_unit_test.json",
+    "repeats": 1,
+    "suites": [
+      {
+        "name": "Vector2f",
+        "upstream": "stdlist.cpp",
+        "checks": {
+          "24": "front_back",
+          "31": {
+            "name": "copied_element",
+            "occurrences": 20
+          },
+          "38": "resize_zero",
+          "40": "resize_fill",
+          "42": "push_back"
+        }
+      },
+      {
+        "name": "Matrix3f",
+        "upstream": "stdlist.cpp",
+        "checks": {
+          "24": "front_back",
+          "31": {
+            "name": "copied_element",
+            "occurrences": 20
+          },
+          "38": "resize_zero",
+          "40": "resize_fill",
+          "42": "push_back"
+        }
+      },
+      {
+        "name": "Matrix3d",
+        "upstream": "stdlist.cpp",
+        "checks": {
+          "24": "front_back",
+          "31": {
+            "name": "copied_element",
+            "occurrences": 20
+          },
+          "38": "resize_zero",
+          "40": "resize_fill",
+          "42": "push_back"
+        }
+      },
+      {
+        "name": "Matrix2f",
+        "upstream": "stdlist.cpp",
+        "checks": {
+          "24": "front_back",
+          "31": {
+            "name": "copied_element",
+            "occurrences": 20
+          },
+          "38": "resize_zero",
+          "40": "resize_fill",
+          "42": "push_back"
+        }
+      },
+      {
+        "name": "Vector4f",
+        "upstream": "stdlist.cpp",
+        "checks": {
+          "24": "front_back",
+          "31": {
+            "name": "copied_element",
+            "occurrences": 20
+          },
+          "38": "resize_zero",
+          "40": "resize_fill",
+          "42": "push_back"
+        }
+      },
+      {
+        "name": "Matrix4f",
+        "upstream": "stdlist.cpp",
+        "checks": {
+          "24": "front_back",
+          "31": {
+            "name": "copied_element",
+            "occurrences": 20
+          },
+          "38": "resize_zero",
+          "40": "resize_fill",
+          "42": "push_back"
+        }
+      },
+      {
+        "name": "Matrix4d",
+        "upstream": "stdlist.cpp",
+        "checks": {
+          "24": "front_back",
+          "31": {
+            "name": "copied_element",
+            "occurrences": 20
+          },
+          "38": "resize_zero",
+          "40": "resize_fill",
+          "42": "push_back"
+        }
+      },
+      {
+        "name": "MatrixXd",
+        "upstream": "stdlist.cpp",
+        "checks": {
+          "24": "front_back",
+          "31": {
+            "name": "copied_element",
+            "occurrences": 20
+          },
+          "38": "resize_zero",
+          "40": "resize_fill",
+          "42": "push_back"
+        }
+      },
+      {
+        "name": "VectorXd",
+        "upstream": "stdlist.cpp",
+        "checks": {
+          "24": "front_back",
+          "31": {
+            "name": "copied_element",
+            "occurrences": 20
+          },
+          "38": "resize_zero",
+          "40": "resize_fill",
+          "42": "push_back"
+        }
+      },
+      {
+        "name": "RowVectorXf",
+        "upstream": "stdlist.cpp",
+        "checks": {
+          "24": "front_back",
+          "31": {
+            "name": "copied_element",
+            "occurrences": 20
+          },
+          "38": "resize_zero",
+          "40": "resize_fill",
+          "42": "push_back"
+        }
+      },
+      {
+        "name": "MatrixXcf",
+        "upstream": "stdlist.cpp",
+        "checks": {
+          "24": "front_back",
+          "31": {
+            "name": "copied_element",
+            "occurrences": 20
+          },
+          "38": "resize_zero",
+          "40": "resize_fill",
+          "42": "push_back"
+        }
+      }
+    ],
+    "targets": {
+      "aligned_allocator::allocate": {
+        "file": "Eigen/src/Core/util/Memory.h",
+        "line": 891,
+        "statement": "return static_cast<pointer>( internal::aligned_malloc(num * sizeof(T)) );"
+      },
+      "aligned_allocator::deallocate": {
+        "file": "Eigen/src/Core/util/Memory.h",
+        "line": 896,
+        "statement": "internal::aligned_free(p);"
+      }
+    }
+  },
+  "stddeque": {
+    "source": "test_stddeque_modi.cpp",
+    "log": "stddeque_unit_test.json",
+    "repeats": 1,
+    "suites": [
+      {
+        "name": "Vector2f",
+        "upstream": "stddeque.cpp",
+        "checks": {
+          "24": "front_back",
+          "31": {
+            "name": "copied_element",
+            "occurrences": 20
+          },
+          "38": "resize_zero",
+          "40": "resize_fill",
+          "42": "push_back"
+        }
+      },
+      {
+        "name": "Matrix3f",
+        "upstream": "stddeque.cpp",
+        "checks": {
+          "24": "front_back",
+          "31": {
+            "name": "copied_element",
+            "occurrences": 20
+          },
+          "38": "resize_zero",
+          "40": "resize_fill",
+          "42": "push_back"
+        }
+      },
+      {
+        "name": "Matrix3d",
+        "upstream": "stddeque.cpp",
+        "checks": {
+          "24": "front_back",
+          "31": {
+            "name": "copied_element",
+            "occurrences": 20
+          },
+          "38": "resize_zero",
+          "40": "resize_fill",
+          "42": "push_back"
+        }
+      },
+      {
+        "name": "Matrix2f",
+        "upstream": "stddeque.cpp",
+        "checks": {
+          "24": "front_back",
+          "31": {
+            "name": "copied_element",
+            "occurrences": 20
+          },
+          "38": "resize_zero",
+          "40": "resize_fill",
+          "42": "push_back"
+        }
+      },
+      {
+        "name": "Vector4f",
+        "upstream": "stddeque.cpp",
+        "checks": {
+          "24": "front_back",
+          "31": {
+            "name": "copied_element",
+            "occurrences": 20
+          },
+          "38": "resize_zero",
+          "40": "resize_fill",
+          "42": "push_back"
+        }
+      },
+      {
+        "name": "Matrix4f",
+        "upstream": "stddeque.cpp",
+        "checks": {
+          "24": "front_back",
+          "31": {
+            "name": "copied_element",
+            "occurrences": 20
+          },
+          "38": "resize_zero",
+          "40": "resize_fill",
+          "42": "push_back"
+        }
+      },
+      {
+        "name": "Matrix4d",
+        "upstream": "stddeque.cpp",
+        "checks": {
+          "24": "front_back",
+          "31": {
+            "name": "copied_element",
+            "occurrences": 20
+          },
+          "38": "resize_zero",
+          "40": "resize_fill",
+          "42": "push_back"
+        }
+      },
+      {
+        "name": "MatrixXd",
+        "upstream": "stddeque.cpp",
+        "checks": {
+          "24": "front_back",
+          "31": {
+            "name": "copied_element",
+            "occurrences": 20
+          },
+          "38": "resize_zero",
+          "40": "resize_fill",
+          "42": "push_back"
+        }
+      },
+      {
+        "name": "VectorXd",
+        "upstream": "stddeque.cpp",
+        "checks": {
+          "24": "front_back",
+          "31": {
+            "name": "copied_element",
+            "occurrences": 20
+          },
+          "38": "resize_zero",
+          "40": "resize_fill",
+          "42": "push_back"
+        }
+      },
+      {
+        "name": "RowVectorXf",
+        "upstream": "stddeque.cpp",
+        "checks": {
+          "24": "front_back",
+          "31": {
+            "name": "copied_element",
+            "occurrences": 20
+          },
+          "38": "resize_zero",
+          "40": "resize_fill",
+          "42": "push_back"
+        }
+      },
+      {
+        "name": "MatrixXcf",
+        "upstream": "stddeque.cpp",
+        "checks": {
+          "24": "front_back",
+          "31": {
+            "name": "copied_element",
+            "occurrences": 20
+          },
+          "38": "resize_zero",
+          "40": "resize_fill",
+          "42": "push_back"
+        }
+      }
+    ],
+    "targets": {
+      "aligned_allocator::allocate": {
+        "file": "Eigen/src/Core/util/Memory.h",
+        "line": 891,
+        "statement": "return static_cast<pointer>( internal::aligned_malloc(num * sizeof(T)) );"
+      },
+      "aligned_allocator::deallocate": {
+        "file": "Eigen/src/Core/util/Memory.h",
+        "line": 896,
+        "statement": "internal::aligned_free(p);"
+      }
+    }
   }
 }

@@ -46,6 +46,13 @@ if [[ -z ${SDKTARGETSYSROOT:-} && -z ${CXX:-} && $(uname -m) == x86_64 ]]; then
     source "$setup"
     set -u
 fi
+# Only product sources may be credited. Test fixtures and upstream copies
+# can contain the same filenames as the product.
+if ! jq -e 'all(.targets[]; .file | startswith("Eigen/src/") and
+    (split("/") | all(. != ".." and . != "." and . != "")))' <<< "$selected" >/dev/null; then
+    printf 'Invalid coverage target for %s. Expected a product path under Eigen/src/.\n' "$test_name" >&2
+    exit 2
+fi
 mkdir -p "$root/report/$test_name"
 out="$(mktemp -d "$root/report/$test_name/run_XXXXXXXX")"
 printf 'Result directory: %s\n' "$out"
@@ -159,6 +166,12 @@ build_dir="$(mktemp -d /tmp/eigen-functional.XXXXXXXX)"
 "${cxx[@]}" --version > build.log 2>&1 || build_failed
 objects=()
 test_include_flags=(-I "$root")
+# Apply each upstream build condition to both the test and support.cpp.
+case "$test_name" in
+    dontalign) test_include_flags+=(-DEIGEN_DONT_ALIGN) ;;
+    vectorization_logic) test_include_flags+=(-DEIGEN_UNALIGNED_VECTORIZE=1) ;;
+    exceptions) test_include_flags+=(-DEIGEN_STACK_ALLOCATION_LIMIT=100000000) ;;
+esac
 for i in "${!source_files[@]}"; do
     source_file=${source_files[i]}
     object="test_$i.o"
@@ -230,6 +243,14 @@ archives=("$build_dir"/*.gcov.json.gz)
 if [[ "$build_dir" != "$out" ]]; then
     mv -- "${archives[@]}" "$out/"
     archives=("$out"/*.gcov.json.gz)
+fi
+# Traits have no executable function body. Preserve the raw profiles for the
+# cumulative inventory, but do not label incidental allocations as trait hits.
+if jq -e '.coverage_kind == "traits_only" and .targets == {}' "$config" >/dev/null; then
+    coverage=NOT_APPLICABLE
+    stop_progress
+    [[ $functional == PASS && $report_status == GENERATED ]]
+    exit 0
 fi
 # Check source anchors before attributing recorded lines to functions.
 anchors="$(jq -er '.targets[] | .file as $file | (., .continuation // empty)
