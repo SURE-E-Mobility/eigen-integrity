@@ -218,6 +218,27 @@ struct casting_test {
   }
 };
 
+// [VERIFICATION] Retain the scalar part of basicStuffComplex.
+#line 161 "upstream/test/basicstuff.cpp"
+template<typename MatrixType> void basicStuffComplex(const MatrixType& m)
+{
+  typedef typename MatrixType::Scalar Scalar;
+  typedef typename NumTraits<Scalar>::Real RealScalar;
+  typedef Matrix<RealScalar, MatrixType::RowsAtCompileTime, MatrixType::ColsAtCompileTime> RealMatrixType;
+
+  Index rows = m.rows();
+  Index cols = m.cols();
+
+  Scalar s1 = internal::random<Scalar>(),
+         s2 = internal::random<Scalar>();
+
+  VERIFY(numext::real(s1)==numext::real_ref(s1));
+  VERIFY(numext::imag(s1)==numext::imag_ref(s1));
+  numext::real_ref(s1) = numext::real(s2);
+  numext::imag_ref(s1) = numext::imag(s2);
+  VERIFY(internal::isApprox(s1, s2, NumTraits<RealScalar>::epsilon()));
+}
+
 #line 1 "test_basicstuff_modi.cpp (driver)"
 // [VERIFICATION] Record each selected upstream call separately.
 int main() {
@@ -227,5 +248,7 @@ int main() {
         eigen_test::run("fixed_float", [] { fixedSizeMatrixConstruction<float>(); });
         eigen_test::run("float_to_double", [] { casting_test<float,double>::run(); });
         eigen_test::run("int32_to_double", [] { casting_test<int32_t,double>::run(); });
+        eigen_test::run("matrixxcf_refs", [] { basicStuffComplex(MatrixXcf(internal::random<int>(1,EIGEN_TEST_MAX_SIZE), internal::random<int>(1,EIGEN_TEST_MAX_SIZE))); });
+        eigen_test::run("matrixxcd_refs", [] { basicStuffComplex(MatrixXcd(internal::random<int>(1,EIGEN_TEST_MAX_SIZE), internal::random<int>(1,EIGEN_TEST_MAX_SIZE))); });
     });
 }

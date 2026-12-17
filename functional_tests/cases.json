@@ -1469,6 +1469,40 @@
           "73": "svd_transpose_solve",
           "74": "svd_adjoint_solve"
         }
+      },
+      {
+        "name": "full_svd_2x2",
+        "upstream": "svd_common.h",
+        "checks": {
+          "47": "zero_singular_values",
+          "51": {
+            "name": "reconstruct",
+            "occurrences": 80
+          },
+          "53": {
+            "name": "orthogonal_u",
+            "occurrences": 81
+          },
+          "54": {
+            "name": "orthogonal_v",
+            "occurrences": 81
+          }
+        }
+      },
+      {
+        "name": "preallocate",
+        "upstream": "svd_common.h",
+        "checks": {
+          "436": "singular_values",
+          "442": "preallocated_singular_values",
+          "443": "u_not_requested",
+          "444": "v_not_requested",
+          "446": "full_u",
+          "447": "full_v",
+          "456": "reused_singular_values",
+          "457": "reused_u",
+          "458": "reused_v"
+        }
       }
     ],
     "targets": {
@@ -1491,6 +1525,36 @@
         "file": "Eigen/src/SVD/SVDBase.h",
         "line": 314,
         "statement": "dst = m_matrixU.template conjugateIf<!Conjugate>().leftCols(l_rank) * tmp;"
+      },
+      "JacobiRotation::operator*": {
+        "file": "Eigen/src/Jacobi/Jacobi.h",
+        "line": 51,
+        "statement": "return JacobiRotation((m_c * other.m_c) - (conj(m_s) * other.m_s), // MISRA 8.0.1"
+      },
+      "JacobiRotation::makeJacobi(scalars)": {
+        "file": "Eigen/src/Jacobi/Jacobi.h",
+        "line": 83,
+        "statement": "RealScalar deno = RealScalar(2)*abs(y);"
+      },
+      "JacobiRotation::makeJacobi(matrix)": {
+        "file": "Eigen/src/Jacobi/Jacobi.h",
+        "line": 124,
+        "statement": "return makeJacobi(numext::real(m.coeff(p,p)), m.coeff(p,q), numext::real(m.coeff(q,q)));"
+      },
+      "real_2x2_jacobi_svd": {
+        "file": "Eigen/src/misc/RealSvd2x2.h",
+        "line": 29,
+        "statement": "RealScalar t = m.coeff(0,0) + m.coeff(1,1);"
+      },
+      "JacobiSVD::JacobiSVD(rows,cols,options)": {
+        "file": "Eigen/src/SVD/JacobiSVD.h",
+        "line": 535,
+        "statement": "allocate(rows, cols, computationOptions);"
+      },
+      "JacobiSVD::compute(matrix)": {
+        "file": "Eigen/src/SVD/JacobiSVD.h",
+        "line": 574,
+        "statement": "return compute(matrix, m_computationOptions);"
       }
     }
   },
@@ -4230,15 +4294,78 @@
   "permutationmatrices": {
     "source": "test_permutationmatrices_modi.cpp",
     "log": "permutationmatrices_unit_test.json",
-    "repeats": 1,
+    "repeats": 10,
     "suites": [
+      {
+        "name": "permutation_matrix3f",
+        "upstream": "permutationmatrices.cpp",
+        "checks": {
+          "47": {
+            "name": "permuted_element",
+            "occurrences": 9
+          },
+          "52": "left_right_dense",
+          "56": "alias_product",
+          "60": "inverse_product",
+          "62": "inverse_restore",
+          "63": "inverse_vector_restore",
+          "64": "inverse_map_restore",
+          "66": "inverse_identity",
+          "67": "vector_inverse_identity",
+          "68": "map_inverse_identity",
+          "74": "dense_product",
+          "75": "vector_product",
+          "76": "map_product",
+          "80": "identity_product",
+          "108": "left_transposition",
+          "116": "right_transposition",
+          "130": "transposition_product",
+          "132": "inverse_transposition_restore",
+          "136": "inplace_left",
+          "138": "inplace_inverse_left",
+          "140": "inplace_right",
+          "142": "inplace_inverse_right"
+        }
+      },
+      {
+        "name": "permutation_matrix4d",
+        "upstream": "permutationmatrices.cpp",
+        "checks": {
+          "47": {
+            "name": "permuted_element",
+            "occurrences": 16
+          },
+          "52": "left_right_dense",
+          "56": "alias_product",
+          "60": "inverse_product",
+          "62": "inverse_restore",
+          "63": "inverse_vector_restore",
+          "64": "inverse_map_restore",
+          "66": "inverse_identity",
+          "67": "vector_inverse_identity",
+          "68": "map_inverse_identity",
+          "74": "dense_product",
+          "75": "vector_product",
+          "76": "map_product",
+          "80": "identity_product",
+          "108": "left_transposition",
+          "116": "right_transposition",
+          "130": "transposition_product",
+          "132": "inverse_transposition_restore",
+          "136": "inplace_left",
+          "138": "inplace_inverse_left",
+          "140": "inplace_right",
+          "142": "inplace_inverse_right"
+        }
+      },
       {
         "name": "map_permutation",
         "upstream": "permutationmatrices.cpp",
         "checks": {
           "163": "map_permutation_product",
           "166": "map_inverse_permutation_product"
-        }
+        },
+        "once": true
       }
     ],
     "targets": {
@@ -4256,6 +4383,36 @@
         "file": "Eigen/src/Core/PermutationMatrix.h",
         "line": 585,
         "statement": "return Product<InverseType, OtherDerived, AliasFreeProduct>(derived(), matrix.derived());"
+      },
+      "MatrixBase::isIdentity": {
+        "file": "Eigen/src/Core/CwiseNullaryOp.h",
+        "line": 827,
+        "statement": "if(!internal::isApprox(self.coeff(i, j), static_cast<Scalar>(1), prec))"
+      },
+      "PermutationBase::applyTranspositionOnTheLeft": {
+        "file": "Eigen/src/Core/PermutationMatrix.h",
+        "line": 158,
+        "statement": "for(Index k = 0; k < size(); ++k)"
+      },
+      "PermutationBase::toDenseMatrix": {
+        "file": "Eigen/src/Core/PermutationMatrix.h",
+        "line": 115,
+        "statement": "return derived();"
+      },
+      "MatrixBase::asPermutation": {
+        "file": "Eigen/src/Core/PermutationMatrix.h",
+        "line": 592,
+        "statement": "return derived();"
+      },
+      "Transpositions::Transpositions(indices)": {
+        "file": "Eigen/src/Core/Transpositions.h",
+        "line": 143,
+        "statement": "explicit inline Transpositions(const MatrixBase<Other>& indices) : m_indices(indices)"
+      },
+      "scalar_fuzzy_default_impl::isApprox(integer)": {
+        "file": "Eigen/src/Core/MathFunctions.h",
+        "line": 1344,
+        "statement": "return x == y;"
       }
     }
   },
@@ -5127,6 +5284,24 @@
             "occurrences": 16
           }
         }
+      },
+      {
+        "name": "matrixxcf_refs",
+        "upstream": "basicstuff.cpp",
+        "checks": {
+          "173": "real_read",
+          "174": "imag_read",
+          "177": "real_imag_write"
+        }
+      },
+      {
+        "name": "matrixxcd_refs",
+        "upstream": "basicstuff.cpp",
+        "checks": {
+          "173": "real_read",
+          "174": "imag_read",
+          "177": "real_imag_write"
+        }
       }
     ],
     "targets": {
@@ -5164,6 +5339,11 @@
         "file": "Eigen/src/Core/NoAlias.h",
         "line": 55,
         "statement": "call_assignment_no_alias(m_expression, other.derived(), internal::sub_assign_op<Scalar,typename OtherDerived::Scalar>());"
+      },
+      "numext::imag_ref(Scalar&)": {
+        "file": "Eigen/src/Core/MathFunctions.h",
+        "line": 949,
+        "statement": "return EIGEN_MATHFUNC_IMPL(imag_ref, Scalar)::run(x);"
       }
     }
   },
@@ -6449,6 +6629,10 @@
           "184": "real_list",
           "186": "scaled_list",
           "189": "pointer_list",
+          "194": "pow_square",
+          "196": "pow_cube",
+          "198": "negated_cube",
+          "202": "array_exponents",
           "213": "vector_index",
           "215": "vector_int",
           "220": "vector_list_index",
@@ -6483,6 +6667,10 @@
           "124": "map_subtract",
           "128": "map_add",
           "132": "map_multiply",
+          "194": "pow_square",
+          "196": "pow_cube",
+          "198": "negated_cube",
+          "202": "array_exponents",
           "213": "vector_index",
           "215": "vector_int",
           "220": "vector_list_index",
@@ -6519,6 +6707,8 @@
           "297": "scalar_lt",
           "298": "scalar_gt",
           "299": "scalar_eq",
+          "302": "minimum_reference",
+          "303": "maximum_reference",
           "319": "count_all",
           "322": "count_neither",
           "323": "count_either",
@@ -6544,9 +6734,14 @@
         "upstream": "array_cwise.cpp",
         "checks": {
           "398": "logical_not",
+          "420": "absolute_difference",
           "421": "sign_negated",
           "422": "sign_to_abs",
           "423": "sign_times_abs",
+          "437": "exp_quotient",
+          "442": "power_half",
+          "445": "power_negative_half",
+          "450": "power_negative_two",
           "460": "scalar_inverse",
           "465": "transpose_once",
           "467": "transpose_twice"
@@ -6678,6 +6873,41 @@
         "file": "Eigen/src/plugins/ArrayCwiseUnaryOps.h",
         "line": 275,
         "statement": "return typename ShiftLeftXpr<N>::Type(derived());"
+      },
+      "ArrayBase::cube": {
+        "file": "Eigen/src/plugins/ArrayCwiseUnaryOps.h",
+        "line": 214,
+        "statement": "return CubeReturnType(derived());"
+      },
+      "ArrayBase::exp": {
+        "file": "Eigen/src/plugins/ArrayCwiseUnaryOps.h",
+        "line": 66,
+        "statement": "return ExpReturnType(derived());"
+      },
+      "ArrayBase::rsqrt": {
+        "file": "Eigen/src/plugins/ArrayCwiseUnaryOps.h",
+        "line": 108,
+        "statement": "return RsqrtReturnType(derived());"
+      },
+      "ArrayBase::cwiseMin": {
+        "file": "Eigen/src/plugins/MatrixCwiseBinaryOps.h",
+        "line": 76,
+        "statement": "return CwiseBinaryOp<internal::scalar_min_op<Scalar,Scalar>, const Derived, const OtherDerived>(derived(), other.derived());"
+      },
+      "ArrayBase::cwiseMax": {
+        "file": "Eigen/src/plugins/MatrixCwiseBinaryOps.h",
+        "line": 96,
+        "statement": "return CwiseBinaryOp<internal::scalar_max_op<Scalar,Scalar>, const Derived, const OtherDerived>(derived(), other.derived());"
+      },
+      "ArrayBase::pow": {
+        "file": "Eigen/src/plugins/ArrayCwiseBinaryOps.h",
+        "line": 93,
+        "statement": "EIGEN_MAKE_CWISE_BINARY_OP(pow,pow)"
+      },
+      "ArrayBase::absolute_difference": {
+        "file": "Eigen/src/plugins/ArrayCwiseBinaryOps.h",
+        "line": 73,
+        "statement": "EIGEN_MAKE_CWISE_BINARY_OP(absolute_difference,absolute_difference)"
       }
     }
   },
@@ -9088,6 +9318,34 @@
           "158": "min_halved",
           "159": "denorm_underflow"
         }
+      },
+      {
+        "name": "remainder",
+        "upstream": "half_float.cpp",
+        "checks": {
+          "272": "positive_numext",
+          "273": "positive_adl",
+          "274": "negative_numext",
+          "275": "negative_adl"
+        }
+      },
+      {
+        "name": "trigonometry",
+        "upstream": "half_float.cpp",
+        "checks": {
+          "280": "cos_zero",
+          "281": "cos_zero_adl",
+          "282": "cos_pi",
+          "285": "cos_3_5",
+          "287": "sin_zero",
+          "288": "sin_zero_adl",
+          "290": "sin_half_pi",
+          "291": "sin_three_half_pi",
+          "292": "sin_3_5",
+          "294": "tan_zero",
+          "295": "tan_zero_adl",
+          "299": "tan_3_5"
+        }
       }
     ],
     "targets": {
@@ -9230,6 +9488,46 @@
         "file": "Eigen/src/Core/arch/Default/Half.h",
         "line": 663,
         "statement": "return Eigen::half_impl::raw_half_as_uint16(src);"
+      },
+      "half_impl::fmod": {
+        "file": "Eigen/src/Core/arch/Default/Half.h",
+        "line": 564,
+        "statement": "return half(::fmodf(static_cast<float>(a), static_cast<float>(b))); // MISRA 8.2.2"
+      },
+      "numext::fmod": {
+        "file": "Eigen/src/Core/MathFunctions.h",
+        "line": 1261,
+        "statement": "return fmod(a, b);"
+      },
+      "half_impl::sin": {
+        "file": "Eigen/src/Core/arch/Default/Half.h",
+        "line": 526,
+        "statement": "return half(::sinf(static_cast<float>(a))); // MISRA 8.2.2"
+      },
+      "numext::sin": {
+        "file": "Eigen/src/Core/MathFunctions.h",
+        "line": 1156,
+        "statement": "return sin(x);"
+      },
+      "half_impl::cos": {
+        "file": "Eigen/src/Core/arch/Default/Half.h",
+        "line": 529,
+        "statement": "return half(::cosf(static_cast<float>(a))); // MISRA 8.2.2"
+      },
+      "numext::cos": {
+        "file": "Eigen/src/Core/MathFunctions.h",
+        "line": 1147,
+        "statement": "return cos(x);"
+      },
+      "half_impl::tan": {
+        "file": "Eigen/src/Core/arch/Default/Half.h",
+        "line": 532,
+        "statement": "return half(::tanf(static_cast<float>(a))); // MISRA 8.2.2"
+      },
+      "numext::tan": {
+        "file": "Eigen/src/Core/MathFunctions.h",
+        "line": 1165,
+        "statement": "return tan(x);"
       }
     }
   },
@@ -9370,6 +9668,24 @@
           "206": "denorm_positive",
           "207": "denorm_underflow"
         }
+      },
+      {
+        "name": "trigonometry",
+        "upstream": "bfloat16_float.cpp",
+        "checks": {
+          "309": "cos_zero",
+          "310": "cos_zero_adl",
+          "311": "cos_pi",
+          "314": "cos_3_5",
+          "316": "sin_zero",
+          "317": "sin_zero_adl",
+          "319": "sin_half_pi",
+          "320": "sin_three_half_pi",
+          "321": "sin_3_5",
+          "323": "tan_zero",
+          "324": "tan_zero_adl",
+          "328": "tan_3_5"
+        }
       }
     ],
     "targets": {
@@ -9492,6 +9808,36 @@
         "file": "Eigen/src/Core/arch/Default/BFloat16.h",
         "line": 664,
         "statement": "return Eigen::bfloat16_impl::raw_bfloat16_as_uint16(src);"
+      },
+      "bfloat16_impl::sin": {
+        "file": "Eigen/src/Core/arch/Default/BFloat16.h",
+        "line": 500,
+        "statement": "return bfloat16(::sinf(static_cast<float>(a))); // MISRA 8.2.2"
+      },
+      "numext::sin": {
+        "file": "Eigen/src/Core/MathFunctions.h",
+        "line": 1156,
+        "statement": "return sin(x);"
+      },
+      "bfloat16_impl::cos": {
+        "file": "Eigen/src/Core/arch/Default/BFloat16.h",
+        "line": 503,
+        "statement": "return bfloat16(::cosf(static_cast<float>(a))); // MISRA 8.2.2"
+      },
+      "numext::cos": {
+        "file": "Eigen/src/Core/MathFunctions.h",
+        "line": 1147,
+        "statement": "return cos(x);"
+      },
+      "bfloat16_impl::tan": {
+        "file": "Eigen/src/Core/arch/Default/BFloat16.h",
+        "line": 506,
+        "statement": "return bfloat16(::tanf(static_cast<float>(a))); // MISRA 8.2.2"
+      },
+      "numext::tan": {
+        "file": "Eigen/src/Core/MathFunctions.h",
+        "line": 1165,
+        "statement": "return tan(x);"
       }
     }
   },
@@ -11080,6 +11426,252 @@
         "checks": {
           "170": "reference_Packet8us_to_Packet8s"
         }
+      },
+      {
+        "name": "select_Packet2f",
+        "upstream": "packetmath.cpp",
+        "checks": {
+          "1033": "absolute_difference",
+          "467": "negate",
+          "599": "mask_select"
+        }
+      },
+      {
+        "name": "select_Packet4f",
+        "upstream": "packetmath.cpp",
+        "checks": {
+          "1033": "absolute_difference",
+          "599": "mask_select"
+        }
+      },
+      {
+        "name": "select_Packet8c",
+        "upstream": "packetmath.cpp",
+        "checks": {
+          "526": "reduce_half",
+          "1033": "absolute_difference",
+          "599": "mask_select"
+        }
+      },
+      {
+        "name": "select_Packet16c",
+        "upstream": "packetmath.cpp",
+        "checks": {
+          "526": "reduce_half",
+          "1033": "absolute_difference",
+          "599": "mask_select"
+        }
+      },
+      {
+        "name": "select_Packet8uc",
+        "upstream": "packetmath.cpp",
+        "checks": {
+          "526": "reduce_half",
+          "1033": "absolute_difference",
+          "599": "mask_select"
+        }
+      },
+      {
+        "name": "select_Packet16uc",
+        "upstream": "packetmath.cpp",
+        "checks": {
+          "526": "reduce_half",
+          "1033": "absolute_difference",
+          "599": "mask_select"
+        }
+      },
+      {
+        "name": "select_Packet4s",
+        "upstream": "packetmath.cpp",
+        "checks": {
+          "1033": "absolute_difference",
+          "599": "mask_select"
+        }
+      },
+      {
+        "name": "select_Packet8s",
+        "upstream": "packetmath.cpp",
+        "checks": {
+          "526": "reduce_half",
+          "1033": "absolute_difference",
+          "599": "mask_select"
+        }
+      },
+      {
+        "name": "select_Packet4us",
+        "upstream": "packetmath.cpp",
+        "checks": {
+          "1033": "absolute_difference",
+          "599": "mask_select"
+        }
+      },
+      {
+        "name": "select_Packet8us",
+        "upstream": "packetmath.cpp",
+        "checks": {
+          "526": "reduce_half",
+          "1033": "absolute_difference",
+          "599": "mask_select"
+        }
+      },
+      {
+        "name": "select_Packet2i",
+        "upstream": "packetmath.cpp",
+        "checks": {
+          "1033": "absolute_difference",
+          "599": "mask_select"
+        }
+      },
+      {
+        "name": "select_Packet4i",
+        "upstream": "packetmath.cpp",
+        "checks": {
+          "1033": "absolute_difference",
+          "599": "mask_select"
+        }
+      },
+      {
+        "name": "select_Packet2ui",
+        "upstream": "packetmath.cpp",
+        "checks": {
+          "1033": "absolute_difference",
+          "599": "mask_select"
+        }
+      },
+      {
+        "name": "select_Packet4ui",
+        "upstream": "packetmath.cpp",
+        "checks": {
+          "1033": "absolute_difference",
+          "599": "mask_select"
+        }
+      },
+      {
+        "name": "select_Packet2l",
+        "upstream": "packetmath.cpp",
+        "checks": {
+          "599": "mask_select"
+        }
+      },
+      {
+        "name": "select_Packet2ul",
+        "upstream": "packetmath.cpp",
+        "checks": {
+          "599": "mask_select"
+        }
+      },
+      {
+        "name": "difference_Packet4c",
+        "upstream": "packetmath.cpp",
+        "checks": {
+          "1033": "absolute_difference"
+        }
+      },
+      {
+        "name": "difference_Packet4uc",
+        "upstream": "packetmath.cpp",
+        "checks": {
+          "1033": "absolute_difference"
+        }
+      },
+      {
+        "name": "math_Packet2f",
+        "upstream": "packetmath.cpp",
+        "checks": {
+          "645": "log",
+          "653": "sin",
+          "654": "cos",
+          "717": "exp",
+          "719": "frexp",
+          "724": {
+            "name": "frexp_small_positive",
+            "occurrences": 3
+          },
+          "726": {
+            "name": "frexp_small_negative",
+            "occurrences": 3
+          },
+          "731": "frexp_zero",
+          "744": {
+            "name": "frexp_special",
+            "occurrences": 3
+          },
+          "756": "ldexp",
+          "761": "ldexp_underflow",
+          "764": "ldexp_overflow",
+          "767": "ldexp_nan",
+          "768": "ldexp_nan_check",
+          "772": "ldexp_inf",
+          "776": "ldexp_zero",
+          "781": "ldexp_large_exponent",
+          "786": "ldexp_small_exponent",
+          "794": "tanh"
+        }
+      },
+      {
+        "name": "math_Packet4f",
+        "upstream": "packetmath.cpp",
+        "checks": {
+          "645": "log",
+          "653": "sin",
+          "654": "cos",
+          "717": "exp",
+          "719": "frexp",
+          "724": {
+            "name": "frexp_small_positive",
+            "occurrences": 3
+          },
+          "726": {
+            "name": "frexp_small_negative",
+            "occurrences": 3
+          },
+          "731": "frexp_zero",
+          "744": {
+            "name": "frexp_special",
+            "occurrences": 3
+          },
+          "756": "ldexp",
+          "761": "ldexp_underflow",
+          "764": "ldexp_overflow",
+          "767": "ldexp_nan",
+          "768": "ldexp_nan_check",
+          "772": "ldexp_inf",
+          "776": "ldexp_zero",
+          "781": "ldexp_large_exponent",
+          "786": "ldexp_small_exponent",
+          "794": "tanh"
+        }
+      },
+      {
+        "name": "math_Packet2d",
+        "upstream": "packetmath.cpp",
+        "checks": {
+          "645": "log",
+          "717": "exp",
+          "719": "frexp",
+          "724": {
+            "name": "frexp_small_positive",
+            "occurrences": 3
+          },
+          "726": {
+            "name": "frexp_small_negative",
+            "occurrences": 3
+          },
+          "731": "frexp_zero",
+          "744": {
+            "name": "frexp_special",
+            "occurrences": 3
+          },
+          "756": "ldexp",
+          "761": "ldexp_underflow",
+          "764": "ldexp_overflow",
+          "767": "ldexp_nan",
+          "768": "ldexp_nan_check",
+          "772": "ldexp_inf",
+          "776": "ldexp_zero",
+          "781": "ldexp_large_exponent",
+          "786": "ldexp_small_exponent"
+        }
       }
     ],
     "targets": {
@@ -12026,6 +12618,301 @@
         "file": "Eigen/src/Core/arch/NEON/TypeCasting.h",
         "line": 601,
         "statement": "EIGEN_STRONG_INLINE Packet8s pcast<Packet8us, Packet8s>(const Packet8us& a) {"
+      },
+      "pabsdiff(Packet2f)": {
+        "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
+        "line": 1054,
+        "statement": "{ return vabd_f32(a,b); }"
+      },
+      "pnegate(Packet2f)": {
+        "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
+        "line": 835,
+        "statement": "template<> EIGEN_STRONG_INLINE Packet2f pnegate(const Packet2f& a) { return vneg_f32(a); }"
+      },
+      "pselect(Packet2f)": {
+        "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
+        "line": 2848,
+        "statement": "{ return vbsl_f32(vreinterpret_u32_f32(mask), a, b); }"
+      },
+      "pabsdiff(Packet4f)": {
+        "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
+        "line": 1056,
+        "statement": "{ return vabdq_f32(a,b); }"
+      },
+      "pselect(Packet4f)": {
+        "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
+        "line": 2850,
+        "statement": "{ return vbslq_f32(vreinterpretq_u32_f32(mask), a, b); }"
+      },
+      "predux_half_dowto4(Packet8c)": {
+        "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
+        "line": 2379,
+        "statement": "return vget_lane_s32(vreinterpret_s32_s8(vadd_s8(a,"
+      },
+      "pabsdiff(Packet8c)": {
+        "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
+        "line": 1064,
+        "statement": "{ return vabd_s8(a,b); }"
+      },
+      "pselect(Packet8c)": {
+        "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
+        "line": 2852,
+        "statement": "{ return vbsl_s8(vreinterpret_u8_s8(mask), a, b); }"
+      },
+      "predux_half_dowto4(Packet16c)": {
+        "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
+        "line": 2383,
+        "statement": "{ return vadd_s8(vget_high_s8(a), vget_low_s8(a)); }"
+      },
+      "pabsdiff(Packet16c)": {
+        "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
+        "line": 1066,
+        "statement": "{ return vabdq_s8(a,b); }"
+      },
+      "pselect(Packet16c)": {
+        "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
+        "line": 2854,
+        "statement": "{ return vbslq_s8(vreinterpretq_u8_s8(mask), a, b); }"
+      },
+      "predux_half_dowto4(Packet8uc)": {
+        "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
+        "line": 2386,
+        "statement": "return vget_lane_u32(vreinterpret_u32_u8(vadd_u8(a,"
+      },
+      "pabsdiff(Packet8uc)": {
+        "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
+        "line": 1074,
+        "statement": "{ return vabd_u8(a,b); }"
+      },
+      "pselect(Packet8uc)": {
+        "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
+        "line": 2856,
+        "statement": "{ return vbsl_u8(mask, a, b); }"
+      },
+      "predux_half_dowto4(Packet16uc)": {
+        "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
+        "line": 2390,
+        "statement": "{ return vadd_u8(vget_high_u8(a), vget_low_u8(a)); }"
+      },
+      "pabsdiff(Packet16uc)": {
+        "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
+        "line": 1076,
+        "statement": "{ return vabdq_u8(a,b); }"
+      },
+      "pselect(Packet16uc)": {
+        "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
+        "line": 2858,
+        "statement": "{ return vbslq_u8(mask, a, b); }"
+      },
+      "pabsdiff(Packet4s)": {
+        "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
+        "line": 1078,
+        "statement": "{ return vabd_s16(a,b); }"
+      },
+      "pselect(Packet4s)": {
+        "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
+        "line": 2860,
+        "statement": "{ return vbsl_s16(vreinterpret_u16_s16(mask), a, b); }"
+      },
+      "predux_half_dowto4(Packet8s)": {
+        "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
+        "line": 2392,
+        "statement": "{ return vadd_s16(vget_high_s16(a), vget_low_s16(a)); }"
+      },
+      "pabsdiff(Packet8s)": {
+        "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
+        "line": 1080,
+        "statement": "{ return vabdq_s16(a,b); }"
+      },
+      "pselect(Packet8s)": {
+        "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
+        "line": 2862,
+        "statement": "{ return vbslq_s16(vreinterpretq_u16_s16(mask), a, b); }"
+      },
+      "pabsdiff(Packet4us)": {
+        "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
+        "line": 1082,
+        "statement": "{ return vabd_u16(a,b); }"
+      },
+      "pselect(Packet4us)": {
+        "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
+        "line": 2864,
+        "statement": "{ return vbsl_u16(mask, a, b); }"
+      },
+      "predux_half_dowto4(Packet8us)": {
+        "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
+        "line": 2394,
+        "statement": "{ return vadd_u16(vget_high_u16(a), vget_low_u16(a)); }"
+      },
+      "pabsdiff(Packet8us)": {
+        "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
+        "line": 1084,
+        "statement": "{ return vabdq_u16(a,b); }"
+      },
+      "pselect(Packet8us)": {
+        "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
+        "line": 2866,
+        "statement": "{ return vbslq_u16(mask, a, b); }"
+      },
+      "pabsdiff(Packet2i)": {
+        "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
+        "line": 1086,
+        "statement": "{ return vabd_s32(a,b); }"
+      },
+      "pselect(Packet2i)": {
+        "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
+        "line": 2868,
+        "statement": "{ return vbsl_s32(vreinterpret_u32_s32(mask), a, b); }"
+      },
+      "pabsdiff(Packet4i)": {
+        "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
+        "line": 1088,
+        "statement": "{ return vabdq_s32(a,b); }"
+      },
+      "pselect(Packet4i)": {
+        "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
+        "line": 2870,
+        "statement": "{ return vbslq_s32(vreinterpretq_u32_s32(mask), a, b); }"
+      },
+      "pabsdiff(Packet2ui)": {
+        "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
+        "line": 1090,
+        "statement": "{ return vabd_u32(a,b); }"
+      },
+      "pselect(Packet2ui)": {
+        "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
+        "line": 2872,
+        "statement": "{ return vbsl_u32(mask, a, b); }"
+      },
+      "pabsdiff(Packet4ui)": {
+        "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
+        "line": 1092,
+        "statement": "{ return vabdq_u32(a,b); }"
+      },
+      "pselect(Packet4ui)": {
+        "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
+        "line": 2874,
+        "statement": "{ return vbslq_u32(mask, a, b); }"
+      },
+      "pselect(Packet2l)": {
+        "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
+        "line": 2876,
+        "statement": "{ return vbslq_s64(vreinterpretq_u64_s64(mask), a, b); }"
+      },
+      "pselect(Packet2ul)": {
+        "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
+        "line": 2878,
+        "statement": "{ return vbslq_u64(mask, a, b); }"
+      },
+      "pabsdiff(Packet4c)": {
+        "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
+        "line": 1059,
+        "statement": "return vget_lane_s32(vreinterpret_s32_s8(vabd_s8("
+      },
+      "pabsdiff(Packet4uc)": {
+        "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
+        "line": 1069,
+        "statement": "return vget_lane_u32(vreinterpret_u32_u8(vabd_u8("
+      },
+      "plog(Packet2f)": {
+        "file": "Eigen/src/Core/arch/NEON/MathFunctions.h",
+        "line": 21,
+        "statement": "{ return plog_float(x); }"
+      },
+      "psin(Packet2f)": {
+        "file": "Eigen/src/Core/arch/NEON/MathFunctions.h",
+        "line": 26,
+        "statement": "{ return psin_float(x); }"
+      },
+      "pcos(Packet2f)": {
+        "file": "Eigen/src/Core/arch/NEON/MathFunctions.h",
+        "line": 31,
+        "statement": "{ return pcos_float(x); }"
+      },
+      "ptanh(Packet2f)": {
+        "file": "Eigen/src/Core/arch/NEON/MathFunctions.h",
+        "line": 37,
+        "statement": "{ return internal::generic_fast_tanh_float(x); }"
+      },
+      "pexp(Packet2f)": {
+        "file": "Eigen/src/Core/arch/NEON/MathFunctions.h",
+        "line": 16,
+        "statement": "{ return pexp_float(x); }"
+      },
+      "pfrexp(Packet2f)": {
+        "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
+        "line": 2277,
+        "statement": "{ return pfrexp_generic(a,exponent); }"
+      },
+      "pldexp(Packet2f)": {
+        "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
+        "line": 2282,
+        "statement": "{ return pldexp_generic(a,exponent); }"
+      },
+      "plog(Packet4f)": {
+        "file": "Eigen/src/Core/arch/NEON/MathFunctions.h",
+        "line": 23,
+        "statement": "{ return plog_float(x); }"
+      },
+      "psin(Packet4f)": {
+        "file": "Eigen/src/Core/arch/NEON/MathFunctions.h",
+        "line": 28,
+        "statement": "{ return psin_float(x); }"
+      },
+      "pcos(Packet4f)": {
+        "file": "Eigen/src/Core/arch/NEON/MathFunctions.h",
+        "line": 33,
+        "statement": "{ return pcos_float(x); }"
+      },
+      "ptanh(Packet4f)": {
+        "file": "Eigen/src/Core/arch/NEON/MathFunctions.h",
+        "line": 39,
+        "statement": "{ return internal::generic_fast_tanh_float(x); }"
+      },
+      "pexp(Packet4f)": {
+        "file": "Eigen/src/Core/arch/NEON/MathFunctions.h",
+        "line": 18,
+        "statement": "{ return pexp_float(x); }"
+      },
+      "pfrexp(Packet4f)": {
+        "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
+        "line": 2279,
+        "statement": "{ return pfrexp_generic(a,exponent); }"
+      },
+      "pldexp(Packet4f)": {
+        "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
+        "line": 2284,
+        "statement": "{ return pldexp_generic(a,exponent); }"
+      },
+      "plog(Packet2d)": {
+        "file": "Eigen/src/Core/arch/NEON/MathFunctions.h",
+        "line": 67,
+        "statement": "{ return plog_double(x); }"
+      },
+      "pexp(Packet2d)": {
+        "file": "Eigen/src/Core/arch/NEON/MathFunctions.h",
+        "line": 64,
+        "statement": "{ return pexp_double(x); }"
+      },
+      "pfrexp(Packet2d)": {
+        "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
+        "line": 3679,
+        "statement": "{ return pfrexp_generic(a,exponent); }"
+      },
+      "pldexp(Packet2d)": {
+        "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
+        "line": 3676,
+        "statement": "{ return pldexp_generic(a, exponent); }"
+      },
+      "GenericNumTraits::min_exponent": {
+        "file": "Eigen/src/Core/NumTraits.h",
+        "line": 202,
+        "statement": "return numext::numeric_limits<T>::min_exponent;"
+      },
+      "GenericNumTraits::max_exponent": {
+        "file": "Eigen/src/Core/NumTraits.h",
+        "line": 208,
+        "statement": "return numext::numeric_limits<T>::max_exponent;"
       }
     }
   },

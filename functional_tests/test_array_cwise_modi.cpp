@@ -9,7 +9,7 @@
 
 // [VERIFICATION] Keep the selected upstream checks and their original line numbers.
 #include "support/support.hpp"
-#include "../data/upstream/Eigen/src/Core/Select.h" // [VERIFICATION] Prepare nonzero divisors only.
+#include "../data/upstream/Eigen/src/Core/Select.h" // [VERIFICATION] Prepare inputs and reference results only.
 using eigen_test::test_precision;
 
 using namespace Eigen;
@@ -128,6 +128,17 @@ template<typename ArrayType> void array(const ArrayType& m)
   }
   #endif
   }
+// [VERIFICATION] Only member pow overloads exist on the product branch.
+#line 194 "upstream/test/array_cwise.cpp"
+  VERIFY_IS_APPROX(m1.pow(2), m1.square());
+#line 196 "upstream/test/array_cwise.cpp"
+  VERIFY_IS_APPROX(m1.pow(3), m1.cube());
+#line 198 "upstream/test/array_cwise.cpp"
+  VERIFY_IS_APPROX((-m1).pow(3), -m1.cube());
+#line 200 "upstream/test/array_cwise.cpp"
+  ArrayType exponents = ArrayType::Constant(rows, cols, RealScalar(2));
+#line 202 "upstream/test/array_cwise.cpp"
+  VERIFY_IS_APPROX(m1.pow(exponents), m1.square());
 #line 210 "upstream/test/array_cwise.cpp"
   typedef Array<Scalar, Dynamic, 1> OneDArrayType;
   {
@@ -220,6 +231,10 @@ template<typename ArrayType> void comparisons(const ArrayType& m)
   VERIFY( ( (m1(r,c)-1) <  m1).any() );
   VERIFY( ( (m1(r,c)+1) >  m1).any() );
   VERIFY( (  m1(r,c)    == m1).any() );
+// [VERIFICATION] Select.h only supplies the reference side.
+#line 302 "upstream/test/array_cwise.cpp"
+  VERIFY_IS_APPROX( (m1<m2).select(m1,m2), m1.cwiseMin(m2) );
+  VERIFY_IS_APPROX( (m1>m2).select(m1,m2), m1.cwiseMax(m2) );
 #line 318 "upstream/test/array_cwise.cpp"
   // count
   VERIFY(((m1.abs()+1)>RealScalar(0.1)).count() == rows*cols);
@@ -258,10 +273,24 @@ template<typename ArrayType> void array_real(const ArrayType& m)
   Scalar  s1 = internal::random<Scalar>();
 #line 398 "upstream/test/array_cwise.cpp"
   VERIFY((!(m1>m2) == (m1<=m2)).all());
+#line 420 "upstream/test/array_cwise.cpp"
+  VERIFY_IS_APPROX(m1.absolute_difference(m2), (m1 > m2).select(m1 - m2, m2 - m1));
 #line 421 "upstream/test/array_cwise.cpp"
   VERIFY_IS_APPROX( m1.sign(), -(-m1).sign() );
   VERIFY_IS_APPROX( m1*m1.sign(),m1.abs());
   VERIFY_IS_APPROX(m1.sign() * m1.abs(), m1);
+#line 437 "upstream/test/array_cwise.cpp"
+  VERIFY_IS_APPROX(m1.exp() / m2.exp(),(m1-m2).exp());
+#line 388 "upstream/test/array_cwise.cpp"
+  m3 = m4.abs();
+#line 442 "upstream/test/array_cwise.cpp"
+  VERIFY_IS_APPROX(m3.pow(RealScalar(0.5)), m3.sqrt());
+#line 445 "upstream/test/array_cwise.cpp"
+  VERIFY_IS_APPROX(m3.pow(RealScalar(-0.5)), m3.rsqrt());
+#line 448 "upstream/test/array_cwise.cpp"
+  // Avoid inf and NaN.
+  m3 = (m1.square()<NumTraits<Scalar>::epsilon()).select(Scalar(1),m3);
+  VERIFY_IS_APPROX(m3.pow(RealScalar(-2)), m3.square().inverse());
 #line 457 "upstream/test/array_cwise.cpp"
   const RealScalar tiny = sqrt(std::numeric_limits<RealScalar>::epsilon());
   s1 += Scalar(tiny);

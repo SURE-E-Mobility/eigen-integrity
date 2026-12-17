@@ -822,6 +822,202 @@ static void neon_cast_cases() {
 }
 #undef VERIFY_NEON_CAST
 
+// [VERIFICATION] Run after the other suites. Additional draws can affect the next repeat.
+// Keep the original mask, scalar reference, and half-reduction checks.
+// Bound signed inputs so subtraction and half sums stay representable.
+template<class Packet, bool Reduce, bool Difference>
+static void packet_selection_and_difference() {
+  using Scalar = typename internal::unpacket_traits<Packet>::type;
+  using PacketTraits = internal::packet_traits<Scalar>;
+  constexpr int PacketSize = internal::unpacket_traits<Packet>::size;
+  EIGEN_ALIGN_MAX Scalar data1[4 * PacketSize];
+  EIGEN_ALIGN_MAX Scalar data2[4 * PacketSize];
+  EIGEN_ALIGN_MAX Scalar ref[4 * PacketSize];
+  for (int i = 0; i < 4 * PacketSize; ++i)
+    data1[i] = internal::random<Scalar>() / Scalar(4);
+  if constexpr (Reduce) {
+    static_assert(PacketSize > 4);
+#line 521 "upstream/test/packetmath.cpp"
+  if (!internal::is_same<Packet, typename internal::unpacket_traits<Packet>::half>::value) {
+    int HalfPacketSize = PacketSize > 4 ? PacketSize / 2 : PacketSize;
+    for (int i = 0; i < HalfPacketSize; ++i) ref[i] = Scalar(0);
+    for (int i = 0; i < PacketSize; ++i) ref[i % HalfPacketSize] += data1[i];
+    internal::pstore(data2, internal::predux_half_dowto4(internal::pload<Packet>(data1)));
+    VERIFY(test::areApprox(ref, data2, HalfPacketSize) && "internal::predux_half_dowto4");
+  }
+  }
+  if constexpr (Difference) {
+    static_assert(PacketTraits::HasAbsDiff);
+#line 1033 "upstream/test/packetmath.cpp"
+  CHECK_CWISE2_IF(PacketTraits::HasAbsDiff, REF_ABS_DIFF, internal::pabsdiff);
+  }
+  if constexpr (std::is_same_v<Packet, internal::Packet2f>) {
+#line 467 "upstream/test/packetmath.cpp"
+  if (PacketTraits::HasNegate) CHECK_CWISE1(internal::negate, internal::pnegate);
+  }
+#line 586 "upstream/test/packetmath.cpp"
+  {
+    for (int i = 0; i < PacketSize; ++i) {
+      // "if" mask
+      unsigned char v = internal::random<bool>() ? 0xff : 0;
+      char* bytes = (char*)(data1 + i);
+      for (int k = 0; k < int(sizeof(Scalar)); ++k) {
+        bytes[k] = v;
+      }
+      // "then" packet
+      data1[i + PacketSize] = internal::random<Scalar>();
+      // "else" packet
+      data1[i + 2 * PacketSize] = internal::random<Scalar>();
+    }
+    CHECK_CWISE3_IF(true, internal::pselect, internal::pselect);
+  }
+}
+
+// [VERIFICATION] Packet4c and Packet4uc have load/store and absdiff but
+// no dedicated mask select. Keep the original notcomplex comparison only.
+template<class Packet>
+static void narrow_difference() {
+  using Scalar = typename internal::unpacket_traits<Packet>::type;
+  using PacketTraits = internal::packet_traits<Scalar>;
+  constexpr int PacketSize = internal::unpacket_traits<Packet>::size;
+  EIGEN_ALIGN_MAX Scalar data1[4 * PacketSize];
+  EIGEN_ALIGN_MAX Scalar data2[4 * PacketSize];
+  EIGEN_ALIGN_MAX Scalar ref[4 * PacketSize];
+  for (int i = 0; i < 4 * PacketSize; ++i)
+    data1[i] = internal::random<Scalar>() / Scalar(4);
+#line 1033 "upstream/test/packetmath.cpp"
+  CHECK_CWISE2_IF(PacketTraits::HasAbsDiff, REF_ABS_DIFF, internal::pabsdiff);
+}
+
+#line 49 "upstream/test/packetmath.cpp"
+template <typename T>
+inline T REF_FREXP(const T& x, T& exp) {
+  int iexp;
+  EIGEN_USING_STD(frexp)
+  const T out = static_cast<T>(frexp(x, &iexp));
+  exp = static_cast<T>(iexp);
+  return out;
+}
+
+template <typename T>
+inline T REF_LDEXP(const T& x, const T& exp) {
+  EIGEN_USING_STD(ldexp)
+  return static_cast<T>(ldexp(x, static_cast<int>(exp)));
+}
+
+// [VERIFICATION] The original real-packet checks selected for ARM64.
+template<class Scalar, class Packet>
+static void packet_real_functions() {
+#line 630 "upstream/test/packetmath.cpp"
+  typedef internal::packet_traits<Scalar> PacketTraits;
+  const int PacketSize = internal::unpacket_traits<Packet>::size;
+
+  const int size = PacketSize * 4;
+  EIGEN_ALIGN_MAX Scalar data1[PacketSize * 4];
+  EIGEN_ALIGN_MAX Scalar data2[PacketSize * 4];
+  EIGEN_ALIGN_MAX Scalar ref[PacketSize * 4];
+
+  for (int i = 0; i < size; ++i) {
+    data1[i] = Scalar(internal::random<double>(0, 1) * std::pow(10., internal::random<double>(-6, 6)));
+    data2[i] = Scalar(internal::random<double>(0, 1) * std::pow(10., internal::random<double>(-6, 6)));
+  }
+
+  if (internal::random<float>(0, 1) < 0.1f) data1[internal::random<int>(0, PacketSize)] = Scalar(0);
+
+  CHECK_CWISE1_IF(PacketTraits::HasLog, std::log, internal::plog);
+#line 649 "upstream/test/packetmath.cpp"
+  for (int i = 0; i < size; ++i) {
+    data1[i] = Scalar(internal::random<double>(-1, 1) * std::pow(10., internal::random<double>(-3, 3)));
+    data2[i] = Scalar(internal::random<double>(-1, 1) * std::pow(10., internal::random<double>(-3, 3)));
+  }
+  CHECK_CWISE1_IF(PacketTraits::HasSin, std::sin, internal::psin);
+  CHECK_CWISE1_IF(PacketTraits::HasCos, std::cos, internal::pcos);
+#line 713 "upstream/test/packetmath.cpp"
+  for (int i = 0; i < size; ++i) {
+    data1[i] = Scalar(internal::random<double>(-87, 88));
+    data2[i] = Scalar(internal::random<double>(-87, 88));
+  }
+  CHECK_CWISE1_IF(PacketTraits::HasExp, std::exp, internal::pexp);
+
+  CHECK_CWISE1_BYREF1_IF(PacketTraits::HasExp, REF_FREXP, internal::pfrexp);
+  if (PacketTraits::HasExp) {
+    // Check denormals:
+    for (int j=0; j<3; ++j) {
+      data1[0] = Scalar(std::ldexp(1, NumTraits<Scalar>::min_exponent()-j));
+      CHECK_CWISE1_BYREF1_IF(PacketTraits::HasExp, REF_FREXP, internal::pfrexp);
+      data1[0] = -data1[0];
+      CHECK_CWISE1_BYREF1_IF(PacketTraits::HasExp, REF_FREXP, internal::pfrexp);
+    }
+
+    // zero
+    data1[0] = Scalar(0);
+    CHECK_CWISE1_BYREF1_IF(PacketTraits::HasExp, REF_FREXP, internal::pfrexp);
+
+    // inf and NaN only compare output fraction, not exponent.
+    test::packet_helper<PacketTraits::HasExp,Packet> h;
+    Packet pout;
+    Scalar sout;
+    Scalar special[] = { NumTraits<Scalar>::infinity(),
+                        -NumTraits<Scalar>::infinity(),
+                         NumTraits<Scalar>::quiet_NaN()};
+    for (int i=0; i<3; ++i) {
+      data1[0] = special[i];
+      ref[0] = Scalar(REF_FREXP(data1[0], ref[PacketSize]));
+      h.store(data2, internal::pfrexp(h.load(data1), h.forward_reference(pout, sout)));
+      VERIFY(test::areApprox(ref, data2, 1) && "internal::pfrexp");
+    }
+  }
+
+  for (int i = 0; i < PacketSize; ++i) {
+    data1[i] = Scalar(internal::random<double>(-1, 1));
+    data2[i] = Scalar(internal::random<double>(-1, 1));
+  }
+  for (int i = 0; i < PacketSize; ++i) {
+    data1[i+PacketSize] = Scalar(internal::random<int>(-4, 4));
+    data2[i+PacketSize] = Scalar(internal::random<double>(-4, 4));
+  }
+  CHECK_CWISE2_IF(PacketTraits::HasExp, REF_LDEXP, internal::pldexp);
+  if (PacketTraits::HasExp) {
+    data1[0] = Scalar(-1);
+    // underflow to zero
+    data1[PacketSize] = Scalar(NumTraits<Scalar>::min_exponent()-55);
+    CHECK_CWISE2_IF(PacketTraits::HasExp, REF_LDEXP, internal::pldexp);
+    // overflow to inf
+    data1[PacketSize] = Scalar(NumTraits<Scalar>::max_exponent()+10);
+    CHECK_CWISE2_IF(PacketTraits::HasExp, REF_LDEXP, internal::pldexp);
+    // NaN stays NaN
+    data1[0] = NumTraits<Scalar>::quiet_NaN();
+    CHECK_CWISE2_IF(PacketTraits::HasExp, REF_LDEXP, internal::pldexp);
+    VERIFY((numext::isnan)(data2[0]));
+    // inf stays inf
+    data1[0] = NumTraits<Scalar>::infinity();
+    data1[PacketSize] = Scalar(NumTraits<Scalar>::min_exponent()-10);
+    CHECK_CWISE2_IF(PacketTraits::HasExp, REF_LDEXP, internal::pldexp);
+    // zero stays zero
+    data1[0] = Scalar(0);
+    data1[PacketSize] = Scalar(NumTraits<Scalar>::max_exponent()+10);
+    CHECK_CWISE2_IF(PacketTraits::HasExp, REF_LDEXP, internal::pldexp);
+    // Small number big exponent.
+    data1[0] = Scalar(std::ldexp(Scalar(1.0), NumTraits<Scalar>::min_exponent()-1));
+    data1[PacketSize] = Scalar(-NumTraits<Scalar>::min_exponent()
+                               +NumTraits<Scalar>::max_exponent());
+    CHECK_CWISE2_IF(PacketTraits::HasExp, REF_LDEXP, internal::pldexp);
+    // Big number small exponent.
+    data1[0] = Scalar(std::ldexp(Scalar(1.0), NumTraits<Scalar>::max_exponent()-1));
+    data1[PacketSize] = Scalar(+NumTraits<Scalar>::min_exponent()
+                               -NumTraits<Scalar>::max_exponent());
+    CHECK_CWISE2_IF(PacketTraits::HasExp, REF_LDEXP, internal::pldexp);
+  }
+
+  for (int i = 0; i < size; ++i) {
+    data1[i] = Scalar(internal::random<double>(-1, 1) * std::pow(10., internal::random<double>(-6, 6)));
+    data2[i] = Scalar(internal::random<double>(-1, 1) * std::pow(10., internal::random<double>(-6, 6)));
+  }
+  data1[0] = Scalar(1e-20);
+  CHECK_CWISE1_IF(PacketTraits::HasTanh, std::tanh, internal::ptanh);
+}
+
+
 #line 1 "test_packetmath_modi.cpp (driver)"
 // [VERIFICATION] Record the selected upstream checks using the shared runner.
 int main() {
@@ -837,5 +1033,26 @@ int main() {
         eigen_test::run("neon_int64_t", [] { integer_packet_cases<std::int64_t, 2>(); });
         eigen_test::run("neon_uint64_t", [] { integer_packet_cases<std::uint64_t, 2>(); });
         neon_cast_cases();
+        eigen_test::run("select_Packet2f", [] { packet_selection_and_difference<internal::Packet2f, false, true>(); });
+        eigen_test::run("select_Packet4f", [] { packet_selection_and_difference<internal::Packet4f, false, true>(); });
+        eigen_test::run("select_Packet8c", [] { packet_selection_and_difference<internal::Packet8c, true, true>(); });
+        eigen_test::run("select_Packet16c", [] { packet_selection_and_difference<internal::Packet16c, true, true>(); });
+        eigen_test::run("select_Packet8uc", [] { packet_selection_and_difference<internal::Packet8uc, true, true>(); });
+        eigen_test::run("select_Packet16uc", [] { packet_selection_and_difference<internal::Packet16uc, true, true>(); });
+        eigen_test::run("select_Packet4s", [] { packet_selection_and_difference<internal::Packet4s, false, true>(); });
+        eigen_test::run("select_Packet8s", [] { packet_selection_and_difference<internal::Packet8s, true, true>(); });
+        eigen_test::run("select_Packet4us", [] { packet_selection_and_difference<internal::Packet4us, false, true>(); });
+        eigen_test::run("select_Packet8us", [] { packet_selection_and_difference<internal::Packet8us, true, true>(); });
+        eigen_test::run("select_Packet2i", [] { packet_selection_and_difference<internal::Packet2i, false, true>(); });
+        eigen_test::run("select_Packet4i", [] { packet_selection_and_difference<internal::Packet4i, false, true>(); });
+        eigen_test::run("select_Packet2ui", [] { packet_selection_and_difference<internal::Packet2ui, false, true>(); });
+        eigen_test::run("select_Packet4ui", [] { packet_selection_and_difference<internal::Packet4ui, false, true>(); });
+        eigen_test::run("select_Packet2l", [] { packet_selection_and_difference<internal::Packet2l, false, false>(); });
+        eigen_test::run("select_Packet2ul", [] { packet_selection_and_difference<internal::Packet2ul, false, false>(); });
+        eigen_test::run("difference_Packet4c", [] { narrow_difference<internal::Packet4c>(); });
+        eigen_test::run("difference_Packet4uc", [] { narrow_difference<internal::Packet4uc>(); });
+        eigen_test::run("math_Packet2f", [] { packet_real_functions<float, internal::Packet2f>(); });
+        eigen_test::run("math_Packet4f", [] { packet_real_functions<float, internal::Packet4f>(); });
+        eigen_test::run("math_Packet2d", [] { packet_real_functions<double, internal::Packet2d>(); });
     });
 }
