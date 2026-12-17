@@ -11,9 +11,10 @@ fi
 command -v jq >/dev/null || { echo 'jq is required (Ubuntu: sudo apt install jq).' >&2; exit 1; }
 
 # Match the comparison count displayed by run_tests.sh.
-comparison_count='.repeats * ([.suites[].checks[]
-    | if type == "object" then (.occurrences // 1) else 1 end] | add)
-    | select(. > 0)'
+comparison_count='.repeats as $repeat_count
+    | [.suites[] | (if .once then 1 else $repeat_count end) *
+       ([.checks[] | if type == "object" then (.occurrences // 1) else 1 end] | add)]
+    | add | select(. > 0)'
 plan="$(jq -er --arg name "$requested" "
     to_entries[] | select(\$name == \"all\" or .key == \$name)
     | [.key, (.value | $comparison_count)] | @tsv

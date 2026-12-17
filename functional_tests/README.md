@@ -35,7 +35,7 @@ bash functional_tests/run_tests.sh \
   product_large numext special_numbers block inverse lu
 ```
 
-위 21개 파일에서 104,034회 비교를 예상합니다. 그중 `numext`는 원본 내부의 100회 및 1,000회 반복을 포함해 90,260회입니다. 비교 횟수는 고유 시험 케이스 수와 다릅니다. 진행 도중 중단되면 위 목록에서 완료한 시험을 빼고 재실행할 수 있습니다.
+위 21개 파일에서 105,134회 비교를 예상합니다. 그중 `numext`는 원본 내부의 100회 및 1,000회 반복을 포함해 90,260회입니다. 비교 횟수는 고유 시험 케이스 수와 다릅니다. 진행 도중 중단되면 위 목록에서 완료한 시험을 빼고 재실행할 수 있습니다.
 
 현재 PC의 시험별 최신 실행 결과와 비교 진행률은 다른 WSL 터미널에서도 조회할 수 있습니다.
 
@@ -47,6 +47,51 @@ watch -n 5 bash functional_tests/show_status.sh lu
 `NO_LOG`는 이 PC에 해당 시험의 실행 기록이 없음을 뜻합니다. `NO_SUMMARY`는 최종 로그가 없고 실행 프로세스도 확인되지 않은 상태입니다. `INTERRUPTED`는 종료 코드 130 또는 143이 남은 실행을 뜻합니다. 진행률은 각 실행 폴더에 저장된 `cases.json`을 기준으로 계산합니다. 조회 명령은 생성된 파일을 읽기만 하므로 `watch`에서 `Ctrl+C`를 눌러도 다른 터미널의 시험은 계속 실행됩니다.
 
 `all`은 표 순서대로 실행하며, 각 시험의 결과는 `report/<시험 이름>/run_*/`에 저장합니다. `summary.json`은 빌드·시험·커버리지 상태, `observations.csv`는 각 비교의 결과를 기록합니다. 수집한 로그를 바탕으로 고객 양식의 `SWUnitTestReport.xlsx`를 생성합니다. 함수 실행 여부는 제품 헤더의 gcov 기록으로 판단합니다. `block`의 반환문처럼 한 문장이 두 줄에 걸칠 때는 등록한 두 줄 중 실행 기록이 있는 한 줄만 사용합니다. 두 줄의 횟수를 더하지 않으며, 실제 집계한 줄 번호를 `summary.json`에 남깁니다. 일부 확인 위치에 실행 기록이 없어도 시험 판정과 커버리지 상태는 각각 확인할 수 있습니다.
+
+## 원본 검사 100곳 추가 (기준 커밋 efaf23f)
+
+원본 검사 후보 718곳 중 앞선 단계에서 579곳을 추가했습니다. 이번에 100곳을 더 반영해 39곳이 남았습니다. 원본 검사 위치는 파일과 줄 번호로 구분합니다. 같은 위치에 여러 자료형이나 반복 입력을 적용하면 비교 횟수가 늘어납니다. 제품 함수 실행 여부는 gcov 결과로 별도 집계합니다.
+
+| 시험 | 추가 위치 | 이전 비교 | 예상 비교 | 추가한 내용 |
+|---|---:|---:|---:|---|
+| basicstuff | 16 | 730 | 1,050 | 행·열 복사, 대입, 실수부와 동등 비교, noalias 복합 대입 |
+| mapped_matrix | 5 | 800 | 1,080 | 정렬·비정렬 메모리의 행렬 및 벡터 뷰, Map·MapAligned 정적 메서드 |
+| block | 7 | 660 | 1,440 | 고정·동적 2×5 블록과 중첩 블록을 행렬·벡터로 복사 |
+| mixingtypes | 7 | 200 | 340 | 3×3·4×4 실수와 복소수의 대각행렬 곱, 내적·외적과 배열 연산 |
+| product_syrk | 9 | 280 | 460 | 실수 행·열 벡터의 삼각 영역 누적, rank-1과 rank-k 갱신 및 보폭 적용 |
+| product_extra | 56 | 150 | 467 | 복소수 행렬·벡터 곱, 크기 0인 곱, 결과를 입력에 다시 저장할 때의 크기 변경 |
+| 합계 | 100 | 2,820 | 4,837 | 2,017회 증가 예정 |
+
+직전 6개 시험이 끝난 후 코드를 갱신하고 SDK 환경을 불러온 뒤 저장소 루트에서 실행합니다.
+
+```bash
+bash functional_tests/run_tests.sh basicstuff mapped_matrix block mixingtypes product_syrk product_extra
+```
+
+- `block`은 기존 4×4 입력에 동적 5×8 입력을 추가합니다. 원본의 107·113행에 있는 2×5 블록을 시작 좌표 (3, 3)에서 읽으려면 최소 5행과 8열이 필요합니다.
+- `mapped_matrix`는 원본 벡터 입력 6개와 정적 메서드 입력 5개를 사용합니다. 정렬을 끈 환경에서는 기존 행렬 검사와 마찬가지로 주소를 0으로 나누는 연산을 피합니다.
+- `mixingtypes`의 163·167행은 같은 계산을 두 번 검사합니다. 원본처럼 줄 번호별로 기록합니다. 156·157행에서 필요한 행렬 × 대각행렬 연산은 제품에 구현이 없어 제외합니다.
+- `product_extra`의 복소수 행렬은 원본 범위 중 행과 열을 각각 2~32로 한정합니다. 87·88행의 인덱스 생성을 위해 각 차원이 2 이상이어야 합니다. QEMU 실행 시간을 고려해 상한을 32로 정했습니다. 40~95행 및 115~125행에서 29곳을 추가했습니다. 음수 보폭을 다루는 97~111행은 이번 범위에서 제외했습니다.
+- `product_extra`의 원본 373~380행은 반복 구간입니다. 기존 15곳과 신규 29곳을 10회씩 비교한 뒤 원본 382·383·388행의 세 회귀 시험에서 27곳을 한 번씩 비교합니다. 따라서 총 467회입니다. `cases.json`에서 해당 세 묶음만 `"once": true`로 표시합니다. 진행률과 결과 집계는 이를 동일하게 적용하며 고객 엑셀 양식은 유지합니다.
+
+### 잔여 39곳의 검토 내용
+
+| 원본 파일 | 위치 수 | 다음 검토 사항 |
+|---|---:|---|
+| array_cwise | 7 | 0으로 나누지 않도록 입력을 준비하는 select, 조건부 비교, 실수부 추출과 정수 시프트 |
+| array_for_matrix | 2 | 행렬 표현식과 기준 스칼라 사이의 오차 비교 지원 |
+| basicstuff | 1 | 자료형 변환 중 범위를 벗어나지 않게 입력을 생성하는 원본 보조 코드 |
+| block | 6 | 147·149행의 부분 뷰 인덱스 범위와 257~272행의 무작위 블록 크기별 비교 수 |
+| cholesky | 6 | 동적 크기 풀이 임시 객체 계측과 크기 3 이상에서의 특이행렬 검사 |
+| integer_types | 3 | 부호 있는 정수 연산이 표현 범위를 벗어나지 않는 입력 조건 |
+| linearstructure | 2 | 비정규화 실수 연산과 원본의 단일 실행 조건 |
+| mapstride | 1 | 원본 호출 중 행 우선 행렬이 174행에 도달할 수 있는지 확인 |
+| mixingtypes | 3 | 분모의 최솟값에 따라 비교를 건너뛰는 경우의 집계 방식 |
+| nullary | 3 | 정수 범위와 간격에 따른 등간격 수열 및 반복 횟수 |
+| product_large | 1 | 행렬을 연속해서 곱하는 긴 식의 빌드 자원과 원본 단일 실행 조건 |
+| product_small | 4 | 1×1 역행렬과 벡터의 곱 및 긴 행렬 곱의 빌드 자원 |
+
+아래 단계별 비교 횟수는 해당 시점의 설정 기준입니다.
 
 ## 원본 검사 80곳 추가 (기준 커밋 1355d9c)
 
@@ -245,11 +290,11 @@ read -r -a sdk_cxx <<< "$CXX"
 | `swap` | `swap.cpp` | `test_swap_modi.cpp` | 원본 고정·가변 크기의 정상 교환, 저장 순서가 다른 행렬 및 블록·전치 표현식 |
 | `adjoint` | `adjoint.cpp` | `test_adjoint_modi.cpp` | 전치·켤레전치, 내적과 제자리 변환, 영벡터·극소 벡터 정규화 |
 | `conservative_resize` | `conservative_resize.cpp` | `test_conservative_resize_modi.cpp` | 가변 행렬과 행벡터의 크기 변경 전후 데이터 보존 |
-| `mapped_matrix` | `mapped_matrix.cpp` | `test_mapped_matrix_modi.cpp` | 정렬·비정렬 메모리의 행렬 뷰 읽기와 쓰기 |
+| `mapped_matrix` | `mapped_matrix.cpp` | `test_mapped_matrix_modi.cpp` | 정렬·비정렬 메모리의 행렬 및 벡터 뷰, Map·MapAligned 정적 메서드 |
 | `mapstride` | `mapstride.cpp` | `test_mapstride_modi.cpp` | 고정·가변 간격의 벡터 Map과 행렬 저장 순서별 간격 비교(결함 1453) |
 | `ref` | `ref.cpp` | `test_ref_modi.cpp` | Ref로 원본 행렬과 블록 참조 및 변경 전파, 고정 크기 행·열 참조 및 전치 |
 | `redux` | `redux.cpp` | `test_redux_modi.cpp` | 합·평균·곱·최솟값·최댓값과 빈 블록의 집계 |
-| `product_extra` | `product_extra.cpp` | `test_product_extra_modi.cpp` | 행렬 곱과 스칼라 곱을 섞은 원본 회귀 시험 |
+| `product_extra` | `product_extra.cpp` | `test_product_extra_modi.cpp` | 복소수 행렬·벡터 곱, 크기 0인 곱, 결과를 입력에 다시 저장할 때의 크기 변경 |
 | `nullary` | `nullary.cpp` | `test_nullary_modi.cpp` | 단위·상수행렬, 등간격 수열과 경계값, 정수 수열, Ref 및 setUnit |
 | `visitor` | `visitor.cpp` | `test_visitor_modi.cpp` | 최솟값·최댓값과 위치, NaN 전파 옵션, 벡터 동률과 NaN 처리 |
 | `linearstructure` | `linearstructure.cpp` | `test_linearstructure_modi.cpp` | 행렬·벡터 연산과 복합 대입, 실수와 복소수 행렬의 혼합 연산 |
@@ -258,9 +303,9 @@ read -r -a sdk_cxx <<< "$CXX"
 | `diagonalmatrices` | `diagonalmatrices.cpp` | `test_diagonalmatrices_modi.cpp` | 대각 표현식 변환·대입, 대각행렬이 왼쪽인 곱 |
 | `smallvectors` | `smallvectors.cpp` | `test_smallvectors_modi.cpp` | 2·3·4요소 벡터의 생성과 x·y·z·w 접근 |
 | `vectorwiseop` | `vectorwiseop.cpp` | `test_vectorwiseop_modi.cpp` | 행·열 단위 벡터 대입, 덧셈, 뺄셈, 곱셈·나눗셈, 논리 집계와 정규화 |
-| `block` | `block.cpp` | `test_block_modi.cpp` | 행·열·블록과 중첩 블록, 고정 크기 벡터 구간 |
+| `block` | `block.cpp` | `test_block_modi.cpp` | 고정·동적 2×5 블록과 중첩 블록을 행렬·벡터로 복사 |
 | `is_same_dense` | `is_same_dense.cpp` | `test_is_same_dense_modi.cpp` | 행렬·블록·Ref가 같은 메모리 구간을 참조하는지 확인 |
-| `basicstuff` | `basicstuff.cpp` | `test_basicstuff_modi.cpp` | 행렬과 벡터의 요소 읽기·쓰기, 근사 비교 |
+| `basicstuff` | `basicstuff.cpp` | `test_basicstuff_modi.cpp` | 행·열 복사, 대입, 실수부와 동등 비교, noalias 복합 대입 |
 | `miscmatrices` | `miscmatrices.cpp` | `test_miscmatrices_modi.cpp` | 1×1 대각 원소와 4×4 비대각 원소, 단위행렬 생성 |
 | `product_selfadjoint` | `product_selfadjoint.cpp` | `test_product_selfadjoint_modi.cpp` | 대칭행렬의 상·하삼각 영역과 부분 블록 갱신 |
 | `product_trmv` | `product_trmv.cpp` | `test_product_trmv_modi.cpp` | 삼각행렬과 벡터의 좌우 곱, 전치 및 켤레 |
@@ -282,14 +327,14 @@ read -r -a sdk_cxx <<< "$CXX"
 | `blasutil` | `blasutil.cpp` | `test_blasutil_modi.cpp` | 실수 2종, 행·열 우선 7×8, 오프셋 (2,3), 블록 4. 패킷의 모든 원소를 비교하고 패킷당 결과 1건 기록 (7,600건) |
 | `product_symm` | `product_symm.cpp` | `test_product_symm_modi.cpp` | 상·하삼각에서 대칭행렬 복원 2건만 반영. 대칭행렬 곱 구현이 없어 곱셈은 제외 (40건) |
 | `symbolic_index` | `symbolic_index.cpp` | `test_symbolic_index_modi.cpp` | C++17 fix 고정 인덱스의 산술·비트 연산 결과 타입 7건. 삭제된 last와 lastp1 제외 (7건) |
-| `mixingtypes` | `mixingtypes.cpp` | `test_mixingtypes_modi.cpp` | 3×3 및 4×4 실수·복소수 배열 곱·합·차, 대입과 복합 대입. 컴파일러 플러그인 및 부정 시험 제외 (200건) |
+| `mixingtypes` | `mixingtypes.cpp` | `test_mixingtypes_modi.cpp` | 3×3·4×4 실수와 복소수의 대각행렬 곱, 내적·외적과 배열 연산 |
 | `product_notemporary` | `product_notemporary.cpp` | `test_product_notemporary_modi.cpp` | 원본 스칼라 조합과 1×1 블록의 수치 비교. DenseStorage 계측 지점 삭제로 임시 객체 생성 횟수 제외 (3,000건) |
 | `product_mmtr` | `product_mmtr.cpp` | `test_product_mmtr_modi.cpp` | 실수 행·열 우선 삼각 영역의 곱, 누적, 차감, 대각선 제외 및 별칭 검사. 삼각 피연산자 조합은 제외 (560건) |
 | `rvalue_types` | `rvalue_types.cpp` | `test_rvalue_types_modi.cpp` | 이동 생성 후 동적 행렬·배열의 주소와 원본 상태 및 고정 배열의 값. 삭제된 할당 금지 스위치, 순열과 별도 스칼라 제외 (300건) |
 | `rand` | `rand.cpp` | `test_rand_modi.cpp` | 부호 있는 정수 4종의 -5~5 범위와 모든 값 출현 여부. 대규모 반복과 히스토그램 제외 (2,820건) |
 | `array_of_string` | `array_of_string.cpp` | `test_array_of_string_modi.cpp` | 문자열 배열 결합, 복합 대입, 교환 후 결과 비교. 삭제된 스트림 출력 검사 제외 (4건) |
 | `fastmath` | `fastmath.cpp` | `test_fastmath_modi.cpp` | 원본 NaN, 무한대, NaN 제거 후 판정 3종 실수. 진단 출력과 실패 완화 제외. 기본 SDK 옵션 사용 (45건) |
-| `product_syrk` | `product_syrk.cpp` | `test_product_syrk_modi.cpp` | 실수 상·하삼각 rank-k 갱신, 열 벡터 rank-1 갱신, 행 우선 및 보폭 적용. 복소수·행 벡터 조합 제외 (280건) |
+| `product_syrk` | `product_syrk.cpp` | `test_product_syrk_modi.cpp` | 실수 행·열 벡터의 삼각 영역 누적, rank-1과 rank-k 갱신 및 보폭 적용 |
 | `product_trmm` | `product_trmm.cpp` | `test_product_trmm_modi.cpp` | 실수 상삼각 열 우선 및 하삼각 행 우선의 좌·우 곱, 누적, 전치, 보폭 적용. 단위 대각선 및 벡터 조합 제외 (320건) |
 | `meta` | `meta.cpp` | `test_meta_modi.cpp` | 타입 특성, 변환 가능 여부, 반환 타입과 정수 제곱근. 정적 검사는 비교 건수에서 제외 (57건) |
 | `nesting_ops` | `nesting_ops.cpp` | `test_nesting_ops_modi.cpp` | 중첩 표현식과 평가 타입, 디버그 단언 검사. 삭제된 임시 객체 생성 횟수 검사 제외 (60건) |

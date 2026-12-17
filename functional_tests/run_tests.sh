@@ -68,9 +68,10 @@ source_files=("$test_source" support/support.cpp)
 unit_log="$(jq -er .log "$config")"
 repeats="$(jq -er '.repeats | select(type == "number" and . > 0 and . == floor)' "$config")"
 expected_observations="$(jq -er '
-    .repeats * ([.suites[].checks[]
-        | if type == "object" then (.occurrences // 1) else 1 end] | add)
-    | select(. > 0)' "$config")"
+    .repeats as $repeat_count
+        | [.suites[] | (if .once then 1 else $repeat_count end) *
+           ([.checks[] | if type == "object" then (.occurrences // 1) else 1 end] | add)]
+        | add | select(. > 0)' "$config")"
 build=ERROR
 functional=NOT_RUN
 coverage=NOT_MEASURED

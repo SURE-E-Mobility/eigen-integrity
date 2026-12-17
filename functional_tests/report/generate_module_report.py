@@ -14,13 +14,15 @@ TEMPLATE = Path(__file__).resolve().with_name("SoftwareUnitTestReport_template.x
 
 
 def unit_log(root, exit_code, timestamp, config):
-    repeats = range(1, config["repeats"] + 1)
+    # A regression outside the upstream repeat loop is recorded once, at iteration 1.
+    repeats = {suite["name"]: range(1, 2 if suite.get("once") else config["repeats"] + 1)
+               for suite in config["suites"]}
     checks = {
         (suite["name"], line): {"name": spec} if isinstance(spec, str) else spec
         for suite in config["suites"] for line, spec in suite["checks"].items()
     }
     expected = {(name, line, str(i)): spec.get("occurrences", 1)
-                for (name, line), spec in checks.items() for i in repeats}
+                for (name, line), spec in checks.items() for i in repeats[name]}
     variants = {variant: (suite["name"], set(lines))
                 for suite in config["suites"] for variant, lines in suite.get("variants", {}).items()}
     selected = {}
@@ -55,7 +57,7 @@ def unit_log(root, exit_code, timestamp, config):
             case = {"name": spec["name"], "status": "RUN", "result": "COMPLETED", "classname": matrix}
             failures = []
             recorded = False
-            for i in repeats:
+            for i in repeats[matrix]:
                 for index, row in enumerate(observed.get((matrix, line, str(i)), []), 1):
                     recorded = True
                     if row["result"] == "FAIL":

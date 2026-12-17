@@ -7,7 +7,7 @@
 // Public License v. 2.0. If a copy of the MPL was not distributed
 // with this file, You can obtain one at http://mozilla.org/MPL/2.0/.
 
-// [VERIFICATION] Retain original real row, column, nested block and vector segment checks for a 4x4 matrix.
+// [VERIFICATION] Retain original real row, column, nested block and vector segment checks for fixed and dynamic matrices.
 #include "support/support.hpp" // [VERIFICATION] Connect the original test to the runner.
 
 using namespace Eigen;
@@ -81,6 +81,34 @@ template<typename MatrixType> void block(const MatrixType& m)
   VERIFY_IS_EQUAL(m1.row(r1), br1);
   VERIFY_IS_EQUAL(m1.col(c1), bc1);
 
+  // [VERIFICATION] The fixed 4x4 input cannot contain a 2x5 block.
+  if constexpr (MatrixType::SizeAtCompileTime == Dynamic) {
+#line 93 "upstream/test/block.cpp"
+  m1.block(r1,c1,r2-r1+1,c2-c1+1) = s1 * m2.block(0, 0, r2-r1+1,c2-c1+1);
+  m1.block(r1,c1,r2-r1+1,c2-c1+1)(r2-r1,c2-c1) = m2.block(0, 0, r2-r1+1,c2-c1+1)(0,0);
+
+  const Index BlockRows = 2;
+  const Index BlockCols = 5;
+
+  if (rows>=5 && cols>=8)
+  {
+    // test fixed block() as lvalue
+    m1.template block<BlockRows,BlockCols>(1,1) *= s1;
+    // test operator() on fixed block() both as constant and non-constant
+    m1.template block<BlockRows,BlockCols>(1,1)(0, 3) = m1.template block<2,5>(1,1)(1,2);
+    // check that fixed block() and block() agree
+    Matrix<Scalar,Dynamic,Dynamic> b = m1.template block<BlockRows,BlockCols>(3,3);
+    VERIFY_IS_EQUAL(b, m1.block(3,3,BlockRows,BlockCols));
+
+    // same tests with mixed fixed/dynamic size
+    m1.template block<BlockRows,Dynamic>(1,1,BlockRows,BlockCols) *= s1;
+    m1.template block<BlockRows,Dynamic>(1,1,BlockRows,BlockCols)(0,3) = m1.template block<2,5>(1,1)(1,2);
+    Matrix<Scalar,Dynamic,Dynamic> b2 = m1.template block<Dynamic,BlockCols>(3,3,2,5);
+    VERIFY_IS_EQUAL(b2, m1.block(3,3,BlockRows,BlockCols));
+#line 119 "upstream/test/block.cpp"
+  }
+  }
+
 #line 121 "upstream/test/block.cpp"
   if (rows>2)
   {
@@ -141,6 +169,34 @@ template<typename MatrixType> void block(const MatrixType& m)
   VERIFY_IS_APPROX( (m1*1).transpose().middleRows(c1,c2-c1+1), m1.transpose().middleRows(c1,c2-c1+1) );
   VERIFY_IS_APPROX( (m1*1).transpose().middleCols(r1,r2-r1+1), m1.transpose().middleCols(r1,r2-r1+1) );
 
+#line 184 "upstream/test/block.cpp"
+  // evaluation into plain matrices from expressions with direct access (stress MapBase)
+  DynamicMatrixType dm;
+  DynamicVectorType dv;
+  dm.setZero();
+  dm = m1.block(r1,c1,rows-r1,cols-c1).block(r2-r1,c2-c1,rows-r2,cols-c2);
+  VERIFY_IS_EQUAL(dm, (m1.block(r2,c2,rows-r2,cols-c2)));
+  dm.setZero();
+  dv.setZero();
+  dm = m1.block(r1,c1,r2-r1+1,c2-c1+1).row(0).transpose();
+  dv = m1.row(r1).segment(c1,c2-c1+1);
+  VERIFY_IS_EQUAL(dv, dm);
+  dm.setZero();
+  dv.setZero();
+  dm = m1.col(c1).segment(r1,r2-r1+1);
+  dv = m1.block(r1,c1,r2-r1+1,c2-c1+1).col(0);
+  VERIFY_IS_EQUAL(dv, dm);
+  dm.setZero();
+  dv.setZero();
+  dm = m1.block(r1,c1,r2-r1+1,c2-c1+1).transpose().col(0);
+  dv = m1.row(r1).segment(c1,c2-c1+1);
+  VERIFY_IS_EQUAL(dv, dm);
+  dm.setZero();
+  dv.setZero();
+  dm = m1.row(r1).segment(c1,c2-c1+1).transpose();
+  dv = m1.transpose().block(c1,r1,c2-c1+1,r2-r1+1).col(0);
+  VERIFY_IS_EQUAL(dv, dm);
+
 // [VERIFICATION] Include the upstream empty row/column checks for both block overloads.
 #line 211 "upstream/test/block.cpp"
   VERIFY_IS_EQUAL( (m1.template block<Dynamic,1>(1,0,0,1)), m1.block(1,0,0,1));
@@ -173,5 +229,7 @@ template<typename MatrixType> void block(const MatrixType& m)
 int main() {
     return eigen_test::run_repeated([] {
         eigen_test::run("double_4x4", [] { block(Matrix4d()); });
+        // [VERIFICATION] Select the smallest upstream shape that reaches lines 107 and 113.
+        eigen_test::run("float_dynamic_5x8", [] { block(MatrixXf(5,8)); });
     });
 }

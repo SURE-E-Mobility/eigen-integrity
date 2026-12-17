@@ -2852,6 +2852,100 @@
           "110": "stack_scaled_expression",
           "113": "stack_scale_in_place"
         }
+      },
+      {
+        "name": "vector_scalar_float",
+        "upstream": "mapped_matrix.cpp",
+        "checks": {
+          "38": "aligned_copy",
+          "39": "unaligned_copy",
+          "40": "stack_copy"
+        }
+      },
+      {
+        "name": "vector_vector4d",
+        "upstream": "mapped_matrix.cpp",
+        "checks": {
+          "38": "aligned_copy",
+          "39": "unaligned_copy",
+          "40": "stack_copy"
+        }
+      },
+      {
+        "name": "vector_vector13d",
+        "upstream": "mapped_matrix.cpp",
+        "checks": {
+          "38": "aligned_copy",
+          "39": "unaligned_copy",
+          "40": "stack_copy"
+        }
+      },
+      {
+        "name": "vector_row4f",
+        "upstream": "mapped_matrix.cpp",
+        "checks": {
+          "38": "aligned_copy",
+          "39": "unaligned_copy",
+          "40": "stack_copy"
+        }
+      },
+      {
+        "name": "vector_complex8f",
+        "upstream": "mapped_matrix.cpp",
+        "checks": {
+          "38": "aligned_copy",
+          "39": "unaligned_copy",
+          "40": "stack_copy"
+        }
+      },
+      {
+        "name": "vector_integer12",
+        "upstream": "mapped_matrix.cpp",
+        "checks": {
+          "38": "aligned_copy",
+          "39": "unaligned_copy",
+          "40": "stack_copy"
+        }
+      },
+      {
+        "name": "static_scalar_double",
+        "upstream": "mapped_matrix.cpp",
+        "checks": {
+          "138": "static_aligned",
+          "139": "static_unaligned"
+        }
+      },
+      {
+        "name": "static_vector3f",
+        "upstream": "mapped_matrix.cpp",
+        "checks": {
+          "138": "static_aligned",
+          "139": "static_unaligned"
+        }
+      },
+      {
+        "name": "static_row3d",
+        "upstream": "mapped_matrix.cpp",
+        "checks": {
+          "138": "static_aligned",
+          "139": "static_unaligned"
+        }
+      },
+      {
+        "name": "static_complex8d",
+        "upstream": "mapped_matrix.cpp",
+        "checks": {
+          "138": "static_aligned",
+          "139": "static_unaligned"
+        }
+      },
+      {
+        "name": "static_vector12f",
+        "upstream": "mapped_matrix.cpp",
+        "checks": {
+          "138": "static_aligned",
+          "139": "static_unaligned"
+        }
       }
     ],
     "targets": {
@@ -2859,6 +2953,16 @@
         "file": "Eigen/src/Core/Map.h",
         "line": 137,
         "statement": "PlainObjectType::Base::_check_template_params();"
+      },
+      "PlainObjectBase::Map(data,size)": {
+        "file": "Eigen/src/Core/PlainObjectBase.h",
+        "line": 467,
+        "statement": "{ return MapType(data, size); }"
+      },
+      "PlainObjectBase::MapAligned(data,size)": {
+        "file": "Eigen/src/Core/PlainObjectBase.h",
+        "line": 480,
+        "statement": "{ return AlignedMapType(data, size); }"
       }
     }
   },
@@ -3401,6 +3505,89 @@
           "192": "short_dynamic",
           "193": "short_dynamic_lazy"
         }
+      },
+      {
+        "name": "complex_float_dynamic",
+        "upstream": "product_extra.cpp",
+        "checks": {
+          "40": "right_adjoint",
+          "41": "both_adjoint",
+          "42": "left_adjoint",
+          "43": "scaled_adjoint",
+          "44": "adjoint_scaled",
+          "45": "negated_scaled",
+          "46": "two_scalars",
+          "47": "scaled_right_adjoint",
+          "50": "adjoint_conjugate",
+          "55": "matrix_conjugate_vector",
+          "57": "matrix_vector_conjugate",
+          "59": "matrix_vector_both",
+          "62": "transpose_adjoint",
+          "64": "adjoint_transpose",
+          "66": "adjoint_adjoint",
+          "69": "scaled_adjoint_transpose",
+          "71": "scaled_transpose_adjoint",
+          "73": "scaled_adjoint_adjoint",
+          "76": "row_matrix_conjugate",
+          "78": "row_conjugate_matrix",
+          "80": "row_matrix_both",
+          "83": "repeated_adjoint",
+          "94": "unaligned_row_block",
+          "95": "unaligned_block_col",
+          "115": "product_scalar",
+          "119": "array_matrix_col",
+          "121": "array_scaled_col",
+          "123": "array_row_matrix",
+          "125": "array_adjoint"
+        }
+      },
+      {
+        "name": "bug817",
+        "upstream": "product_extra.cpp",
+        "checks": {
+          "228": "transpose_alias"
+        },
+        "once": true
+      },
+      {
+        "name": "bug1308",
+        "upstream": "product_extra.cpp",
+        "checks": {
+          "335": "column_ones",
+          "337": "row_ones",
+          "341": "constant_product",
+          "342": "right_ones",
+          "343": "left_transposed",
+          "344": "left_ones",
+          "345": "right_transposed",
+          "349": "row_major_product",
+          "350": "row_major_right_ones",
+          "351": "row_major_left_transposed",
+          "352": "row_major_left_ones",
+          "353": "row_major_right_transposed",
+          "354": "row_major_both_right",
+          "355": "row_major_both_left_transposed",
+          "356": "row_major_both_left",
+          "357": "row_major_both_right_transposed",
+          "362": "accumulate_row",
+          "364": "accumulate_col",
+          "366": "accumulate_left_row",
+          "368": "accumulate_left_col"
+        },
+        "once": true
+      },
+      {
+        "name": "aliasing_resize",
+        "upstream": "product_extra.cpp",
+        "checks": {
+          "299": "self_product",
+          "304": "divided_product",
+          "309": "sum_right",
+          "314": "sum_left",
+          "319": "scaled_product",
+          "325": "vector_resize"
+        },
+        "once": true
       }
     ],
     "targets": {
@@ -3408,6 +3595,11 @@
         "file": "Eigen/src/Core/GeneralProduct.h",
         "line": 392,
         "statement": "return Product<Derived, OtherDerived>(derived(), other.derived());"
+      },
+      "MatrixBase::adjoint": {
+        "file": "Eigen/src/Core/Transpose.h",
+        "line": 222,
+        "statement": "return AdjointReturnType(this->transpose());"
       }
     }
   },
@@ -4359,6 +4551,10 @@
         "name": "double_4x4",
         "upstream": "block.cpp",
         "checks": {
+          "17": "row_max",
+          "18": "column_min",
+          "20": "block_min",
+          "21": "block_max",
           "69": "column_transpose",
           "73": "update_row",
           "76": "update_nested_row",
@@ -4405,14 +4601,94 @@
           "180": "transpose_left_columns",
           "181": "transpose_middle_rows",
           "182": "transpose_middle_columns",
+          "189": "nested_to_dense",
+          "194": "row_to_vector",
+          "199": "col_to_vector",
+          "204": "transposed_row_to_vector",
+          "209": "transposed_block_to_vector",
           "211": "empty_column_block",
           "212": "empty_row_block",
           "213": "empty_column_expression_block",
           "214": "empty_row_expression_block",
+          "224": "row_view",
+          "225": "horizontal_subvector_sum",
+          "226": "col_view",
+          "227": "col_sum",
+          "228": "row_count",
+          "229": "col_count",
+          "232": "empty_columns_order",
+          "233": "empty_columns_outer",
+          "234": "empty_columns_inner",
+          "236": "empty_rows_order",
+          "237": "empty_rows_outer",
+          "238": "empty_rows_inner"
+        }
+      },
+      {
+        "name": "float_dynamic_5x8",
+        "upstream": "block.cpp",
+        "checks": {
           "17": "row_max",
           "18": "column_min",
           "20": "block_min",
           "21": "block_max",
+          "69": "column_transpose",
+          "73": "update_row",
+          "76": "update_nested_row",
+          "79": "update_column",
+          "81": "update_nested_column",
+          "89": "one_coefficient_block",
+          "90": "row_block",
+          "91": "column_block",
+          "107": "fixed_block_2x5",
+          "113": "partial_block_2x5",
+          "124": "fixed_head_block",
+          "125": "fixed_and_dynamic_head",
+          "126": "head_and_dynamic_segment",
+          "127": "head_and_fixed_segment",
+          "129": "fixed_tail_block",
+          "130": "fixed_and_dynamic_tail",
+          "131": "tail_and_dynamic_segment",
+          "132": "tail_and_fixed_segment",
+          "134": "random_fixed_segment",
+          "138": "column_sum",
+          "139": "row_sum",
+          "141": "column_dot",
+          "142": "row_dot",
+          "155": "nested_block",
+          "156": "block_to_row",
+          "157": "block_to_column",
+          "158": "transpose_block_to_column",
+          "159": "transpose_then_block",
+          "162": "nested_expression_block",
+          "163": "expression_block_row",
+          "164": "evaluated_expression_row",
+          "165": "expression_block_column",
+          "166": "expression_transpose_block_column",
+          "167": "expression_transpose_then_block",
+          "168": "mixed_size_column_block",
+          "169": "mixed_size_row_block",
+          "170": "transposed_mixed_size_block",
+          "171": "evaluated_row",
+          "172": "adjoint_column",
+          "173": "adjoint_row",
+          "174": "scaled_row_segment",
+          "175": "reversed_column_segment",
+          "177": "expression_top_rows",
+          "178": "expression_left_columns",
+          "179": "transpose_top_rows",
+          "180": "transpose_left_columns",
+          "181": "transpose_middle_rows",
+          "182": "transpose_middle_columns",
+          "189": "nested_to_dense",
+          "194": "row_to_vector",
+          "199": "col_to_vector",
+          "204": "transposed_row_to_vector",
+          "209": "transposed_block_to_vector",
+          "211": "empty_column_block",
+          "212": "empty_row_block",
+          "213": "empty_column_expression_block",
+          "214": "empty_row_expression_block",
           "224": "row_view",
           "225": "horizontal_subvector_sum",
           "226": "col_view",
@@ -4462,6 +4738,11 @@
         "file": "Eigen/src/plugins/BlockMethods.h",
         "line": 1016,
         "statement": "{ return (Direction==Vertical)?cols():rows(); }"
+      },
+      "Block::Block(dynamic extents)": {
+        "file": "Eigen/src/Core/Block.h",
+        "line": 146,
+        "statement": "eigen_assert(startRow >= 0 && blockRows >= 0 && startRow  <= xpr.rows() - blockRows"
       }
     }
   },
@@ -4512,7 +4793,23 @@
           "73": "vector_difference",
           "74": "matrix_self",
           "75": "matrix_scaled",
-          "78": "matrix_difference"
+          "78": "matrix_difference",
+          "86": "zero_coeff",
+          "95": "row_to_column",
+          "108": "assign_existing",
+          "110": "assign_default",
+          "113": "real_const",
+          "114": "real_mutable",
+          "117": "self_equal",
+          "118": "distinct",
+          "119": "not_equal",
+          "120": "not_self_distinct",
+          "122": "equal_after_copy",
+          "123": "not_distinct_after_copy",
+          "129": "transpose_assign",
+          "134": "transpose_noalias",
+          "139": "transpose_add",
+          "144": "transpose_subtract"
         }
       },
       {
@@ -4529,7 +4826,23 @@
           "73": "vector_difference",
           "74": "matrix_self",
           "75": "matrix_scaled",
-          "78": "matrix_difference"
+          "78": "matrix_difference",
+          "86": "zero_coeff",
+          "95": "row_to_column",
+          "108": "assign_existing",
+          "110": "assign_default",
+          "113": "real_const",
+          "114": "real_mutable",
+          "117": "self_equal",
+          "118": "distinct",
+          "119": "not_equal",
+          "120": "not_self_distinct",
+          "122": "equal_after_copy",
+          "123": "not_distinct_after_copy",
+          "129": "transpose_assign",
+          "134": "transpose_noalias",
+          "139": "transpose_add",
+          "144": "transpose_subtract"
         }
       },
       {
@@ -4642,6 +4955,11 @@
         "file": "Eigen/src/Core/Array.h",
         "line": 179,
         "statement": "m_storage.data()[0] = val0;"
+      },
+      "NoAlias::operator-=": {
+        "file": "Eigen/src/Core/NoAlias.h",
+        "line": 55,
+        "statement": "call_assignment_no_alias(m_expression, other.derived(), internal::sub_assign_op<Scalar,typename OtherDerived::Scalar>());"
       }
     }
   },
@@ -7289,6 +7607,13 @@
         "name": "mixed_3",
         "upstream": "mixingtypes.cpp",
         "checks": {
+          "151": "mixed_dot",
+          "154": "diagonal_real_left",
+          "155": "diagonal_complex_left",
+          "160": "inner_product",
+          "163": "outer_product",
+          "167": "outer_product_repeat",
+          "170": "array_product_assign",
           "255": "real_mul",
           "256": "complex_mul",
           "258": "real_add",
@@ -7305,6 +7630,13 @@
         "name": "mixed_4",
         "upstream": "mixingtypes.cpp",
         "checks": {
+          "151": "mixed_dot",
+          "154": "diagonal_real_left",
+          "155": "diagonal_complex_left",
+          "160": "inner_product",
+          "163": "outer_product",
+          "167": "outer_product_repeat",
+          "170": "array_product_assign",
           "255": "real_mul",
           "256": "complex_mul",
           "258": "real_add",
@@ -7323,6 +7655,21 @@
         "file": "Eigen/src/Core/CwiseBinaryOp.h",
         "line": 112,
         "statement": "m_lhs(aLhs), m_rhs(aRhs), m_functor(func)"
+      },
+      "MatrixBase::dot": {
+        "file": "Eigen/src/Core/Dot.h",
+        "line": 81,
+        "statement": "return internal::dot_nocheck<Derived,OtherDerived>::run(*this, other);"
+      },
+      "DiagonalBase::operator*(matrix)": {
+        "file": "Eigen/src/Core/DiagonalMatrix.h",
+        "line": 55,
+        "statement": "return Product<Derived, MatrixDerived, LazyProduct>(derived(),matrix.derived());"
+      },
+      "DenseBase::value": {
+        "file": "Eigen/src/Core/DenseBase.h",
+        "line": 482,
+        "statement": "return derived().coeff(0,0);"
       }
     }
   },
@@ -7863,6 +8210,15 @@
           "76": "lower_column",
           "80": "upper_column",
           "83": "upper_row_dest",
+          "86": "upper_column_accumulate",
+          "89": "upper_column_rowmajor",
+          "93": "conjugate_lower",
+          "97": "conjugate_upper",
+          "102": "lower_row_rank",
+          "105": "lower_row_rank_rowmajor",
+          "108": "lower_row_accumulate",
+          "111": "lower_row_accumulate_rowmajor",
+          "116": "upper_adjoint_row",
           "126": "strided_rank_k"
         }
       },
@@ -7883,6 +8239,15 @@
           "76": "lower_column",
           "80": "upper_column",
           "83": "upper_row_dest",
+          "86": "upper_column_accumulate",
+          "89": "upper_column_rowmajor",
+          "93": "conjugate_lower",
+          "97": "conjugate_upper",
+          "102": "lower_row_rank",
+          "105": "lower_row_rank_rowmajor",
+          "108": "lower_row_accumulate",
+          "111": "lower_row_accumulate_rowmajor",
+          "116": "upper_adjoint_row",
           "126": "strided_rank_k"
         }
       }
@@ -7897,6 +8262,11 @@
         "file": "Eigen/src/Core/products/SelfadjointProduct.h",
         "line": 93,
         "statement": "Scalar actualAlpha = alpha * OtherBlasTraits::extractScalarFactor(other.derived());"
+      },
+      "TriangularViewImpl::operator+=": {
+        "file": "Eigen/src/Core/TriangularMatrix.h",
+        "line": 328,
+        "statement": "internal::call_assignment_no_alias(derived(), other.derived(), internal::add_assign_op<Scalar,typename Other::Scalar>());"
       }
     }
   },
