@@ -119,6 +119,16 @@ template<typename MatrixType> void cholesky(const MatrixType& m)
     rcond_est = cholup.rcond();
     VERIFY(rcond_est >= rcond / 10 && rcond_est <= rcond * 10);
 
+#line 117 "upstream/test/cholesky.cpp"
+
+    MatrixType neg = -symmLo;
+    chollo.compute(neg);
+    VERIFY(neg.size()==0 || chollo.info()==NumericalIssue);
+
+    VERIFY_IS_APPROX(MatrixType(chollo.matrixL().transpose().conjugate()), MatrixType(chollo.matrixU()));
+    VERIFY_IS_APPROX(MatrixType(chollo.matrixU().transpose().conjugate()), MatrixType(chollo.matrixL()));
+    VERIFY_IS_APPROX(MatrixType(cholup.matrixL().transpose().conjugate()), MatrixType(cholup.matrixU()));
+    VERIFY_IS_APPROX(MatrixType(cholup.matrixU().transpose().conjugate()), MatrixType(cholup.matrixL()));
 #line 127 "upstream/test/cholesky.cpp"
     // test some special use cases of SelfCwiseBinaryOp:
     MatrixType m1 = MatrixType::Random(rows,cols), m2(rows,cols);
@@ -184,6 +194,11 @@ template<typename MatrixType> void cholesky(const MatrixType& m)
     rcond_est = ldltup.rcond();
     VERIFY(rcond_est >= rcond / 10 && rcond_est <= rcond * 10);
 
+#line 190 "upstream/test/cholesky.cpp"
+    VERIFY_IS_APPROX(MatrixType(ldltlo.matrixL().transpose().conjugate()), MatrixType(ldltlo.matrixU()));
+    VERIFY_IS_APPROX(MatrixType(ldltlo.matrixU().transpose().conjugate()), MatrixType(ldltlo.matrixL()));
+    VERIFY_IS_APPROX(MatrixType(ldltup.matrixL().transpose().conjugate()), MatrixType(ldltup.matrixU()));
+    VERIFY_IS_APPROX(MatrixType(ldltup.matrixU().transpose().conjugate()), MatrixType(ldltup.matrixL()));
 #line 210 "upstream/test/cholesky.cpp"
     // restore
     if(sign == -1)
@@ -330,6 +345,32 @@ void cholesky_faillure_cases()
   }
 }
 
+// [VERIFICATION] Access before initialization, including both in-place solve guards.
+#line 471 "upstream/test/cholesky.cpp"
+template<typename MatrixType> void cholesky_verify_assert()
+{
+  MatrixType tmp;
+
+  LLT<MatrixType> llt;
+  VERIFY_RAISES_ASSERT(llt.matrixL())
+  VERIFY_RAISES_ASSERT(llt.matrixU())
+  VERIFY_RAISES_ASSERT(llt.solve(tmp))
+  VERIFY_RAISES_ASSERT(llt.transpose().solve(tmp))
+  VERIFY_RAISES_ASSERT(llt.adjoint().solve(tmp))
+  VERIFY_RAISES_ASSERT(llt.solveInPlace(tmp))
+
+  LDLT<MatrixType> ldlt;
+  VERIFY_RAISES_ASSERT(ldlt.matrixL())
+  VERIFY_RAISES_ASSERT(ldlt.transpositionsP())
+  VERIFY_RAISES_ASSERT(ldlt.vectorD())
+  VERIFY_RAISES_ASSERT(ldlt.isPositive())
+  VERIFY_RAISES_ASSERT(ldlt.isNegative())
+  VERIFY_RAISES_ASSERT(ldlt.solve(tmp))
+  VERIFY_RAISES_ASSERT(ldlt.transpose().solve(tmp))
+  VERIFY_RAISES_ASSERT(ldlt.adjoint().solve(tmp))
+  VERIFY_RAISES_ASSERT(ldlt.solveInPlace(tmp))
+}
+
 #line 1 "test_cholesky_modi.cpp (driver)"
 int main() {
     return eigen_test::run_repeated([] {
@@ -337,5 +378,6 @@ int main() {
         eigen_test::run("bug241_2x2", [] { cholesky_bug241(Matrix2d()); });
         eigen_test::run("definiteness_2x2", [] { cholesky_definiteness(Matrix2d()); });
         eigen_test::run("ldlt_failure_cases", [] { cholesky_faillure_cases<void>(); });
+        eigen_test::run("uninitialized_double_3", [] { cholesky_verify_assert<Matrix3d>(); });
     });
 }

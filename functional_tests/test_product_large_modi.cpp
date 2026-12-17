@@ -50,6 +50,12 @@ template<int> void product_large_regressions()
   const std::ptrdiff_t old_l1 = l1CacheSize();
   const std::ptrdiff_t old_l2 = l2CacheSize();
   const std::ptrdiff_t old_l3 = l3CacheSize();
+#line 46 "upstream/test/product_large.cpp"
+  {
+    // test deferred resizing in Matrix::operator=
+    MatrixXf a = MatrixXf::Random(10,4), b = MatrixXf::Random(4,10), c = a;
+    VERIFY_IS_APPROX((a = a * b), (c * b).eval());
+  }
 #line 52 "upstream/test/product_large.cpp"
   {
     // check the functions to setup blocking sizes compile and do not segfault
@@ -60,6 +66,17 @@ template<int> void product_large_regressions()
     setCpuCacheSizes(l1,l2,l3);
     VERIFY(l1==l1CacheSize());
     VERIFY(l2==l2CacheSize());
+  }
+#line 68 "upstream/test/product_large.cpp"
+  {
+    // test regression in row-vector by matrix (bad Map type)
+    MatrixXf mat1(10,32); mat1.setRandom();
+    MatrixXf mat2(32,32); mat2.setRandom();
+    MatrixXf r1 = mat1.row(2)*mat2.transpose();
+    VERIFY_IS_APPROX(r1, (mat1.row(2)*mat2.transpose()).eval());
+
+    MatrixXf r2 = mat1.row(2)*mat2;
+    VERIFY_IS_APPROX(r2, (mat1.row(2)*mat2).eval());
   }
   setCpuCacheSizes(old_l1,old_l2,old_l3);
 }

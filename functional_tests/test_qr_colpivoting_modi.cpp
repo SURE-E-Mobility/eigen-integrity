@@ -51,6 +51,8 @@ template<typename MatrixType> void qr_invertible()
 }
 
 // [VERIFICATION] Keep only the rank checks here, excluding COD.
+// [VERIFICATION] Use the upstream unitary predicate at the precision of the tested matrix.
+#define VERIFY_IS_UNITARY(m) VERIFY((m).isUnitary(eigen_test::test_precision<Scalar>()))
 #line 99 "upstream/test/qr_colpivoting.cpp"
 template<typename MatrixType> void qr()
 {
@@ -72,8 +74,29 @@ template<typename MatrixType> void qr()
   VERIFY(!qr.isInjective());
   VERIFY(!qr.isInvertible());
   VERIFY(!qr.isSurjective());
+#line 120 "upstream/test/qr_colpivoting.cpp"
+  MatrixQType q = qr.householderQ();
+  VERIFY_IS_UNITARY(q);
+
+  MatrixType r = qr.matrixQR().template triangularView<Upper>();
+  MatrixType c = q * r * qr.colsPermutation().inverse();
+  VERIFY_IS_APPROX(m1, c);
+#line 147 "upstream/test/qr_colpivoting.cpp"
+  {
+    MatrixType m2, m3;
+    Index size = rows;
+    do {
+      m1 = MatrixType::Random(size,size);
+      qr.compute(m1);
+    } while(!qr.isInvertible());
+    MatrixType m1_inv = qr.inverse();
+    m3 = m1 * MatrixType::Random(size,cols2);
+    m2 = qr.solve(m3);
+    VERIFY_IS_APPROX(m2, m1_inv*m3);
+  }
 }
 
+#undef VERIFY_IS_UNITARY
 #line 161 "upstream/test/qr_colpivoting.cpp"
 template<typename MatrixType, int Cols2> void qr_fixedsize()
 {
@@ -91,6 +114,10 @@ template<typename MatrixType, int Cols2> void qr_fixedsize()
   VERIFY_IS_EQUAL(qr.isInjective(), (rank == Rows));
   VERIFY_IS_EQUAL(qr.isSurjective(), (rank == Cols));
   VERIFY_IS_EQUAL(qr.isInvertible(), (qr.isInjective() && qr.isSurjective()));
+#line 178 "upstream/test/qr_colpivoting.cpp"
+  Matrix<Scalar,Rows,Cols> r = qr.matrixQR().template triangularView<Upper>();
+  Matrix<Scalar,Rows,Cols> c = qr.householderQ() * r * qr.colsPermutation().inverse();
+  VERIFY_IS_APPROX(m1, c);
 }
 
 #line 284 "upstream/test/qr_colpivoting.cpp"

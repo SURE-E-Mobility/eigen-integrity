@@ -7,7 +7,7 @@
 // Public License v. 2.0. If a copy of the MPL was not distributed
 // with this file, You can obtain one at http://mozilla.org/MPL/2.0/.
 
-// [VERIFICATION] Select the original transpose, adjoint and dot checks. Packet-dependent and type-trait checks are omitted.
+// [VERIFICATION] Select the original transpose, adjoint and dot checks. Use the 3x3 double input for packet transposes on ARM64. Omit type-trait checks.
 #include "support/support.hpp" // [VERIFICATION] Connect the original test to the runner.
 
 using namespace Eigen;
@@ -75,6 +75,16 @@ template<typename MatrixType> void adjoint(const MatrixType& m)
     VERIFY_IS_APPROX(v3, (v1*very_small));
 #endif
   }
+  if constexpr (std::is_same_v<MatrixType, Matrix3d>) {
+    using Vec = VectorType;
+    using eigen_test::test_precision;
+    RealScalar ref;
+#line 58 "upstream/test/adjoint.cpp"
+    ref = NumTraits<Scalar>::IsInteger ? 0 : (std::max)((std::max)(v1.norm(),v2.norm()),(std::max)((square * v2).norm(),(square.adjoint() * v1).norm()));
+    VERIFY(internal::isMuchSmallerThan(abs(v1.dot(square * v2) - (square.adjoint() * v1).dot(v2)), ref, test_precision<Scalar>()));
+#line 63 "upstream/test/adjoint.cpp"
+    VERIFY_IS_APPROX(Vec::Random(v1.size()).normalized().norm(), RealScalar(1));
+  }
 #line 108 "upstream/test/adjoint.cpp"
   VERIFY_IS_MUCH_SMALLER_THAN(abs(vzero.dot(v1)),  static_cast<RealScalar>(1));
 
@@ -91,6 +101,19 @@ template<typename MatrixType> void adjoint(const MatrixType& m)
   m3.transposeInPlace();
   VERIFY_IS_APPROX(m3,m1);
 
+  if constexpr (std::is_same_v<MatrixType, Matrix3d>) {
+#line 123 "upstream/test/adjoint.cpp"
+  if(PacketSize<m3.rows() && PacketSize<m3.cols())
+  {
+    m3 = m1;
+    Index i = internal::random<Index>(0,m3.rows()-PacketSize);
+    Index j = internal::random<Index>(0,m3.cols()-PacketSize);
+    m3.template block<PacketSize,PacketSize>(i,j).transposeInPlace();
+    VERIFY_IS_APPROX( (m3.template block<PacketSize,PacketSize>(i,j)), (m1.template block<PacketSize,PacketSize>(i,j).transpose()) );
+    m3.template block<PacketSize,PacketSize>(i,j).transposeInPlace();
+    VERIFY_IS_APPROX(m3,m1);
+  }
+  }
 #line 134 "upstream/test/adjoint.cpp"
   // check inplace adjoint
   m3 = m1;
@@ -99,6 +122,13 @@ template<typename MatrixType> void adjoint(const MatrixType& m)
   m3.transposeInPlace();
   VERIFY_IS_APPROX(m3,m1.conjugate());
 
+  if constexpr (NumTraits<Scalar>::IsComplex) {
+#line 142 "upstream/test/adjoint.cpp"
+  typedef Matrix<RealScalar, MatrixType::RowsAtCompileTime, 1> RealVectorType;
+  RealVectorType rv1 = RealVectorType::Random(rows);
+  VERIFY_IS_APPROX(v1.dot(rv1.template cast<Scalar>()), v1.dot(rv1));
+  VERIFY_IS_APPROX(rv1.template cast<Scalar>().dot(v1), rv1.dot(v1));
+  }
 #line 149 "upstream/test/adjoint.cpp"
 }
 

@@ -35,7 +35,7 @@ bash functional_tests/run_tests.sh \
   product_large numext special_numbers block inverse lu
 ```
 
-총 21개 파일에서 18,545회 비교를 예상합니다. 그중 `numext`는 원본의 내부 100회 반복을 포함해 8,060회입니다. 비교 횟수는 고유 시험 케이스 수와 다릅니다. 진행 도중 중단되면 위 목록에서 완료한 시험을 빼고 재실행할 수 있습니다.
+위 21개 파일에서 20,855회 비교를 예상합니다. 그중 `numext`는 원본의 내부 100회 반복을 포함해 8,060회입니다. 비교 횟수는 고유 시험 케이스 수와 다릅니다. 진행 도중 중단되면 위 목록에서 완료한 시험을 빼고 재실행할 수 있습니다.
 
 현재 PC의 시험별 최신 실행 결과와 비교 진행률은 다른 WSL 터미널에서도 조회할 수 있습니다.
 
@@ -48,9 +48,56 @@ watch -n 5 bash functional_tests/show_status.sh lu
 
 `all`은 표 순서대로 실행하며, 각 시험의 결과는 `report/<시험 이름>/run_*/`에 저장합니다. `summary.json`은 빌드·시험·커버리지 상태, `observations.csv`는 각 비교의 결과를 기록합니다. 수집한 로그를 바탕으로 고객 양식의 `SWUnitTestReport.xlsx`를 생성합니다. 함수 실행 여부는 제품 헤더의 gcov 기록으로 판단합니다. `block`의 반환문처럼 한 문장이 두 줄에 걸칠 때는 등록한 두 줄 중 실행 기록이 있는 한 줄만 사용합니다. 두 줄의 횟수를 더하지 않으며, 실제 집계한 줄 번호를 `summary.json`에 남깁니다. 일부 확인 위치에 실행 기록이 없어도 시험 판정과 커버리지 상태는 각각 확인할 수 있습니다.
 
-## 원본 검사 200곳 추가 (기준 커밋 3a3db74)
+## 후속 기능시험 22개 (기준 커밋 bd91e13)
 
-기존 시험 14개에 원본 검사 200곳을 추가했습니다. 아래 수치는 ARM64에서 실행할 때의 예상값입니다. 이전에 완료한 13개 시험 중 5개도 이번에 변경되어 다시 실행합니다. `all`을 실행할 필요는 없습니다.
+원본에서 추가 검토한 718곳 중 429곳을 기존 시험에 반영했습니다. 같은 원본 파일의 같은 줄은 여러 입력으로 실행해도 한 곳으로 셉니다. 나머지 289곳은 이번 실행 범위에서 제외했으며 후속 검토 대상으로 남겨 둡니다. 제품 확인 위치 58곳은 gcov로 실행을 확인할 코드 줄입니다. 실제 신규 실행 함수 수는 실행 후 전체 함수 목록과 대조해 산정합니다.
+
+| 순서 | 시험 | 보강한 내용 | 추가 원본 위치 | 추가 제품 확인 위치 | 이전 비교 | 예상 비교 |
+|---:|---|---|---:|---:|---:|---:|
+| 1 | half_float | 실수 변환, 무한대·NaN과 최솟값 | 33 | 7 | 740 | 1,070 |
+| 1 | bfloat16_float | 부호 있는 0, 실수 변환과 표현 한계 | 37 | 7 | 660 | 1,030 |
+| 1 | commainitializer | 고정·동적 블록 조합과 열이 없는 블록 | 7 | 1 | 3 | 16 |
+| 1 | basicstuff | 고정 크기 행렬·배열의 포인터 및 값 초기화 | 31 | 2 | 220 | 730 |
+| 1 | block | 행·열 선택, 최솟값·최댓값과 빈 블록 크기 | 16 | 3 | 500 | 660 |
+| 1 | ref | 참조를 통한 원본 행렬·벡터 변경 | 13 | 0 | 340 | 490 |
+| 1 | redux | 벡터의 앞·뒤·중간 및 빈 구간 집계 | 15 | 0 | 300 | 650 |
+| 1 | vectorwiseop | 행·열별 덧셈과 뺄셈, 빈 행렬 집계 | 23 | 0 | 119 | 142 |
+| 1 | array_cwise | 배열 초기화, 수치 집계와 NaN 처리 | 34 | 4 | 500 | 860 |
+| 1 | array_for_matrix | 배열·행렬 간 참조, 비교 결과와 크기 변경 | 45 | 6 | 480 | 930 |
+| 2 | adjoint | 내적, 부분 행렬 전치 및 복원 | 6 | 0 | 480 | 540 |
+| 2 | array_reverse | 열 교환과 행별 역순 비교 | 2 | 0 | 2,880 | 2,900 |
+| 2 | mapstride | 메모리 간격과 음수 간격을 적용한 역순 읽기 | 24 | 2 | 880 | 3,730 |
+| 2 | diagonalmatrices | 왼쪽 대각행렬 곱, 합·차와 스칼라 곱 | 13 | 4 | 360 | 490 |
+| 2 | product_extra | 곱의 내부 차원이 0일 때 계산 결과 | 14 | 0 | 10 | 150 |
+| 2 | product_large | 곱셈 후 크기 변경, 행과 전치행렬의 곱 | 3 | 0 | 50 | 80 |
+| 2 | geo_homogeneous | 3차원 동차좌표 정규화와 행렬 곱 | 8 | 3 | 320 | 400 |
+| 2 | householder | 반사 변환 전후의 길이와 나머지 성분 | 8 | 0 | 50 | 130 |
+| 2 | triangular | 삼각행렬 풀이, 직사각형 영역 및 교환 | 48 | 5 | 140 | 620 |
+| 2 | cholesky | LLT·LDLT 전치 관계와 초기화 전 접근 | 24 | 2 | 890 | 1,130 |
+| 2 | qr_colpivoting | 직교성, 열 순열 복원과 역행렬 풀이 | 4 | 3 | 240 | 280 |
+| 3 | packetmath | NEON 반올림 경계값, 제곱근의 역수와 NaN 집계 | 21 | 9 | 16,680 | 68,260 |
+| 합계 | 22개 | | 429 | 58 | 26,842 | 85,288 |
+
+ARM64용 GCC와 QEMU를 기준으로 계산한 예상 횟수입니다. 이전에 완료한 시험 중 변경된 22개만 실행합니다. 아래 명령을 같은 WSL 터미널에서 순서대로 실행합니다.
+
+```bash
+cd ~/eigen-oss-verification &&
+source /usr/local/tda4x_yocto_sdk_10.1.0/environment-setup-aarch64-oe-linux &&
+bash functional_tests/run_tests.sh half_float bfloat16_float commainitializer basicstuff block ref redux vectorwiseop array_cwise array_for_matrix
+
+bash functional_tests/run_tests.sh adjoint array_reverse mapstride diagonalmatrices product_extra product_large geo_homogeneous householder triangular cholesky qr_colpivoting
+
+bash functional_tests/run_tests.sh packetmath
+```
+
+- 처음 두 묶음은 총 17,028회입니다. 세 번째 묶음은 68,260회입니다. `packetmath`에서는 실수 변환 경계값을 float 581개, double 1,125개로 구성합니다. 올림·내림·가장 가까운 정수 변환을 10회씩 반복해 이 부분에서만 51,180회 비교합니다. 원본의 정확 비교 도우미는 `data/upstream/test/packetmath_test_shared.h`에 두었습니다.
+- `mapstride`는 원본 243행의 열 우선 Matrix4d 입력을 사용합니다. 175행을 집계하며 행 우선 입력용 174행은 집계하지 않습니다. `array_reverse`는 열 교환 결과를 확인합니다. ARM64에서 AVX 동작은 확인할 수 없습니다.
+- `diagonalmatrices`는 제품에 남은 왼쪽 대각행렬 곱을 사용합니다. 오른쪽 대각행렬 곱과 `geo_homogeneous`의 Transform 연산은 제외했습니다. `cholesky`의 초기화 전 접근 검사는 원본이 요구한 오류가 발생하면 통과합니다.
+- `bash functional_tests/show_status.sh`에서 새 실행 폴더, 비교 횟수 및 리포트 상태를 확인합니다. 이전 실행이 표시되는 경우 해당 폴더의 `cases.json`과 현재 설정을 대조합니다. 원본과 수정 후 제품의 동등성은 같은 시험 코드와 시드로 양쪽을 실행한 후 비교합니다.
+
+## 이전 원본 검사 200곳 추가 이력 (3a3db74 → bd91e13)
+
+기존 시험 14개에 원본 검사 200곳을 추가했습니다. 아래 수치는 ARM64에서 실행할 때의 예상값입니다. 아래 명령은 bd91e13 당시의 기록입니다.
 
 | 차수 | 파일 수 | 추가한 원본 검사 위치 | 추가한 제품 확인 위치 | 이전 비교 | 예상 비교 |
 |---|---:|---:|---:|---:|---:|
@@ -78,7 +125,7 @@ bash functional_tests/run_tests.sh ref visitor array_for_matrix prec_inverse_4x4
 
 ## 이전 13개 시험 보강 이력 (a741084 → 3a3db74)
 
-다음 수치와 명령은 3a3db74 당시의 기록입니다. 현재 재실행 대상은 위 14개입니다. 선별한 17개 묶음의 원본 검사 위치는 총 110곳입니다. 이 중 106곳은 검사 코드를 추가했고 4곳은 기존 코드의 입력을 추가했습니다. 비교 횟수는 21,386회에서 24,246회로 증가했습니다.
+다음 수치와 명령은 3a3db74 당시의 기록입니다. 선별한 17개 묶음의 원본 검사 위치는 총 110곳입니다. 이 중 106곳은 검사 코드를 추가했고 4곳은 기존 코드의 입력을 추가했습니다. 비교 횟수는 21,386회에서 24,246회로 증가했습니다.
 
 ```bash
 bash functional_tests/run_tests.sh cholesky
@@ -196,10 +243,10 @@ read -r -a sdk_cxx <<< "$CXX"
 | `meta` | `meta.cpp` | `test_meta_modi.cpp` | 타입 특성, 변환 가능 여부, 반환 타입과 정수 제곱근. 정적 검사는 비교 건수에서 제외 (57건) |
 | `nesting_ops` | `nesting_ops.cpp` | `test_nesting_ops_modi.cpp` | 중첩 표현식과 평가 타입, 디버그 단언 검사. 삭제된 임시 객체 생성 횟수 검사 제외 (60건) |
 | `sizeof` | `sizeof.cpp` | `test_sizeof_modi.cpp` | 전체 객체 크기 21건과 복소수 배치 2건. 실행 위치는 동적 객체 구성 과정에 해당 (23건) |
-| `half_float` | `half_float.cpp` | `test_half_float_modi.cpp` | 162~185행 산술·증감 및 187~223행 비교, 227~270행 기본 수학 함수. GCC 기준 74건 × 10회 |
-| `bfloat16_float` | `bfloat16_float.cpp` | `test_bfloat16_float_modi.cpp` | 210~219행 산술 및 221~257행 비교, 261~304행 기본 수학 함수. GCC 기준 66건 × 10회 |
+| `half_float` | `half_float.cpp` | `test_half_float_modi.cpp` | 162~185행 산술·증감 및 187~223행 비교, 227~270행 기본 수학 함수. 변환과 수치 한계 포함 GCC 기준 107건 × 10회 |
+| `bfloat16_float` | `bfloat16_float.cpp` | `test_bfloat16_float_modi.cpp` | 210~219행 산술 및 221~257행 비교, 261~304행 기본 수학 함수. 변환과 수치 한계 포함 GCC 기준 103건 × 10회 |
 | `evaluators` | `evaluators.cpp` | `test_evaluators_modi.cpp` | 복사, 전치, 블록, 대입, 곱셈 및 연산 비용 검사 124건. 원본 144행 Random 범위, 339행 CwiseUnaryView 쓰기, 342행 Select, 489행 행렬 × 대각행렬 등 제외 |
-| `packetmath` | `packetmath.cpp` | `test_packetmath_modi.cpp` | ARM64 NEON 실수 2종과 정수 8종의 연산, 분산 저장·수집, 실수 마스크 비교 등 16,680건 |
+| `packetmath` | `packetmath.cpp` | `test_packetmath_modi.cpp` | ARM64 NEON 실수 2종과 정수 8종의 연산, 분산 저장·수집, 실수 마스크 비교, 반올림과 NaN 처리 등 68,260건 |
 | `sizeoverflow` | `sizeoverflow.cpp` | `test_sizeoverflow_modi.cpp` | 64비트 행렬·벡터 크기 초과와 bad_alloc 처리 27건 |
 | `ctorleak` | `ctorleak.cpp` | `test_ctorleak_modi.cpp` | 생성 도중 예외 발생과 객체 정리 60건 |
 | `exceptions` | `exceptions.cpp` | `test_exceptions_modi.cpp` | 곱셈·내적 중 예외 발생 및 임시 객체 정리 7건 |

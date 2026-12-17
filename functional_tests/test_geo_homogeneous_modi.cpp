@@ -56,8 +56,7 @@ template<typename Scalar,int Size> void homogeneous(void)
     m0.col(j) = hm0.col(j).head(Size) / hm0(Size,j);
   VERIFY_IS_APPROX(m0, hm0.colwise().hnormalized());
 
-  // [VERIFICATION] Keep dense left/right products. The diagonal and
-  // Transform products are outside this selection.
+  // [VERIFICATION] Keep matrix products without the unavailable Transform dependency.
 #line 54 "upstream/test/geo_homogeneous.cpp"
   T1MatrixType t1 = T1MatrixType::Random();
   VERIFY_IS_APPROX(t1 * (v0.homogeneous().eval()), t1 * v0.homogeneous());
@@ -66,6 +65,10 @@ template<typename Scalar,int Size> void homogeneous(void)
   T2MatrixType t2 = T2MatrixType::Random();
   VERIFY_IS_APPROX(t2 * (v0.homogeneous().eval()), t2 * v0.homogeneous());
   VERIFY_IS_APPROX(t2 * (m0.colwise().homogeneous().eval()), t2 * m0.colwise().homogeneous());
+  if constexpr (Size==3) {
+#line 62 "upstream/test/geo_homogeneous.cpp"
+  VERIFY_IS_APPROX((v0.homogeneous().asDiagonal()) * t2, hv0.asDiagonal() * t2);
+  }
 #line 64 "upstream/test/geo_homogeneous.cpp"
   VERIFY_IS_APPROX((v0.transpose().rowwise().homogeneous().eval()) * t2,
                     v0.transpose().rowwise().homogeneous() * t2);
@@ -78,6 +81,30 @@ template<typename Scalar,int Size> void homogeneous(void)
   VERIFY_IS_APPROX((m0.transpose().rowwise().homogeneous().eval()) * t3,
                     m0.transpose().rowwise().homogeneous() * t3);
 
+  if constexpr (Size==3) {
+#line 79 "upstream/test/geo_homogeneous.cpp"
+  Matrix<Scalar, Size, Dynamic>   pts;
+  Matrix<Scalar, Size+1, Dynamic> pts1, pts2;
+#line 84 "upstream/test/geo_homogeneous.cpp"
+  pts.setRandom(Size,internal::random<int>(1,20));
+
+  pts1 = pts.colwise().homogeneous();
+#line 102 "upstream/test/geo_homogeneous.cpp"
+  VERIFY_IS_APPROX( (t2 * v0.homogeneous()).hnormalized(),
+                       (t2.template topLeftCorner<Size,Size>() * v0 + t2.template topRightCorner<Size,1>())
+                     / ((t2.template bottomLeftCorner<1,Size>()*v0).value() + t2(Size,Size)) );
+
+  VERIFY_IS_APPROX( (t2 * pts.colwise().homogeneous()).colwise().hnormalized(),
+                    (Matrix<Scalar, Size+1, Dynamic>(t2 * pts1).colwise().hnormalized()) );
+
+  VERIFY_IS_APPROX( (t2 .lazyProduct( v0.homogeneous() )).hnormalized(), (t2 * v0.homogeneous()).hnormalized() );
+  VERIFY_IS_APPROX( (t2 .lazyProduct  ( pts.colwise().homogeneous() )).colwise().hnormalized(), (t2 * pts1).colwise().hnormalized() );
+
+  VERIFY_IS_APPROX( (v0.transpose().homogeneous() .lazyProduct( t2 )).hnormalized(), (v0.transpose().homogeneous()*t2).hnormalized() );
+  VERIFY_IS_APPROX( (pts.transpose().rowwise().homogeneous() .lazyProduct( t2 )).rowwise().hnormalized(), (pts1.transpose()*t2).rowwise().hnormalized() );
+
+  VERIFY_IS_APPROX( (t2.template triangularView<Lower>() * v0.homogeneous()).eval(), (t2.template triangularView<Lower>()*hv0) );
+  }
 #line 116 "upstream/test/geo_homogeneous.cpp"
 }
 

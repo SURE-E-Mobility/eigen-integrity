@@ -133,6 +133,39 @@ void array_reverse_extra()
   VERIFY(x.reverse() == y);
 }
 
+// [VERIFICATION] Check reversal results only. This ARM64 run does not exercise AVX.
+#line 139 "upstream/test/array_reverse.cpp"
+template<typename MatrixType>
+EIGEN_DONT_INLINE
+void bug1684_job1(MatrixType& m1, MatrixType& m2)
+{
+  m2 = m1;
+  m2.col(0).swap(m2.col(3));
+  m2.col(1).swap(m2.col(2));
+}
+
+template<typename MatrixType>
+EIGEN_DONT_INLINE
+void bug1684_job2(MatrixType& m1, MatrixType& m2)
+{
+  m2 = m1; // load m1/m2 in AVX registers
+  m1.col(0) = m2.col(3); // perform 128 bits moves
+  m1.col(1) = m2.col(2);
+  m1.col(2) = m2.col(1);
+  m1.col(3) = m2.col(0);
+}
+#line 174 "upstream/test/array_reverse.cpp"
+template<int>
+void bug1684()
+{
+  Matrix4f m1 = Matrix4f::Random();
+  Matrix4f m2 = Matrix4f::Random();
+  bug1684_job1(m1,m2);
+  VERIFY_IS_APPROX(m2, m1.rowwise().reverse().eval());
+  bug1684_job2(m1,m2);
+  VERIFY_IS_APPROX(m2, m1.rowwise().reverse().eval());
+}
+
 #line 1 "test_array_reverse_modi.cpp (driver)"
 // [VERIFICATION] Register the original calls and record their checks.
 int main() {
@@ -141,5 +174,6 @@ int main() {
         eigen_test::run("float_4x4", [] { reverse(Matrix4f()); });
         eigen_test::run("double_4x4", [] { reverse(Matrix4d()); });
         eigen_test::run("extra_vector4f", [] { array_reverse_extra<0>(); });
+        eigen_test::run("bug1684", [] { bug1684<0>(); });
     });
 }
