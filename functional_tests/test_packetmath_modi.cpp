@@ -8,7 +8,7 @@
 // Public License v. 2.0. If a copy of the MPL was not distributed
 // with this file, You can obtain one at http://mozilla.org/MPL/2.0/.
 
-// [VERIFICATION] ARM64 NEON real and integer packets. Keep original scalar references, packet checks and scatter/gather.
+// [VERIFICATION] ARM64 NEON real, integer and complex packets. Keep original scalar references, packet checks and scatter/gather.
 #include <vector>
 #include "support/support.hpp"
 #include "../data/upstream/test/packetmath_test_shared.h"
@@ -1018,6 +1018,373 @@ static void packet_real_functions() {
 }
 
 
+// [VERIFICATION] Additional packet widths from test/packetmath.cpp.
+// Keep the original default-width input and scatter tests. Only the smaller
+// packets need a second run of those checks.
+template<class Packet>
+static void integer_width_cases() {
+  using Scalar = typename internal::unpacket_traits<Packet>::type;
+  static_assert(std::is_integral_v<Scalar>);
+  constexpr bool smaller = !std::is_same_v<Packet, typename internal::packet_traits<Scalar>::type>;
+#line 393 "upstream/test/packetmath.cpp"
+  typedef internal::packet_traits<Scalar> PacketTraits;
+  const int PacketSize = internal::unpacket_traits<Packet>::size;
+  typedef typename NumTraits<Scalar>::Real RealScalar;
+#line 401 "upstream/test/packetmath.cpp"
+  const int max_size = PacketSize > 4 ? PacketSize : 4;
+  const int size = PacketSize * max_size;
+  EIGEN_ALIGN_MAX Scalar data1[size];
+  EIGEN_ALIGN_MAX Scalar data2[size];
+  EIGEN_ALIGN_MAX Scalar data3[size];
+  EIGEN_ALIGN_MAX Scalar ref[size];
+  RealScalar refvalue = RealScalar(0);
+#line 412 "upstream/test/packetmath.cpp"
+  for (int i = 0; i < size; ++i) {
+    data1[i] = internal::random<Scalar>() / RealScalar(PacketSize);
+    data2[i] = internal::random<Scalar>() / RealScalar(PacketSize);
+  }
+  if constexpr (smaller) {
+#line 418 "upstream/test/packetmath.cpp"
+  internal::pstore(data2, internal::pload<Packet>(data1));
+  VERIFY(test::areApprox(data1, data2, PacketSize) && "aligned load/store");
+
+  for (int offset = 0; offset < PacketSize; ++offset) {
+    internal::pstore(data2, internal::ploadu<Packet>(data1 + offset));
+    VERIFY(test::areApprox(data1 + offset, data2, PacketSize) && "internal::ploadu");
+  }
+
+  for (int offset = 0; offset < PacketSize; ++offset) {
+    internal::pstoreu(data2 + offset, internal::pload<Packet>(data1));
+    VERIFY(test::areApprox(data1, data2 + offset, PacketSize) && "internal::pstoreu");
+  }
+#line 462 "upstream/test/packetmath.cpp"
+  CHECK_CWISE2_IF(PacketTraits::HasAdd, REF_ADD, internal::padd);
+  CHECK_CWISE2_IF(PacketTraits::HasSub, REF_SUB, internal::psub);
+    packetmath_scatter_gather<Scalar, Packet>();
+  }
+  if constexpr (std::is_signed_v<Scalar>) {
+#line 467 "upstream/test/packetmath.cpp"
+  if (PacketTraits::HasNegate) CHECK_CWISE1(internal::negate, internal::pnegate);
+#line 1032 "upstream/test/packetmath.cpp"
+  CHECK_CWISE1(numext::abs, internal::pabs);
+  }
+#line 470 "upstream/test/packetmath.cpp"
+  for (int offset = 0; offset < 3; ++offset) {
+    for (int i = 0; i < PacketSize; ++i) ref[i] = data1[offset];
+    internal::pstore(data2, internal::pset1<Packet>(data1[offset]));
+    VERIFY(test::areApprox(ref, data2, PacketSize) && "internal::pset1");
+  }
+#line 496 "upstream/test/packetmath.cpp"
+  VERIFY(internal::isApprox(data1[0], internal::pfirst(internal::pload<Packet>(data1))) && "internal::pfirst");
+
+  if (PacketSize > 1) {
+    // apply different offsets to check that ploaddup is robust to unaligned inputs
+    for (int offset = 0; offset < 4; ++offset) {
+      for (int i = 0; i < PacketSize / 2; ++i) ref[2 * i + 0] = ref[2 * i + 1] = data1[offset + i];
+      internal::pstore(data2, internal::ploaddup<Packet>(data1 + offset));
+      VERIFY(test::areApprox(ref, data2, PacketSize) && "ploaddup");
+    }
+  }
+  // [VERIFICATION] Use only widths with an implemented four-way load.
+  if constexpr (PacketSize >= 4 && !(sizeof(Scalar) == 2 && PacketSize == 4)) {
+#line 507 "upstream/test/packetmath.cpp"
+  if (PacketSize > 2) {
+    // apply different offsets to check that ploadquad is robust to unaligned inputs
+    for (int offset = 0; offset < 4; ++offset) {
+      for (int i = 0; i < PacketSize / 4; ++i)
+        ref[4 * i + 0] = ref[4 * i + 1] = ref[4 * i + 2] = ref[4 * i + 3] = data1[offset + i];
+      internal::pstore(data2, internal::ploadquad<Packet>(data1 + offset));
+      VERIFY(test::areApprox(ref, data2, PacketSize) && "ploadquad");
+    }
+  }
+  }
+#line 517 "upstream/test/packetmath.cpp"
+  ref[0] = Scalar(0);
+  for (int i = 0; i < PacketSize; ++i) ref[0] += data1[i];
+  VERIFY(test::isApproxAbs(ref[0], internal::predux(internal::pload<Packet>(data1)), refvalue) && "internal::predux");
+#line 533 "upstream/test/packetmath.cpp"
+  for (int i = 0; i < PacketSize; ++i) ref[i] = data1[PacketSize - i - 1];
+  internal::pstore(data2, internal::preverse(internal::pload<Packet>(data1)));
+  VERIFY(test::areApprox(ref, data2, PacketSize) && "internal::preverse");
+
+  internal::PacketBlock<Packet> kernel;
+  for (int i = 0; i < PacketSize; ++i) {
+    kernel.packet[i] = internal::pload<Packet>(data1 + i * PacketSize);
+  }
+  ptranspose(kernel);
+  for (int i = 0; i < PacketSize; ++i) {
+    internal::pstore(data2, kernel.packet[i]);
+    for (int j = 0; j < PacketSize; ++j) {
+      VERIFY(test::isApproxAbs(data2[j], data1[i + j * PacketSize], refvalue) && "ptranspose");
+    }
+  }
+
+  if constexpr (PacketSize > 4) {
+#line 551 "upstream/test/packetmath.cpp"
+    internal::PacketBlock<Packet, PacketSize%4==0?4:PacketSize> kernel2;
+    for (int i = 0; i < 4; ++i) {
+      kernel2.packet[i] = internal::pload<Packet>(data1 + i * PacketSize);
+    }
+    ptranspose(kernel2);
+    int data_counter = 0;
+    for (int i = 0; i < PacketSize; ++i) {
+      for (int j = 0; j < 4; ++j) {
+        data2[data_counter++] = data1[j*PacketSize + i];
+      }
+    }
+    for (int i = 0; i < 4; ++i) {
+      internal::pstore(data3, kernel2.packet[i]);
+      for (int j = 0; j < PacketSize; ++j) {
+        VERIFY(test::isApproxAbs(data3[j], data2[i*PacketSize + j], refvalue) && "ptranspose");
+      }
+    }
+  }
+#line 1027 "upstream/test/packetmath.cpp"
+  CHECK_CWISE2_IF(PacketTraits::HasMin, (std::min), internal::pmin);
+  CHECK_CWISE2_IF(PacketTraits::HasMax, (std::max), internal::pmax);
+#line 1035 "upstream/test/packetmath.cpp"
+  ref[0] = data1[0];
+  for (int i = 0; i < PacketSize; ++i) ref[0] = internal::pmin(ref[0], data1[i]);
+  VERIFY(internal::isApprox(ref[0], internal::predux_min(internal::pload<Packet>(data1))) && "internal::predux_min");
+  ref[0] = data1[0];
+  for (int i = 0; i < PacketSize; ++i) ref[0] = internal::pmax(ref[0], data1[i]);
+  VERIFY(internal::isApprox(ref[0], internal::predux_max(internal::pload<Packet>(data1))) && "internal::predux_max");
+
+  for (int i = 0; i < PacketSize; ++i) ref[i] = data1[0] + Scalar(i);
+  internal::pstore(data2, internal::plset<Packet>(data1[0]));
+  VERIFY(test::areApprox(ref, data2, PacketSize) && "internal::plset");
+
+  // [VERIFICATION] Bound both the scalar reference and the NEON product.
+  // The original unrestricted signed inputs may overflow before comparison.
+  for (int i = 0; i < 2 * PacketSize; ++i)
+    data1[i] = Scalar(internal::random<int>(std::is_signed_v<Scalar> ? -9 : 0, 9));
+#line 464 "upstream/test/packetmath.cpp"
+  CHECK_CWISE2_IF(PacketTraits::HasMul, REF_MUL, internal::pmul);
+  // Keep all partial products representable even for sixteen 8-bit lanes.
+  for (int i = 0; i < PacketSize; ++i)
+    data1[i] = Scalar(std::is_signed_v<Scalar> && internal::random<bool>() ? -1 : 1);
+  data1[internal::random<int>(0, PacketSize - 1)] = Scalar(internal::random<int>(2, 9));
+#line 529 "upstream/test/packetmath.cpp"
+  ref[0] = Scalar(1);
+  for (int i = 0; i < PacketSize; ++i) ref[0] = REF_MUL(ref[0], data1[i]);
+  VERIFY(internal::isApprox(ref[0], internal::predux_mul(internal::pload<Packet>(data1))) && "internal::predux_mul");
+
+  // [VERIFICATION] Integers have no NaN or negative-zero variants.
+#line 255 "upstream/test/packetmath.cpp"
+  for (int i = 0; i < size; ++i) {
+    data1[i] = internal::random<Scalar>();
+  }
+  CHECK_CWISE1(internal::ptrue, internal::ptrue);
+  CHECK_CWISE2_IF(true, internal::pandnot, internal::pandnot);
+  for (int i = 0; i < PacketSize; ++i) {
+    data1[i] = Scalar(i);
+    data1[i + PacketSize] = internal::random<bool>() ? data1[i] : Scalar(0);
+  }
+
+  CHECK_CWISE2_IF(true, internal::pcmp_eq, internal::pcmp_eq);
+#line 320 "upstream/test/packetmath.cpp"
+  for (int i = 0; i < PacketSize; ++i) {
+    data1[i] = internal::random<Scalar>();
+    data1[i + PacketSize] = internal::random<bool>() ? data1[i] : Scalar(0);
+  }
+
+  CHECK_CWISE2_IF(true, internal::pcmp_le, internal::pcmp_le);
+  CHECK_CWISE2_IF(true, internal::pcmp_lt, internal::pcmp_lt);
+#line 602 "upstream/test/packetmath.cpp"
+  for (int i = 0; i < size; ++i) {
+    data1[i] = internal::random<Scalar>();
+  }
+  CHECK_CWISE1(internal::pzero, internal::pzero);
+  CHECK_CWISE2_IF(true, internal::por, internal::por);
+  CHECK_CWISE2_IF(true, internal::pxor, internal::pxor);
+  CHECK_CWISE2_IF(true, internal::pand, internal::pand);
+  if constexpr (std::is_unsigned_v<Scalar> && sizeof(Scalar) <= 4) {
+#line 614 "upstream/test/packetmath.cpp"
+  for (int i = 0; i < size; ++i) {
+    data1[i] = numext::abs(internal::random<Scalar>());
+  }
+  CHECK_CWISE1_IF(PacketTraits::HasSqrt, numext::sqrt, internal::psqrt);
+  }
+}
+
+// [VERIFICATION] Reuse the original mask and arithmetic tests with the
+// two-lane float type. Avoid repeating the full rounding-boundary sweep.
+template<typename Scalar, typename Packet>
+static void small_real_cases() {
+  packetmath<Scalar, Packet>();
+  packetmath_boolean_mask_ops_real<Scalar, Packet>();
+  packetmath_boolean_mask_ops_notcomplex<Scalar, Packet>();
+#line 630 "upstream/test/packetmath.cpp"
+  typedef internal::packet_traits<Scalar> PacketTraits;
+  const int PacketSize = internal::unpacket_traits<Packet>::size;
+
+  const int size = PacketSize * 4;
+  EIGEN_ALIGN_MAX Scalar data1[PacketSize * 4];
+  EIGEN_ALIGN_MAX Scalar data2[PacketSize * 4];
+  EIGEN_ALIGN_MAX Scalar ref[PacketSize * 4];
+#line 649 "upstream/test/packetmath.cpp"
+  for (int i = 0; i < size; ++i) {
+    data1[i] = Scalar(internal::random<double>(-1, 1) * std::pow(10., internal::random<double>(-3, 3)));
+    data2[i] = Scalar(internal::random<double>(-1, 1) * std::pow(10., internal::random<double>(-3, 3)));
+  }
+#line 658 "upstream/test/packetmath.cpp"
+  CHECK_CWISE1_EXACT_IF(PacketTraits::HasCeil, numext::ceil, internal::pceil);
+  CHECK_CWISE1_EXACT_IF(PacketTraits::HasFloor, numext::floor, internal::pfloor);
+  CHECK_CWISE1_EXACT_IF(PacketTraits::HasRint, numext::rint, internal::print);
+#line 1027 "upstream/test/packetmath.cpp"
+  CHECK_CWISE2_IF(PacketTraits::HasMin, (std::min), internal::pmin);
+  CHECK_CWISE2_IF(PacketTraits::HasMax, (std::max), internal::pmax);
+#line 1035 "upstream/test/packetmath.cpp"
+  ref[0] = data1[0];
+  for (int i = 0; i < PacketSize; ++i) ref[0] = internal::pmin(ref[0], data1[i]);
+  VERIFY(internal::isApprox(ref[0], internal::predux_min(internal::pload<Packet>(data1))) && "internal::predux_min");
+  ref[0] = data1[0];
+  for (int i = 0; i < PacketSize; ++i) ref[0] = internal::pmax(ref[0], data1[i]);
+  VERIFY(internal::isApprox(ref[0], internal::predux_max(internal::pload<Packet>(data1))) && "internal::predux_max");
+
+  for (int i = 0; i < PacketSize; ++i) ref[i] = data1[0] + Scalar(i);
+  internal::pstore(data2, internal::plset<Packet>(data1[0]));
+  VERIFY(test::areApprox(ref, data2, PacketSize) && "internal::plset");
+}
+
+// [VERIFICATION] Complex and bfloat16 packet checks with the original
+// scalar references. A one-lane packet skips the duplicate-load test.
+template<typename Scalar, typename Packet>
+static void extra_packet_cases() {
+#line 393 "upstream/test/packetmath.cpp"
+  typedef internal::packet_traits<Scalar> PacketTraits;
+  const int PacketSize = internal::unpacket_traits<Packet>::size;
+  typedef typename NumTraits<Scalar>::Real RealScalar;
+#line 401 "upstream/test/packetmath.cpp"
+  const int max_size = PacketSize > 4 ? PacketSize : 4;
+  const int size = PacketSize * max_size;
+  EIGEN_ALIGN_MAX Scalar data1[size];
+  EIGEN_ALIGN_MAX Scalar data2[size];
+  EIGEN_ALIGN_MAX Scalar data3[size];
+  EIGEN_ALIGN_MAX Scalar ref[size];
+  RealScalar refvalue = RealScalar(0);
+#line 412 "upstream/test/packetmath.cpp"
+  for (int i = 0; i < size; ++i) {
+    data1[i] = internal::random<Scalar>() / RealScalar(PacketSize);
+    data2[i] = internal::random<Scalar>() / RealScalar(PacketSize);
+    refvalue = (std::max)(refvalue, numext::abs(data1[i]));
+  }
+
+  internal::pstore(data2, internal::pload<Packet>(data1));
+  VERIFY(test::areApprox(data1, data2, PacketSize) && "aligned load/store");
+
+  for (int offset = 0; offset < PacketSize; ++offset) {
+    internal::pstore(data2, internal::ploadu<Packet>(data1 + offset));
+    VERIFY(test::areApprox(data1 + offset, data2, PacketSize) && "internal::ploadu");
+  }
+
+  for (int offset = 0; offset < PacketSize; ++offset) {
+    internal::pstoreu(data2 + offset, internal::pload<Packet>(data1));
+    VERIFY(test::areApprox(data1, data2 + offset, PacketSize) && "internal::pstoreu");
+  }
+#line 462 "upstream/test/packetmath.cpp"
+  CHECK_CWISE2_IF(PacketTraits::HasAdd, REF_ADD, internal::padd);
+  CHECK_CWISE2_IF(PacketTraits::HasSub, REF_SUB, internal::psub);
+  CHECK_CWISE2_IF(PacketTraits::HasMul, REF_MUL, internal::pmul);
+  CHECK_CWISE2_IF(PacketTraits::HasDiv, REF_DIV, internal::pdiv);
+
+  if (PacketTraits::HasNegate) CHECK_CWISE1(internal::negate, internal::pnegate);
+  CHECK_CWISE1(numext::conj, internal::pconj);
+#line 470 "upstream/test/packetmath.cpp"
+  for (int offset = 0; offset < 3; ++offset) {
+    for (int i = 0; i < PacketSize; ++i) ref[i] = data1[offset];
+    internal::pstore(data2, internal::pset1<Packet>(data1[offset]));
+    VERIFY(test::areApprox(ref, data2, PacketSize) && "internal::pset1");
+  }
+#line 496 "upstream/test/packetmath.cpp"
+  VERIFY(internal::isApprox(data1[0], internal::pfirst(internal::pload<Packet>(data1))) && "internal::pfirst");
+  if constexpr (PacketSize > 1) {
+#line 499 "upstream/test/packetmath.cpp"
+    // apply different offsets to check that ploaddup is robust to unaligned inputs
+    for (int offset = 0; offset < 4; ++offset) {
+      for (int i = 0; i < PacketSize / 2; ++i) ref[2 * i + 0] = ref[2 * i + 1] = data1[offset + i];
+      internal::pstore(data2, internal::ploaddup<Packet>(data1 + offset));
+      VERIFY(test::areApprox(ref, data2, PacketSize) && "ploaddup");
+    }
+  }
+#line 529 "upstream/test/packetmath.cpp"
+  ref[0] = Scalar(1);
+  for (int i = 0; i < PacketSize; ++i) ref[0] = REF_MUL(ref[0], data1[i]);
+  VERIFY(internal::isApprox(ref[0], internal::predux_mul(internal::pload<Packet>(data1))) && "internal::predux_mul");
+
+  for (int i = 0; i < PacketSize; ++i) ref[i] = data1[PacketSize - i - 1];
+  internal::pstore(data2, internal::preverse(internal::pload<Packet>(data1)));
+  VERIFY(test::areApprox(ref, data2, PacketSize) && "internal::preverse");
+  if constexpr (std::is_same_v<Scalar, bfloat16>) {
+#line 517 "upstream/test/packetmath.cpp"
+  ref[0] = Scalar(0);
+  for (int i = 0; i < PacketSize; ++i) ref[0] += data1[i];
+  VERIFY(test::isApproxAbs(ref[0], internal::predux(internal::pload<Packet>(data1)), refvalue) && "internal::predux");
+#line 537 "upstream/test/packetmath.cpp"
+  internal::PacketBlock<Packet> kernel;
+  for (int i = 0; i < PacketSize; ++i) {
+    kernel.packet[i] = internal::pload<Packet>(data1 + i * PacketSize);
+  }
+  ptranspose(kernel);
+  for (int i = 0; i < PacketSize; ++i) {
+    internal::pstore(data2, kernel.packet[i]);
+    for (int j = 0; j < PacketSize; ++j) {
+      VERIFY(test::isApproxAbs(data2[j], data1[i + j * PacketSize], refvalue) && "ptranspose");
+    }
+  }
+#line 1027 "upstream/test/packetmath.cpp"
+  CHECK_CWISE2_IF(PacketTraits::HasMin, (std::min), internal::pmin);
+  CHECK_CWISE2_IF(PacketTraits::HasMax, (std::max), internal::pmax);
+#line 1032 "upstream/test/packetmath.cpp"
+  CHECK_CWISE1(numext::abs, internal::pabs);
+#line 1035 "upstream/test/packetmath.cpp"
+  ref[0] = data1[0];
+  for (int i = 0; i < PacketSize; ++i) ref[0] = internal::pmin(ref[0], data1[i]);
+  VERIFY(internal::isApprox(ref[0], internal::predux_min(internal::pload<Packet>(data1))) && "internal::predux_min");
+  ref[0] = data1[0];
+  for (int i = 0; i < PacketSize; ++i) ref[0] = internal::pmax(ref[0], data1[i]);
+  VERIFY(internal::isApprox(ref[0], internal::predux_max(internal::pload<Packet>(data1))) && "internal::predux_max");
+
+  for (int i = 0; i < PacketSize; ++i) ref[i] = data1[0] + Scalar(i);
+  internal::pstore(data2, internal::plset<Packet>(data1[0]));
+  VERIFY(test::areApprox(ref, data2, PacketSize) && "internal::plset");
+#line 649 "upstream/test/packetmath.cpp"
+  for (int i = 0; i < size; ++i) {
+    data1[i] = Scalar(internal::random<double>(-1, 1) * std::pow(10., internal::random<double>(-3, 3)));
+    data2[i] = Scalar(internal::random<double>(-1, 1) * std::pow(10., internal::random<double>(-3, 3)));
+  }
+#line 658 "upstream/test/packetmath.cpp"
+  CHECK_CWISE1_EXACT_IF(PacketTraits::HasCeil, numext::ceil, internal::pceil);
+  CHECK_CWISE1_EXACT_IF(PacketTraits::HasFloor, numext::floor, internal::pfloor);
+  CHECK_CWISE1_EXACT_IF(PacketTraits::HasRint, numext::rint, internal::print);
+    packetmath_boolean_mask_ops_real<Scalar, Packet>();
+    packetmath_boolean_mask_ops_notcomplex<Scalar, Packet>();
+  }
+#line 602 "upstream/test/packetmath.cpp"
+  for (int i = 0; i < size; ++i) {
+    data1[i] = internal::random<Scalar>();
+  }
+  CHECK_CWISE1(internal::pzero, internal::pzero);
+  // [VERIFICATION] Reuse the bytewise oracle already used for real packets.
+#line 606 "upstream/test/packetmath.cpp"
+  CHECK_CWISE2_IF(true, test::reference_or, internal::por);
+  CHECK_CWISE2_IF(true, test::reference_xor, internal::pxor);
+  CHECK_CWISE2_IF(true, test::reference_and, internal::pand);
+#line 255 "upstream/test/packetmath.cpp"
+  for (int i = 0; i < size; ++i) {
+    data1[i] = internal::random<Scalar>();
+  }
+  CHECK_CWISE1(internal::ptrue, internal::ptrue);
+  CHECK_CWISE2_IF(true, internal::pandnot, internal::pandnot);
+  for (int i = 0; i < PacketSize; ++i) {
+    data1[i] = Scalar(i);
+    data1[i + PacketSize] = internal::random<bool>() ? data1[i] : Scalar(0);
+  }
+
+  CHECK_CWISE2_IF(true, internal::pcmp_eq, internal::pcmp_eq);
+  packetmath_scatter_gather<Scalar, Packet>();
+}
+
 #line 1 "test_packetmath_modi.cpp (driver)"
 // [VERIFICATION] Record the selected upstream checks using the shared runner.
 int main() {
@@ -1054,5 +1421,26 @@ int main() {
         eigen_test::run("math_Packet2f", [] { packet_real_functions<float, internal::Packet2f>(); });
         eigen_test::run("math_Packet4f", [] { packet_real_functions<float, internal::Packet4f>(); });
         eigen_test::run("math_Packet2d", [] { packet_real_functions<double, internal::Packet2d>(); });
+        eigen_test::run("integer_Packet4c", [] { integer_width_cases<internal::Packet4c>(); });
+        eigen_test::run("integer_Packet8c", [] { integer_width_cases<internal::Packet8c>(); });
+        eigen_test::run("integer_Packet16c", [] { integer_width_cases<internal::Packet16c>(); });
+        eigen_test::run("integer_Packet4uc", [] { integer_width_cases<internal::Packet4uc>(); });
+        eigen_test::run("integer_Packet8uc", [] { integer_width_cases<internal::Packet8uc>(); });
+        eigen_test::run("integer_Packet16uc", [] { integer_width_cases<internal::Packet16uc>(); });
+        eigen_test::run("integer_Packet4s", [] { integer_width_cases<internal::Packet4s>(); });
+        eigen_test::run("integer_Packet8s", [] { integer_width_cases<internal::Packet8s>(); });
+        eigen_test::run("integer_Packet4us", [] { integer_width_cases<internal::Packet4us>(); });
+        eigen_test::run("integer_Packet8us", [] { integer_width_cases<internal::Packet8us>(); });
+        eigen_test::run("integer_Packet2i", [] { integer_width_cases<internal::Packet2i>(); });
+        eigen_test::run("integer_Packet4i", [] { integer_width_cases<internal::Packet4i>(); });
+        eigen_test::run("integer_Packet2ui", [] { integer_width_cases<internal::Packet2ui>(); });
+        eigen_test::run("integer_Packet4ui", [] { integer_width_cases<internal::Packet4ui>(); });
+        eigen_test::run("integer_Packet2l", [] { integer_width_cases<internal::Packet2l>(); });
+        eigen_test::run("integer_Packet2ul", [] { integer_width_cases<internal::Packet2ul>(); });
+        eigen_test::run("narrow_Packet2f", [] { small_real_cases<float, internal::Packet2f>(); });
+        eigen_test::run("values_Packet1cf", [] { extra_packet_cases<std::complex<float>, internal::Packet1cf>(); });
+        eigen_test::run("values_Packet2cf", [] { extra_packet_cases<std::complex<float>, internal::Packet2cf>(); });
+        eigen_test::run("values_Packet1cd", [] { extra_packet_cases<std::complex<double>, internal::Packet1cd>(); });
+        eigen_test::run("values_Packet4bf", [] { extra_packet_cases<bfloat16, internal::Packet4bf>(); });
     });
 }

@@ -48,6 +48,31 @@ watch -n 5 bash functional_tests/show_status.sh lu
 
 `all`은 표 순서대로 실행하며, 각 시험의 결과는 `report/<시험 이름>/run_*/`에 저장합니다. `summary.json`은 빌드·시험·커버리지 상태, `observations.csv`는 각 비교의 결과를 기록합니다. 수집한 로그를 바탕으로 고객 양식의 `SWUnitTestReport.xlsx`를 생성합니다. 함수 실행 여부는 제품 헤더의 gcov 기록으로 판단합니다. `block`의 반환문처럼 한 문장이 두 줄에 걸칠 때는 등록한 두 줄 중 실행 기록이 있는 한 줄만 사용합니다. 두 줄의 횟수를 더하지 않으며, 실제 집계한 줄 번호를 `summary.json`에 남깁니다. 일부 확인 위치에 실행 기록이 없어도 시험 판정과 커버리지 상태는 각각 확인할 수 있습니다.
 
+## 7차 기능 시험 보강 (직전 시험 3165c4f)
+
+5차에서 입력 조건을 검토한 함수 547곳 중 491곳을 아래 시험의 측정 목록에 추가했습니다.
+6차와 중복될 수 있으며, 실제 증가량은 각 시험의 최신 정상 실행에서 나온 gcov 기록을 같은 함수 기준으로 합쳐 확인합니다.
+
+| 시험 | 이전 비교 횟수 | 예상 비교 횟수 | 추가 측정 위치 | 원본에서 가져온 검사 |
+|---|---:|---:|---:|---|
+| diagonal_matrix_variadic_ctor | 48 | 60 | 2 | 서로 다른 자료형의 인수 3·4·5개로 생성한 float 대각행렬의 각 원소 |
+| householder | 130 | 600 | 2 | 2×2 double, 4×4 float 반사 변환의 전치·켤레와 행렬 좌우 곱 |
+| packetmath | 70,710 | 99,050 | 487 | 정수 패킷 16종, 2원소 float, 복소수 패킷 3종, bfloat16의 연산 및 메모리 접근 |
+| 합계 | 70,888 | 99,710 | 491 | 비교 28,822회 추가 |
+
+- 원본 `test/diagonal_matrix_variadic_ctor.cpp` 163~165행에서 각 생성자에 전달한 값과 실제 대각 원소를 비교합니다.
+- 원본 `test/householder.cpp` 88~133행의 입력을 만들 때만 기존 support의 HouseholderQR을 사용합니다. 제품의 HouseholderSequence 전치와 켤레 함수를 측정합니다.
+- 원본 `test/packetmath.cpp`에서 자료형별로 지원하는 연산을 선별했습니다. 정수 원소별 곱셈은 부호가 있으면 −9~9, 없으면 0~9로 제한합니다. 누적 곱셈은 한 원소만 2~9로 두고 나머지는 ±1 또는 1로 설정해 중간 계산도 표현 범위 안에 둡니다.
+- NEON PacketMath.h 455곳과 Complex.h 32곳을 추가로 측정합니다. 특수한 NaN 처리 방식의 최솟값·최댓값 9곳, 원소가 하나인 복소수의 중복 읽기 2곳, 복소수 제곱근 3곳은 이번 측정 목록에서 제외했습니다. 나머지 42곳은 공통 패킷 구현 19곳과 기타 후보 23곳입니다.
+- 기존 실행과 같은 시험 이름을 사용합니다. 6차 결과를 보관한 뒤 7차를 실행하고, 이전 결과와 새 결과의 비교 횟수를 중복 합산하지 않습니다.
+
+저장소 루트에서 SDK 환경을 불러온 뒤 첫 두 시험의 결과를 확인하고 마지막 시험을 실행합니다.
+
+```bash
+bash functional_tests/run_tests.sh diagonal_matrix_variadic_ctor householder
+bash functional_tests/run_tests.sh packetmath
+```
+
 ## 6차 기능 시험 보강 (직전 시험 4d39a06)
 
 5차 관리대장의 진입 0회 16개와 원본 참조 147개를 검토했습니다. 기존 시험 7개에 원본 검사 100곳을 추가했습니다. 아래 수량은 빌드 전 예상치입니다. 전체 실행 확인 함수 수는 원격 PC의 gcov 기록을 받은 뒤 중복을 제거하여 집계합니다.
@@ -375,7 +400,7 @@ read -r -a sdk_cxx <<< "$CXX"
 | `product_small` | `product_small.cpp` | `test_product_small_modi.cpp` | 고정·동적 벡터 곱, 동적 bool 행렬 누적 곱, 블록 곱 및 lazyProduct |
 | `cholesky` | `cholesky.cpp` | `test_cholesky_modi.cpp` | 2×2 LLT·LDLT의 복원·풀이·조건수·갱신, 부호 판정 및 결함 241 재검사, LLT 풀이의 복합 대입과 LDLT 오류 입력 5종 |
 | `geo_homogeneous` | `geo_homogeneous.cpp` | `test_geo_homogeneous_modi.cpp` | 3차원·8차원 동차좌표 변환, 정규화 및 좌우 행렬 곱 |
-| `householder` | `householder.cpp` | `test_householder_modi.cpp` | 실수 2×2 반사 변환, 길이 보존, 좌우 적용 결과 및 명시적 행렬 비교 |
+| `householder` | `householder.cpp` | `test_householder_modi.cpp` | 실수 2×2·4×4 반사 변환, 길이 보존 및 연속 변환의 전치·켤레·좌우 곱 비교 |
 | `jacobi` | `jacobi.cpp` | `test_jacobi_modi.cpp` | 실수 3×3 Jacobi 회전 |
 | `qr_colpivoting` | `qr_colpivoting.cpp` | `test_qr_colpivoting_modi.cpp` | 열 피벗 QR의 행렬식, 랭크, 영공간 차원, 가역성과 초기화 전 접근 검사 |
 | `jacobisvd` | `jacobisvd.cpp` | `test_jacobisvd_modi.cpp` | 3×3 풀이, 2×2 복원과 직교성, 사전 할당 후 재계산 |
@@ -414,7 +439,7 @@ read -r -a sdk_cxx <<< "$CXX"
 | `zerosized` | `zerosized.cpp` | `test_zerosized_modi.cpp` | 빈 행렬·벡터·블록의 합·곱·노름·크기, 최솟값·최댓값 조회 오류 및 빈 블록 곱 |
 | `dense_storage` | `dense_storage.cpp` | `test_dense_storage_modi.cpp` | 고정·동적 저장 공간의 복사 생성, 대입 및 크기가 다른 두 저장 공간 교환 |
 | `initializer_list_construction` | `initializer_list_construction.cpp` | `test_initializer_list_construction_modi.cpp` | 정수 인수 해석, 길이 4·5 벡터와 배열, 고정·동적 5×4 행렬과 배열, 동적 열 벡터 |
-| `diagonal_matrix_variadic_ctor` | `diagonal_matrix_variadic_ctor.cpp` | `test_diagonal_matrix_variadic_ctor_modi.cpp` | 크기 0·3·4·7 대각행렬 생성과 비어 있지 않은 대각 원소 확인 |
+| `diagonal_matrix_variadic_ctor` | `diagonal_matrix_variadic_ctor.cpp` | `test_diagonal_matrix_variadic_ctor_modi.cpp` | 크기 0·3·4·5·7 대각행렬 생성, 암시적 형 변환 및 대각 원소 확인 |
 | `array_cwise` | `array_cwise.cpp` | `test_array_cwise_modi.cpp` | 배열, 스칼라·Map, 비교, 부호·역수·전치, 거듭제곱, 최소·최대, 절대차 및 지수 연산 |
 | `array_for_matrix` | `array_for_matrix.cpp` | `test_array_for_matrix_modi.cpp` | 벡터 노름과 행렬·배열의 원소별 최솟값 및 최댓값, 빈 벡터 노름 |
 | `dynalloc` | `dynalloc.cpp` | `test_dynalloc_modi.cpp` | 1~999바이트 할당 시 주소 정렬과 메모리 쓰기·해제 |
@@ -441,7 +466,7 @@ read -r -a sdk_cxx <<< "$CXX"
 | `half_float` | `half_float.cpp` | `test_half_float_modi.cpp` | 산술, 비교, 변환, 기초 수학, 나머지 및 삼각함수 1,230회 |
 | `bfloat16_float` | `bfloat16_float.cpp` | `test_bfloat16_float_modi.cpp` | 산술, 비교, 변환, 기초 수학 및 삼각함수 1,150회 |
 | `evaluators` | `evaluators.cpp` | `test_evaluators_modi.cpp` | 복사, 전치, 블록, 대입, 곱셈 및 연산 비용 검사 142건. 원본 144행 Random 범위, 339행 CwiseUnaryView 쓰기, 342행 Select, 489행 행렬 × 대각행렬 등 제외 |
-| `packetmath` | `packetmath.cpp` | `test_packetmath_modi.cpp` | ARM64 NEON 연산, 자료형 변환, 마스크, 부분합, 지수 및 수학 함수 70,710회 |
+| `packetmath` | `packetmath.cpp` | `test_packetmath_modi.cpp` | ARM64 NEON 정수·실수·복소수·bfloat16 연산, 자료형 변환, 마스크, 전치 및 수학 함수 99,050회 |
 | `sizeoverflow` | `sizeoverflow.cpp` | `test_sizeoverflow_modi.cpp` | 64비트 행렬·벡터 크기 초과와 bad_alloc 처리 27건 |
 | `ctorleak` | `ctorleak.cpp` | `test_ctorleak_modi.cpp` | 생성 도중 예외 발생과 객체 정리 60건 |
 | `exceptions` | `exceptions.cpp` | `test_exceptions_modi.cpp` | 곱셈·내적 중 예외 발생 및 임시 객체 정리 7건 |
