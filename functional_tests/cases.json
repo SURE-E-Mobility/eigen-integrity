@@ -855,6 +855,52 @@
             "occurrences": 20
           }
         }
+      },
+      {
+        "name": "linear_2_dynamic",
+        "upstream": "product_small.cpp",
+        "checks": {
+          "222": "row_product",
+          "233": "column_product"
+        }
+      },
+      {
+        "name": "linear_3_dynamic",
+        "upstream": "product_small.cpp",
+        "checks": {
+          "222": "row_product",
+          "233": "column_product"
+        }
+      },
+      {
+        "name": "linear_2_16",
+        "upstream": "product_small.cpp",
+        "checks": {
+          "222": "row_product",
+          "233": "column_product"
+        }
+      },
+      {
+        "name": "bug1311_rows_3",
+        "upstream": "product_small.cpp",
+        "checks": {
+          "244": "scale_product",
+          "246": "scale_left",
+          "248": "lazy_left",
+          "250": "lazy_both",
+          "252": "lazy_right"
+        }
+      },
+      {
+        "name": "bug1311_rows_5",
+        "upstream": "product_small.cpp",
+        "checks": {
+          "244": "scale_product",
+          "246": "scale_left",
+          "248": "lazy_left",
+          "250": "lazy_both",
+          "252": "lazy_right"
+        }
       }
     ],
     "targets": {
@@ -862,6 +908,11 @@
         "file": "Eigen/src/Core/Product.h",
         "line": 175,
         "statement": "return internal::evaluator<Derived>(derived()).coeff(row,col);"
+      },
+      "MatrixBase::lazyProduct": {
+        "file": "Eigen/src/Core/GeneralProduct.h",
+        "line": 428,
+        "statement": "return Product<Derived,OtherDerived,LazyProduct>(derived(), other.derived());"
       }
     }
   },
@@ -3449,6 +3500,14 @@
             "name": "empty_range_size",
             "occurrences": 100
           },
+          "176": {
+            "name": "constant_range",
+            "occurrences": 100
+          },
+          "178": {
+            "name": "constant_set_range",
+            "occurrences": 100
+          },
           "203": {
             "name": "set_unit_index",
             "occurrences": 1000
@@ -3457,6 +3516,28 @@
             "name": "set_unit_resized",
             "occurrences": 100
           }
+        }
+      },
+      {
+        "name": "fixed_array_head",
+        "upstream": "nullary.cpp",
+        "checks": {
+          "255": "fixed_head"
+        }
+      },
+      {
+        "name": "integer_large_range",
+        "upstream": "nullary.cpp",
+        "checks": {
+          "267": "large_range"
+        }
+      },
+      {
+        "name": "nullary_ref",
+        "upstream": "nullary.cpp",
+        "checks": {
+          "295": "ref_scaled_matrix",
+          "301": "ref_integer_range"
         }
       }
     ],
@@ -3500,6 +3581,16 @@
         "file": "Eigen/src/Core/CwiseNullaryOp.h",
         "line": 996,
         "statement": "return setUnit(i);"
+      },
+      "DenseBase::LinSpaced(low, high)": {
+        "file": "Eigen/src/Core/CwiseNullaryOp.h",
+        "line": 298,
+        "statement": "return DenseBase<Derived>::NullaryExpr(Derived::SizeAtCompileTime, internal::linspaced_op<Scalar>(low,high,Derived::SizeAtCompileTime));"
+      },
+      "linspaced_op_impl::operator()(integer)": {
+        "file": "Eigen/src/Core/functors/NullaryFunctors.h",
+        "line": 104,
+        "statement": "if(m_use_divisor) return m_low + convert_index<Scalar>(i)/m_divisor;"
       }
     }
   },
@@ -3719,6 +3810,32 @@
           "70": "block_coefficient_product",
           "71": "block_subtraction",
           "72": "block_scaling"
+        }
+      },
+      {
+        "name": "complex_double_fixed",
+        "upstream": "linearstructure.cpp",
+        "checks": {
+          "85": "real_times_matrix",
+          "89": "matrix_times_real",
+          "93": "matrix_div_real",
+          "97": "real_plus_array",
+          "101": "array_plus_real",
+          "105": "real_minus_array",
+          "109": "array_minus_real"
+        }
+      },
+      {
+        "name": "complex_float_dynamic",
+        "upstream": "linearstructure.cpp",
+        "checks": {
+          "85": "real_times_matrix",
+          "89": "matrix_times_real",
+          "93": "matrix_div_real",
+          "97": "real_plus_array",
+          "101": "array_plus_real",
+          "105": "real_minus_array",
+          "109": "array_minus_real"
         }
       }
     ],
@@ -5318,7 +5435,37 @@
             "occurrences": 4
           },
           "120": "vector_equal",
-          "121": "array_equal"
+          "121": "array_equal",
+          "127": {
+            "name": "row_matrix_values",
+            "occurrences": 4
+          },
+          "130": {
+            "name": "row_array_values",
+            "occurrences": 4
+          },
+          "132": "row_matrix_list",
+          "133": "row_array_list",
+          "139": {
+            "name": "dynamic_cols_matrix_values",
+            "occurrences": 4
+          },
+          "142": {
+            "name": "dynamic_cols_array_values",
+            "occurrences": 4
+          },
+          "144": "dynamic_cols_matrix_list",
+          "145": "dynamic_cols_array_list",
+          "151": {
+            "name": "dynamic_rows_matrix_values",
+            "occurrences": 4
+          },
+          "154": {
+            "name": "dynamic_rows_array_values",
+            "occurrences": 4
+          },
+          "156": "dynamic_rows_matrix_list",
+          "157": "dynamic_rows_array_list"
         }
       },
       {
@@ -5334,7 +5481,37 @@
             "occurrences": 4
           },
           "120": "vector_equal",
-          "121": "array_equal"
+          "121": "array_equal",
+          "127": {
+            "name": "row_matrix_values",
+            "occurrences": 4
+          },
+          "130": {
+            "name": "row_array_values",
+            "occurrences": 4
+          },
+          "132": "row_matrix_list",
+          "133": "row_array_list",
+          "139": {
+            "name": "dynamic_cols_matrix_values",
+            "occurrences": 4
+          },
+          "142": {
+            "name": "dynamic_cols_array_values",
+            "occurrences": 4
+          },
+          "144": "dynamic_cols_matrix_list",
+          "145": "dynamic_cols_array_list",
+          "151": {
+            "name": "dynamic_rows_matrix_values",
+            "occurrences": 4
+          },
+          "154": {
+            "name": "dynamic_rows_array_values",
+            "occurrences": 4
+          },
+          "156": "dynamic_rows_matrix_list",
+          "157": "dynamic_rows_array_list"
         }
       },
       {
@@ -5526,6 +5703,72 @@
           "67": "five_list",
           "70": "five_copy"
         }
+      },
+      {
+        "name": "float_array_list",
+        "upstream": "initializer_list_construction.cpp",
+        "checks": {
+          "245": "empty_cols",
+          "246": "empty_rows",
+          "267": {
+            "name": "fixed_entries",
+            "occurrences": 20
+          },
+          "271": "fixed_comma",
+          "282": "dynamic_cols",
+          "283": "dynamic_rows",
+          "287": {
+            "name": "dynamic_entries",
+            "occurrences": 20
+          },
+          "300": "dynamic_reference"
+        }
+      },
+      {
+        "name": "float_dynamic_vector",
+        "upstream": "initializer_list_construction.cpp",
+        "checks": {
+          "317": {
+            "name": "vector_entries",
+            "occurrences": 4
+          },
+          "319": "vector_rows",
+          "320": "vector_cols",
+          "321": "vector_list"
+        }
+      },
+      {
+        "name": "double_array_list",
+        "upstream": "initializer_list_construction.cpp",
+        "checks": {
+          "245": "empty_cols",
+          "246": "empty_rows",
+          "267": {
+            "name": "fixed_entries",
+            "occurrences": 20
+          },
+          "271": "fixed_comma",
+          "282": "dynamic_cols",
+          "283": "dynamic_rows",
+          "287": {
+            "name": "dynamic_entries",
+            "occurrences": 20
+          },
+          "300": "dynamic_reference"
+        }
+      },
+      {
+        "name": "double_dynamic_vector",
+        "upstream": "initializer_list_construction.cpp",
+        "checks": {
+          "317": {
+            "name": "vector_entries",
+            "occurrences": 4
+          },
+          "319": "vector_rows",
+          "320": "vector_cols",
+          "321": "vector_list"
+        }
       }
     ],
     "targets": {
@@ -5558,6 +5801,11 @@
         "file": "Eigen/src/Core/PlainObjectBase.h",
         "line": 368,
         "statement": "auto x = {(m_storage.data()[i++] = args, 0)...};"
+      },
+      "PlainObjectBase(list, column vector)": {
+        "file": "Eigen/src/Core/PlainObjectBase.h",
+        "line": 386,
+        "statement": "std::copy(list.begin()->begin(), list.begin()->end(), m_storage.data());"
       }
     }
   },
@@ -5652,11 +5900,11 @@
           "111": "array_minus_scalar",
           "112": "constant_minus_array",
           "113": "multiply_subtract",
+          "116": "add_scalar",
+          "119": "subtract_scalar",
           "124": "map_subtract",
           "128": "map_add",
           "132": "map_multiply",
-          "116": "add_scalar",
-          "119": "subtract_scalar",
           "141": "abs_column_sum",
           "142": "abs_row_sum",
           "144": "near_column_sum",
@@ -5676,7 +5924,23 @@
           "182": "scalar_list",
           "184": "real_list",
           "186": "scaled_list",
-          "189": "pointer_list"
+          "189": "pointer_list",
+          "213": "vector_index",
+          "215": "vector_int",
+          "220": "vector_list_index",
+          "222": "vector_list_int",
+          "230": "matrix_rows_index",
+          "231": "matrix_cols_index",
+          "233": "matrix_rows_int",
+          "234": "matrix_cols_int",
+          "237": "pair_index",
+          "239": "pair_int",
+          "244": "list_rows_index",
+          "245": "list_cols_index",
+          "247": "list_rows_int",
+          "248": "list_cols_int",
+          "251": "list_pair_index",
+          "253": "list_pair_int"
         }
       },
       {
@@ -5690,11 +5954,27 @@
           "111": "array_minus_scalar",
           "112": "constant_minus_array",
           "113": "multiply_subtract",
+          "116": "add_scalar",
+          "119": "subtract_scalar",
           "124": "map_subtract",
           "128": "map_add",
           "132": "map_multiply",
-          "116": "add_scalar",
-          "119": "subtract_scalar"
+          "213": "vector_index",
+          "215": "vector_int",
+          "220": "vector_list_index",
+          "222": "vector_list_int",
+          "230": "matrix_rows_index",
+          "231": "matrix_cols_index",
+          "233": "matrix_rows_int",
+          "234": "matrix_cols_int",
+          "237": "pair_index",
+          "239": "pair_int",
+          "244": "list_rows_index",
+          "245": "list_cols_index",
+          "247": "list_rows_int",
+          "248": "list_cols_int",
+          "251": "list_pair_index",
+          "253": "list_pair_int"
         }
       },
       {
@@ -5742,7 +6022,10 @@
           "398": "logical_not",
           "421": "sign_negated",
           "422": "sign_to_abs",
-          "423": "sign_times_abs"
+          "423": "sign_times_abs",
+          "460": "scalar_inverse",
+          "465": "transpose_once",
+          "467": "transpose_twice"
         }
       },
       {
@@ -5761,6 +6044,18 @@
           "620": "min_nan",
           "624": "max_numbers",
           "625": "min_numbers"
+        }
+      },
+      {
+        "name": "complex_float_dynamic",
+        "upstream": "array_cwise.cpp",
+        "checks": {
+          "564": "complex_sign_negation",
+          "565": "complex_sign_abs",
+          "572": "complex_inverse",
+          "577": "transpose_once",
+          "579": "transpose_twice",
+          "584": "transpose_131"
         }
       }
     ],
@@ -5829,6 +6124,16 @@
         "file": "Eigen/src/Core/Array.h",
         "line": 82,
         "statement": "Base::setConstant(value);"
+      },
+      "ArrayBase::inverse": {
+        "file": "Eigen/src/plugins/ArrayCwiseUnaryOps.h",
+        "line": 202,
+        "statement": "return InverseReturnType(derived());"
+      },
+      "scalar_sign_op::operator()(complex)": {
+        "file": "Eigen/src/Core/functors/UnaryFunctors.h",
+        "line": 961,
+        "statement": "real_type aa = numext::abs(a);"
       }
     }
   },
@@ -6083,6 +6388,10 @@
         "checks": {
           "53": "integer_trait",
           "55": "signed_trait",
+          "91": "assign_existing",
+          "93": "assign_default",
+          "96": "real_const",
+          "97": "real_mutable",
           "100": "self_equal",
           "101": "different",
           "102": "not_equal_other",
@@ -6092,7 +6401,14 @@
           "115": "double_sum",
           "116": "subtract_sum",
           "117": "scalar_multiply",
-          "118": "distributive"
+          "118": "distributive",
+          "120": "add_assign",
+          "122": "subtract_assign",
+          "124": "scale_assign",
+          "128": "identity_product",
+          "129": "left_distribute",
+          "130": "transpose_distribute",
+          "131": "associate"
         }
       },
       {
@@ -6101,6 +6417,10 @@
         "checks": {
           "53": "integer_trait",
           "55": "signed_trait",
+          "91": "assign_existing",
+          "93": "assign_default",
+          "96": "real_const",
+          "97": "real_mutable",
           "100": "self_equal",
           "101": "different",
           "102": "not_equal_other",
@@ -6110,7 +6430,14 @@
           "115": "double_sum",
           "116": "subtract_sum",
           "117": "scalar_multiply",
-          "118": "distributive"
+          "118": "distributive",
+          "120": "add_assign",
+          "122": "subtract_assign",
+          "124": "scale_assign",
+          "128": "identity_product",
+          "129": "left_distribute",
+          "130": "transpose_distribute",
+          "131": "associate"
         }
       }
     ],

@@ -141,10 +141,14 @@ void testVectorType(const VectorType& base)
     m.setLinSpaced(n0,low,low-RealScalar(1));
     VERIFY(m.size()==n0);
 
-  }
-  // [VERIFICATION] Restore the non-empty vector after the zero-size checks.
-#line 177 "upstream/test/nullary.cpp"
+#line 175 "upstream/test/nullary.cpp"
+    // empty range only:
+    VERIFY_IS_APPROX(VectorType::LinSpaced(size,low,low),VectorType::Constant(size,low));
     m.setLinSpaced(size,low,low);
+    VERIFY_IS_APPROX(m,VectorType::Constant(size,low));
+#line 194 "upstream/test/nullary.cpp"
+  }
+
 #line 196 "upstream/test/nullary.cpp"
   // test setUnit()
   if(m.size()>0)
@@ -164,6 +168,48 @@ void testVectorType(const VectorType& base)
   }
 }
 
+#line 250 "upstream/test/nullary.cpp"
+template<int>
+void bug1630()
+{
+  Array4d x4 = Array4d::LinSpaced(0.0, 1.0);
+  Array3d x3(Array4d::LinSpaced(0.0, 1.0).head(3));
+  VERIFY_IS_APPROX(x4.head(3), x3);
+}
+
+template<int>
+void nullary_overflow()
+{
+  // Check possible overflow issue
+  int n = 60000;
+  ArrayXi a1(n), a2(n);
+  a1.setLinSpaced(n, 0, n-1);
+  for(int i=0; i<n; ++i)
+    a2(i) = i;
+  VERIFY_IS_APPROX(a1,a2);
+}
+
+template<int>
+void nullary_internal_logic()
+{
+#line 289 "upstream/test/nullary.cpp"
+  // Regression unit test for a weird MSVC bug.
+  // Search "nullary_wrapper_workaround_msvc" in CoreEvaluators.h for the details.
+  // See also traits<Ref>::match.
+  {
+    MatrixXf A = MatrixXf::Random(3,3);
+    Ref<const MatrixXf> R = 2.0*A;
+    VERIFY_IS_APPROX(R, A+A);
+
+    Ref<const MatrixXf> R1 = MatrixXf::Random(3,3)+A;
+
+    VectorXi V = VectorXi::Random(3);
+    Ref<const VectorXi> R2 = VectorXi::LinSpaced(3,1,3)+V;
+    VERIFY_IS_APPROX(R2, V+Vector3i(1,2,3));
+#line 312 "upstream/test/nullary.cpp"
+  }
+}
+
 #line 1 "test_nullary_modi.cpp (driver)"
 // [VERIFICATION] Register the selected original calls with the test runner.
 int main() {
@@ -179,5 +225,8 @@ int main() {
             for (int i = 0; i < 100; ++i)
                 testVectorType(VectorXd(internal::random<int>(2,30000)));
         });
+        eigen_test::run("fixed_array_head", [] { bug1630<0>(); });
+        eigen_test::run("integer_large_range", [] { nullary_overflow<0>(); });
+        eigen_test::run("nullary_ref", [] { nullary_internal_logic<0>(); });
     });
 }

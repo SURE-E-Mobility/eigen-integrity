@@ -12,6 +12,11 @@
 
 using namespace Eigen;
 
+// [VERIFICATION] Use the upstream exact integer comparison for these expressions.
+#line 14 "upstream/test/integer_types.cpp"
+#undef VERIFY_IS_APPROX
+#define VERIFY_IS_APPROX(a, b) VERIFY((a)==(b));
+
 #line 49 "upstream/test/integer_types.cpp"
 template<typename MatrixType> void integer_type_tests(const MatrixType& m)
 {
@@ -43,6 +48,14 @@ template<typename MatrixType> void integer_type_tests(const MatrixType& m)
   do {
     m1 = MatrixType::Random(rows, cols);
   } while(m1 == mzero || m1 == m2);
+#line 91 "upstream/test/integer_types.cpp"
+  VERIFY_IS_APPROX(m3 = m1,m1);
+  MatrixType m4;
+  VERIFY_IS_APPROX(m4 = m1,m1);
+
+  m3.real() = m1.real();
+  VERIFY_IS_APPROX(static_cast<const MatrixType&>(m3).real(), static_cast<const MatrixType&>(m1).real());
+  VERIFY_IS_APPROX(static_cast<const MatrixType&>(m3).real(), m1.real());
 #line 99 "upstream/test/integer_types.cpp"
   // check == / != operators
   VERIFY(m1==m1);
@@ -64,6 +77,20 @@ template<typename MatrixType> void integer_type_tests(const MatrixType& m)
   VERIFY_IS_EQUAL(m1+m2-m1,                m2);
   VERIFY_IS_EQUAL(m1*s1,                   s1*m1);
   VERIFY_IS_EQUAL((m1+m2)*s1,              s1*m1+s1*m2);
+#line 119 "upstream/test/integer_types.cpp"
+  m3 = m2; m3 += m1;
+  VERIFY_IS_EQUAL(m3,                      m1+m2);
+  m3 = m2; m3 -= m1;
+  VERIFY_IS_EQUAL(m3,                      m2-m1);
+  m3 = m2; m3 *= s1;
+  VERIFY_IS_EQUAL(m3,                      s1*m2);
+
+  // check matrix product.
+
+  VERIFY_IS_APPROX(identity * m1, m1);
+  VERIFY_IS_APPROX(square * (m1 + m2), square * m1 + square * m2);
+  VERIFY_IS_APPROX((m1 + m2).transpose() * square, m1.transpose() * square + m2.transpose() * square);
+  VERIFY_IS_APPROX((m1 * m2.transpose()) * m1, m1 * (m2.transpose() * m1));
 #line 132 "upstream/test/integer_types.cpp"
 }
 

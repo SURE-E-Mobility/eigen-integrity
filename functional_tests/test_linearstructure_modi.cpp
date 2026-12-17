@@ -73,6 +73,32 @@ template<typename MatrixType> void linearStructure(const MatrixType& m)
   VERIFY_IS_APPROX(m1.block(0,0,rows,cols) * s1, m1 * s1);
 }
 
+// [VERIFICATION] Keep the value comparisons. The upstream g_called probes require instrumented operators.
+#line 76 "upstream/test/linearstructure.cpp"
+template<typename MatrixType> void real_complex(DenseIndex rows = MatrixType::RowsAtCompileTime, DenseIndex cols = MatrixType::ColsAtCompileTime)
+{
+  typedef typename MatrixType::Scalar Scalar;
+  typedef typename MatrixType::RealScalar RealScalar;
+
+  RealScalar s = internal::random<RealScalar>();
+  MatrixType m1 = MatrixType::Random(rows, cols);
+#line 85 "upstream/test/linearstructure.cpp"
+  VERIFY_IS_APPROX(s*m1, Scalar(s)*m1);
+#line 89 "upstream/test/linearstructure.cpp"
+  VERIFY_IS_APPROX(m1*s, m1*Scalar(s));
+#line 93 "upstream/test/linearstructure.cpp"
+  VERIFY_IS_APPROX(m1/s, m1/Scalar(s));
+#line 97 "upstream/test/linearstructure.cpp"
+  VERIFY_IS_APPROX(s+m1.array(), Scalar(s)+m1.array());
+#line 101 "upstream/test/linearstructure.cpp"
+  VERIFY_IS_APPROX(m1.array()+s, m1.array()+Scalar(s));
+#line 105 "upstream/test/linearstructure.cpp"
+  VERIFY_IS_APPROX(s-m1.array(), Scalar(s)-m1.array());
+#line 109 "upstream/test/linearstructure.cpp"
+  VERIFY_IS_APPROX(m1.array()-s, m1.array()-Scalar(s));
+#line 111 "upstream/test/linearstructure.cpp"
+}
+
 #line 1 "test_linearstructure_modi.cpp (driver)"
 // [VERIFICATION] Register the selected original calls with the test runner.
 int main() {
@@ -80,5 +106,7 @@ int main() {
         eigen_test::run("float_2x2", [] { linearStructure(Matrix2f()); });
         eigen_test::run("double_vector_3", [] { linearStructure(Vector3d()); });
         eigen_test::run("double_4x4", [] { linearStructure(Matrix4d()); });
+        eigen_test::run("complex_double_fixed", [] { real_complex<Matrix4cd>(); });
+        eigen_test::run("complex_float_dynamic", [] { real_complex<MatrixXcf>(10,10); });
     });
 }

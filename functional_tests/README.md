@@ -35,7 +35,7 @@ bash functional_tests/run_tests.sh \
   product_large numext special_numbers block inverse lu
 ```
 
-위 21개 파일에서 103,238회 비교를 예상합니다. 그중 `numext`는 원본 내부의 100회 및 1,000회 반복을 포함해 90,260회입니다. 비교 횟수는 고유 시험 케이스 수와 다릅니다. 진행 도중 중단되면 위 목록에서 완료한 시험을 빼고 재실행할 수 있습니다.
+위 21개 파일에서 104,034회 비교를 예상합니다. 그중 `numext`는 원본 내부의 100회 및 1,000회 반복을 포함해 90,260회입니다. 비교 횟수는 고유 시험 케이스 수와 다릅니다. 진행 도중 중단되면 위 목록에서 완료한 시험을 빼고 재실행할 수 있습니다.
 
 현재 PC의 시험별 최신 실행 결과와 비교 진행률은 다른 WSL 터미널에서도 조회할 수 있습니다.
 
@@ -47,6 +47,31 @@ watch -n 5 bash functional_tests/show_status.sh lu
 `NO_LOG`는 이 PC에 해당 시험의 실행 기록이 없음을 뜻합니다. `NO_SUMMARY`는 최종 로그가 없고 실행 프로세스도 확인되지 않은 상태입니다. `INTERRUPTED`는 종료 코드 130 또는 143이 남은 실행을 뜻합니다. 진행률은 각 실행 폴더에 저장된 `cases.json`을 기준으로 계산합니다. 조회 명령은 생성된 파일을 읽기만 하므로 `watch`에서 `Ctrl+C`를 눌러도 다른 터미널의 시험은 계속 실행됩니다.
 
 `all`은 표 순서대로 실행하며, 각 시험의 결과는 `report/<시험 이름>/run_*/`에 저장합니다. `summary.json`은 빌드·시험·커버리지 상태, `observations.csv`는 각 비교의 결과를 기록합니다. 수집한 로그를 바탕으로 고객 양식의 `SWUnitTestReport.xlsx`를 생성합니다. 함수 실행 여부는 제품 헤더의 gcov 기록으로 판단합니다. `block`의 반환문처럼 한 문장이 두 줄에 걸칠 때는 등록한 두 줄 중 실행 기록이 있는 한 줄만 사용합니다. 두 줄의 횟수를 더하지 않으며, 실제 집계한 줄 번호를 `summary.json`에 남깁니다. 일부 확인 위치에 실행 기록이 없어도 시험 판정과 커버리지 상태는 각각 확인할 수 있습니다.
+
+## 원본 검사 80곳 추가 (기준 커밋 1355d9c)
+
+직전 실행에서 수정 후 제품 3,711개 함수 중 1,902개(51.25%)의 실행을 확인했습니다. 이번에는 남아 있던 원본 검사 후보 219곳 중 80곳을 기존 시험 파일 6개에 추가했습니다. 남은 139곳은 적용 가능성을 추가로 검토해야 합니다. 아래 예상 횟수에는 반복과 자료형별 비교가 포함됩니다. 신규 함수 수는 실행 후 gcov 기록으로 집계합니다.
+
+| 시험 | 원본 추가 위치 | 직전 비교 | 예상 비교 | 추가한 내용 |
+|---|---:|---:|---:|---|
+| initializer_list_construction | 24 | 202 | 368 | 고정 행 벡터, 한쪽 크기가 동적인 행렬·배열, 5×4 배열과 동적 열 벡터 생성 |
+| integer_types | 11 | 240 | 460 | 부호 없는 정수의 대입, 실수부, 복합 대입, 행렬 곱의 분배·결합 법칙 |
+| linearstructure | 7 | 630 | 770 | 실수와 복소수 행렬의 곱셈·나눗셈 및 배열 덧셈·뺄셈 |
+| product_small | 7 | 230 | 390 | 행·열 블록 곱과 3행·5행 행렬의 lazyProduct |
+| nullary | 6 | 2,116 | 2,320 | 양 끝값이 같은 수열, 고정 배열 일부, 정수 60,000개 및 Ref 계산 결과 |
+| array_cwise | 25 | 860 | 1,270 | 배열 생성 인수, 원소별 역수, 복소수 부호와 제자리 전치 |
+| 합계 | 80 | 4,278 | 5,578 | 1,300회 증가 예정 |
+
+SDK 환경을 불러온 뒤 저장소 루트에서 다음 명령을 한 번 실행합니다.
+
+```bash
+bash functional_tests/run_tests.sh initializer_list_construction integer_types linearstructure product_small nullary array_cwise
+```
+
+- `integer_types`는 원본 14~15행의 정수 동등 비교를 그대로 사용합니다. 부호 있는 정수의 오버플로 가능성이 있는 연산은 이번 범위에서 제외했습니다.
+- `linearstructure`는 결과값을 비교합니다. 별도 계측 코드가 필요한 원본의 `g_called` 최적화 검사는 제외했습니다.
+- `nullary`는 기존 동적 벡터 입력 100회에 원본 176·178행을 추가하고 255·267·295·301행을 한 번씩 검사합니다. 내부 형식의 컴파일 검사와 동적 정수 벡터의 추가 반복은 포함하지 않습니다.
+- 제품 확인 위치 6곳을 추가했습니다. 기존 실행 결과와 비교할 때는 시험별 최신 결과만 반영합니다. 아래 이전 단계별 표의 비교 횟수는 당시 설정 기준입니다.
 
 ## 후속 기능시험 5개와 집계 위치 수정 1개 (기준 커밋 1f877c1)
 
@@ -203,7 +228,7 @@ read -r -a sdk_cxx <<< "$CXX"
 | `lu` | `lu.cpp` | `test_lu_modi.cpp` | 부분 피벗 LU의 분해·복원·풀이·조건수·초기화 검사 |
 | `inplace_decomposition` | `inplace_decomposition.cpp` | `test_inplace_decomposition_modi.cpp` | 부분 피벗 LU의 제자리 분해, 4×3 열 피벗 QR 제자리 분해 및 최소제곱 풀이 |
 | `prec_inverse_4x4` | `prec_inverse_4x4.cpp` | `test_prec_inverse_4x4_modi.cpp` | 원본 4×4 순열행렬 검사, 5×5 행렬의 4×4 블록 역행렬 |
-| `product_small` | `product_small.cpp` | `test_product_small_modi.cpp` | 고정·가변 크기 벡터 곱, 동적 bool 행렬 누적 곱과 전치 |
+| `product_small` | `product_small.cpp` | `test_product_small_modi.cpp` | 고정·동적 벡터 곱, 동적 bool 행렬 누적 곱, 블록 곱 및 lazyProduct |
 | `cholesky` | `cholesky.cpp` | `test_cholesky_modi.cpp` | 2×2 LLT·LDLT의 복원·풀이·조건수·갱신, 부호 판정 및 결함 241 재검사, LLT 풀이의 복합 대입과 LDLT 오류 입력 5종 |
 | `geo_homogeneous` | `geo_homogeneous.cpp` | `test_geo_homogeneous_modi.cpp` | 3차원·8차원 동차좌표 변환, 정규화 및 좌우 행렬 곱 |
 | `householder` | `householder.cpp` | `test_householder_modi.cpp` | 실수 2×2 반사 변환, 길이 보존, 좌우 적용 결과 및 명시적 행렬 비교 |
@@ -225,9 +250,9 @@ read -r -a sdk_cxx <<< "$CXX"
 | `ref` | `ref.cpp` | `test_ref_modi.cpp` | Ref로 원본 행렬과 블록 참조 및 변경 전파, 고정 크기 행·열 참조 및 전치 |
 | `redux` | `redux.cpp` | `test_redux_modi.cpp` | 합·평균·곱·최솟값·최댓값과 빈 블록의 집계 |
 | `product_extra` | `product_extra.cpp` | `test_product_extra_modi.cpp` | 행렬 곱과 스칼라 곱을 섞은 원본 회귀 시험 |
-| `nullary` | `nullary.cpp` | `test_nullary_modi.cpp` | 단위·상수행렬, LinSpaced 및 setLinSpaced의 크기 변경과 경계값, setUnit 두 형식 |
+| `nullary` | `nullary.cpp` | `test_nullary_modi.cpp` | 단위·상수행렬, 등간격 수열과 경계값, 정수 수열, Ref 및 setUnit |
 | `visitor` | `visitor.cpp` | `test_visitor_modi.cpp` | 최솟값·최댓값과 위치, NaN 전파 옵션, 벡터 동률과 NaN 처리 |
-| `linearstructure` | `linearstructure.cpp` | `test_linearstructure_modi.cpp` | 행렬·벡터의 사칙연산과 복합 대입 |
+| `linearstructure` | `linearstructure.cpp` | `test_linearstructure_modi.cpp` | 행렬·벡터 연산과 복합 대입, 실수와 복소수 행렬의 혼합 연산 |
 | `selfadjoint` | `selfadjoint.cpp` | `test_selfadjoint_modi.cpp` | 상·하삼각 뷰에서 대칭 행렬 생성과 더하기·빼기 |
 | `permutationmatrices` | `permutationmatrices.cpp` | `test_permutationmatrices_modi.cpp` | Map에 순열 및 역순열을 대입하는 원본 회귀 시험 |
 | `diagonalmatrices` | `diagonalmatrices.cpp` | `test_diagonalmatrices_modi.cpp` | 대각 표현식 변환·대입, 대각행렬이 왼쪽인 곱 |
@@ -244,12 +269,12 @@ read -r -a sdk_cxx <<< "$CXX"
 | `special_numbers` | `special_numbers.cpp` | `test_special_numbers_modi.cpp` | 일반 값·NaN·무한대 구분, 원본의 10 × g_repeat 적용 |
 | `zerosized` | `zerosized.cpp` | `test_zerosized_modi.cpp` | 빈 행렬·벡터·블록의 합·곱·노름·크기, 최솟값·최댓값 조회 오류 및 빈 블록 곱 |
 | `dense_storage` | `dense_storage.cpp` | `test_dense_storage_modi.cpp` | 고정·동적 저장 공간의 복사 생성, 대입 및 크기가 다른 두 저장 공간 교환 |
-| `initializer_list_construction` | `initializer_list_construction.cpp` | `test_initializer_list_construction_modi.cpp` | 정수 인수 해석, 길이 4·5 벡터와 배열, 고정·동적 5×4 행렬 생성 |
+| `initializer_list_construction` | `initializer_list_construction.cpp` | `test_initializer_list_construction_modi.cpp` | 정수 인수 해석, 길이 4·5 벡터와 배열, 고정·동적 5×4 행렬과 배열, 동적 열 벡터 |
 | `diagonal_matrix_variadic_ctor` | `diagonal_matrix_variadic_ctor.cpp` | `test_diagonal_matrix_variadic_ctor_modi.cpp` | 크기 0·3·4·7 대각행렬 생성과 비어 있지 않은 대각 원소 확인 |
-| `array_cwise` | `array_cwise.cpp` | `test_array_cwise_modi.cpp` | 배열 복사, 스칼라·Map 연산, 대소 비교와 논리 연산, 행·열 개수와 부호 |
+| `array_cwise` | `array_cwise.cpp` | `test_array_cwise_modi.cpp` | 배열 생성·복사, 스칼라·Map 연산, 비교·논리 연산, 실수·복소수의 부호·역수·전치 |
 | `array_for_matrix` | `array_for_matrix.cpp` | `test_array_for_matrix_modi.cpp` | 벡터 노름과 행렬·배열의 원소별 최솟값 및 최댓값, 빈 벡터 노름 |
 | `dynalloc` | `dynalloc.cpp` | `test_dynalloc_modi.cpp` | 1~999바이트 할당 시 주소 정렬과 메모리 쓰기·해제 |
-| `integer_types` | `integer_types.cpp` | `test_integer_types_modi.cpp` | 부호 없는 정수 행렬의 형식과 동등 비교, 덧셈·뺄셈 |
+| `integer_types` | `integer_types.cpp` | `test_integer_types_modi.cpp` | 부호 없는 정수의 대입과 동등 비교, 복합 대입 및 행렬 곱 |
 | `product_large` | `product_large.cpp` | `test_product_large_modi.cpp` | 입력과 출력이 같은 행렬·벡터 곱, 역행렬 곱 회귀 검사 1622, 캐시 설정과 조회 |
 | `numext` | `numext.cpp` | `test_numext_modi.cpp` | 실수 절댓값과 제곱, 복소수 위상, 실수·복소수 제곱근과 역제곱근 |
 | `first_aligned` | `first_aligned.cpp` | `test_first_aligned_modi.cpp` | 서로 다른 시작 위치 및 비정렬 주소에서 정렬되는 첫 원소 탐색 |
