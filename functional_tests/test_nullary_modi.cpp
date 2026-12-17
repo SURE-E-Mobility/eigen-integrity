@@ -210,6 +210,32 @@ void nullary_internal_logic()
   }
 }
 
+// [VERIFICATION] Isolate the original integer-only tail. The selected 9..300 sizes and bounded start fit int.
+template<typename VectorType>
+void integer_linspaced(const VectorType& base)
+{
+#line 66 "upstream/test/nullary.cpp"
+  typedef typename VectorType::Scalar Scalar;
+#line 69 "upstream/test/nullary.cpp"
+  const Index size = base.size();
+    Scalar low = internal::random<Scalar>(-500,500);
+#line 180 "upstream/test/nullary.cpp"
+    if(NumTraits<Scalar>::IsInteger)
+    {
+      VERIFY_IS_APPROX( VectorType::LinSpaced(size,low,low+Scalar(size-1)), VectorType::LinSpaced(size,low+Scalar(size-1),low).reverse() );
+
+      if(VectorType::SizeAtCompileTime==Dynamic)
+      {
+        // Check negative multiplicator path:
+        for(Index k=1; k<5; ++k)
+          VERIFY_IS_APPROX( VectorType::LinSpaced(size,low,low+Scalar((size-1)*k)), VectorType::LinSpaced(size,low+Scalar((size-1)*k),low).reverse() );
+        // Check negative divisor path:
+        for(Index k=1; k<5; ++k)
+          VERIFY_IS_APPROX( VectorType::LinSpaced(size*k,low,low+Scalar(size-1)), VectorType::LinSpaced(size*k,low+Scalar(size-1),low).reverse() );
+      }
+    }
+  }
+
 #line 1 "test_nullary_modi.cpp (driver)"
 // [VERIFICATION] Register the selected original calls with the test runner.
 int main() {
@@ -228,5 +254,6 @@ int main() {
         eigen_test::run("fixed_array_head", [] { bug1630<0>(); });
         eigen_test::run("integer_large_range", [] { nullary_overflow<0>(); });
         eigen_test::run("nullary_ref", [] { nullary_internal_logic<0>(); });
+        eigen_test::run("integer_linspaced_reverse", [] { integer_linspaced(VectorXi(internal::random<int>(9,300))); });
     });
 }

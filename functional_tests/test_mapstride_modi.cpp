@@ -241,5 +241,7 @@ int main() {
         eigen_test::run("float_row_4_unaligned", [] { map_class_vector<Unaligned>(RowVector4f()); });
         eigen_test::run("bug1453_strides", [] { bug1453<0>(); });
         eigen_test::run("matrix4d_aligned", [] { map_class_matrix<Aligned>(Matrix4d()); });
+        // [VERIFICATION] Exercise upstream line 174 with the same dimensions and row-major storage.
+        eigen_test::run("matrix4d_aligned_row_major", [] { map_class_matrix<Aligned>(Matrix<double,4,4,RowMajor>()); });
     });
 }

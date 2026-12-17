@@ -39,6 +39,8 @@ template<int SizeAtCompileType> void mixingtypes(int size = SizeAtCompileType)
   Vec_d vd    = vf.template cast<double>();
   Vec_cf vcf  = Vec_cf::Random(size,1);
   Vec_cd vcd  = vcf.template cast<complex<double> >();
+#line 105 "upstream/test/mixingtypes.cpp"
+  double epsd = std::sqrt(std::numeric_limits<double>::min EIGEN_EMPTY ());
 #line 149 "upstream/test/mixingtypes.cpp"
   // check dot product
   vf.dot(vf);
@@ -69,6 +71,15 @@ template<int SizeAtCompileType> void mixingtypes(int size = SizeAtCompileType)
 
   VERIFY_IS_APPROX( md.array()  - mcd.array(), md.template cast<CD>().eval().array() - mcd.array() );
   VERIFY_IS_APPROX( mcd.array() - md.array(),  mcd.array() - md.template cast<CD>().eval().array() );
+#line 264 "upstream/test/mixingtypes.cpp"
+  if(mcd.array().abs().minCoeff()>epsd)
+  {
+    VERIFY_IS_APPROX( md.array() / mcd.array(), md.template cast<CD>().eval().array() / mcd.array() );
+  }
+  if(md.array().abs().minCoeff()>epsd)
+  {
+    VERIFY_IS_APPROX( mcd.array() / md.array(), mcd.array() / md.template cast<CD>().eval().array() );
+  }
 #line 282 "upstream/test/mixingtypes.cpp"
   rcd = mcd;
   VERIFY_IS_APPROX( rcd = md, md.template cast<CD>().eval() );
@@ -78,6 +89,12 @@ template<int SizeAtCompileType> void mixingtypes(int size = SizeAtCompileType)
   VERIFY_IS_APPROX( rcd -= md, mcd - md.template cast<CD>().eval() );
   rcd = mcd;
   VERIFY_IS_APPROX( rcd.array() *= md.array(), mcd.array() * md.template cast<CD>().eval().array() );
+#line 290 "upstream/test/mixingtypes.cpp"
+  rcd = mcd;
+  if(md.array().abs().minCoeff()>epsd)
+  {
+    VERIFY_IS_APPROX( rcd.array() /= md.array(), mcd.array() / md.template cast<CD>().eval().array() );
+  }
 #line 310 "upstream/test/mixingtypes.cpp"
 }
 

@@ -94,11 +94,37 @@ template<typename MatrixType> void integer_type_tests(const MatrixType& m)
 #line 132 "upstream/test/integer_types.cpp"
 }
 
+#line 19 "upstream/test/integer_types.cpp"
+template<typename MatrixType> void signed_integer_type_tests(const MatrixType& m)
+{
+  typedef typename MatrixType::Scalar Scalar;
+#line 26 "upstream/test/integer_types.cpp"
+  Index rows = m.rows();
+  Index cols = m.cols();
+
+// [VERIFICATION] Bound the original signed inputs to avoid overflow in both sides of the identities.
+  MatrixType m1(rows,cols), m2(rows,cols), mzero = MatrixType::Zero(rows,cols);
+  auto fill = [](MatrixType& x) {
+    for (Index j = 0; j < x.cols(); ++j)
+      for (Index i = 0; i < x.rows(); ++i)
+        x(i,j) = internal::random<Scalar>(-100,100);
+  };
+  fill(m2);
+  do { fill(m1); } while(m1 == mzero || m1 == m2);
+  Scalar s1;
+  do { s1 = internal::random<Scalar>(-100,100); } while(s1 == 0);
+#line 44 "upstream/test/integer_types.cpp"
+  VERIFY_IS_EQUAL(-(-m1),                  m1);
+  VERIFY_IS_EQUAL(-m2+m1+m2,               m1);
+  VERIFY_IS_EQUAL((-m1+m2)*s1,             -s1*m1+s1*m2);
+}
+
 #line 1 "test_integer_types_modi.cpp (driver)"
 // [VERIFICATION] Record each selected upstream call separately.
 int main() {
     return eigen_test::run_repeated([] {
         eigen_test::run("uint_1x1", [] { integer_type_tests(Matrix<unsigned int, 1, 1>()); });
         eigen_test::run("ulong_3x4", [] { integer_type_tests(Matrix<unsigned long, 3, 4>()); });
+        eigen_test::run("signed_long_2x2", [] { signed_integer_type_tests(Matrix<long,2,2>()); });
     });
 }

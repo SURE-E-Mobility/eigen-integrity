@@ -12,6 +12,7 @@
 #include <vector>
 #include "support/support.hpp"
 #include "../data/upstream/test/packetmath_test_shared.h"
+#include "../data/upstream/test/random_without_cast_overflow.h"
 #if !defined(EIGEN_VECTORIZE_NEON) || !EIGEN_ARCH_ARM64
 #error "packetmath requires the ARM64 NEON SDK"
 #endif
@@ -529,6 +530,298 @@ static void integer_packet_cases() {
   packetmath_scatter_gather<Scalar,Packet>();
 }
 
+// [VERIFICATION] Preserve the original pcast, reference array and HasCast guard.
+// Give each supported NEON conversion its own result at upstream line 170.
+#line 64 "upstream/test/packetmath.cpp"
+// Uses pcast to cast from one array to another.
+template <typename SrcPacket, typename TgtPacket, int SrcCoeffRatio, int TgtCoeffRatio>
+struct pcast_array;
+
+template <typename SrcPacket, typename TgtPacket, int TgtCoeffRatio>
+struct pcast_array<SrcPacket, TgtPacket, 1, TgtCoeffRatio> {
+  typedef typename internal::unpacket_traits<SrcPacket>::type SrcScalar;
+  typedef typename internal::unpacket_traits<TgtPacket>::type TgtScalar;
+  static void cast(const SrcScalar* src, size_t size, TgtScalar* dst) {
+    static const int SrcPacketSize = internal::unpacket_traits<SrcPacket>::size;
+    static const int TgtPacketSize = internal::unpacket_traits<TgtPacket>::size;
+    size_t i;
+    for (i = 0; i < size && i + SrcPacketSize <= size; i += TgtPacketSize) {
+      internal::pstoreu(dst + i, internal::pcast<SrcPacket, TgtPacket>(internal::ploadu<SrcPacket>(src + i)));
+    }
+    // Leftovers that cannot be loaded into a packet.
+    for (; i < size; ++i) {
+      dst[i] = static_cast<TgtScalar>(src[i]);
+    }
+  }
+};
+
+template <typename SrcPacket, typename TgtPacket>
+struct pcast_array<SrcPacket, TgtPacket, 2, 1> {
+  static void cast(const typename internal::unpacket_traits<SrcPacket>::type* src, size_t size,
+                   typename internal::unpacket_traits<TgtPacket>::type* dst) {
+    static const int SrcPacketSize = internal::unpacket_traits<SrcPacket>::size;
+    static const int TgtPacketSize = internal::unpacket_traits<TgtPacket>::size;
+    for (size_t i = 0; i < size; i += TgtPacketSize) {
+      SrcPacket a = internal::ploadu<SrcPacket>(src + i);
+      SrcPacket b = internal::ploadu<SrcPacket>(src + i + SrcPacketSize);
+      internal::pstoreu(dst + i, internal::pcast<SrcPacket, TgtPacket>(a, b));
+    }
+  }
+};
+
+template <typename SrcPacket, typename TgtPacket>
+struct pcast_array<SrcPacket, TgtPacket, 4, 1> {
+  static void cast(const typename internal::unpacket_traits<SrcPacket>::type* src, size_t size,
+                   typename internal::unpacket_traits<TgtPacket>::type* dst) {
+    static const int SrcPacketSize = internal::unpacket_traits<SrcPacket>::size;
+    static const int TgtPacketSize = internal::unpacket_traits<TgtPacket>::size;
+    for (size_t i = 0; i < size; i += TgtPacketSize) {
+      SrcPacket a = internal::ploadu<SrcPacket>(src + i);
+      SrcPacket b = internal::ploadu<SrcPacket>(src + i + SrcPacketSize);
+      SrcPacket c = internal::ploadu<SrcPacket>(src + i + 2 * SrcPacketSize);
+      SrcPacket d = internal::ploadu<SrcPacket>(src + i + 3 * SrcPacketSize);
+      internal::pstoreu(dst + i, internal::pcast<SrcPacket, TgtPacket>(a, b, c, d));
+    }
+  }
+};
+
+template <typename SrcPacket, typename TgtPacket>
+struct pcast_array<SrcPacket, TgtPacket, 8, 1> {
+  static void cast(const typename internal::unpacket_traits<SrcPacket>::type* src, size_t size,
+                   typename internal::unpacket_traits<TgtPacket>::type* dst) {
+    static const int SrcPacketSize = internal::unpacket_traits<SrcPacket>::size;
+    static const int TgtPacketSize = internal::unpacket_traits<TgtPacket>::size;
+    for (size_t i = 0; i < size; i += TgtPacketSize) {
+      SrcPacket a = internal::ploadu<SrcPacket>(src + i);
+      SrcPacket b = internal::ploadu<SrcPacket>(src + i + SrcPacketSize);
+      SrcPacket c = internal::ploadu<SrcPacket>(src + i + 2 * SrcPacketSize);
+      SrcPacket d = internal::ploadu<SrcPacket>(src + i + 3 * SrcPacketSize);
+      SrcPacket e = internal::ploadu<SrcPacket>(src + i + 4 * SrcPacketSize);
+      SrcPacket f = internal::ploadu<SrcPacket>(src + i + 5 * SrcPacketSize);
+      SrcPacket g = internal::ploadu<SrcPacket>(src + i + 6 * SrcPacketSize);
+      SrcPacket h = internal::ploadu<SrcPacket>(src + i + 7 * SrcPacketSize);
+      internal::pstoreu(dst + i, internal::pcast<SrcPacket, TgtPacket>(a, b, c, d, e, f, g, h));
+    }
+  }
+};
+
+template <typename SrcPacket, typename TgtPacket, int SrcCoeffRatio, int TgtCoeffRatio, bool CanCast = false>
+struct test_cast_helper;
+
+template <typename SrcPacket, typename TgtPacket, int SrcCoeffRatio, int TgtCoeffRatio>
+struct test_cast_helper<SrcPacket, TgtPacket, SrcCoeffRatio, TgtCoeffRatio, false> {
+  static void run() {}
+};
+
+template <typename SrcPacket, typename TgtPacket, int SrcCoeffRatio, int TgtCoeffRatio>
+struct test_cast_helper<SrcPacket, TgtPacket, SrcCoeffRatio, TgtCoeffRatio, true> {
+  static void run() {
+    typedef typename internal::unpacket_traits<SrcPacket>::type SrcScalar;
+    typedef typename internal::unpacket_traits<TgtPacket>::type TgtScalar;
+    static const int SrcPacketSize = internal::unpacket_traits<SrcPacket>::size;
+    static const int TgtPacketSize = internal::unpacket_traits<TgtPacket>::size;
+    static const int BlockSize = SrcPacketSize * SrcCoeffRatio;
+    eigen_assert(BlockSize == TgtPacketSize * TgtCoeffRatio && "Packet sizes and cast ratios are mismatched.");
+
+    static const int DataSize = 10 * BlockSize;
+    EIGEN_ALIGN_MAX SrcScalar data1[DataSize];
+    EIGEN_ALIGN_MAX TgtScalar data2[DataSize];
+    EIGEN_ALIGN_MAX TgtScalar ref[DataSize];
+
+    // Construct a packet of scalars that will not overflow when casting
+    for (int i = 0; i < DataSize; ++i) {
+      data1[i] = internal::random_without_cast_overflow<SrcScalar, TgtScalar>::value();
+    }
+
+    for (int i = 0; i < DataSize; ++i) {
+      ref[i] = static_cast<const TgtScalar>(data1[i]);
+    }
+
+    pcast_array<SrcPacket, TgtPacket, SrcCoeffRatio, TgtCoeffRatio>::cast(data1, DataSize, data2);
+
+    VERIFY(test::areApprox(ref, data2, DataSize) && "internal::pcast<>");
+  }
+};
+
+template <typename SrcPacket, typename TgtPacket>
+struct test_cast {
+  static void run() {
+    typedef typename internal::unpacket_traits<SrcPacket>::type SrcScalar;
+    typedef typename internal::unpacket_traits<TgtPacket>::type TgtScalar;
+    typedef typename internal::type_casting_traits<SrcScalar, TgtScalar> TypeCastingTraits;
+    static const int SrcCoeffRatio = TypeCastingTraits::SrcCoeffRatio;
+    static const int TgtCoeffRatio = TypeCastingTraits::TgtCoeffRatio;
+    static const int SrcPacketSize = internal::unpacket_traits<SrcPacket>::size;
+    static const int TgtPacketSize = internal::unpacket_traits<TgtPacket>::size;
+    static const bool HasCast =
+        internal::unpacket_traits<SrcPacket>::vectorizable && internal::unpacket_traits<TgtPacket>::vectorizable &&
+        TypeCastingTraits::VectorizedCast && (SrcPacketSize * SrcCoeffRatio == TgtPacketSize * TgtCoeffRatio);
+    test_cast_helper<SrcPacket, TgtPacket, SrcCoeffRatio, TgtCoeffRatio, HasCast>::run();
+  }
+};
+
+#line 1 "test_packetmath_modi.cpp (NEON conversions)"
+// [VERIFICATION] Keep each packet pair traceable even when its scalar types are identical to another pair.
+#define VERIFY_NEON_CAST(Src, Dst) \
+    eigen_test::run("cast_" #Src "_to_" #Dst, [] { test_cast<internal::Src, internal::Dst>::run(); })
+
+static void neon_cast_cases() {
+    // Packet16c
+    VERIFY_NEON_CAST(Packet16c, Packet16uc);
+    VERIFY_NEON_CAST(Packet16c, Packet2d);
+    VERIFY_NEON_CAST(Packet16c, Packet2l);
+    VERIFY_NEON_CAST(Packet16c, Packet2ul);
+    VERIFY_NEON_CAST(Packet16c, Packet4f);
+    VERIFY_NEON_CAST(Packet16c, Packet4i);
+    VERIFY_NEON_CAST(Packet16c, Packet4ui);
+    VERIFY_NEON_CAST(Packet16c, Packet8s);
+    VERIFY_NEON_CAST(Packet16c, Packet8us);
+    // Packet16uc
+    VERIFY_NEON_CAST(Packet16uc, Packet16c);
+    VERIFY_NEON_CAST(Packet16uc, Packet2d);
+    VERIFY_NEON_CAST(Packet16uc, Packet2l);
+    VERIFY_NEON_CAST(Packet16uc, Packet2ul);
+    VERIFY_NEON_CAST(Packet16uc, Packet4f);
+    VERIFY_NEON_CAST(Packet16uc, Packet4i);
+    VERIFY_NEON_CAST(Packet16uc, Packet4ui);
+    VERIFY_NEON_CAST(Packet16uc, Packet8s);
+    VERIFY_NEON_CAST(Packet16uc, Packet8us);
+    // Packet2d
+    VERIFY_NEON_CAST(Packet2d, Packet16c);
+    VERIFY_NEON_CAST(Packet2d, Packet16uc);
+    VERIFY_NEON_CAST(Packet2d, Packet2l);
+    VERIFY_NEON_CAST(Packet2d, Packet2ul);
+    VERIFY_NEON_CAST(Packet2d, Packet4f);
+    VERIFY_NEON_CAST(Packet2d, Packet4i);
+    VERIFY_NEON_CAST(Packet2d, Packet4ui);
+    VERIFY_NEON_CAST(Packet2d, Packet8s);
+    VERIFY_NEON_CAST(Packet2d, Packet8us);
+    // Packet2f
+    VERIFY_NEON_CAST(Packet2f, Packet2i);
+    VERIFY_NEON_CAST(Packet2f, Packet2ui);
+    VERIFY_NEON_CAST(Packet2f, Packet4s);
+    VERIFY_NEON_CAST(Packet2f, Packet4us);
+    VERIFY_NEON_CAST(Packet2f, Packet8c);
+    VERIFY_NEON_CAST(Packet2f, Packet8uc);
+    // Packet2i
+    VERIFY_NEON_CAST(Packet2i, Packet2f);
+    VERIFY_NEON_CAST(Packet2i, Packet2ui);
+    VERIFY_NEON_CAST(Packet2i, Packet4s);
+    VERIFY_NEON_CAST(Packet2i, Packet4us);
+    VERIFY_NEON_CAST(Packet2i, Packet8c);
+    VERIFY_NEON_CAST(Packet2i, Packet8uc);
+    // Packet2l
+    VERIFY_NEON_CAST(Packet2l, Packet16c);
+    VERIFY_NEON_CAST(Packet2l, Packet16uc);
+    VERIFY_NEON_CAST(Packet2l, Packet2d);
+    VERIFY_NEON_CAST(Packet2l, Packet2ul);
+    VERIFY_NEON_CAST(Packet2l, Packet4f);
+    VERIFY_NEON_CAST(Packet2l, Packet4i);
+    VERIFY_NEON_CAST(Packet2l, Packet4ui);
+    VERIFY_NEON_CAST(Packet2l, Packet8s);
+    VERIFY_NEON_CAST(Packet2l, Packet8us);
+    // Packet2ui
+    VERIFY_NEON_CAST(Packet2ui, Packet2f);
+    VERIFY_NEON_CAST(Packet2ui, Packet2i);
+    VERIFY_NEON_CAST(Packet2ui, Packet4s);
+    VERIFY_NEON_CAST(Packet2ui, Packet4us);
+    VERIFY_NEON_CAST(Packet2ui, Packet8c);
+    VERIFY_NEON_CAST(Packet2ui, Packet8uc);
+    // Packet2ul
+    VERIFY_NEON_CAST(Packet2ul, Packet16c);
+    VERIFY_NEON_CAST(Packet2ul, Packet16uc);
+    VERIFY_NEON_CAST(Packet2ul, Packet2d);
+    VERIFY_NEON_CAST(Packet2ul, Packet2l);
+    VERIFY_NEON_CAST(Packet2ul, Packet4f);
+    VERIFY_NEON_CAST(Packet2ul, Packet4i);
+    VERIFY_NEON_CAST(Packet2ul, Packet4ui);
+    VERIFY_NEON_CAST(Packet2ul, Packet8s);
+    VERIFY_NEON_CAST(Packet2ul, Packet8us);
+    // Packet4c
+    VERIFY_NEON_CAST(Packet4c, Packet4uc);
+    // Packet4f
+    VERIFY_NEON_CAST(Packet4f, Packet16c);
+    VERIFY_NEON_CAST(Packet4f, Packet16uc);
+    VERIFY_NEON_CAST(Packet4f, Packet2d);
+    VERIFY_NEON_CAST(Packet4f, Packet2l);
+    VERIFY_NEON_CAST(Packet4f, Packet2ul);
+    VERIFY_NEON_CAST(Packet4f, Packet4i);
+    VERIFY_NEON_CAST(Packet4f, Packet4ui);
+    VERIFY_NEON_CAST(Packet4f, Packet8s);
+    VERIFY_NEON_CAST(Packet4f, Packet8us);
+    // Packet4i
+    VERIFY_NEON_CAST(Packet4i, Packet16c);
+    VERIFY_NEON_CAST(Packet4i, Packet16uc);
+    VERIFY_NEON_CAST(Packet4i, Packet2d);
+    VERIFY_NEON_CAST(Packet4i, Packet2l);
+    VERIFY_NEON_CAST(Packet4i, Packet2ul);
+    VERIFY_NEON_CAST(Packet4i, Packet4f);
+    VERIFY_NEON_CAST(Packet4i, Packet4ui);
+    VERIFY_NEON_CAST(Packet4i, Packet8s);
+    VERIFY_NEON_CAST(Packet4i, Packet8us);
+    // Packet4s
+    VERIFY_NEON_CAST(Packet4s, Packet2f);
+    VERIFY_NEON_CAST(Packet4s, Packet2i);
+    VERIFY_NEON_CAST(Packet4s, Packet2ui);
+    VERIFY_NEON_CAST(Packet4s, Packet4us);
+    VERIFY_NEON_CAST(Packet4s, Packet8c);
+    VERIFY_NEON_CAST(Packet4s, Packet8uc);
+    // Packet4uc
+    VERIFY_NEON_CAST(Packet4uc, Packet4c);
+    // Packet4ui
+    VERIFY_NEON_CAST(Packet4ui, Packet16c);
+    VERIFY_NEON_CAST(Packet4ui, Packet16uc);
+    VERIFY_NEON_CAST(Packet4ui, Packet2d);
+    VERIFY_NEON_CAST(Packet4ui, Packet2l);
+    VERIFY_NEON_CAST(Packet4ui, Packet2ul);
+    VERIFY_NEON_CAST(Packet4ui, Packet4f);
+    VERIFY_NEON_CAST(Packet4ui, Packet4i);
+    VERIFY_NEON_CAST(Packet4ui, Packet8s);
+    VERIFY_NEON_CAST(Packet4ui, Packet8us);
+    // Packet4us
+    VERIFY_NEON_CAST(Packet4us, Packet2f);
+    VERIFY_NEON_CAST(Packet4us, Packet2i);
+    VERIFY_NEON_CAST(Packet4us, Packet2ui);
+    VERIFY_NEON_CAST(Packet4us, Packet4s);
+    VERIFY_NEON_CAST(Packet4us, Packet8c);
+    VERIFY_NEON_CAST(Packet4us, Packet8uc);
+    // Packet8c
+    VERIFY_NEON_CAST(Packet8c, Packet2f);
+    VERIFY_NEON_CAST(Packet8c, Packet2i);
+    VERIFY_NEON_CAST(Packet8c, Packet2ui);
+    VERIFY_NEON_CAST(Packet8c, Packet4s);
+    VERIFY_NEON_CAST(Packet8c, Packet4us);
+    VERIFY_NEON_CAST(Packet8c, Packet8uc);
+    // Packet8s
+    VERIFY_NEON_CAST(Packet8s, Packet16c);
+    VERIFY_NEON_CAST(Packet8s, Packet16uc);
+    VERIFY_NEON_CAST(Packet8s, Packet2d);
+    VERIFY_NEON_CAST(Packet8s, Packet2l);
+    VERIFY_NEON_CAST(Packet8s, Packet2ul);
+    VERIFY_NEON_CAST(Packet8s, Packet4f);
+    VERIFY_NEON_CAST(Packet8s, Packet4i);
+    VERIFY_NEON_CAST(Packet8s, Packet4ui);
+    VERIFY_NEON_CAST(Packet8s, Packet8us);
+    // Packet8uc
+    VERIFY_NEON_CAST(Packet8uc, Packet2f);
+    VERIFY_NEON_CAST(Packet8uc, Packet2i);
+    VERIFY_NEON_CAST(Packet8uc, Packet2ui);
+    VERIFY_NEON_CAST(Packet8uc, Packet4s);
+    VERIFY_NEON_CAST(Packet8uc, Packet4us);
+    VERIFY_NEON_CAST(Packet8uc, Packet8c);
+    // Packet8us
+    VERIFY_NEON_CAST(Packet8us, Packet16c);
+    VERIFY_NEON_CAST(Packet8us, Packet16uc);
+    VERIFY_NEON_CAST(Packet8us, Packet2d);
+    VERIFY_NEON_CAST(Packet8us, Packet2l);
+    VERIFY_NEON_CAST(Packet8us, Packet2ul);
+    VERIFY_NEON_CAST(Packet8us, Packet4f);
+    VERIFY_NEON_CAST(Packet8us, Packet4i);
+    VERIFY_NEON_CAST(Packet8us, Packet4ui);
+    VERIFY_NEON_CAST(Packet8us, Packet8s);
+}
+#undef VERIFY_NEON_CAST
+
 #line 1 "test_packetmath_modi.cpp (driver)"
 // [VERIFICATION] Record the selected upstream checks using the shared runner.
 int main() {
@@ -543,5 +836,6 @@ int main() {
         eigen_test::run("neon_uint32_t", [] { integer_packet_cases<std::uint32_t, 4>(); });
         eigen_test::run("neon_int64_t", [] { integer_packet_cases<std::int64_t, 2>(); });
         eigen_test::run("neon_uint64_t", [] { integer_packet_cases<std::uint64_t, 2>(); });
+        neon_cast_cases();
     });
 }

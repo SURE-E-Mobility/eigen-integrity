@@ -9,6 +9,8 @@
 
 // [VERIFICATION] Keep the selected upstream checks and their original line numbers.
 #include "support/support.hpp"
+#include "../data/upstream/Eigen/src/Core/Select.h" // [VERIFICATION] Prepare nonzero divisors only.
+using eigen_test::test_precision;
 
 using namespace Eigen;
 
@@ -64,6 +66,12 @@ template<typename ArrayType> void array(const ArrayType& m)
   VERIFY_IS_APPROX(m1, m3 * m2);
   // [VERIFICATION] Use the original 2x2 array for reductions and scalar initialization.
   if constexpr (std::is_same_v<ArrayType, Array22f>) {
+#line 134 "upstream/test/array_cwise.cpp"
+  m3 = m1;
+  m2 = ArrayType::Random(rows,cols);
+  m2 = (m2==0).select(1,m2);
+  ArrayType::Map(m1.data(), m1.rows(), m1.cols()) /= ArrayType::Map(m2.data(), m2.rows(), m2.cols());
+  VERIFY_IS_APPROX(m1, m3 / m2);
 #line 140 "upstream/test/array_cwise.cpp"
   // reductions
   VERIFY_IS_APPROX(m1.abs().colwise().sum().sum(), m1.abs().sum());
@@ -71,6 +79,9 @@ template<typename ArrayType> void array(const ArrayType& m)
   using std::abs;
   VERIFY_IS_MUCH_SMALLER_THAN(abs(m1.colwise().sum().sum() - m1.sum()), m1.abs().sum());
   VERIFY_IS_MUCH_SMALLER_THAN(abs(m1.rowwise().sum().sum() - m1.sum()), m1.abs().sum());
+#line 146 "upstream/test/array_cwise.cpp"
+  if (!internal::isMuchSmallerThan(abs(m1.sum() - (m1+m2).sum()), m1.abs().sum(), test_precision<Scalar>()))
+      VERIFY_IS_NOT_APPROX(((m1+m2).rowwise().sum()).sum(), m1.sum());
 #line 148 "upstream/test/array_cwise.cpp"
   VERIFY_IS_APPROX(m1.colwise().sum(), m1.colwise().redux(internal::scalar_sum_op<Scalar,Scalar>()));
 
@@ -344,6 +355,47 @@ template<typename ArrayType> void min_max(const ArrayType& m)
   }
 }
 
+#line 629 "upstream/test/array_cwise.cpp"
+template<int N>
+struct shift_left {
+  template<typename Scalar>
+  Scalar operator()(const Scalar& v) const {
+    return v << N;
+  }
+};
+
+template<int N>
+struct arithmetic_shift_right {
+  template<typename Scalar>
+  Scalar operator()(const Scalar& v) const {
+    return v >> N;
+  }
+};
+
+template<typename ArrayType> void array_integer(const ArrayType& m)
+{
+  Index rows = m.rows();
+  Index cols = m.cols();
+
+  ArrayType m1 = ArrayType::Random(rows, cols),
+            m2(rows, cols);
+
+// [VERIFICATION] For C++17 signed left shifts keep both the inputs and the shifted values representable.
+  for (Index j=0; j<cols; ++j)
+    for (Index i=0; i<rows; ++i)
+      m1(i,j) = internal::random<int>(0, (std::numeric_limits<int>::max)() >> 9);
+#line 653 "upstream/test/array_cwise.cpp"
+  m2 = m1.template shiftLeft<2>();
+  VERIFY( (m2 == m1.unaryExpr(shift_left<2>())).all() );
+  m2 = m1.template shiftLeft<9>();
+  VERIFY( (m2 == m1.unaryExpr(shift_left<9>())).all() );
+
+  m2 = m1.template shiftRight<2>();
+  VERIFY( (m2 == m1.unaryExpr(arithmetic_shift_right<2>())).all() );
+  m2 = m1.template shiftRight<9>();
+  VERIFY( (m2 == m1.unaryExpr(arithmetic_shift_right<9>())).all() );
+}
+
 #line 1 "test_array_cwise_modi.cpp (driver)"
 // [VERIFICATION] Record each selected upstream call separately.
 int main() {
@@ -355,5 +407,6 @@ int main() {
         eigen_test::run("real_float_2x2", [] { array_real(Array22f()); });
         eigen_test::run("min_max_float_2x2", [] { min_max(Array22f()); });
         eigen_test::run("complex_float_dynamic", [] { array_complex(ArrayXXcf(internal::random<int>(1,EIGEN_TEST_MAX_SIZE), internal::random<int>(1,EIGEN_TEST_MAX_SIZE))); });
+        eigen_test::run("signed_shifts", [] { array_integer(ArrayXXi(5,5)); });
     });
 }

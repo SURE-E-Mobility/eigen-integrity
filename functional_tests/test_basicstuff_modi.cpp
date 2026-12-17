@@ -9,6 +9,7 @@
 
 // [VERIFICATION] Keep the selected upstream checks and their original line numbers.
 #include "support/support.hpp"
+#include "../data/upstream/test/random_without_cast_overflow.h"
 
 using namespace Eigen;
 
@@ -197,6 +198,26 @@ void fixedSizeMatrixConstruction()
   }
 }
 
+// [VERIFICATION] Use the upstream input helper only for representable source/target casts.
+#line 198 "upstream/test/basicstuff.cpp"
+template<typename SrcScalar, typename TgtScalar>
+struct casting_test {
+  static void run() {
+    Matrix<SrcScalar,4,4> m;
+    for (int i=0; i<m.rows(); ++i) {
+      for (int j=0; j<m.cols(); ++j) {
+        m(i, j) = internal::random_without_cast_overflow<SrcScalar,TgtScalar>::value();
+      }
+    }
+    Matrix<TgtScalar,4,4> n = m.template cast<TgtScalar>();
+    for (int i=0; i<m.rows(); ++i) {
+      for (int j=0; j<m.cols(); ++j) {
+        VERIFY_IS_APPROX(n(i, j), (internal::cast<SrcScalar,TgtScalar>(m(i, j))));
+      }
+    }
+  }
+};
+
 #line 1 "test_basicstuff_modi.cpp (driver)"
 // [VERIFICATION] Record each selected upstream call separately.
 int main() {
@@ -204,5 +225,7 @@ int main() {
         eigen_test::run("float_1x1", [] { basicStuff(Matrix<float, 1, 1>()); });
         eigen_test::run("double_4x4", [] { basicStuff(Matrix4d()); });
         eigen_test::run("fixed_float", [] { fixedSizeMatrixConstruction<float>(); });
+        eigen_test::run("float_to_double", [] { casting_test<float,double>::run(); });
+        eigen_test::run("int32_to_double", [] { casting_test<int32_t,double>::run(); });
     });
 }

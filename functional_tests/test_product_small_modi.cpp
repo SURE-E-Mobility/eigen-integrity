@@ -11,6 +11,8 @@
 
 #include "support/support.hpp" // [VERIFICATION] Shared test support.
 
+#include <Eigen/Dense> // [VERIFICATION] Use the product LU implementation for inverse().
+
 using namespace Eigen;
 
 #line 14 "upstream/test/product_small.cpp"
@@ -112,15 +114,51 @@ void bug_1311()
   VERIFY_IS_APPROX(res, A*b);
 }
 
+#line 255 "upstream/test/product_small.cpp"
+template<int>
+void product_small_regressions()
+{
+  {
+    // test compilation of (outer_product) * vector
+    Vector3f v = Vector3f::Random();
+    VERIFY_IS_APPROX( (v * v.transpose()) * v, (v * v.transpose()).eval() * v);
+  }
+
+  {
+    // regression test for pull-request #93
+    Eigen::Matrix<double, 1, 1> A;  A.setRandom();
+    Eigen::Matrix<double, 18, 1> B; B.setRandom();
+    Eigen::Matrix<double, 1, 18> C; C.setRandom();
+    VERIFY_IS_APPROX(B * A.inverse(), B * A.inverse()[0]);
+    VERIFY_IS_APPROX(A.inverse() * C, A.inverse()[0] * C);
+  }
+
+  {
+    Eigen::Matrix<double, 10, 10> A, B, C;
+    A.setRandom();
+    C = A;
+    for(int k=0; k<79; ++k)
+      C = C * A;
+    B.noalias() = (((A*A)*(A*A))*((A*A)*(A*A))*((A*A)*(A*A))*((A*A)*(A*A))*((A*A)*(A*A)) * ((A*A)*(A*A))*((A*A)*(A*A))*((A*A)*(A*A))*((A*A)*(A*A))*((A*A)*(A*A)))
+                * (((A*A)*(A*A))*((A*A)*(A*A))*((A*A)*(A*A))*((A*A)*(A*A))*((A*A)*(A*A)) * ((A*A)*(A*A))*((A*A)*(A*A))*((A*A)*(A*A))*((A*A)*(A*A))*((A*A)*(A*A)));
+    VERIFY_IS_APPROX(B,C);
+  }
+}
+
 #line 1 "test_product_small_modi.cpp (driver)"
 int main() {
-    return eigen_test::run_repeated([] {
-        eigen_test::run("float_product1x1", [] { product1x1<0>(); });
-        eigen_test::run("dynamic_bool", [] { test_dynamic_bool(); });
-        eigen_test::run("linear_2_dynamic", [] { test_linear_but_not_vectorizable<float,2,1,Dynamic>(); });
-        eigen_test::run("linear_3_dynamic", [] { test_linear_but_not_vectorizable<float,3,1,Dynamic>(); });
-        eigen_test::run("linear_2_16", [] { test_linear_but_not_vectorizable<float,2,1,16>(); });
-        eigen_test::run("bug1311_rows_3", [] { bug_1311<3>(); });
-        eigen_test::run("bug1311_rows_5", [] { bug_1311<5>(); });
+    // [VERIFICATION] Keep the upstream regression outside the random input loop.
+    return eigen_test::run_original([] {
+        for (eigen_test::repeat = 1; eigen_test::repeat <= EIGEN_FUNCTIONAL_TEST_REPEATS; ++eigen_test::repeat) {
+            eigen_test::run("float_product1x1", [] { product1x1<0>(); });
+            eigen_test::run("dynamic_bool", [] { test_dynamic_bool(); });
+            eigen_test::run("linear_2_dynamic", [] { test_linear_but_not_vectorizable<float,2,1,Dynamic>(); });
+            eigen_test::run("linear_3_dynamic", [] { test_linear_but_not_vectorizable<float,3,1,Dynamic>(); });
+            eigen_test::run("linear_2_16", [] { test_linear_but_not_vectorizable<float,2,1,16>(); });
+            eigen_test::run("bug1311_rows_3", [] { bug_1311<3>(); });
+            eigen_test::run("bug1311_rows_5", [] { bug_1311<5>(); });
+        }
+        eigen_test::repeat = 1;
+        eigen_test::run("small_regressions", [] { product_small_regressions<0>(); });
     });
 }

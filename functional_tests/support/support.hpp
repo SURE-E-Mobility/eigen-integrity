@@ -213,16 +213,29 @@ void equal(const A& a, const B& b, int line) {
 
 template<class A, class B>
 void not_approx(const A& a, const B& b, int line) {
-    const bool passed = !a.isApprox(b, eigen_test::test_precision<typename A::Scalar>());
-    eigen_test::record(line, passed, [&] { eigen_test::write_matrix(a); },
-                       [&] { eigen_test::write_matrix(b); });
+    if constexpr (std::is_floating_point_v<A>) {
+        // [VERIFICATION] Negate the same scalar comparison as upstream VERIFY_IS_NOT_APPROX.
+        const bool passed = !Eigen::internal::isApprox(a, b, test_precision<A>());
+        record(line, passed, [&] { write_scalar(a); }, [&] { write_scalar(b); });
+    } else {
+        const bool passed = !a.isApprox(b, eigen_test::test_precision<typename A::Scalar>());
+        eigen_test::record(line, passed, [&] { eigen_test::write_matrix(a); },
+                           [&] { eigen_test::write_matrix(b); });
+    }
 }
 
 template<class A, class B>
 void much_smaller(const A& a, const B& b, int line) {
-    const bool passed = Eigen::internal::isMuchSmallerThan(a, b, eigen_test::test_precision<A>());
-    eigen_test::record(line, passed, [&] { eigen_test::write_scalar(a); },
-                       [&] { eigen_test::write_scalar(b); });
+    if constexpr (std::is_arithmetic_v<A> || std::is_same_v<A, std::complex<float>>
+                  || std::is_same_v<A, std::complex<double>>) {
+        const bool passed = Eigen::internal::isMuchSmallerThan(a, b, eigen_test::test_precision<A>());
+        eigen_test::record(line, passed, [&] { eigen_test::write_scalar(a); },
+                           [&] { eigen_test::write_scalar(b); });
+    } else {
+        // [VERIFICATION] Matrix/scalar comparison from upstream test/main.h.
+        const bool passed = a.isMuchSmallerThan(b, test_precision<typename A::Scalar>());
+        record(line, passed, [&] { write_matrix(a); }, [&] { write_scalar(b); });
+    }
 }
 }
 

@@ -99,14 +99,33 @@ template<typename MatrixType> void real_complex(DenseIndex rows = MatrixType::Ro
 #line 111 "upstream/test/linearstructure.cpp"
 }
 
+#line 113 "upstream/test/linearstructure.cpp"
+template<int>
+void linearstructure_overflow()
+{
+  // make sure that /=scalar and /scalar do not overflow
+  // rational: 1.0/4.94e-320 overflow, but m/4.94e-320 should not
+  Matrix4d m2, m3;
+  m3 = m2 =  Matrix4d::Random()*1e-20;
+  m2 = m2 / 4.9e-320;
+  VERIFY_IS_APPROX(m2.cwiseQuotient(m2), Matrix4d::Ones());
+  m3 /= 4.9e-320;
+  VERIFY_IS_APPROX(m3.cwiseQuotient(m3), Matrix4d::Ones());
+}
+
 #line 1 "test_linearstructure_modi.cpp (driver)"
 // [VERIFICATION] Register the selected original calls with the test runner.
 int main() {
-    return eigen_test::run_repeated([] {
-        eigen_test::run("float_2x2", [] { linearStructure(Matrix2f()); });
-        eigen_test::run("double_vector_3", [] { linearStructure(Vector3d()); });
-        eigen_test::run("double_4x4", [] { linearStructure(Matrix4d()); });
-        eigen_test::run("complex_double_fixed", [] { real_complex<Matrix4cd>(); });
-        eigen_test::run("complex_float_dynamic", [] { real_complex<MatrixXcf>(10,10); });
+    // [VERIFICATION] Keep the upstream regression outside the random input loop.
+    return eigen_test::run_original([] {
+        for (eigen_test::repeat = 1; eigen_test::repeat <= EIGEN_FUNCTIONAL_TEST_REPEATS; ++eigen_test::repeat) {
+            eigen_test::run("float_2x2", [] { linearStructure(Matrix2f()); });
+            eigen_test::run("double_vector_3", [] { linearStructure(Vector3d()); });
+            eigen_test::run("double_4x4", [] { linearStructure(Matrix4d()); });
+            eigen_test::run("complex_double_fixed", [] { real_complex<Matrix4cd>(); });
+            eigen_test::run("complex_float_dynamic", [] { real_complex<MatrixXcf>(10,10); });
+        }
+        eigen_test::repeat = 1;
+        eigen_test::run("tiny_divisor", [] { linearstructure_overflow<0>(); });
     });
 }

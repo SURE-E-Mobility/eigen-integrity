@@ -81,12 +81,32 @@ template<int> void product_large_regressions()
   setCpuCacheSizes(old_l1,old_l2,old_l3);
 }
 
+// [VERIFICATION] Separate the original single power check from the repeated cache checks.
+static void power_regression() {
+#line 79 "upstream/test/product_large.cpp"
+  {
+    Eigen::MatrixXd A(10,10), B, C;
+    A.setRandom();
+    C = A;
+    for(int k=0; k<79; ++k)
+      C = C * A;
+    B.noalias() = (((A*A)*(A*A))*((A*A)*(A*A))*((A*A)*(A*A))*((A*A)*(A*A))*((A*A)*(A*A)) * ((A*A)*(A*A))*((A*A)*(A*A))*((A*A)*(A*A))*((A*A)*(A*A))*((A*A)*(A*A)))
+                * (((A*A)*(A*A))*((A*A)*(A*A))*((A*A)*(A*A))*((A*A)*(A*A))*((A*A)*(A*A)) * ((A*A)*(A*A))*((A*A)*(A*A))*((A*A)*(A*A))*((A*A)*(A*A))*((A*A)*(A*A)));
+    VERIFY_IS_APPROX(B,C);
+  }
+}
+
 #line 1 "test_product_large_modi.cpp (driver)"
 // [VERIFICATION] Record each selected upstream call separately.
 int main() {
-    return eigen_test::run_repeated([] {
-        eigen_test::run("float_aliasing", [] { test_aliasing<float>(); });
-        eigen_test::run("inverse_product_1622", [] { bug_1622<1>(); });
-        eigen_test::run("cache_sizes", [] { product_large_regressions<0>(); });
+    // [VERIFICATION] Keep the upstream regression outside the random input loop.
+    return eigen_test::run_original([] {
+        for (eigen_test::repeat = 1; eigen_test::repeat <= EIGEN_FUNCTIONAL_TEST_REPEATS; ++eigen_test::repeat) {
+            eigen_test::run("float_aliasing", [] { test_aliasing<float>(); });
+            eigen_test::run("inverse_product_1622", [] { bug_1622<1>(); });
+            eigen_test::run("cache_sizes", [] { product_large_regressions<0>(); });
+        }
+        eigen_test::repeat = 1;
+        eigen_test::run("dynamic_power", [] { power_regression(); });
     });
 }

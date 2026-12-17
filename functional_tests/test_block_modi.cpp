@@ -224,6 +224,58 @@ template<typename MatrixType> void block(const MatrixType& m)
 #line 240 "upstream/test/block.cpp"
 }
 
+#line 243 "upstream/test/block.cpp"
+template<typename MatrixType>
+void compare_using_data_and_stride(const MatrixType& m)
+{
+  Index rows = m.rows();
+  Index cols = m.cols();
+  Index size = m.size();
+  Index innerStride = m.innerStride();
+  Index outerStride = m.outerStride();
+  Index rowStride = m.rowStride();
+  Index colStride = m.colStride();
+  const typename MatrixType::Scalar* data = m.data();
+
+  for(int j=0;j<cols;++j)
+    for(int i=0;i<rows;++i)
+      VERIFY(m.coeff(i,j) == data[i*rowStride + j*colStride]);
+
+  if(!MatrixType::IsVectorAtCompileTime)
+  {
+    for(int j=0;j<cols;++j)
+      for(int i=0;i<rows;++i)
+        VERIFY(m.coeff(i,j) == data[(MatrixType::Flags&RowMajorBit)
+                                     ? i*outerStride + j*innerStride
+                                     : j*outerStride + i*innerStride]);
+  }
+
+  if(MatrixType::IsVectorAtCompileTime)
+  {
+    VERIFY(innerStride == int((&m.coeff(1))-(&m.coeff(0))));
+    for (int i=0;i<size;++i)
+      VERIFY(m.coeff(i) == data[i*innerStride]);
+  }
+}
+
+template<typename MatrixType>
+void data_and_stride(const MatrixType& m)
+{
+  Index rows = m.rows();
+  Index cols = m.cols();
+
+// [VERIFICATION] Select a 2x3 interior block of a 5x6 input for fixed observation counts.
+  const Index r1 = 1, r2 = 2, c1 = 2, c2 = 4;
+#line 287 "upstream/test/block.cpp"
+  MatrixType m1 = MatrixType::Random(rows, cols);
+  compare_using_data_and_stride(m1.block(r1, c1, r2-r1+1, c2-c1+1));
+  compare_using_data_and_stride(m1.transpose().block(c1, r1, c2-c1+1, r2-r1+1));
+  compare_using_data_and_stride(m1.row(r1));
+  compare_using_data_and_stride(m1.col(c1));
+  compare_using_data_and_stride(m1.row(r1).transpose());
+  compare_using_data_and_stride(m1.col(c1).transpose());
+}
+
 #line 1 "test_block_modi.cpp (driver)"
 // [VERIFICATION] Register the selected original calls with the test runner.
 int main() {
@@ -231,5 +283,7 @@ int main() {
         eigen_test::run("double_4x4", [] { block(Matrix4d()); });
         // [VERIFICATION] Select the smallest upstream shape that reaches lines 107 and 113.
         eigen_test::run("float_dynamic_5x8", [] { block(MatrixXf(5,8)); });
+        eigen_test::run("stride_col_major", [] { data_and_stride(MatrixXf(5,6)); });
+        eigen_test::run("stride_row_major", [] { data_and_stride(Matrix<int,Dynamic,Dynamic,RowMajor>(5,6)); });
     });
 }
