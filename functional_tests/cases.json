@@ -4996,11 +4996,6 @@
         "line": 460,
         "statement": "call_assignment(derived(), other.const_cast_derived(), internal::swap_assign_op<Scalar>());"
       },
-      "SelfAdjointView::triangularView": {
-        "file": "Eigen/src/Core/SelfAdjointView.h",
-        "line": 172,
-        "statement": "return typename internal::conditional<(TriMode&(Upper|Lower))==(UpLo&(Upper|Lower)),"
-      },
       "SelfAdjointView::conjugateIf": {
         "file": "Eigen/src/Core/SelfAdjointView.h",
         "line": 189,
@@ -5010,6 +5005,11 @@
         "file": "Eigen/src/Core/SelfAdjointView.h",
         "line": 212,
         "statement": "return typename MatrixType::ConstDiagonalReturnType(m_matrix);"
+      },
+      "SelfAdjointView::triangularView": {
+        "file": "Eigen/src/Core/SelfAdjointView.h",
+        "line": 174,
+        "statement": "TriangularView<typename MatrixType::AdjointReturnType,TriMode> >::type(tmp2);"
       }
     }
   },
@@ -5135,6 +5135,73 @@
           "86": "explicit_size",
           "89": "equal_empty"
         }
+      },
+      {
+        "name": "float_empty_matrix",
+        "upstream": "zerosized.cpp",
+        "checks": {
+          "15": {
+            "name": "all",
+            "occurrences": 6
+          },
+          "16": {
+            "name": "any",
+            "occurrences": 6
+          },
+          "17": {
+            "name": "product",
+            "occurrences": 6
+          },
+          "18": {
+            "name": "sum",
+            "occurrences": 6
+          },
+          "19": {
+            "name": "norm",
+            "occurrences": 6
+          },
+          "20": {
+            "name": "squared_norm",
+            "occurrences": 6
+          },
+          "21": {
+            "name": "count",
+            "occurrences": 6
+          },
+          "22": {
+            "name": "all_finite",
+            "occurrences": 6
+          },
+          "23": {
+            "name": "no_nan",
+            "occurrences": 6
+          },
+          "24": {
+            "name": "min_assert",
+            "occurrences": 6
+          },
+          "25": {
+            "name": "max_assert",
+            "occurrences": 6
+          },
+          "27": {
+            "name": "min_index_assert",
+            "occurrences": 6
+          },
+          "28": {
+            "name": "max_index_assert",
+            "occurrences": 6
+          },
+          "43": "default_rows",
+          "45": "default_cols",
+          "51": "explicit_rows",
+          "52": "explicit_cols",
+          "55": "equal_empty",
+          "69": "product_shape",
+          "70": "product_zero",
+          "72": "scalar_size",
+          "73": "scalar_zero"
+        }
       }
     ],
     "targets": {
@@ -5157,6 +5224,11 @@
         "file": "Eigen/src/Core/Dot.h",
         "line": 95,
         "statement": "return numext::real((*this).cwiseAbs2().sum());"
+      },
+      "DenseBase::isZero": {
+        "file": "Eigen/src/Core/CwiseNullaryOp.h",
+        "line": 533,
+        "statement": "if(!internal::isMuchSmallerThan(self.coeff(i, j), static_cast<Scalar>(1), prec))"
       }
     }
   },
@@ -5306,6 +5378,154 @@
           },
           "229": "dynamic_matrix"
         }
+      },
+      {
+        "name": "int_dispatch",
+        "upstream": "initializer_list_construction.cpp",
+        "checks": {
+          "26": "matrix_rows",
+          "27": "matrix_cols",
+          "28": "array_rows",
+          "29": "array_cols",
+          "34": "matrix_row_first",
+          "35": "matrix_row_second",
+          "36": "array_row_first",
+          "37": "array_row_second",
+          "42": "matrix_col_first",
+          "43": "matrix_col_second",
+          "44": "array_col_first",
+          "45": "array_col_second"
+        }
+      },
+      {
+        "name": "long_dispatch",
+        "upstream": "initializer_list_construction.cpp",
+        "checks": {
+          "26": "matrix_rows",
+          "27": "matrix_cols",
+          "28": "array_rows",
+          "29": "array_cols",
+          "34": "matrix_row_first",
+          "35": "matrix_row_second",
+          "36": "array_row_first",
+          "37": "array_row_second",
+          "42": "matrix_col_first",
+          "43": "matrix_col_second",
+          "44": "array_col_first",
+          "45": "array_col_second"
+        }
+      },
+      {
+        "name": "float_matrix_col",
+        "upstream": "initializer_list_construction.cpp",
+        "checks": {
+          "55": "four_values",
+          "56": "four_direct",
+          "57": "four_list",
+          "60": "four_copy",
+          "65": "five_values",
+          "66": "five_direct",
+          "67": "five_list",
+          "70": "five_copy"
+        }
+      },
+      {
+        "name": "float_matrix_row",
+        "upstream": "initializer_list_construction.cpp",
+        "checks": {
+          "55": "four_values",
+          "56": "four_direct",
+          "57": "four_list",
+          "60": "four_copy",
+          "65": "five_values",
+          "66": "five_direct",
+          "67": "five_list",
+          "70": "five_copy"
+        }
+      },
+      {
+        "name": "float_array_col",
+        "upstream": "initializer_list_construction.cpp",
+        "checks": {
+          "55": "four_values",
+          "56": "four_direct",
+          "57": "four_list",
+          "60": "four_copy",
+          "65": "five_values",
+          "66": "five_direct",
+          "67": "five_list",
+          "70": "five_copy"
+        }
+      },
+      {
+        "name": "float_array_row",
+        "upstream": "initializer_list_construction.cpp",
+        "checks": {
+          "55": "four_values",
+          "56": "four_direct",
+          "57": "four_list",
+          "60": "four_copy",
+          "65": "five_values",
+          "66": "five_direct",
+          "67": "five_list",
+          "70": "five_copy"
+        }
+      },
+      {
+        "name": "double_matrix_col",
+        "upstream": "initializer_list_construction.cpp",
+        "checks": {
+          "55": "four_values",
+          "56": "four_direct",
+          "57": "four_list",
+          "60": "four_copy",
+          "65": "five_values",
+          "66": "five_direct",
+          "67": "five_list",
+          "70": "five_copy"
+        }
+      },
+      {
+        "name": "double_matrix_row",
+        "upstream": "initializer_list_construction.cpp",
+        "checks": {
+          "55": "four_values",
+          "56": "four_direct",
+          "57": "four_list",
+          "60": "four_copy",
+          "65": "five_values",
+          "66": "five_direct",
+          "67": "five_list",
+          "70": "five_copy"
+        }
+      },
+      {
+        "name": "double_array_col",
+        "upstream": "initializer_list_construction.cpp",
+        "checks": {
+          "55": "four_values",
+          "56": "four_direct",
+          "57": "four_list",
+          "60": "four_copy",
+          "65": "five_values",
+          "66": "five_direct",
+          "67": "five_list",
+          "70": "five_copy"
+        }
+      },
+      {
+        "name": "double_array_row",
+        "upstream": "initializer_list_construction.cpp",
+        "checks": {
+          "55": "four_values",
+          "56": "four_direct",
+          "57": "four_list",
+          "60": "four_copy",
+          "65": "five_values",
+          "66": "five_direct",
+          "67": "five_list",
+          "70": "five_copy"
+        }
       }
     ],
     "targets": {
@@ -5323,6 +5543,21 @@
         "file": "Eigen/src/Core/Matrix.h",
         "line": 286,
         "statement": "explicit EIGEN_STRONG_INLINE Matrix(const std::initializer_list<std::initializer_list<Scalar>>& list) : Base(list) {}"
+      },
+      "Matrix::Matrix(variadic)": {
+        "file": "Eigen/src/Core/Matrix.h",
+        "line": 284,
+        "statement": ": Base(a0, a1, a2, a3, args...) {}"
+      },
+      "Array::Array(variadic)": {
+        "file": "Eigen/src/Core/Array.h",
+        "line": 144,
+        "statement": ": Base(a0, a1, a2, a3, args...) {}"
+      },
+      "PlainObjectBase::PlainObjectBase(variadic)": {
+        "file": "Eigen/src/Core/PlainObjectBase.h",
+        "line": 368,
+        "statement": "auto x = {(m_storage.data()[i++] = args, 0)...};"
       }
     }
   },
@@ -5335,6 +5570,8 @@
         "name": "float_diagonal",
         "upstream": "diagonal_matrix_variadic_ctor.cpp",
         "checks": {
+          "128": "empty_rows",
+          "129": "empty_cols",
           "135": "three_rows",
           "136": "three_cols",
           "138": {
@@ -5347,6 +5584,8 @@
             "name": "four_values",
             "occurrences": 4
           },
+          "151": "dynamic_empty_rows",
+          "152": "dynamic_empty_rows_repeat",
           "158": "dynamic_rows",
           "159": "dynamic_rows_again",
           "161": {
@@ -5359,6 +5598,8 @@
         "name": "int_diagonal",
         "upstream": "diagonal_matrix_variadic_ctor.cpp",
         "checks": {
+          "74": "empty_rows",
+          "75": "empty_cols",
           "81": "three_rows",
           "82": "three_cols",
           "84": {
@@ -5371,6 +5612,8 @@
             "name": "four_values",
             "occurrences": 4
           },
+          "97": "dynamic_empty_rows",
+          "98": "dynamic_empty_rows_repeat",
           "104": "dynamic_rows",
           "105": "dynamic_rows_again",
           "107": {
@@ -5998,6 +6241,126 @@
             "occurrences": 100
           }
         }
+      },
+      {
+        "name": "complex_float_arg",
+        "upstream": "numext.cpp",
+        "checks": {
+          "67": "abs_zero",
+          "68": "abs_one",
+          "74": {
+            "name": "phase",
+            "occurrences": 100
+          }
+        }
+      },
+      {
+        "name": "complex_double_arg",
+        "upstream": "numext.cpp",
+        "checks": {
+          "67": "abs_zero",
+          "68": "abs_one",
+          "74": {
+            "name": "phase",
+            "occurrences": 100
+          }
+        }
+      },
+      {
+        "name": "float_sqrt",
+        "upstream": "numext.cpp",
+        "checks": {
+          "84": {
+            "name": "sqrt_square",
+            "occurrences": 1000
+          },
+          "92": "zero",
+          "93": "infinity",
+          "94": "nan",
+          "95": "negative_one"
+        }
+      },
+      {
+        "name": "double_sqrt",
+        "upstream": "numext.cpp",
+        "checks": {
+          "84": {
+            "name": "sqrt_square",
+            "occurrences": 1000
+          },
+          "92": "zero",
+          "93": "infinity",
+          "94": "nan",
+          "95": "negative_one"
+        }
+      },
+      {
+        "name": "complex_float_sqrt",
+        "upstream": "numext.cpp",
+        "checks": {
+          "107": {
+            "name": "sqrt_square",
+            "occurrences": 1000
+          }
+        }
+      },
+      {
+        "name": "complex_double_sqrt",
+        "upstream": "numext.cpp",
+        "checks": {
+          "107": {
+            "name": "sqrt_square",
+            "occurrences": 1000
+          }
+        }
+      },
+      {
+        "name": "float_rsqrt",
+        "upstream": "numext.cpp",
+        "checks": {
+          "166": {
+            "name": "rsqrt_square",
+            "occurrences": 1000
+          },
+          "170": "zero",
+          "171": "infinity",
+          "172": "nan",
+          "173": "negative_one"
+        }
+      },
+      {
+        "name": "double_rsqrt",
+        "upstream": "numext.cpp",
+        "checks": {
+          "166": {
+            "name": "rsqrt_square",
+            "occurrences": 1000
+          },
+          "170": "zero",
+          "171": "infinity",
+          "172": "nan",
+          "173": "negative_one"
+        }
+      },
+      {
+        "name": "complex_float_rsqrt",
+        "upstream": "numext.cpp",
+        "checks": {
+          "190": {
+            "name": "rsqrt_square",
+            "occurrences": 1000
+          }
+        }
+      },
+      {
+        "name": "complex_double_rsqrt",
+        "upstream": "numext.cpp",
+        "checks": {
+          "190": {
+            "name": "rsqrt_square",
+            "occurrences": 1000
+          }
+        }
       }
     ],
     "targets": {
@@ -6010,6 +6373,51 @@
         "file": "Eigen/src/Core/MathFunctions.h",
         "line": 261,
         "statement": "return abs2_impl_default<Scalar,NumTraits<Scalar>::IsComplex>::run(x);"
+      },
+      "numext::arg": {
+        "file": "Eigen/src/Core/MathFunctions.h",
+        "line": 937,
+        "statement": "return EIGEN_MATHFUNC_IMPL(arg, Scalar)::run(x);"
+      },
+      "arg_default_impl::run": {
+        "file": "Eigen/src/Core/MathFunctions.h",
+        "line": 484,
+        "statement": "return static_cast<RealScalar>(arg(x));"
+      },
+      "numext::hypot": {
+        "file": "Eigen/src/Core/MathFunctions.h",
+        "line": 999,
+        "statement": "return EIGEN_MATHFUNC_IMPL(hypot, Scalar)::run(x, y);"
+      },
+      "sqrt_impl::run(complex)": {
+        "file": "Eigen/src/Core/MathFunctions.h",
+        "line": 295,
+        "statement": "return complex_sqrt<T>(x);"
+      },
+      "rsqrt_impl::run(complex)": {
+        "file": "Eigen/src/Core/MathFunctions.h",
+        "line": 317,
+        "statement": "return complex_rsqrt<T>(x);"
+      },
+      "positive_real_hypot": {
+        "file": "Eigen/src/Core/MathFunctionsImpl.h",
+        "line": 88,
+        "statement": "p = numext::maxi(x,y);"
+      },
+      "hypot_impl::run": {
+        "file": "Eigen/src/Core/MathFunctionsImpl.h",
+        "line": 102,
+        "statement": "return positive_real_hypot<RealScalar>(abs(x), abs(y));"
+      },
+      "complex_sqrt": {
+        "file": "Eigen/src/Core/MathFunctionsImpl.h",
+        "line": 135,
+        "statement": "const T w = numext::sqrt(T(0.5) * (numext::abs(x) + numext::hypot(x, y)));"
+      },
+      "complex_rsqrt": {
+        "file": "Eigen/src/Core/MathFunctionsImpl.h",
+        "line": 173,
+        "statement": "const T abs_z = numext::hypot(x, y);"
       }
     }
   },
@@ -8172,12 +8580,30 @@
           "185": "copy_185",
           "201": "product_201",
           "202": "product_202",
+          "203": "product_203",
+          "204": "product_204",
           "205": "product_205",
+          "206": "product_206",
           "207": "product_207",
+          "208": "product_208",
+          "209": "product_209",
+          "210": "product_210",
           "211": "product_211",
+          "212": "product_212",
           "213": "product_213",
           "214": "product_214",
+          "215": "product_215",
+          "216": "product_216",
+          "217": "product_217",
+          "218": "product_218",
+          "219": "product_219",
+          "220": "product_220",
           "221": "product_221",
+          "222": "product_222",
+          "223": "product_223",
+          "224": "product_224",
+          "225": "product_225",
+          "226": "product_226",
           "227": "product_227",
           "240": "dense_240",
           "241": "dense_241",

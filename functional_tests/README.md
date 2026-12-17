@@ -35,7 +35,7 @@ bash functional_tests/run_tests.sh \
   product_large numext special_numbers block inverse lu
 ```
 
-위 21개 파일에서 20,855회 비교를 예상합니다. 그중 `numext`는 원본의 내부 100회 반복을 포함해 8,060회입니다. 비교 횟수는 고유 시험 케이스 수와 다릅니다. 진행 도중 중단되면 위 목록에서 완료한 시험을 빼고 재실행할 수 있습니다.
+위 21개 파일에서 103,238회 비교를 예상합니다. 그중 `numext`는 원본 내부의 100회 및 1,000회 반복을 포함해 90,260회입니다. 비교 횟수는 고유 시험 케이스 수와 다릅니다. 진행 도중 중단되면 위 목록에서 완료한 시험을 빼고 재실행할 수 있습니다.
 
 현재 PC의 시험별 최신 실행 결과와 비교 진행률은 다른 WSL 터미널에서도 조회할 수 있습니다.
 
@@ -47,6 +47,32 @@ watch -n 5 bash functional_tests/show_status.sh lu
 `NO_LOG`는 이 PC에 해당 시험의 실행 기록이 없음을 뜻합니다. `NO_SUMMARY`는 최종 로그가 없고 실행 프로세스도 확인되지 않은 상태입니다. `INTERRUPTED`는 종료 코드 130 또는 143이 남은 실행을 뜻합니다. 진행률은 각 실행 폴더에 저장된 `cases.json`을 기준으로 계산합니다. 조회 명령은 생성된 파일을 읽기만 하므로 `watch`에서 `Ctrl+C`를 눌러도 다른 터미널의 시험은 계속 실행됩니다.
 
 `all`은 표 순서대로 실행하며, 각 시험의 결과는 `report/<시험 이름>/run_*/`에 저장합니다. `summary.json`은 빌드·시험·커버리지 상태, `observations.csv`는 각 비교의 결과를 기록합니다. 수집한 로그를 바탕으로 고객 양식의 `SWUnitTestReport.xlsx`를 생성합니다. 함수 실행 여부는 제품 헤더의 gcov 기록으로 판단합니다. `block`의 반환문처럼 한 문장이 두 줄에 걸칠 때는 등록한 두 줄 중 실행 기록이 있는 한 줄만 사용합니다. 두 줄의 횟수를 더하지 않으며, 실제 집계한 줄 번호를 `summary.json`에 남깁니다. 일부 확인 위치에 실행 기록이 없어도 시험 판정과 커버리지 상태는 각각 확인할 수 있습니다.
+
+## 후속 기능시험 5개와 집계 위치 수정 1개 (기준 커밋 1f877c1)
+
+직전 결과에서 남은 원본 후보 289곳 중 70곳을 선별했습니다. 같은 원본 줄을 자료형이나 크기를 바꿔 여러 번 실행해도 한 곳으로 셉니다. 나머지 219곳은 적용 여부를 검토해야 합니다. 이번에 등록한 제품 코드 확인 위치 13곳은 다음 실행에서 gcov로 확인합니다.
+
+| 시험 | 추가 검사 | 원본 추가 위치 | 직전 비교 | 예상 비교 |
+|---|---|---:|---:|---:|
+| diagonal_matrix_variadic_ctor | 원소가 없는 고정·동적 대각행렬 생성 | 8 | 40 | 48 |
+| zerosized | 빈 행렬과 블록의 연산, 곱의 크기와 값 | 9 | 29 | 116 |
+| initializer_list_construction | 정수 입력 해석, 길이 4·5의 행·열 벡터와 배열 생성 | 20 | 114 | 202 |
+| evaluators | 고정·동적 크기 행렬 곱의 결과 비교 | 18 | 124 | 142 |
+| triangular | SelfAdjointView::triangularView 실행 확인 위치만 변경 | 0 | 620 | 620 |
+| numext | 복소수 위상, 실수·복소수 제곱근 및 역제곱근 | 15 | 8,060 | 90,260 |
+| 합계 | | 70 | 8,987 | 91,388 |
+
+SDK 환경을 불러온 뒤 먼저 5개 시험에서 1,128회 비교를 확인합니다. 반복이 많은 `numext`는 별도로 실행할 수 있습니다.
+
+```bash
+bash functional_tests/run_tests.sh diagonal_matrix_variadic_ctor zerosized initializer_list_construction evaluators triangular
+bash functional_tests/run_tests.sh numext
+```
+
+- `triangular`의 기존 실행 `run_ODvoXUh6`은 620회 모두 통과했습니다. gcov에서 같은 반환문의 174행은 40회 실행됐고 172행에는 기록이 없어 다음 실행부터 174행을 사용합니다. 기존 summary.json은 그대로 둡니다.
+- `diagonal_matrix_variadic_ctor`의 원본 97·98행과 151·152행은 각각 행 수를 두 번 확인합니다. 열 수 검사로 바꾸지 않고 별도 항목으로 기록합니다.
+- `zerosized`는 MatrixXf에서 빈 행렬 2개와 빈 블록 4개에 공통 검사 13개를 적용합니다. 여기에 행렬 크기·곱 등 독립 검사 9개를 더해 87회가 추가됩니다.
+- `numext`는 원본의 외부 반복 10회와 내부 반복을 유지합니다. 반복 한 번에 기존 절댓값 806회, 복소수 위상 관련 204회, 제곱근과 역제곱근 각 4,008회입니다. 복소수의 특수값 표를 비교하는 원본 144·230행은 이번 대상에 포함하지 않습니다.
 
 ## 후속 기능시험 22개 (기준 커밋 bd91e13)
 
@@ -216,16 +242,16 @@ read -r -a sdk_cxx <<< "$CXX"
 | `product_trsolve` | `product_trsolve.cpp` | `test_product_trsolve_modi.cpp` | 4×4 삼각행렬의 좌우 풀이, 0×0 동적 삼각행렬의 solve 및 solveInPlace, 열 뷰 및 간격 2의 Map |
 | `triangular` | `triangular.cpp` | `test_triangular_modi.cpp` | 삼각행렬 판별, 덧셈과 대입 |
 | `special_numbers` | `special_numbers.cpp` | `test_special_numbers_modi.cpp` | 일반 값·NaN·무한대 구분, 원본의 10 × g_repeat 적용 |
-| `zerosized` | `zerosized.cpp` | `test_zerosized_modi.cpp` | 빈 벡터의 합·곱·노름·크기와 최솟값·최댓값 조회 오류 |
+| `zerosized` | `zerosized.cpp` | `test_zerosized_modi.cpp` | 빈 행렬·벡터·블록의 합·곱·노름·크기, 최솟값·최댓값 조회 오류 및 빈 블록 곱 |
 | `dense_storage` | `dense_storage.cpp` | `test_dense_storage_modi.cpp` | 고정·동적 저장 공간의 복사 생성, 대입 및 크기가 다른 두 저장 공간 교환 |
-| `initializer_list_construction` | `initializer_list_construction.cpp` | `test_initializer_list_construction_modi.cpp` | 초기화 목록으로 길이 4 벡터와 배열, 고정·동적 5×4 행렬 생성 |
-| `diagonal_matrix_variadic_ctor` | `diagonal_matrix_variadic_ctor.cpp` | `test_diagonal_matrix_variadic_ctor_modi.cpp` | 크기 3·4·7 대각행렬 생성과 대각 원소 확인 |
+| `initializer_list_construction` | `initializer_list_construction.cpp` | `test_initializer_list_construction_modi.cpp` | 정수 인수 해석, 길이 4·5 벡터와 배열, 고정·동적 5×4 행렬 생성 |
+| `diagonal_matrix_variadic_ctor` | `diagonal_matrix_variadic_ctor.cpp` | `test_diagonal_matrix_variadic_ctor_modi.cpp` | 크기 0·3·4·7 대각행렬 생성과 비어 있지 않은 대각 원소 확인 |
 | `array_cwise` | `array_cwise.cpp` | `test_array_cwise_modi.cpp` | 배열 복사, 스칼라·Map 연산, 대소 비교와 논리 연산, 행·열 개수와 부호 |
 | `array_for_matrix` | `array_for_matrix.cpp` | `test_array_for_matrix_modi.cpp` | 벡터 노름과 행렬·배열의 원소별 최솟값 및 최댓값, 빈 벡터 노름 |
 | `dynalloc` | `dynalloc.cpp` | `test_dynalloc_modi.cpp` | 1~999바이트 할당 시 주소 정렬과 메모리 쓰기·해제 |
 | `integer_types` | `integer_types.cpp` | `test_integer_types_modi.cpp` | 부호 없는 정수 행렬의 형식과 동등 비교, 덧셈·뺄셈 |
 | `product_large` | `product_large.cpp` | `test_product_large_modi.cpp` | 입력과 출력이 같은 행렬·벡터 곱, 역행렬 곱 회귀 검사 1622, 캐시 설정과 조회 |
-| `numext` | `numext.cpp` | `test_numext_modi.cpp` | 실수의 절댓값과 절댓값 제곱, 원본 내부 반복 100회 |
+| `numext` | `numext.cpp` | `test_numext_modi.cpp` | 실수 절댓값과 제곱, 복소수 위상, 실수·복소수 제곱근과 역제곱근 |
 | `first_aligned` | `first_aligned.cpp` | `test_first_aligned_modi.cpp` | 서로 다른 시작 위치 및 비정렬 주소에서 정렬되는 첫 원소 탐색 |
 | `mapstaticmethods` | `mapstaticmethods.cpp` | `test_mapstaticmethods_modi.cpp` | 원본 17개 입력과 Map 계열 24개 진입 위치. 원본 147행의 무조건 통과 대신 연속 구간의 0 기록을 보완 검사로 구분 (17건) |
 | `blasutil` | `blasutil.cpp` | `test_blasutil_modi.cpp` | 실수 2종, 행·열 우선 7×8, 오프셋 (2,3), 블록 4. 패킷의 모든 원소를 비교하고 패킷당 결과 1건 기록 (7,600건) |
@@ -245,7 +271,7 @@ read -r -a sdk_cxx <<< "$CXX"
 | `sizeof` | `sizeof.cpp` | `test_sizeof_modi.cpp` | 전체 객체 크기 21건과 복소수 배치 2건. 실행 위치는 동적 객체 구성 과정에 해당 (23건) |
 | `half_float` | `half_float.cpp` | `test_half_float_modi.cpp` | 162~185행 산술·증감 및 187~223행 비교, 227~270행 기본 수학 함수. 변환과 수치 한계 포함 GCC 기준 107건 × 10회 |
 | `bfloat16_float` | `bfloat16_float.cpp` | `test_bfloat16_float_modi.cpp` | 210~219행 산술 및 221~257행 비교, 261~304행 기본 수학 함수. 변환과 수치 한계 포함 GCC 기준 103건 × 10회 |
-| `evaluators` | `evaluators.cpp` | `test_evaluators_modi.cpp` | 복사, 전치, 블록, 대입, 곱셈 및 연산 비용 검사 124건. 원본 144행 Random 범위, 339행 CwiseUnaryView 쓰기, 342행 Select, 489행 행렬 × 대각행렬 등 제외 |
+| `evaluators` | `evaluators.cpp` | `test_evaluators_modi.cpp` | 복사, 전치, 블록, 대입, 곱셈 및 연산 비용 검사 142건. 원본 144행 Random 범위, 339행 CwiseUnaryView 쓰기, 342행 Select, 489행 행렬 × 대각행렬 등 제외 |
 | `packetmath` | `packetmath.cpp` | `test_packetmath_modi.cpp` | ARM64 NEON 실수 2종과 정수 8종의 연산, 분산 저장·수집, 실수 마스크 비교, 반올림과 NaN 처리 등 68,260건 |
 | `sizeoverflow` | `sizeoverflow.cpp` | `test_sizeoverflow_modi.cpp` | 64비트 행렬·벡터 크기 초과와 bad_alloc 처리 27건 |
 | `ctorleak` | `ctorleak.cpp` | `test_ctorleak_modi.cpp` | 생성 도중 예외 발생과 객체 정리 60건 |

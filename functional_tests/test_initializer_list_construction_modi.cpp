@@ -12,6 +12,67 @@
 
 using namespace Eigen;
 
+#line 14 "upstream/test/initializer_list_construction.cpp"
+template<typename Scalar, bool is_integer = NumTraits<Scalar>::IsInteger>
+struct TestMethodDispatching {
+  static void run() {}
+};
+
+template<typename Scalar>
+struct TestMethodDispatching<Scalar, 1> {
+  static void run()
+  {
+    {
+      Matrix<Scalar, Dynamic, Dynamic> m {3, 4};
+      Array<Scalar, Dynamic, Dynamic> a {3, 4};
+      VERIFY(m.rows() == 3);
+      VERIFY(m.cols() == 4);
+      VERIFY(a.rows() == 3);
+      VERIFY(a.cols() == 4);
+    }
+    {
+      Matrix<Scalar, 1, 2> m {3, 4};
+      Array<Scalar, 1, 2> a {3, 4};
+      VERIFY(m(0) == 3);
+      VERIFY(m(1) == 4);
+      VERIFY(a(0) == 3);
+      VERIFY(a(1) == 4);
+    }
+    {
+      Matrix<Scalar, 2, 1> m {3, 4};
+      Array<Scalar, 2, 1> a {3, 4};
+      VERIFY(m(0) == 3);
+      VERIFY(m(1) == 4);
+      VERIFY(a(0) == 3);
+      VERIFY(a(1) == 4);
+    }
+  }
+};
+
+template<typename Vec4, typename Vec5> void fixedsizeVariadicVectorConstruction2()
+{
+  {
+    Vec4 ref = Vec4::Random();
+    Vec4 v{ ref[0], ref[1], ref[2], ref[3] };
+    VERIFY_IS_APPROX(v, ref);
+    VERIFY_IS_APPROX(v, (Vec4( ref[0], ref[1], ref[2], ref[3] )));
+    VERIFY_IS_APPROX(v, (Vec4({ref[0], ref[1], ref[2], ref[3]})));
+
+    Vec4 v2 = { ref[0], ref[1], ref[2], ref[3] };
+    VERIFY_IS_APPROX(v2, ref);
+  }
+  {
+    Vec5 ref = Vec5::Random();
+    Vec5 v{ ref[0], ref[1], ref[2], ref[3], ref[4] };
+    VERIFY_IS_APPROX(v, ref);
+    VERIFY_IS_APPROX(v, (Vec5( ref[0], ref[1], ref[2], ref[3], ref[4] )));
+    VERIFY_IS_APPROX(v, (Vec5({ref[0], ref[1], ref[2], ref[3], ref[4]})));
+
+    Vec5 v2 = { ref[0], ref[1], ref[2], ref[3], ref[4] };
+    VERIFY_IS_APPROX(v2, ref);
+  }
+}
+
 #line 105 "upstream/test/initializer_list_construction.cpp"
 template<typename Scalar> void initializerListVectorConstruction()
 {
@@ -114,5 +175,15 @@ int main() {
         eigen_test::run("double_vector", [] { initializerListVectorConstruction<double>(); });
         eigen_test::run("float_matrix", [] { initializerListMatrixConstruction<float>(); });
         eigen_test::run("double_matrix", [] { initializerListMatrixConstruction<double>(); });
+        eigen_test::run("int_dispatch", [] { TestMethodDispatching<int>::run(); });
+        eigen_test::run("long_dispatch", [] { TestMethodDispatching<long int>::run(); });
+        eigen_test::run("float_matrix_col", [] { fixedsizeVariadicVectorConstruction2<Matrix<float,4,1>, Matrix<float,5,1> >(); });
+        eigen_test::run("float_matrix_row", [] { fixedsizeVariadicVectorConstruction2<Matrix<float,1,4>, Matrix<float,1,5> >(); });
+        eigen_test::run("float_array_col", [] { fixedsizeVariadicVectorConstruction2<Array<float,4,1>, Array<float,5,1> >(); });
+        eigen_test::run("float_array_row", [] { fixedsizeVariadicVectorConstruction2<Array<float,1,4>, Array<float,1,5> >(); });
+        eigen_test::run("double_matrix_col", [] { fixedsizeVariadicVectorConstruction2<Matrix<double,4,1>, Matrix<double,5,1> >(); });
+        eigen_test::run("double_matrix_row", [] { fixedsizeVariadicVectorConstruction2<Matrix<double,1,4>, Matrix<double,1,5> >(); });
+        eigen_test::run("double_array_col", [] { fixedsizeVariadicVectorConstruction2<Array<double,4,1>, Array<double,5,1> >(); });
+        eigen_test::run("double_array_row", [] { fixedsizeVariadicVectorConstruction2<Array<double,1,4>, Array<double,1,5> >(); });
     });
 }

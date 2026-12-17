@@ -201,17 +201,30 @@ static void evaluator_cases()
 #line 201 "upstream/test/evaluators.cpp"
     VERIFY_IS_APPROX_EVALUATOR2(res11, prod(m11,m11), m11*m11);
     VERIFY_IS_APPROX_EVALUATOR2(res11, prod(m14,m41), m14*m41);
-#line 205 "upstream/test/evaluators.cpp"
+    VERIFY_IS_APPROX_EVALUATOR2(res11, prod(m1X,mX1), m1X*mX1);
+    VERIFY_IS_APPROX_EVALUATOR2(res14, prod(m11,m14), m11*m14);
     VERIFY_IS_APPROX_EVALUATOR2(res14, prod(m14,m44), m14*m44);
-#line 207 "upstream/test/evaluators.cpp"
+    VERIFY_IS_APPROX_EVALUATOR2(res14, prod(m1X,mX4), m1X*mX4);
     VERIFY_IS_APPROX_EVALUATOR2(res1X, prod(m11,m1X), m11*m1X);
-#line 211 "upstream/test/evaluators.cpp"
+    VERIFY_IS_APPROX_EVALUATOR2(res1X, prod(m14,m4X), m14*m4X);
+    VERIFY_IS_APPROX_EVALUATOR2(res1X, prod(m1X,mXX), m1X*mXX);
+    VERIFY_IS_APPROX_EVALUATOR2(res41, prod(m41,m11), m41*m11);
     VERIFY_IS_APPROX_EVALUATOR2(res41, prod(m44,m41), m44*m41);
-#line 213 "upstream/test/evaluators.cpp"
+    VERIFY_IS_APPROX_EVALUATOR2(res41, prod(m4X,mX1), m4X*mX1);
     VERIFY_IS_APPROX_EVALUATOR2(res44, prod(m41,m14), m41*m14);
     VERIFY_IS_APPROX_EVALUATOR2(res44, prod(m44,m44), m44*m44);
-#line 221 "upstream/test/evaluators.cpp"
+    VERIFY_IS_APPROX_EVALUATOR2(res44, prod(m4X,mX4), m4X*mX4);
+    VERIFY_IS_APPROX_EVALUATOR2(res4X, prod(m41,m1X), m41*m1X);
+    VERIFY_IS_APPROX_EVALUATOR2(res4X, prod(m44,m4X), m44*m4X);
+    VERIFY_IS_APPROX_EVALUATOR2(res4X, prod(m4X,mXX), m4X*mXX);
+    VERIFY_IS_APPROX_EVALUATOR2(resX1, prod(mX1,m11), mX1*m11);
+    VERIFY_IS_APPROX_EVALUATOR2(resX1, prod(mX4,m41), mX4*m41);
     VERIFY_IS_APPROX_EVALUATOR2(resX1, prod(mXX,mX1), mXX*mX1);
+    VERIFY_IS_APPROX_EVALUATOR2(resX4, prod(mX1,m14), mX1*m14);
+    VERIFY_IS_APPROX_EVALUATOR2(resX4, prod(mX4,m44), mX4*m44);
+    VERIFY_IS_APPROX_EVALUATOR2(resX4, prod(mXX,mX4), mXX*mX4);
+    VERIFY_IS_APPROX_EVALUATOR2(resXX, prod(mX1,m1X), mX1*m1X);
+    VERIFY_IS_APPROX_EVALUATOR2(resXX, prod(mX4,m4X), mX4*m4X);
 #line 227 "upstream/test/evaluators.cpp"
     VERIFY_IS_APPROX_EVALUATOR2(resXX, prod(mXX,mXX), mXX*mXX);
   }

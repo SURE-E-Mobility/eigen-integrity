@@ -25,6 +25,13 @@ void constructorTest()
   for (int k = 0; k < 7; ++k) raw[k] = internal::random<Scalar>();
 
   // Fixed-sized matrices
+#line 72 "upstream/test/diagonal_matrix_variadic_ctor.cpp"
+  {
+    DiagonalMatrix0 a {{}};
+    VERIFY(a.rows() == 0);
+    VERIFY(a.cols() == 0);
+#line 78 "upstream/test/diagonal_matrix_variadic_ctor.cpp"
+  }
 #line 79 "upstream/test/diagonal_matrix_variadic_ctor.cpp"
   {
     DiagonalMatrix3 a {{raw[0], raw[1], raw[2]}};
@@ -42,6 +49,13 @@ void constructorTest()
   }
 
   // dynamically sized matrices
+#line 95 "upstream/test/diagonal_matrix_variadic_ctor.cpp"
+  {
+    DiagonalMatrixX a{{}};
+    VERIFY(a.rows() == 0);
+    VERIFY(a.rows() == 0);
+#line 101 "upstream/test/diagonal_matrix_variadic_ctor.cpp"
+  }
 #line 102 "upstream/test/diagonal_matrix_variadic_ctor.cpp"
   {
     DiagonalMatrixX a{{raw[0], raw[1], raw[2], raw[3], raw[4], raw[5], raw[6]}};
@@ -69,6 +83,13 @@ void constructorTest<float>()
   for (int k = 0; k < 7; ++k) raw[k] = internal::random<Scalar>();
 
   // Fixed-sized matrices
+#line 126 "upstream/test/diagonal_matrix_variadic_ctor.cpp"
+  {
+    DiagonalMatrix0 a {{}};
+    VERIFY(a.rows() == 0);
+    VERIFY(a.cols() == 0);
+#line 132 "upstream/test/diagonal_matrix_variadic_ctor.cpp"
+  }
 #line 133 "upstream/test/diagonal_matrix_variadic_ctor.cpp"
   {
     DiagonalMatrix3 a {{raw[0], raw[1], raw[2]}};
@@ -86,6 +107,13 @@ void constructorTest<float>()
   }
 
   // dynamically sized matrices
+#line 149 "upstream/test/diagonal_matrix_variadic_ctor.cpp"
+  {
+    DiagonalMatrixX a{{}};
+    VERIFY(a.rows() == 0);
+    VERIFY(a.rows() == 0);
+#line 155 "upstream/test/diagonal_matrix_variadic_ctor.cpp"
+  }
 #line 156 "upstream/test/diagonal_matrix_variadic_ctor.cpp"
   {
     DiagonalMatrixX a{{raw[0], raw[1], raw[2], raw[3], raw[4], raw[5], raw[6]}};
