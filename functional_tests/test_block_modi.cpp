@@ -224,6 +224,7 @@ template<typename MatrixType> void block(const MatrixType& m)
 #line 240 "upstream/test/block.cpp"
 }
 
+// [VERIFICATION] Use C++17 if constexpr so 2D blocks never instantiate vector-only coeff(i).
 #line 243 "upstream/test/block.cpp"
 template<typename MatrixType>
 void compare_using_data_and_stride(const MatrixType& m)
@@ -241,7 +242,7 @@ void compare_using_data_and_stride(const MatrixType& m)
     for(int i=0;i<rows;++i)
       VERIFY(m.coeff(i,j) == data[i*rowStride + j*colStride]);
 
-  if(!MatrixType::IsVectorAtCompileTime)
+  if constexpr (!MatrixType::IsVectorAtCompileTime)
   {
     for(int j=0;j<cols;++j)
       for(int i=0;i<rows;++i)
@@ -250,7 +251,7 @@ void compare_using_data_and_stride(const MatrixType& m)
                                      : j*outerStride + i*innerStride]);
   }
 
-  if(MatrixType::IsVectorAtCompileTime)
+  if constexpr (MatrixType::IsVectorAtCompileTime)
   {
     VERIFY(innerStride == int((&m.coeff(1))-(&m.coeff(0))));
     for (int i=0;i<size;++i)
