@@ -122,6 +122,8 @@ int main() {
             eigen_test::run("float_2x2", [] { linearStructure(Matrix2f()); });
             eigen_test::run("double_vector_3", [] { linearStructure(Vector3d()); });
             eigen_test::run("double_4x4", [] { linearStructure(Matrix4d()); });
+            // [VERIFICATION] Original subtest 9, including the ArrayBase block product at line 70.
+            eigen_test::run("array_float_dynamic", [] { linearStructure(ArrayXXf (internal::random<int>(1,EIGEN_TEST_MAX_SIZE), internal::random<int>(1,EIGEN_TEST_MAX_SIZE))); });
             eigen_test::run("complex_double_fixed", [] { real_complex<Matrix4cd>(); });
             eigen_test::run("complex_float_dynamic", [] { real_complex<MatrixXcf>(10,10); });
         }

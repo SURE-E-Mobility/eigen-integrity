@@ -157,6 +157,23 @@ void test_conversion()
   VERIFY_IS_EQUAL(bfloat16(-0.0f), bfloat16(-0.0f));
 #line 114 "upstream/test/bfloat16_float.cpp"
   VERIFY_IS_EQUAL(static_cast<float>(bfloat16()), 0.0f);
+  // [VERIFICATION] Preserve the upstream <= comparisons with this runner's logger.
+  using Eigen::Array;
+#define VERIFY_LE(a, b) VERIFY((a) <= (b))
+#line 122 "upstream/test/bfloat16_float.cpp"
+  // Conversion
+  Array<float,1,100> a;
+  for (int i = 0; i < 100; i++) a(i) = i + 1.25;
+  Array<bfloat16,1,100> b = a.cast<bfloat16>();
+  Array<float,1,100> c = b.cast<float>();
+  for (int i = 0; i < 100; ++i) {
+    VERIFY_LE(numext::abs(c(i) - a(i)), a(i) / 128);
+  }
+
+  // Epsilon
+  VERIFY_LE(1.0f, static_cast<float>((std::numeric_limits<bfloat16>::epsilon)() + bfloat16(1.0f)));
+  VERIFY_IS_EQUAL(1.0f, static_cast<float>((std::numeric_limits<bfloat16>::epsilon)() / bfloat16(2.0f) + bfloat16(1.0f)));
+#undef VERIFY_LE
 #line 136 "upstream/test/bfloat16_float.cpp"
   VERIFY_IS_EQUAL(static_cast<float>(-bfloat16(3.0f)), -3.0f);
   VERIFY_IS_EQUAL(static_cast<float>(-bfloat16(-4.5f)), 4.5f);

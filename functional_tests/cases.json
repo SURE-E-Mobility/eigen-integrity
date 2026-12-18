@@ -4271,6 +4271,33 @@
         }
       },
       {
+        "name": "array_float_dynamic",
+        "upstream": "linearstructure.cpp",
+        "checks": {
+          "40": "double_negation",
+          "41": "add_vs_scale",
+          "42": "addition_cancellation",
+          "43": "subtraction_cancellation",
+          "44": "commutative_scaling",
+          "45": "scale_distributes_over_sum",
+          "46": "scale_distributes_over_difference",
+          "48": "add_assign",
+          "50": "subtract_assign",
+          "52": "multiply_assign",
+          "56": "divide_assign",
+          "60": "negated_coefficient",
+          "61": "difference_coefficient",
+          "62": "sum_coefficient",
+          "63": "left_scale_coefficient",
+          "64": "right_scale_coefficient",
+          "66": "quotient_coefficient",
+          "69": "block_addition",
+          "70": "block_coefficient_product",
+          "71": "block_subtraction",
+          "72": "block_scaling"
+        }
+      },
+      {
         "name": "complex_double_fixed",
         "upstream": "linearstructure.cpp",
         "checks": {
@@ -4316,6 +4343,15 @@
         "file": "Eigen/src/Core/SelfCwiseBinaryOp.h",
         "line": 41,
         "statement": "internal::call_assignment(this->derived(), PlainObject::Constant(rows(),cols(),other), internal::div_assign_op<Scalar,Scalar>());"
+      },
+      "ArrayBase::cwiseProduct": {
+        "file": "Eigen/src/plugins/MatrixCwiseBinaryOps.h",
+        "line": 24,
+        "statement": "return EIGEN_CWISE_BINARY_RETURN_TYPE(Derived,OtherDerived,product)(derived(), other.derived());",
+        "continuation": {
+          "line": 22,
+          "statement": "cwiseProduct(const EIGEN_CURRENT_STORAGE_BASE_CLASS<OtherDerived> &other) const"
+        }
       }
     }
   },
@@ -10036,6 +10072,12 @@
           "108": "equal_opposite_zero",
           "109": "equal_negative_zero",
           "114": "default_zero",
+          "128": {
+            "name": "array_roundtrip_error",
+            "occurrences": 100
+          },
+          "132": "epsilon_lower_bound",
+          "133": "half_epsilon_rounding",
           "136": "negate_positive",
           "137": "negate_negative",
           "142": "div_nan",
@@ -10249,6 +10291,29 @@
           "line": 658,
           "statement": "EIGEN_STRONG_INLINE EIGEN_DEVICE_FUNC Eigen::bfloat16 bit_cast<Eigen::bfloat16, uint16_t>(const uint16_t& src) {"
         }
+      },
+      "scalar_cast_op<float, bfloat16>::operator()": {
+        "file": "Eigen/src/Core/arch/Default/TypeCasting.h",
+        "line": 77,
+        "statement": "return Eigen::bfloat16(a);",
+        "continuation": {
+          "line": 76,
+          "statement": "EIGEN_DEVICE_FUNC EIGEN_STRONG_INLINE Eigen::bfloat16 operator() (const float& a) const {"
+        }
+      },
+      "scalar_cast_op<bfloat16, float>::operator()": {
+        "file": "Eigen/src/Core/arch/Default/TypeCasting.h",
+        "line": 105,
+        "statement": "return static_cast<float>(a);",
+        "continuation": {
+          "line": 104,
+          "statement": "EIGEN_DEVICE_FUNC EIGEN_STRONG_INLINE float operator() (const Eigen::bfloat16& a) const {"
+        }
+      },
+      "numeric_limits<bfloat16>::epsilon": {
+        "file": "Eigen/src/Core/arch/Default/BFloat16.h",
+        "line": 113,
+        "statement": "static Eigen::bfloat16 epsilon() { return Eigen::bfloat16_impl::raw_uint16_to_bfloat16(0x3c00); }"
       }
     }
   },
