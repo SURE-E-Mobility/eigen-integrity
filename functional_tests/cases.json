@@ -6830,15 +6830,53 @@
         "name": "real_float_2x2",
         "upstream": "array_cwise.cpp",
         "checks": {
+          "354": "member_sin",
+          "355": "member_cos",
+          "356": "member_tan",
+          "357": "member_asin",
+          "358": "member_acos",
+          "359": "member_atan",
+          "360": "member_sinh",
+          "361": "member_cosh",
+          "362": "member_tanh",
+          "364": "member_atanh",
+          "365": "member_asinh",
+          "366": "member_acosh",
+          "368": "member_logistic",
+          "370": "member_arg",
+          "371": "member_round",
+          "372": "member_rint",
+          "373": "member_floor",
+          "374": "member_ceil",
+          "375": "member_isNaN",
+          "376": "member_isInf",
+          "377": "member_isFinite",
+          "380": "member_abs2",
+          "393": "member_log1p",
+          "394": "member_log10",
+          "395": "member_log2",
           "398": "logical_not",
+          "400": "sin_asin",
+          "401": "cos_acos",
+          "402": "tan_atan",
+          "403": "sinh_exp",
+          "404": "cosh_exp",
+          "405": "tanh_exp",
+          "406": "logistic_exp",
+          "419": "sqrt_abs2",
           "420": "absolute_difference",
           "421": "sign_negated",
           "422": "sign_to_abs",
           "423": "sign_times_abs",
+          "433": "log1p_shift",
           "437": "exp_quotient",
+          "439": "member_expm1",
+          "440": "expm1_difference",
           "442": "power_half",
           "445": "power_negative_half",
           "450": "power_negative_two",
+          "453": "log10_base",
+          "454": "log2_base",
           "460": "scalar_inverse",
           "465": "transpose_once",
           "467": "transpose_twice"
@@ -6882,6 +6920,13 @@
           "656": "left_nine",
           "659": "right_two",
           "661": "right_nine"
+        }
+      },
+      {
+        "name": "round_float_1x1",
+        "upstream": "array_cwise.cpp",
+        "checks": {
+          "371": "member_round"
         }
       }
     ],
@@ -7005,6 +7050,249 @@
         "file": "Eigen/src/plugins/ArrayCwiseBinaryOps.h",
         "line": 73,
         "statement": "EIGEN_MAKE_CWISE_BINARY_OP(absolute_difference,absolute_difference)"
+      },
+      "numext::round": {
+        "file": "Eigen/src/Core/MathFunctions.h",
+        "line": 1032,
+        "statement": "return EIGEN_MATHFUNC_IMPL(round, Scalar)::run(x);",
+        "continuation": {
+          "line": 1030,
+          "statement": "inline EIGEN_MATHFUNC_RETVAL(round, Scalar) round(const Scalar& x)"
+        }
+      },
+      "ArrayBase::arg": {
+        "file": "Eigen/src/plugins/ArrayCwiseUnaryOps.h",
+        "line": 54,
+        "statement": "return ArgReturnType(derived());",
+        "continuation": {
+          "line": 52,
+          "statement": "arg() const"
+        }
+      },
+      "ArrayBase::abs2": {
+        "file": "Eigen/src/plugins/ArrayCwiseUnaryOps.h",
+        "line": 60,
+        "statement": "return Abs2ReturnType(derived());",
+        "continuation": {
+          "line": 58,
+          "statement": "abs2() const"
+        }
+      },
+      "ArrayBase::expm1": {
+        "file": "Eigen/src/plugins/ArrayCwiseUnaryOps.h",
+        "line": 72,
+        "statement": "return Expm1ReturnType(derived());",
+        "continuation": {
+          "line": 70,
+          "statement": "expm1() const"
+        }
+      },
+      "ArrayBase::log1p": {
+        "file": "Eigen/src/plugins/ArrayCwiseUnaryOps.h",
+        "line": 84,
+        "statement": "return Log1pReturnType(derived());",
+        "continuation": {
+          "line": 82,
+          "statement": "log1p() const"
+        }
+      },
+      "ArrayBase::log10": {
+        "file": "Eigen/src/plugins/ArrayCwiseUnaryOps.h",
+        "line": 90,
+        "statement": "return Log10ReturnType(derived());",
+        "continuation": {
+          "line": 88,
+          "statement": "log10() const"
+        }
+      },
+      "ArrayBase::log2": {
+        "file": "Eigen/src/plugins/ArrayCwiseUnaryOps.h",
+        "line": 96,
+        "statement": "return Log2ReturnType(derived());",
+        "continuation": {
+          "line": 94,
+          "statement": "log2() const"
+        }
+      },
+      "ArrayBase::cos": {
+        "file": "Eigen/src/plugins/ArrayCwiseUnaryOps.h",
+        "line": 121,
+        "statement": "return CosReturnType(derived());",
+        "continuation": {
+          "line": 119,
+          "statement": "cos() const"
+        }
+      },
+      "ArrayBase::sin": {
+        "file": "Eigen/src/plugins/ArrayCwiseUnaryOps.h",
+        "line": 128,
+        "statement": "return SinReturnType(derived());",
+        "continuation": {
+          "line": 126,
+          "statement": "sin() const"
+        }
+      },
+      "ArrayBase::tan": {
+        "file": "Eigen/src/plugins/ArrayCwiseUnaryOps.h",
+        "line": 134,
+        "statement": "return TanReturnType(derived());",
+        "continuation": {
+          "line": 132,
+          "statement": "tan() const"
+        }
+      },
+      "ArrayBase::atan": {
+        "file": "Eigen/src/plugins/ArrayCwiseUnaryOps.h",
+        "line": 140,
+        "statement": "return AtanReturnType(derived());",
+        "continuation": {
+          "line": 138,
+          "statement": "atan() const"
+        }
+      },
+      "ArrayBase::acos": {
+        "file": "Eigen/src/plugins/ArrayCwiseUnaryOps.h",
+        "line": 146,
+        "statement": "return AcosReturnType(derived());",
+        "continuation": {
+          "line": 144,
+          "statement": "acos() const"
+        }
+      },
+      "ArrayBase::asin": {
+        "file": "Eigen/src/plugins/ArrayCwiseUnaryOps.h",
+        "line": 152,
+        "statement": "return AsinReturnType(derived());",
+        "continuation": {
+          "line": 150,
+          "statement": "asin() const"
+        }
+      },
+      "ArrayBase::tanh": {
+        "file": "Eigen/src/plugins/ArrayCwiseUnaryOps.h",
+        "line": 158,
+        "statement": "return TanhReturnType(derived());",
+        "continuation": {
+          "line": 156,
+          "statement": "tanh() const"
+        }
+      },
+      "ArrayBase::sinh": {
+        "file": "Eigen/src/plugins/ArrayCwiseUnaryOps.h",
+        "line": 164,
+        "statement": "return SinhReturnType(derived());",
+        "continuation": {
+          "line": 162,
+          "statement": "sinh() const"
+        }
+      },
+      "ArrayBase::cosh": {
+        "file": "Eigen/src/plugins/ArrayCwiseUnaryOps.h",
+        "line": 170,
+        "statement": "return CoshReturnType(derived());",
+        "continuation": {
+          "line": 168,
+          "statement": "cosh() const"
+        }
+      },
+      "ArrayBase::atanh": {
+        "file": "Eigen/src/plugins/ArrayCwiseUnaryOps.h",
+        "line": 177,
+        "statement": "return AtanhReturnType(derived());",
+        "continuation": {
+          "line": 175,
+          "statement": "atanh() const"
+        }
+      },
+      "ArrayBase::asinh": {
+        "file": "Eigen/src/plugins/ArrayCwiseUnaryOps.h",
+        "line": 183,
+        "statement": "return AsinhReturnType(derived());",
+        "continuation": {
+          "line": 181,
+          "statement": "asinh() const"
+        }
+      },
+      "ArrayBase::acosh": {
+        "file": "Eigen/src/plugins/ArrayCwiseUnaryOps.h",
+        "line": 189,
+        "statement": "return AcoshReturnType(derived());",
+        "continuation": {
+          "line": 187,
+          "statement": "acosh() const"
+        }
+      },
+      "ArrayBase::logistic": {
+        "file": "Eigen/src/plugins/ArrayCwiseUnaryOps.h",
+        "line": 196,
+        "statement": "return LogisticReturnType(derived());",
+        "continuation": {
+          "line": 194,
+          "statement": "logistic() const"
+        }
+      },
+      "ArrayBase::rint": {
+        "file": "Eigen/src/plugins/ArrayCwiseUnaryOps.h",
+        "line": 220,
+        "statement": "return RintReturnType(derived());",
+        "continuation": {
+          "line": 218,
+          "statement": "rint() const"
+        }
+      },
+      "ArrayBase::round": {
+        "file": "Eigen/src/plugins/ArrayCwiseUnaryOps.h",
+        "line": 226,
+        "statement": "return RoundReturnType(derived());",
+        "continuation": {
+          "line": 224,
+          "statement": "round() const"
+        }
+      },
+      "ArrayBase::floor": {
+        "file": "Eigen/src/plugins/ArrayCwiseUnaryOps.h",
+        "line": 232,
+        "statement": "return FloorReturnType(derived());",
+        "continuation": {
+          "line": 230,
+          "statement": "floor() const"
+        }
+      },
+      "ArrayBase::ceil": {
+        "file": "Eigen/src/plugins/ArrayCwiseUnaryOps.h",
+        "line": 238,
+        "statement": "return CeilReturnType(derived());",
+        "continuation": {
+          "line": 236,
+          "statement": "ceil() const"
+        }
+      },
+      "ArrayBase::isNaN": {
+        "file": "Eigen/src/plugins/ArrayCwiseUnaryOps.h",
+        "line": 281,
+        "statement": "return IsNaNReturnType(derived());",
+        "continuation": {
+          "line": 279,
+          "statement": "isNaN() const"
+        }
+      },
+      "ArrayBase::isInf": {
+        "file": "Eigen/src/plugins/ArrayCwiseUnaryOps.h",
+        "line": 287,
+        "statement": "return IsInfReturnType(derived());",
+        "continuation": {
+          "line": 285,
+          "statement": "isInf() const"
+        }
+      },
+      "ArrayBase::isFinite": {
+        "file": "Eigen/src/plugins/ArrayCwiseUnaryOps.h",
+        "line": 293,
+        "statement": "return IsFiniteReturnType(derived());",
+        "continuation": {
+          "line": 291,
+          "statement": "isFinite() const"
+        }
       }
     }
   },

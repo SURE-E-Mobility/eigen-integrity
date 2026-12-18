@@ -10,6 +10,7 @@
 // [VERIFICATION] Keep the selected upstream checks and their original line numbers.
 #include "support/support.hpp"
 #include "../data/upstream/Eigen/src/Core/Select.h" // [VERIFICATION] Prepare inputs and reference results only.
+#include "../data/upstream/Eigen/src/Core/GlobalFunctions.h" // [VERIFICATION] Upstream reference expressions only.
 using eigen_test::test_precision;
 
 using namespace Eigen;
@@ -269,20 +270,74 @@ template<typename ArrayType> void array_real(const ArrayType& m)
             m2 = ArrayType::Random(rows, cols),
             m3(rows, cols),
             m4 = m1;
+#line 349 "upstream/test/array_cwise.cpp"
+  m4 = (m4.abs()==Scalar(0)).select(Scalar(1),m4);
 #line 351 "upstream/test/array_cwise.cpp"
   Scalar  s1 = internal::random<Scalar>();
+  // [VERIFICATION] Original array members compared with upstream free functions.
+#line 354 "upstream/test/array_cwise.cpp"
+  VERIFY_IS_APPROX(m1.sin(), sin(m1));
+  VERIFY_IS_APPROX(m1.cos(), cos(m1));
+  VERIFY_IS_APPROX(m1.tan(), tan(m1));
+  VERIFY_IS_APPROX(m1.asin(), asin(m1));
+  VERIFY_IS_APPROX(m1.acos(), acos(m1));
+  VERIFY_IS_APPROX(m1.atan(), atan(m1));
+  VERIFY_IS_APPROX(m1.sinh(), sinh(m1));
+  VERIFY_IS_APPROX(m1.cosh(), cosh(m1));
+  VERIFY_IS_APPROX(m1.tanh(), tanh(m1));
+#if EIGEN_HAS_CXX11_MATH
+  VERIFY_IS_APPROX(m1.tanh().atanh(), atanh(tanh(m1)));
+  VERIFY_IS_APPROX(m1.sinh().asinh(), asinh(sinh(m1)));
+  VERIFY_IS_APPROX(m1.cosh().acosh(), acosh(cosh(m1)));
+#endif
+  VERIFY_IS_APPROX(m1.logistic(), logistic(m1));
+
+  VERIFY_IS_APPROX(m1.arg(), arg(m1));
+  VERIFY_IS_APPROX(m1.round(), round(m1));
+  VERIFY_IS_APPROX(m1.rint(), rint(m1));
+  VERIFY_IS_APPROX(m1.floor(), floor(m1));
+  VERIFY_IS_APPROX(m1.ceil(), ceil(m1));
+  VERIFY((m1.isNaN() == (Eigen::isnan)(m1)).all());
+  VERIFY((m1.isInf() == (Eigen::isinf)(m1)).all());
+  VERIFY((m1.isFinite() == (Eigen::isfinite)(m1)).all());
+#line 380 "upstream/test/array_cwise.cpp"
+  VERIFY_IS_APPROX(m1.abs2(), abs2(m1));
+#line 387 "upstream/test/array_cwise.cpp"
+  // avoid inf and NaNs so verification doesn't fail
+  m3 = m4.abs();
+#line 393 "upstream/test/array_cwise.cpp"
+  VERIFY_IS_APPROX(m3.log1p(), log1p(m3));
+  VERIFY_IS_APPROX(m3.log10(), log10(m3));
+  VERIFY_IS_APPROX(m3.log2(), log2(m3));
 #line 398 "upstream/test/array_cwise.cpp"
   VERIFY((!(m1>m2) == (m1<=m2)).all());
+  // [VERIFICATION] Independent identities from the same real-array test.
+#line 400 "upstream/test/array_cwise.cpp"
+  VERIFY_IS_APPROX(sin(m1.asin()), m1);
+  VERIFY_IS_APPROX(cos(m1.acos()), m1);
+  VERIFY_IS_APPROX(tan(m1.atan()), m1);
+  VERIFY_IS_APPROX(sinh(m1), Scalar(0.5)*(exp(m1)-exp(-m1)));
+  VERIFY_IS_APPROX(cosh(m1), Scalar(0.5)*(exp(m1)+exp(-m1)));
+  VERIFY_IS_APPROX(tanh(m1), (Scalar(0.5)*(exp(m1)-exp(-m1)))/(Scalar(0.5)*(exp(m1)+exp(-m1))));
+  VERIFY_IS_APPROX(logistic(m1), (Scalar(1)/(Scalar(1)+exp(-m1))));
+#line 419 "upstream/test/array_cwise.cpp"
+  VERIFY_IS_APPROX(m3, sqrt(abs2(m3)));
 #line 420 "upstream/test/array_cwise.cpp"
   VERIFY_IS_APPROX(m1.absolute_difference(m2), (m1 > m2).select(m1 - m2, m2 - m1));
 #line 421 "upstream/test/array_cwise.cpp"
   VERIFY_IS_APPROX( m1.sign(), -(-m1).sign() );
   VERIFY_IS_APPROX( m1*m1.sign(),m1.abs());
   VERIFY_IS_APPROX(m1.sign() * m1.abs(), m1);
+#line 430 "upstream/test/array_cwise.cpp"
+  // shift argument of logarithm so that it is not zero
+  Scalar smallNumber = NumTraits<Scalar>::dummy_precision();
+#line 433 "upstream/test/array_cwise.cpp"
+  VERIFY_IS_APPROX((m3 + smallNumber + Scalar(1)).log() , log1p(abs(m3) + smallNumber));
 #line 437 "upstream/test/array_cwise.cpp"
   VERIFY_IS_APPROX(m1.exp() / m2.exp(),(m1-m2).exp());
-#line 388 "upstream/test/array_cwise.cpp"
-  m3 = m4.abs();
+#line 439 "upstream/test/array_cwise.cpp"
+  VERIFY_IS_APPROX(m1.expm1(), expm1(m1));
+  VERIFY_IS_APPROX((m3 + smallNumber).exp() - Scalar(1), expm1(abs(m3) + smallNumber));
 #line 442 "upstream/test/array_cwise.cpp"
   VERIFY_IS_APPROX(m3.pow(RealScalar(0.5)), m3.sqrt());
 #line 445 "upstream/test/array_cwise.cpp"
@@ -291,6 +346,9 @@ template<typename ArrayType> void array_real(const ArrayType& m)
   // Avoid inf and NaN.
   m3 = (m1.square()<NumTraits<Scalar>::epsilon()).select(Scalar(1),m3);
   VERIFY_IS_APPROX(m3.pow(RealScalar(-2)), m3.square().inverse());
+#line 453 "upstream/test/array_cwise.cpp"
+  VERIFY_IS_APPROX(log10(m3), log(m3)/numext::log(Scalar(10)));
+  VERIFY_IS_APPROX(log2(m3), log(m3)/numext::log(Scalar(2)));
 #line 457 "upstream/test/array_cwise.cpp"
   const RealScalar tiny = sqrt(std::numeric_limits<RealScalar>::epsilon());
   s1 += Scalar(tiny);
@@ -425,6 +483,21 @@ template<typename ArrayType> void array_integer(const ArrayType& m)
   VERIFY( (m2 == m1.unaryExpr(arithmetic_shift_right<9>())).all() );
 }
 
+// [VERIFICATION] Original 1x1 float subtest, limited to the scalar rounding path.
+template<typename ArrayType> void array_real_round(const ArrayType& m)
+{
+#line 341 "upstream/test/array_cwise.cpp"
+  Index rows = m.rows();
+  Index cols = m.cols();
+#line 344 "upstream/test/array_cwise.cpp"
+  ArrayType m1 = ArrayType::Random(rows, cols),
+            m2 = ArrayType::Random(rows, cols),
+            m3(rows, cols),
+            m4 = m1;
+#line 371 "upstream/test/array_cwise.cpp"
+  VERIFY_IS_APPROX(m1.round(), round(m1));
+}
+
 #line 1 "test_array_cwise_modi.cpp (driver)"
 // [VERIFICATION] Record each selected upstream call separately.
 int main() {
@@ -437,5 +510,6 @@ int main() {
         eigen_test::run("min_max_float_2x2", [] { min_max(Array22f()); });
         eigen_test::run("complex_float_dynamic", [] { array_complex(ArrayXXcf(internal::random<int>(1,EIGEN_TEST_MAX_SIZE), internal::random<int>(1,EIGEN_TEST_MAX_SIZE))); });
         eigen_test::run("signed_shifts", [] { array_integer(ArrayXXi(5,5)); });
+        eigen_test::run("round_float_1x1", [] { array_real_round(Array<float, 1, 1>()); });
     });
 }
