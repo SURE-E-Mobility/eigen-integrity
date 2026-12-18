@@ -1,4 +1,4 @@
-// [VERIFICATION] Retain the one-time original MatrixBase test for singular values and SVD solves.
+// [VERIFICATION] Selected original JacobiSVD checks for the retained product implementation.
 // This file is part of Eigen, a lightweight C++ template library
 // for linear algebra.
 //
@@ -30,7 +30,7 @@ void jacobisvd_method()
   VERIFY_IS_APPROX(m.jacobiSvd(ComputeFullU|ComputeFullV).adjoint().solve(m), m);
 }
 
-// [VERIFICATION] test/jacobisvd.cpp lines 100 and 142 call these shared tests.
+// [VERIFICATION] test/jacobisvd.cpp lines 99, 100 and 142 call these shared tests.
 // Use the original test/main.h unitary predicate with the runner's precision.
 template<typename Derived>
 static bool test_isUnitary(const MatrixBase<Derived>& m) {
@@ -72,12 +72,94 @@ void svd_check_full(const MatrixType& m, const SvdType& svd)
 }
 #undef VERIFY_IS_UNITARY
 
-// [VERIFICATION] Only the original square, real NoQR case (jacobisvd.cpp:33).
-static void full_svd_2x2(const Matrix2d& m, bool) {
-  using SvdType = JacobiSVD<Matrix2d, NoQRPreconditioner>;
+// [VERIFICATION] Scalar comparisons from test/main.h:423-427 for Matrix2d.
+static bool test_isApprox(double a, double b) {
+  return internal::isApprox(a, b, eigen_test::test_precision<double>());
+}
+static bool test_isMuchSmallerThan(double a, double b) {
+  return internal::isMuchSmallerThan(a, b, eigen_test::test_precision<double>());
+}
+
+// [VERIFICATION] Omit the float-only g_test_level changes for this double test.
+#line 99 "upstream/test/svd_common.h"
+template<typename SvdType, typename MatrixType>
+void svd_least_square(const MatrixType& m, unsigned int computationOptions)
+{
+  typedef typename MatrixType::Scalar Scalar;
+  typedef typename MatrixType::RealScalar RealScalar;
+  Index rows = m.rows();
+  Index cols = m.cols();
+
+  enum {
+    RowsAtCompileTime = MatrixType::RowsAtCompileTime,
+    ColsAtCompileTime = MatrixType::ColsAtCompileTime
+  };
+
+  typedef Matrix<Scalar, RowsAtCompileTime, Dynamic> RhsType;
+  typedef Matrix<Scalar, ColsAtCompileTime, Dynamic> SolutionType;
+
+  RhsType rhs = RhsType::Random(rows, internal::random<Index>(1, cols));
+  SvdType svd(m, computationOptions);
+
+       if(internal::is_same<RealScalar,double>::value) svd.setThreshold(1e-8);
+  else if(internal::is_same<RealScalar,float>::value)  svd.setThreshold(2e-4);
+
+  SolutionType x = svd.solve(rhs);
+
+  RealScalar residual = (m*x-rhs).norm();
+  RealScalar rhs_norm = rhs.norm();
+  if(!test_isMuchSmallerThan(residual,rhs.norm()))
+  {
+    // ^^^ If the residual is very small, then we have an exact solution, so we are already good.
+
+    // evaluate normal equation which works also for least-squares solutions
+    if(internal::is_same<RealScalar,double>::value || svd.rank()==m.diagonal().size())
+    {
+      using std::sqrt;
+      // This test is not stable with single precision.
+      // This is probably because squaring m signicantly affects the precision.
+#line 137 "upstream/test/svd_common.h"
+      VERIFY_IS_APPROX(m.adjoint()*(m*x),m.adjoint()*rhs);
+#line 140 "upstream/test/svd_common.h"
+    }
+
+    // Check that there is no significantly better solution in the neighborhood of x
+    for(Index k=0;k<x.rows();++k)
+    {
+      using std::abs;
+
+      SolutionType y(x);
+      y.row(k) = (RealScalar(1)+2*NumTraits<RealScalar>::epsilon())*x.row(k);
+      RealScalar residual_y = (m*y-rhs).norm();
+      VERIFY( test_isMuchSmallerThan(abs(residual_y-residual), rhs_norm) || residual < residual_y );
+#line 152 "upstream/test/svd_common.h"
+      VERIFY( test_isApprox(residual_y,residual) || residual < residual_y );
+#line 154 "upstream/test/svd_common.h"
+
+      y.row(k) = (RealScalar(1)-2*NumTraits<RealScalar>::epsilon())*x.row(k);
+      residual_y = (m*y-rhs).norm();
+      VERIFY( test_isMuchSmallerThan(abs(residual_y-residual), rhs_norm) || residual < residual_y );
+#line 159 "upstream/test/svd_common.h"
+      VERIFY( test_isApprox(residual_y,residual) || residual < residual_y );
+#line 161 "upstream/test/svd_common.h"
+    }
+  }
+}
+
+// [VERIFICATION] Select the square NoQR case from jacobisvd.cpp:33,99-100.
+template<typename MatrixType>
+static void full_svd_2x2(const MatrixType& m, bool) {
+  using SvdType = JacobiSVD<MatrixType, NoQRPreconditioner>;
 #line 250 "upstream/test/svd_common.h"
   SvdType fullSvd(m, ComputeFullU|ComputeFullV);
   svd_check_full(m, fullSvd);
+}
+
+// [VERIFICATION] Keep the same full-U, full-V solve as svd_common.h:252.
+static void least_svd_2x2(const Matrix2d& m, bool) {
+  using SvdType = JacobiSVD<Matrix2d, NoQRPreconditioner>;
+#line 252 "upstream/test/svd_common.h"
+  svd_least_square<SvdType>(m, ComputeFullU | ComputeFullV);
 }
 
 #line 400 "upstream/test/svd_common.h"
@@ -270,8 +352,16 @@ int main() {
                 svd_verify_assert<JacobiSVD<MatrixXcd>>(MatrixXcd(7,5));
             });
             eigen_test::run("float_3x3", [] { jacobisvd_method<Matrix3f>(); });
-            eigen_test::run("full_svd_2x2", [] { svd_all_trivial_2x2<Matrix2d>(full_svd_2x2); });
+            eigen_test::run("full_complex_2x2", [] {
+                svd_all_trivial_2x2<Matrix2cd>(full_svd_2x2<Matrix2cd>);
+            });
+            eigen_test::run("full_svd_2x2", [] {
+                svd_all_trivial_2x2<Matrix2d>(full_svd_2x2<Matrix2d>);
+            });
             eigen_test::run("preallocate", [] { svd_preallocate<void>(); });
+            eigen_test::run("least_squares_2x2", [] {
+                svd_all_trivial_2x2<Matrix2d>(least_svd_2x2);
+            });
         }
         // [VERIFICATION] jacobisvd.cpp:121 runs once per upstream repetition.
         eigen_test::run("inf_nan_float", [] { svd_inf_nan<JacobiSVD<MatrixXf>, MatrixXf>(); });

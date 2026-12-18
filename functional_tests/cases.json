@@ -1591,6 +1591,26 @@
         "once": true
       },
       {
+        "name": "full_complex_2x2",
+        "upstream": "svd_common.h",
+        "checks": {
+          "47": "zero_singular_values",
+          "51": {
+            "name": "reconstruct",
+            "occurrences": 80
+          },
+          "53": {
+            "name": "orthogonal_u",
+            "occurrences": 81
+          },
+          "54": {
+            "name": "orthogonal_v",
+            "occurrences": 81
+          }
+        },
+        "once": true
+      },
+      {
         "name": "full_svd_2x2",
         "upstream": "svd_common.h",
         "checks": {
@@ -1623,6 +1643,33 @@
           "456": "reused_singular_values",
           "457": "reused_u",
           "458": "reused_v"
+        },
+        "once": true
+      },
+      {
+        "name": "least_squares_2x2",
+        "upstream": "svd_common.h",
+        "checks": {
+          "137": {
+            "name": "normal_equations",
+            "occurrences": 33
+          },
+          "150": {
+            "name": "increase_residual_change",
+            "occurrences": 66
+          },
+          "152": {
+            "name": "increase_residual_minimum",
+            "occurrences": 66
+          },
+          "157": {
+            "name": "decrease_residual_change",
+            "occurrences": 66
+          },
+          "159": {
+            "name": "decrease_residual_minimum",
+            "occurrences": 66
+          }
         },
         "once": true
       },
@@ -1745,6 +1792,34 @@
           "line": 217,
           "statement": "ComputationInfo info() const"
         }
+      },
+      "svd_precondition_2x2_block_to_be_real::run(complex)": {
+        "file": "Eigen/src/SVD/JacobiSVD.h",
+        "line": 374,
+        "statement": "RealScalar n = sqrt(numext::abs2(work_matrix.coeff(p,p)) + numext::abs2(work_matrix.coeff(q,p)));",
+        "continuation": {
+          "line": 368,
+          "statement": "static bool run(typename SVD::WorkMatrixType& work_matrix, SVD& svd, Index p, Index q, RealScalar& maxDiagEntry)"
+        }
+      },
+      "JacobiRotation::adjoint": {
+        "file": "Eigen/src/Jacobi/Jacobi.h",
+        "line": 57,
+        "statement": "JacobiRotation adjoint() const { using numext::conj; return JacobiRotation(conj(m_c), -m_s); }"
+      },
+      "SVDBase::setThreshold(value)": {
+        "file": "Eigen/src/SVD/SVDBase.h",
+        "line": 175,
+        "statement": "m_usePrescribedThreshold = true;",
+        "continuation": {
+          "line": 173,
+          "statement": "Derived& setThreshold(const RealScalar& threshold)"
+        }
+      },
+      "SVDBase::derived (non-const)": {
+        "file": "Eigen/src/SVD/SVDBase.h",
+        "line": 89,
+        "statement": "Derived& derived() { return *static_cast<Derived*>(this); }"
       }
     }
   },
