@@ -48,6 +48,14 @@ watch -n 5 bash functional_tests/show_status.sh lu
 
 `all`은 표 순서대로 실행하며, 각 시험의 결과는 `report/<시험 이름>/run_*/`에 저장합니다. `summary.json`은 빌드·시험·커버리지 상태, `observations.csv`는 각 비교의 결과를 기록합니다. 수집한 로그를 바탕으로 고객 양식의 `SWUnitTestReport.xlsx`를 생성합니다. 함수 실행 여부는 제품 헤더의 gcov 기록으로 판단합니다. `block`의 반환문처럼 한 문장이 두 줄에 걸칠 때는 등록한 두 줄 중 실행 기록이 있는 한 줄만 사용합니다. 두 줄의 횟수를 더하지 않으며, 실제 집계한 줄 번호를 `summary.json`에 남깁니다. 일부 확인 위치에 실행 기록이 없어도 시험 판정과 커버리지 상태는 각각 확인할 수 있습니다.
 
+## 13차 기능 시험 보강 (직전 시험 1329ddd)
+
+기준은 로컬 develop 87c1acf의 test/cholesky.cpp와 test/jacobi.cpp입니다. 두 시험 모두 시드 12345에서 기존 10회 반복을 먼저 마친 다음 추가 검사를 10회 반복합니다. 기존 시험에 공급되는 난수 순서를 보존합니다.
+
+- cholesky는 원본 510~511행의 MatrixXcd 입력에서 2×2 크기를 선택했습니다. 289행에서 호출하는 공통 시험 중 61~78행의 행렬 생성과 282~283행의 LLT·LDLT 갱신을 사용합니다. 원본 49행과 52행에서 하삼각·상삼각 갱신 후 복원한 행렬을 직접 계산한 결과와 비교합니다.
+- 복소수 갱신용 입력에만 대각 원소를 41씩 더했습니다. 실수부와 허수부가 각각 -1 이상 1 이하이므로 2차원 벡터의 제곱 노름은 최대 4입니다. 10회 차감해도 양의 정부호가 유지됩니다. 원본 조기 종료 조건과 비교식은 유지합니다. 예상 비교는 1,190회에 400회를 더한 1,590회입니다. JacobiRotation::makeGivens의 복소수 구현을 추가로 계측합니다.
+- jacobi는 원본 63~75행의 행렬과 회전 계수 조합 9개를 모두 사용합니다. 기존 실수 3×3에 실수 4×4, 복소수 4×4 및 동적 크기의 실수·복소수 조합 8개를 추가했습니다. 각 조합에서 왼쪽 회전 후 두 행과 오른쪽 회전 후 두 열을 원본의 계산식으로 비교합니다. 예상 비교는 9 × 4 × 10으로 360회입니다. 이 시험의 신규 함수 수는 gcov 집계 후 확인합니다.
+
 ## 12차 기능 시험 보강 (직전 시험 f151768)
 
 - 원본 develop 87c1acf의 test/jacobisvd.cpp 33행과 99~100행에서 정방 행렬에 적용하는 NoQRPreconditioner 경로를 사용합니다. test/svd_common.h 400행의 원소 0, 1, -1 조합 81개를 형식별로 한 번씩 검사합니다.
@@ -467,10 +475,10 @@ read -r -a sdk_cxx <<< "$CXX"
 | `inplace_decomposition` | `inplace_decomposition.cpp` | `test_inplace_decomposition_modi.cpp` | 부분 피벗 LU의 제자리 분해, 4×3 열 피벗 QR 제자리 분해 및 최소제곱 풀이 |
 | `prec_inverse_4x4` | `prec_inverse_4x4.cpp` | `test_prec_inverse_4x4_modi.cpp` | 원본 4×4 순열행렬 검사, 5×5 행렬의 4×4 블록 역행렬 |
 | `product_small` | `product_small.cpp` | `test_product_small_modi.cpp` | 고정·동적 벡터 곱, 동적 bool 행렬 누적 곱, 블록 곱 및 lazyProduct |
-| `cholesky` | `cholesky.cpp` | `test_cholesky_modi.cpp` | 2×2 LLT·LDLT의 복원·풀이·조건수·갱신, 부호 판정 및 결함 241 재검사, LLT 풀이의 복합 대입과 LDLT 오류 입력 5종 |
+| `cholesky` | `cholesky.cpp` | `test_cholesky_modi.cpp` | 2×2 LLT·LDLT의 복원·풀이·조건수 및 실수·복소수 갱신, 부호 판정 및 결함 241 재검사, LLT 풀이의 복합 대입과 LDLT 오류 입력 5종 |
 | `geo_homogeneous` | `geo_homogeneous.cpp` | `test_geo_homogeneous_modi.cpp` | 3차원·8차원 동차좌표 변환, 정규화 및 좌우 행렬 곱 |
 | `householder` | `householder.cpp` | `test_householder_modi.cpp` | 실수 2×2·4×4 반사 변환, 길이 보존 및 연속 변환의 전치·켤레·좌우 곱 비교 |
-| `jacobi` | `jacobi.cpp` | `test_jacobi_modi.cpp` | 실수 3×3 Jacobi 회전 |
+| `jacobi` | `jacobi.cpp` | `test_jacobi_modi.cpp` | 고정·동적 실수 및 복소수 행렬의 좌우 회전 9개 조합 |
 | `qr_colpivoting` | `qr_colpivoting.cpp` | `test_qr_colpivoting_modi.cpp` | 열 피벗 QR의 행렬식, 랭크, 영공간 차원, 가역성과 초기화 전 접근 검사 |
 | `jacobisvd` | `jacobisvd.cpp` | `test_jacobisvd_modi.cpp` | 3×3 풀이, 실수·복소수 2×2 복원과 직교성, 실수 최소제곱 풀이, 사전 할당 후 재계산, 직사각 행렬의 접근 제한, 무한대 및 NaN 판정 |
 | `corners` | `corners.cpp` | `test_corners_modi.cpp` | 원본 전체 검사. 가변·고정 크기와 const·비const 코너 및 행·열 블록 |

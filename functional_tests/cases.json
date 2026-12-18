@@ -1074,6 +1074,34 @@
           "241": "rank_deficient_reconstruct",
           "243": "rank_deficient_solve"
         }
+      },
+      {
+        "name": "llt_update_complex_2x2",
+        "upstream": "cholesky.cpp",
+        "checks": {
+          "49": {
+            "name": "update_lower",
+            "occurrences": 10
+          },
+          "52": {
+            "name": "update_upper",
+            "occurrences": 10
+          }
+        }
+      },
+      {
+        "name": "ldlt_update_complex_2x2",
+        "upstream": "cholesky.cpp",
+        "checks": {
+          "49": {
+            "name": "update_lower",
+            "occurrences": 10
+          },
+          "52": {
+            "name": "update_upper",
+            "occurrences": 10
+          }
+        }
       }
     ],
     "targets": {
@@ -1156,6 +1184,15 @@
         "file": "Eigen/src/Cholesky/LDLT.h",
         "line": 614,
         "statement": "eigen_assert(m_isInitialized && \"LDLT is not initialized.\");"
+      },
+      "JacobiRotation::makeGivens(complex)": {
+        "file": "Eigen/src/Jacobi/Jacobi.h",
+        "line": 158,
+        "statement": "if(q==Scalar(0))",
+        "continuation": {
+          "line": 152,
+          "statement": "void JacobiRotation<Scalar>::makeGivens(const Scalar& p, const Scalar& q, Scalar* r, internal::true_type)"
+        }
       }
     }
   },
@@ -1386,6 +1423,86 @@
     "suites": [
       {
         "name": "float_3x3",
+        "upstream": "jacobi.cpp",
+        "checks": {
+          "42": "left_first_row",
+          "43": "left_second_row",
+          "55": "right_first_column",
+          "56": "right_second_column"
+        }
+      },
+      {
+        "name": "double_4x4",
+        "upstream": "jacobi.cpp",
+        "checks": {
+          "42": "left_first_row",
+          "43": "left_second_row",
+          "55": "right_first_column",
+          "56": "right_second_column"
+        }
+      },
+      {
+        "name": "complex_float_4x4_real_rotation",
+        "upstream": "jacobi.cpp",
+        "checks": {
+          "42": "left_first_row",
+          "43": "left_second_row",
+          "55": "right_first_column",
+          "56": "right_second_column"
+        }
+      },
+      {
+        "name": "complex_float_4x4_complex_rotation",
+        "upstream": "jacobi.cpp",
+        "checks": {
+          "42": "left_first_row",
+          "43": "left_second_row",
+          "55": "right_first_column",
+          "56": "right_second_column"
+        }
+      },
+      {
+        "name": "float_dynamic",
+        "upstream": "jacobi.cpp",
+        "checks": {
+          "42": "left_first_row",
+          "43": "left_second_row",
+          "55": "right_first_column",
+          "56": "right_second_column"
+        }
+      },
+      {
+        "name": "complex_double_dynamic_real_rotation",
+        "upstream": "jacobi.cpp",
+        "checks": {
+          "42": "left_first_row",
+          "43": "left_second_row",
+          "55": "right_first_column",
+          "56": "right_second_column"
+        }
+      },
+      {
+        "name": "complex_double_dynamic_complex_rotation",
+        "upstream": "jacobi.cpp",
+        "checks": {
+          "42": "left_first_row",
+          "43": "left_second_row",
+          "55": "right_first_column",
+          "56": "right_second_column"
+        }
+      },
+      {
+        "name": "complex_float_dynamic_real_rotation",
+        "upstream": "jacobi.cpp",
+        "checks": {
+          "42": "left_first_row",
+          "43": "left_second_row",
+          "55": "right_first_column",
+          "56": "right_second_column"
+        }
+      },
+      {
+        "name": "complex_float_dynamic_complex_rotation",
         "upstream": "jacobi.cpp",
         "checks": {
           "42": "left_first_row",

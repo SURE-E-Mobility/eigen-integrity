@@ -472,14 +472,53 @@ template<typename MatrixType> void cholesky_dynamic_values(const MatrixType& m)
   }
 }
 
+// [VERIFICATION] cholesky.cpp:510-511 -> cholesky_cplx:289 -> cholesky:282-283.
+// Use the 2x2 member of the original MatrixXcd size range for the update tests.
+template<typename MatrixType>
+static void complex_chol_updates(const MatrixType& m)
+{
+#line 61 "upstream/test/cholesky.cpp"
+  Index rows = m.rows();
+  Index cols = m.cols();
+
+  typedef typename MatrixType::Scalar Scalar;
+  typedef typename NumTraits<Scalar>::Real RealScalar;
+  typedef Matrix<Scalar, MatrixType::RowsAtCompileTime, MatrixType::RowsAtCompileTime> SquareMatrixType;
+  typedef Matrix<Scalar, MatrixType::RowsAtCompileTime, 1> VectorType;
+
+  MatrixType a0 = MatrixType::Random(rows,cols);
+  VectorType vecB = VectorType::Random(rows), vecX(rows);
+  MatrixType matB = MatrixType::Random(rows,cols), matX(rows,cols);
+  SquareMatrixType symm =  a0 * a0.adjoint();
+  // let's make sure the matrix is not singular or near singular
+  for (int k=0; k<3; ++k)
+  {
+    MatrixType a1 = MatrixType::Random(rows,cols);
+    symm += a1 * a1.adjoint();
+  }
+
+  // [VERIFICATION] Each complex component has squared magnitude at most 2.
+  // Ten 2D downdates can subtract at most 40 I. As in the real cases,
+  // shift only the input diagonal and keep the original early exit and checks.
+  symm.diagonal().array() += Scalar(41);
+  eigen_test::run("llt_update_complex_2x2", [&] { test_chol_update<SquareMatrixType,LLT>(symm); });
+  eigen_test::run("ldlt_update_complex_2x2", [&] { test_chol_update<SquareMatrixType,LDLT>(symm); });
+}
+
 #line 1 "test_cholesky_modi.cpp (driver)"
 int main() {
-    return eigen_test::run_repeated([] {
-        eigen_test::run("double_2x2", [] { cholesky(Matrix2d()); });
-        eigen_test::run("bug241_2x2", [] { cholesky_bug241(Matrix2d()); });
-        eigen_test::run("definiteness_2x2", [] { cholesky_definiteness(Matrix2d()); });
-        eigen_test::run("ldlt_failure_cases", [] { cholesky_faillure_cases<void>(); });
-        eigen_test::run("uninitialized_double_3", [] { cholesky_verify_assert<Matrix3d>(); });
-        eigen_test::run("dynamic_ldlt_4x4", [] { cholesky_dynamic_values(MatrixXd(4,4)); });
+    return eigen_test::run_original([] {
+        // [VERIFICATION] Preserve the previous random stream before the additional upstream cases.
+        for (eigen_test::repeat = 1; eigen_test::repeat <= EIGEN_FUNCTIONAL_TEST_REPEATS; ++eigen_test::repeat) {
+            eigen_test::run("double_2x2", [] { cholesky(Matrix2d()); });
+            eigen_test::run("bug241_2x2", [] { cholesky_bug241(Matrix2d()); });
+            eigen_test::run("definiteness_2x2", [] { cholesky_definiteness(Matrix2d()); });
+            eigen_test::run("ldlt_failure_cases", [] { cholesky_faillure_cases<void>(); });
+            eigen_test::run("uninitialized_double_3", [] { cholesky_verify_assert<Matrix3d>(); });
+            eigen_test::run("dynamic_ldlt_4x4", [] { cholesky_dynamic_values(MatrixXd(4,4)); });
+        }
+        for (eigen_test::repeat = 1; eigen_test::repeat <= EIGEN_FUNCTIONAL_TEST_REPEATS; ++eigen_test::repeat) {
+            complex_chol_updates(MatrixXcd(2,2));
+        }
     });
 }

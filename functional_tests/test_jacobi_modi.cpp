@@ -63,7 +63,23 @@ void jacobi(const MatrixType& m = MatrixType())
 
 #line 1 "test_jacobi_modi.cpp (driver)"
 int main() {
-    return eigen_test::run_repeated([] {
-        eigen_test::run("float_3x3", [] { jacobi<Matrix3f, float>(); });
+    return eigen_test::run_original([] {
+        // [VERIFICATION] Preserve the previous random stream before the additional upstream cases.
+        for (eigen_test::repeat = 1; eigen_test::repeat <= EIGEN_FUNCTIONAL_TEST_REPEATS; ++eigen_test::repeat) {
+            eigen_test::run("float_3x3", [] { jacobi<Matrix3f, float>(); });
+        }
+        for (eigen_test::repeat = 1; eigen_test::repeat <= EIGEN_FUNCTIONAL_TEST_REPEATS; ++eigen_test::repeat) {
+            eigen_test::run("double_4x4", [&] { jacobi<Matrix4d, double>(); });
+            eigen_test::run("complex_float_4x4_real_rotation", [&] { jacobi<Matrix4cf, float>(); });
+            eigen_test::run("complex_float_4x4_complex_rotation", [&] { jacobi<Matrix4cf, std::complex<float> >(); });
+#line 68 "upstream/test/jacobi.cpp"
+    int r = internal::random<int>(2, internal::random<int>(1,EIGEN_TEST_MAX_SIZE)/2),
+        c = internal::random<int>(2, internal::random<int>(1,EIGEN_TEST_MAX_SIZE)/2);
+            eigen_test::run("float_dynamic", [&] { jacobi<MatrixXf, float>(MatrixXf(r,c)); });
+            eigen_test::run("complex_double_dynamic_real_rotation", [&] { jacobi<MatrixXcd, double>(MatrixXcd(r,c)); });
+            eigen_test::run("complex_double_dynamic_complex_rotation", [&] { jacobi<MatrixXcd, std::complex<double> >(MatrixXcd(r,c)); });
+            eigen_test::run("complex_float_dynamic_real_rotation", [&] { jacobi<MatrixXcf, float>(MatrixXcf(r,c)); });
+            eigen_test::run("complex_float_dynamic_complex_rotation", [&] { jacobi<MatrixXcf, std::complex<float> >(MatrixXcf(r,c)); });
+        }
     });
 }
