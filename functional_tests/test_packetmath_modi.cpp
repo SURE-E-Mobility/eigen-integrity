@@ -1385,6 +1385,71 @@ static void extra_packet_cases() {
   packetmath_scatter_gather<Scalar, Packet>();
 }
 
+// [VERIFICATION] Use the scalar references from packetmath.cpp for PropagateNumbers.
+#line 999 "upstream/test/packetmath.cpp"
+template <typename Scalar>
+Scalar propagate_number_max(const Scalar& a, const Scalar& b) {
+  if ((numext::isnan)(a)) return b;
+  if ((numext::isnan)(b)) return a;
+  return (numext::maxi)(a,b);
+}
+
+template <typename Scalar>
+Scalar propagate_number_min(const Scalar& a, const Scalar& b) {
+  if ((numext::isnan)(a)) return b;
+  if ((numext::isnan)(b)) return a;
+  return (numext::mini)(a,b);
+}
+
+template <typename Scalar, typename Packet>
+void packetmath_numeric_minmax() {
+  typedef internal::packet_traits<Scalar> PacketTraits;
+  const int PacketSize = internal::unpacket_traits<Packet>::size;
+
+  EIGEN_ALIGN_MAX Scalar data1[PacketSize * 4];
+  EIGEN_ALIGN_MAX Scalar data2[PacketSize * 4];
+  EIGEN_ALIGN_MAX Scalar ref[PacketSize * 4];
+
+  Array<Scalar, Dynamic, 1>::Map(data1, PacketSize * 4).setRandom();
+
+  if constexpr (std::is_same_v<Scalar, bfloat16>) {
+#line 1033 "upstream/test/packetmath.cpp"
+  CHECK_CWISE2_IF(PacketTraits::HasAbsDiff, REF_ABS_DIFF, internal::pabsdiff);
+  }
+
+  // [VERIFICATION] Keep the random pair, then place one NaN on each
+  // operand in different lanes. Each lane still has one numeric value.
+  static_assert(PacketSize >= 2, "two distinct lanes required");
+  for (int pass = 0; pass < 2; ++pass) {
+    if (pass == 1) {
+      data1[0] = NumTraits<Scalar>::quiet_NaN();
+      data1[PacketSize + 1] = NumTraits<Scalar>::quiet_NaN();
+    }
+#line 1030 "upstream/test/packetmath.cpp"
+  CHECK_CWISE2_IF(PacketTraits::HasMin, propagate_number_min, internal::pmin<PropagateNumbers>);
+  CHECK_CWISE2_IF(PacketTraits::HasMax, propagate_number_max, internal::pmax<PropagateNumbers>);
+  }
+
+  if constexpr (std::is_same_v<Scalar, bfloat16>) {
+#line 586 "upstream/test/packetmath.cpp"
+  {
+    for (int i = 0; i < PacketSize; ++i) {
+      // "if" mask
+      unsigned char v = internal::random<bool>() ? 0xff : 0;
+      char* bytes = (char*)(data1 + i);
+      for (int k = 0; k < int(sizeof(Scalar)); ++k) {
+        bytes[k] = v;
+      }
+      // "then" packet
+      data1[i + PacketSize] = internal::random<Scalar>();
+      // "else" packet
+      data1[i + 2 * PacketSize] = internal::random<Scalar>();
+    }
+    CHECK_CWISE3_IF(true, internal::pselect, internal::pselect);
+  }
+  }
+}
+
 #line 1 "test_packetmath_modi.cpp (driver)"
 // [VERIFICATION] Record the selected upstream checks using the shared runner.
 int main() {
@@ -1442,5 +1507,9 @@ int main() {
         eigen_test::run("values_Packet2cf", [] { extra_packet_cases<std::complex<float>, internal::Packet2cf>(); });
         eigen_test::run("values_Packet1cd", [] { extra_packet_cases<std::complex<double>, internal::Packet1cd>(); });
         eigen_test::run("values_Packet4bf", [] { extra_packet_cases<bfloat16, internal::Packet4bf>(); });
+        eigen_test::run("numbers_Packet2f", [] { packetmath_numeric_minmax<float, internal::Packet2f>(); });
+        eigen_test::run("numbers_Packet4f", [] { packetmath_numeric_minmax<float, internal::Packet4f>(); });
+        eigen_test::run("numbers_Packet4bf", [] { packetmath_numeric_minmax<bfloat16, internal::Packet4bf>(); });
+        eigen_test::run("math_Packet4bf", [] { packet_real_functions<bfloat16, internal::Packet4bf>(); });
     });
 }

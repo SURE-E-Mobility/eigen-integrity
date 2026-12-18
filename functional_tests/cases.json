@@ -9375,6 +9375,10 @@
         "name": "conversion",
         "upstream": "half_float.cpp",
         "checks": {
+          "29": "bit_cast_one",
+          "32": "bit_cast_half",
+          "35": "bit_cast_negative",
+          "38": "bit_cast_zero",
           "84": "float_finite",
           "85": "float_zero",
           "86": "float_neg_inf",
@@ -9625,6 +9629,15 @@
         "file": "Eigen/src/Core/MathFunctions.h",
         "line": 1165,
         "statement": "return tan(x);"
+      },
+      "numext::bit_cast<half, uint16_t>": {
+        "file": "Eigen/src/Core/arch/Default/Half.h",
+        "line": 658,
+        "statement": "return Eigen::half(Eigen::half_impl::raw_uint16_to_half(src));",
+        "continuation": {
+          "line": 657,
+          "statement": "EIGEN_STRONG_INLINE EIGEN_DEVICE_FUNC Eigen::half bit_cast<Eigen::half, uint16_t>(const uint16_t& src) {"
+        }
       }
     }
   },
@@ -9721,6 +9734,10 @@
         "name": "conversion",
         "upstream": "bfloat16_float.cpp",
         "checks": {
+          "53": "bit_cast_one",
+          "56": "bit_cast_half",
+          "59": "bit_cast_negative",
+          "62": "bit_cast_zero",
           "93": "bool_integer",
           "94": "bool_fraction",
           "95": "negative_zero_false",
@@ -9935,6 +9952,15 @@
         "file": "Eigen/src/Core/MathFunctions.h",
         "line": 1165,
         "statement": "return tan(x);"
+      },
+      "numext::bit_cast<bfloat16, uint16_t>": {
+        "file": "Eigen/src/Core/arch/Default/BFloat16.h",
+        "line": 659,
+        "statement": "return Eigen::bfloat16(Eigen::bfloat16_impl::raw_uint16_to_bfloat16(src));",
+        "continuation": {
+          "line": 658,
+          "statement": "EIGEN_STRONG_INLINE EIGEN_DEVICE_FUNC Eigen::bfloat16 bit_cast<Eigen::bfloat16, uint16_t>(const uint16_t& src) {"
+        }
       }
     }
   },
@@ -12897,6 +12923,84 @@
             "name": "gather",
             "occurrences": 4
           }
+        }
+      },
+      {
+        "name": "numbers_Packet2f",
+        "upstream": "packetmath.cpp",
+        "checks": {
+          "1030": {
+            "name": "min_number",
+            "occurrences": 2
+          },
+          "1031": {
+            "name": "max_number",
+            "occurrences": 2
+          }
+        }
+      },
+      {
+        "name": "numbers_Packet4f",
+        "upstream": "packetmath.cpp",
+        "checks": {
+          "1030": {
+            "name": "min_number",
+            "occurrences": 2
+          },
+          "1031": {
+            "name": "max_number",
+            "occurrences": 2
+          }
+        }
+      },
+      {
+        "name": "numbers_Packet4bf",
+        "upstream": "packetmath.cpp",
+        "checks": {
+          "1033": "abs_diff",
+          "1030": {
+            "name": "min_number",
+            "occurrences": 2
+          },
+          "1031": {
+            "name": "max_number",
+            "occurrences": 2
+          },
+          "599": "select"
+        }
+      },
+      {
+        "name": "math_Packet4bf",
+        "upstream": "packetmath.cpp",
+        "checks": {
+          "645": "log",
+          "653": "sin",
+          "654": "cos",
+          "717": "exp",
+          "719": "frexp",
+          "724": {
+            "name": "frexp_small_positive",
+            "occurrences": 3
+          },
+          "726": {
+            "name": "frexp_small_negative",
+            "occurrences": 3
+          },
+          "731": "frexp_zero",
+          "744": {
+            "name": "frexp_special",
+            "occurrences": 3
+          },
+          "756": "ldexp",
+          "761": "ldexp_underflow",
+          "764": "ldexp_overflow",
+          "767": "ldexp_nan",
+          "768": "ldexp_nan_check",
+          "772": "ldexp_inf",
+          "776": "ldexp_zero",
+          "781": "ldexp_large_exponent",
+          "786": "ldexp_small_exponent",
+          "794": "tanh"
         }
       }
     ],
@@ -18054,6 +18158,105 @@
         "file": "Eigen/src/Core/arch/NEON/Complex.h",
         "line": 547,
         "statement": "template<> EIGEN_STRONG_INLINE std::complex<double> predux_mul<Packet1cd>(const Packet1cd& a) { return pfirst(a); }"
+      },
+      "pmin<PropagateNumbers>(Packet4f)": {
+        "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
+        "line": 1099,
+        "statement": "template<> EIGEN_STRONG_INLINE Packet4f pmin<PropagateNumbers, Packet4f>(const Packet4f& a, const Packet4f& b) { return vminnmq_f32(a, b); }"
+      },
+      "pmin<PropagateNumbers>(Packet2f)": {
+        "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
+        "line": 1100,
+        "statement": "template<> EIGEN_STRONG_INLINE Packet2f pmin<PropagateNumbers, Packet2f>(const Packet2f& a, const Packet2f& b) { return vminnm_f32(a, b); }"
+      },
+      "pmax<PropagateNumbers>(Packet4f)": {
+        "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
+        "line": 1147,
+        "statement": "template<> EIGEN_STRONG_INLINE Packet4f pmax<PropagateNumbers, Packet4f>(const Packet4f& a, const Packet4f& b) { return vmaxnmq_f32(a, b); }"
+      },
+      "pmax<PropagateNumbers>(Packet2f)": {
+        "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
+        "line": 1148,
+        "statement": "template<> EIGEN_STRONG_INLINE Packet2f pmax<PropagateNumbers, Packet2f>(const Packet2f& a, const Packet2f& b) { return vmaxnm_f32(a, b); }"
+      },
+      "pmin<PropagateNumbers>(Packet4bf)": {
+        "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
+        "line": 3246,
+        "statement": "return F32ToBf16(pmin<PropagateNumbers, Packet4f>(Bf16ToF32(a), Bf16ToF32(b)));",
+        "continuation": {
+          "line": 3243,
+          "statement": "template <> EIGEN_STRONG_INLINE Packet4bf pmin<PropagateNumbers, Packet4bf>(const Packet4bf &a,"
+        }
+      },
+      "pmax<PropagateNumbers>(Packet4bf)": {
+        "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
+        "line": 3263,
+        "statement": "return F32ToBf16(pmax<PropagateNumbers, Packet4f>(Bf16ToF32(a), Bf16ToF32(b)));",
+        "continuation": {
+          "line": 3260,
+          "statement": "template <> EIGEN_STRONG_INLINE Packet4bf pmax<PropagateNumbers, Packet4bf>(const Packet4bf &a,"
+        }
+      },
+      "pselect(Packet4bf)": {
+        "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
+        "line": 3301,
+        "statement": "return pselect<Packet4us>(mask, a, b);",
+        "continuation": {
+          "line": 3298,
+          "statement": "template<> EIGEN_DEVICE_FUNC EIGEN_STRONG_INLINE Packet4bf pselect(const Packet4bf& mask, const Packet4bf& a,"
+        }
+      },
+      "pabsdiff(Packet4bf)": {
+        "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
+        "line": 3381,
+        "statement": "return F32ToBf16(pabsdiff<Packet4f>(Bf16ToF32(a), Bf16ToF32(b)));",
+        "continuation": {
+          "line": 3379,
+          "statement": "template<> EIGEN_STRONG_INLINE Packet4bf pabsdiff<Packet4bf>(const Packet4bf& a, const Packet4bf& b)"
+        }
+      },
+      "psin(Packet4bf)": {
+        "file": "Eigen/src/Core/arch/NEON/MathFunctions.h",
+        "line": 41,
+        "statement": "BF16_PACKET_FUNCTION(Packet4f, Packet4bf, psin)"
+      },
+      "pcos(Packet4bf)": {
+        "file": "Eigen/src/Core/arch/NEON/MathFunctions.h",
+        "line": 42,
+        "statement": "BF16_PACKET_FUNCTION(Packet4f, Packet4bf, pcos)"
+      },
+      "plog(Packet4bf)": {
+        "file": "Eigen/src/Core/arch/NEON/MathFunctions.h",
+        "line": 43,
+        "statement": "BF16_PACKET_FUNCTION(Packet4f, Packet4bf, plog)"
+      },
+      "pexp(Packet4bf)": {
+        "file": "Eigen/src/Core/arch/NEON/MathFunctions.h",
+        "line": 44,
+        "statement": "BF16_PACKET_FUNCTION(Packet4f, Packet4bf, pexp)"
+      },
+      "ptanh(Packet4bf)": {
+        "file": "Eigen/src/Core/arch/NEON/MathFunctions.h",
+        "line": 45,
+        "statement": "BF16_PACKET_FUNCTION(Packet4f, Packet4bf, ptanh)"
+      },
+      "pfrexp(Packet4bf)": {
+        "file": "Eigen/src/Core/arch/NEON/MathFunctions.h",
+        "line": 50,
+        "statement": "const Packet4bf out = F32ToBf16(pfrexp<Packet4f>(Bf16ToF32(a), fexponent));",
+        "continuation": {
+          "line": 48,
+          "statement": "EIGEN_STRONG_INLINE Packet4bf pfrexp(const Packet4bf& a, Packet4bf& exponent) {"
+        }
+      },
+      "pldexp(Packet4bf)": {
+        "file": "Eigen/src/Core/arch/NEON/MathFunctions.h",
+        "line": 57,
+        "statement": "return F32ToBf16(pldexp<Packet4f>(Bf16ToF32(a), Bf16ToF32(exponent)));",
+        "continuation": {
+          "line": 56,
+          "statement": "EIGEN_STRONG_INLINE Packet4bf pldexp(const Packet4bf& a, const Packet4bf& exponent) {"
+        }
       }
     }
   },
