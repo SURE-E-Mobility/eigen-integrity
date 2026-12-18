@@ -48,6 +48,23 @@ watch -n 5 bash functional_tests/show_status.sh lu
 
 `all`은 표 순서대로 실행하며, 각 시험의 결과는 `report/<시험 이름>/run_*/`에 저장합니다. `summary.json`은 빌드·시험·커버리지 상태, `observations.csv`는 각 비교의 결과를 기록합니다. 수집한 로그를 바탕으로 고객 양식의 `SWUnitTestReport.xlsx`를 생성합니다. 함수 실행 여부는 제품 헤더의 gcov 기록으로 판단합니다. `block`의 반환문처럼 한 문장이 두 줄에 걸칠 때는 등록한 두 줄 중 실행 기록이 있는 한 줄만 사용합니다. 두 줄의 횟수를 더하지 않으며, 실제 집계한 줄 번호를 `summary.json`에 남깁니다. 일부 확인 위치에 실행 기록이 없어도 시험 판정과 커버리지 상태는 각각 확인할 수 있습니다.
 
+## 11차 기능 시험 보강 (직전 시험 d83c2fb)
+
+원본 jacobisvd.cpp 96~97행과 121행에서 호출하는 svd_common.h 검사를 추가했습니다. 대상은 수정 후 코드에 남아 있는 열 피벗 QR을 사용하는 JacobiSVD입니다.
+
+| 입력 | 원본 검사 | 실행 횟수 | 예상 비교 |
+|---|---|---:|---:|
+| 기존 정사각 행렬 등 | 특이값, 행렬 복원, 직교성, 메모리 사전 할당 | 1 | 258 |
+| 10×12 실수 행렬 | 초기화 전 접근 및 U 또는 V를 계산하지 않은 상태의 접근과 풀이 제한 | 1 | 17 |
+| 7×5 복소수 행렬 | 같은 접근 조건을 행이 더 많은 경우에 확인 | 1 | 17 |
+| 무한대 및 NaN을 포함한 실수 행렬 | 잘못된 입력 판정과 원본 결함 791 재현 입력 | 10 | 80 |
+
+- 예상 합계는 372회입니다. 직사각 행렬은 원본과 같이 영행렬을 사용합니다. 해당 34회는 잘못된 접근을 차단하는지 확인하며 직사각 행렬의 수치 복원 정확도는 별도 검증 항목입니다.
+- 추가 측정 위치는 세로형과 가로형에 대한 QR 준비 및 실행 4곳, QR 생성자와 SVD 결과 상태 조회 각 1곳입니다.
+- 저장소 루트에서 SDK를 설정한 뒤 아래 명령을 실행합니다.
+
+    bash functional_tests/run_tests.sh jacobisvd
+
 ## 10차 기능 시험 보강 (직전 시험 a397157)
 
 | 시험 | 이전 비교 횟수 | 예상 비교 횟수 | 신규 측정 위치 | 원본에서 추가한 검사 |
@@ -447,7 +464,7 @@ read -r -a sdk_cxx <<< "$CXX"
 | `householder` | `householder.cpp` | `test_householder_modi.cpp` | 실수 2×2·4×4 반사 변환, 길이 보존 및 연속 변환의 전치·켤레·좌우 곱 비교 |
 | `jacobi` | `jacobi.cpp` | `test_jacobi_modi.cpp` | 실수 3×3 Jacobi 회전 |
 | `qr_colpivoting` | `qr_colpivoting.cpp` | `test_qr_colpivoting_modi.cpp` | 열 피벗 QR의 행렬식, 랭크, 영공간 차원, 가역성과 초기화 전 접근 검사 |
-| `jacobisvd` | `jacobisvd.cpp` | `test_jacobisvd_modi.cpp` | 3×3 풀이, 2×2 복원과 직교성, 사전 할당 후 재계산 |
+| `jacobisvd` | `jacobisvd.cpp` | `test_jacobisvd_modi.cpp` | 3×3 풀이, 2×2 복원과 직교성, 사전 할당 후 재계산, 직사각 행렬의 접근 제한, 무한대 및 NaN 판정 |
 | `corners` | `corners.cpp` | `test_corners_modi.cpp` | 원본 전체 검사. 가변·고정 크기와 const·비const 코너 및 행·열 블록 |
 | `resize` | `resize.cpp` | `test_resize_modi.cpp` | 원본 전체 검사. 행렬과 행·열 벡터의 resizeLike 및 크기 확인 |
 | `array_replicate` | `array_replicate.cpp` | `test_array_replicate_modi.cpp` | 원본 전체 검사. 가변·고정 반복과 행별·열별 반복 |

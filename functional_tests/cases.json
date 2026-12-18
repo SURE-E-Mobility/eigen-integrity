@@ -1527,8 +1527,56 @@
   "jacobisvd": {
     "source": "test_jacobisvd_modi.cpp",
     "log": "jacobisvd_unit_test.json",
-    "repeats": 1,
+    "repeats": 10,
     "suites": [
+      {
+        "name": "wide_float_10x12",
+        "upstream": "svd_common.h",
+        "checks": {
+          "479": "uninitialized_u",
+          "480": "uninitialized_values",
+          "481": "uninitialized_v",
+          "482": "uninitialized_solve",
+          "483": "uninitialized_transpose_solve",
+          "484": "uninitialized_adjoint_solve",
+          "488": "values_only_u",
+          "489": "values_only_v",
+          "491": "values_only_solve",
+          "495": "full_u_missing_v",
+          "496": "full_u_solve",
+          "499": "full_v_missing_u",
+          "500": "full_v_solve",
+          "506": "thin_u_missing_v",
+          "507": "thin_u_solve",
+          "510": "thin_v_missing_u",
+          "511": "thin_v_solve"
+        },
+        "once": true
+      },
+      {
+        "name": "tall_complex_7x5",
+        "upstream": "svd_common.h",
+        "checks": {
+          "479": "uninitialized_u",
+          "480": "uninitialized_values",
+          "481": "uninitialized_v",
+          "482": "uninitialized_solve",
+          "483": "uninitialized_transpose_solve",
+          "484": "uninitialized_adjoint_solve",
+          "488": "values_only_u",
+          "489": "values_only_v",
+          "491": "values_only_solve",
+          "495": "full_u_missing_v",
+          "496": "full_u_solve",
+          "499": "full_v_missing_u",
+          "500": "full_v_solve",
+          "506": "thin_u_missing_v",
+          "507": "thin_u_solve",
+          "510": "thin_v_missing_u",
+          "511": "thin_v_solve"
+        },
+        "once": true
+      },
       {
         "name": "float_3x3",
         "upstream": "jacobisvd.cpp",
@@ -1539,7 +1587,8 @@
           "72": "svd_solve",
           "73": "svd_transpose_solve",
           "74": "svd_adjoint_solve"
-        }
+        },
+        "once": true
       },
       {
         "name": "full_svd_2x2",
@@ -1558,7 +1607,8 @@
             "name": "orthogonal_v",
             "occurrences": 81
           }
-        }
+        },
+        "once": true
       },
       {
         "name": "preallocate",
@@ -1573,6 +1623,21 @@
           "456": "reused_singular_values",
           "457": "reused_u",
           "458": "reused_v"
+        },
+        "once": true
+      },
+      {
+        "name": "inf_nan_float",
+        "upstream": "svd_common.h",
+        "checks": {
+          "309": "inf_difference",
+          "311": "all_infinite",
+          "314": "nan_unequal",
+          "316": "all_nan",
+          "321": "single_infinite",
+          "326": "single_nan",
+          "334": "regression_791_small",
+          "342": "regression_791_multiple"
         }
       }
     ],
@@ -1626,6 +1691,60 @@
         "file": "Eigen/src/SVD/JacobiSVD.h",
         "line": 574,
         "statement": "return compute(matrix, m_computationOptions);"
+      },
+      "qr_preconditioner_impl<ColPivHouseholderQR>::allocate(tall)": {
+        "file": "Eigen/src/SVD/JacobiSVD.h",
+        "line": 165,
+        "statement": "::new (&m_qr) QRType(svd.rows(), svd.cols());",
+        "continuation": {
+          "line": 160,
+          "statement": "void allocate(const JacobiSVD<MatrixType, ColPivHouseholderQRPreconditioner>& svd)"
+        }
+      },
+      "qr_preconditioner_impl<ColPivHouseholderQR>::run(tall)": {
+        "file": "Eigen/src/SVD/JacobiSVD.h",
+        "line": 175,
+        "statement": "m_qr.compute(matrix);",
+        "continuation": {
+          "line": 171,
+          "statement": "bool run(JacobiSVD<MatrixType, ColPivHouseholderQRPreconditioner>& svd, const MatrixType& matrix)"
+        }
+      },
+      "qr_preconditioner_impl<ColPivHouseholderQR>::allocate(wide)": {
+        "file": "Eigen/src/SVD/JacobiSVD.h",
+        "line": 218,
+        "statement": "::new (&m_qr) QRType(svd.cols(), svd.rows());",
+        "continuation": {
+          "line": 213,
+          "statement": "void allocate(const JacobiSVD<MatrixType, ColPivHouseholderQRPreconditioner>& svd)"
+        }
+      },
+      "qr_preconditioner_impl<ColPivHouseholderQR>::run(wide)": {
+        "file": "Eigen/src/SVD/JacobiSVD.h",
+        "line": 230,
+        "statement": "m_qr.compute(m_adjoint);",
+        "continuation": {
+          "line": 225,
+          "statement": "bool run(JacobiSVD<MatrixType, ColPivHouseholderQRPreconditioner>& svd, const MatrixType& matrix)"
+        }
+      },
+      "ColPivHouseholderQR::ColPivHouseholderQR(rows, cols)": {
+        "file": "Eigen/src/QR/ColPivHouseholderQR.h",
+        "line": 103,
+        "statement": ": m_qr(rows, cols),",
+        "continuation": {
+          "line": 102,
+          "statement": "ColPivHouseholderQR(Index rows, Index cols)"
+        }
+      },
+      "SVDBase::info": {
+        "file": "Eigen/src/SVD/SVDBase.h",
+        "line": 220,
+        "statement": "return m_info;",
+        "continuation": {
+          "line": 217,
+          "statement": "ComputationInfo info() const"
+        }
       }
     }
   },
