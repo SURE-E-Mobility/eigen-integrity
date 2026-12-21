@@ -5720,6 +5720,30 @@
           "174": "imag_read",
           "177": "real_imag_write"
         }
+      },
+      {
+        "name": "matrixxcf_parts",
+        "upstream": "basicstuff.cpp",
+        "checks": {
+          "185": "real_after_write",
+          "186": "imag_after_write",
+          "191": "real_readback",
+          "192": "imag_readback",
+          "194": "real_cleared",
+          "195": "imag_nonzero_after_real_clear"
+        }
+      },
+      {
+        "name": "matrixxcd_parts",
+        "upstream": "basicstuff.cpp",
+        "checks": {
+          "185": "real_after_write",
+          "186": "imag_after_write",
+          "191": "real_readback",
+          "192": "imag_readback",
+          "194": "real_cleared",
+          "195": "imag_nonzero_after_real_clear"
+        }
       }
     ],
     "targets": {
@@ -5762,6 +5786,31 @@
         "file": "Eigen/src/Core/MathFunctions.h",
         "line": 949,
         "statement": "return EIGEN_MATHFUNC_IMPL(imag_ref, Scalar)::run(x);"
+      },
+      "DenseBase::imag() const": {
+        "file": "Eigen/src/plugins/CommonCwiseUnaryOps.h",
+        "line": 77,
+        "statement": "imag() const { return ImagReturnType(derived()); }"
+      },
+      "DenseBase::imag()": {
+        "file": "Eigen/src/plugins/CommonCwiseUnaryOps.h",
+        "line": 103,
+        "statement": "imag() { return NonConstImagReturnType(derived()); }"
+      },
+      "scalar_real_op::operator()": {
+        "file": "Eigen/src/Core/functors/UnaryFunctors.h",
+        "line": 214,
+        "statement": "EIGEN_STRONG_INLINE result_type operator() (const Scalar& a) const { return numext::real(a); }"
+      },
+      "scalar_imag_op::operator()": {
+        "file": "Eigen/src/Core/functors/UnaryFunctors.h",
+        "line": 229,
+        "statement": "EIGEN_STRONG_INLINE result_type operator() (const Scalar& a) const { return numext::imag(a); }"
+      },
+      "scalar_imag_ref_op::operator()": {
+        "file": "Eigen/src/Core/functors/UnaryFunctors.h",
+        "line": 259,
+        "statement": "EIGEN_STRONG_INLINE result_type& operator() (const Scalar& a) const { return numext::imag_ref(*const_cast<Scalar*>(&a)); }"
       }
     }
   },

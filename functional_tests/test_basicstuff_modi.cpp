@@ -9,6 +9,8 @@
 
 // [VERIFICATION] Keep the selected upstream checks and their original line numbers.
 #include "support/support.hpp"
+// [VERIFICATION] The original view is required to assign the product's real()/imag() expressions.
+#include "../data/upstream/Eigen/src/Core/CwiseUnaryView.h"
 #include "../data/upstream/test/random_without_cast_overflow.h"
 
 using namespace Eigen;
@@ -239,16 +241,58 @@ template<typename MatrixType> void basicStuffComplex(const MatrixType& m)
   VERIFY(internal::isApprox(s1, s2, NumTraits<RealScalar>::epsilon()));
 }
 
+// [VERIFICATION] Matrix part of basicStuffComplex (upstream calls 346-347).
+// Run after the scalar and conversion suites so their random inputs stay unchanged.
+template<typename MatrixType> void basicStuffComplexMatrix(const MatrixType& m)
+{
+#line 163 "upstream/test/basicstuff.cpp"
+  typedef typename MatrixType::Scalar Scalar;
+  typedef typename NumTraits<Scalar>::Real RealScalar;
+  typedef Matrix<RealScalar, MatrixType::RowsAtCompileTime, MatrixType::ColsAtCompileTime> RealMatrixType;
+
+  Index rows = m.rows();
+  Index cols = m.cols();
+#line 180 "upstream/test/basicstuff.cpp"
+  RealMatrixType rm1 = RealMatrixType::Random(rows,cols),
+                 rm2 = RealMatrixType::Random(rows,cols);
+  MatrixType cm(rows,cols);
+  cm.real() = rm1;
+  cm.imag() = rm2;
+  VERIFY_IS_APPROX(static_cast<const MatrixType&>(cm).real(), rm1);
+  VERIFY_IS_APPROX(static_cast<const MatrixType&>(cm).imag(), rm2);
+  rm1.setZero();
+  rm2.setZero();
+  rm1 = cm.real();
+  rm2 = cm.imag();
+  VERIFY_IS_APPROX(static_cast<const MatrixType&>(cm).real(), rm1);
+  VERIFY_IS_APPROX(static_cast<const MatrixType&>(cm).imag(), rm2);
+  cm.real().setZero();
+  VERIFY(static_cast<const MatrixType&>(cm).real().isZero());
+  VERIFY(!static_cast<const MatrixType&>(cm).imag().isZero());
+}
+
 #line 1 "test_basicstuff_modi.cpp (driver)"
 // [VERIFICATION] Record each selected upstream call separately.
 int main() {
-    return eigen_test::run_repeated([] {
-        eigen_test::run("float_1x1", [] { basicStuff(Matrix<float, 1, 1>()); });
-        eigen_test::run("double_4x4", [] { basicStuff(Matrix4d()); });
-        eigen_test::run("fixed_float", [] { fixedSizeMatrixConstruction<float>(); });
-        eigen_test::run("float_to_double", [] { casting_test<float,double>::run(); });
-        eigen_test::run("int32_to_double", [] { casting_test<int32_t,double>::run(); });
-        eigen_test::run("matrixxcf_refs", [] { basicStuffComplex(MatrixXcf(internal::random<int>(1,EIGEN_TEST_MAX_SIZE), internal::random<int>(1,EIGEN_TEST_MAX_SIZE))); });
-        eigen_test::run("matrixxcd_refs", [] { basicStuffComplex(MatrixXcd(internal::random<int>(1,EIGEN_TEST_MAX_SIZE), internal::random<int>(1,EIGEN_TEST_MAX_SIZE))); });
+    return eigen_test::run_original([] {
+        for (eigen_test::repeat = 1; eigen_test::repeat <= EIGEN_FUNCTIONAL_TEST_REPEATS; ++eigen_test::repeat) {
+            eigen_test::run("float_1x1", [] { basicStuff(Matrix<float, 1, 1>()); });
+            eigen_test::run("double_4x4", [] { basicStuff(Matrix4d()); });
+            eigen_test::run("fixed_float", [] { fixedSizeMatrixConstruction<float>(); });
+            eigen_test::run("float_to_double", [] { casting_test<float,double>::run(); });
+            eigen_test::run("int32_to_double", [] { casting_test<int32_t,double>::run(); });
+            eigen_test::run("matrixxcf_refs", [] { basicStuffComplex(MatrixXcf(internal::random<int>(1,EIGEN_TEST_MAX_SIZE), internal::random<int>(1,EIGEN_TEST_MAX_SIZE))); });
+            eigen_test::run("matrixxcd_refs", [] { basicStuffComplex(MatrixXcd(internal::random<int>(1,EIGEN_TEST_MAX_SIZE), internal::random<int>(1,EIGEN_TEST_MAX_SIZE))); });
+        }
+        for (eigen_test::repeat = 1; eigen_test::repeat <= EIGEN_FUNCTIONAL_TEST_REPEATS; ++eigen_test::repeat) {
+            eigen_test::run("matrixxcf_parts", [] {
+                basicStuffComplexMatrix(MatrixXcf(internal::random<int>(1,EIGEN_TEST_MAX_SIZE),
+                                                 internal::random<int>(1,EIGEN_TEST_MAX_SIZE)));
+            });
+            eigen_test::run("matrixxcd_parts", [] {
+                basicStuffComplexMatrix(MatrixXcd(internal::random<int>(1,EIGEN_TEST_MAX_SIZE),
+                                                 internal::random<int>(1,EIGEN_TEST_MAX_SIZE)));
+            });
+        }
     });
 }

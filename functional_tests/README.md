@@ -48,6 +48,13 @@ watch -n 5 bash functional_tests/show_status.sh lu
 
 `all`은 표 순서대로 실행하며, 각 시험의 결과는 `report/<시험 이름>/run_*/`에 저장합니다. `summary.json`은 빌드·시험·커버리지 상태, `observations.csv`는 각 비교의 결과를 기록합니다. 수집한 로그를 바탕으로 고객 양식의 `SWUnitTestReport.xlsx`를 생성합니다. 함수 실행 여부는 제품 헤더의 gcov 기록으로 판단합니다. `block`의 반환문처럼 한 문장이 두 줄에 걸칠 때는 등록한 두 줄 중 실행 기록이 있는 한 줄만 사용합니다. 두 줄의 횟수를 더하지 않으며, 실제 집계한 줄 번호를 `summary.json`에 남깁니다. 일부 확인 위치에 실행 기록이 없어도 시험 판정과 커버리지 상태는 각각 확인할 수 있습니다.
 
+## 15차 기능 시험 보강 (직전 시험 8f6edbe)
+
+- 원본 develop 87c1acf의 test/basicstuff.cpp에서 basicStuffComplex의 행렬 검사(180~195행)를 추가했습니다. 346~347행의 동적 크기 MatrixXcf와 MatrixXcd를 사용합니다.
+- 실수부와 허수부를 각각 대입하고 읽어 원본 행렬과 비교합니다. 실수부를 0으로 바꾼 후 원본 194~195행과 같이 실수부 전체가 0이고 허수부 전체가 0이 아닌지 확인합니다. 마지막 검사는 허수부의 모든 원소가 이전 값과 동일하다는 의미까지 포함하지 않습니다.
+- 기존 7개 묶음의 난수 순서를 보존하기 위해 추가 검사는 별도 반복문에서 수행합니다. 원본의 행렬 생성 방식과 비교식은 유지합니다. 기존 1,430회에 2가지 자료형 × 6회 × 10회 반복을 더해 총 1,550회를 예상합니다.
+- 복소수 행렬의 실수부와 허수부에 대입하기 위해 기존 data/upstream/Eigen/src/Core/CwiseUnaryView.h를 사용합니다. 이 보조 헤더는 집계에서 제외합니다. 제품의 CommonCwiseUnaryOps.h 2곳과 UnaryFunctors.h 3곳을 추가로 계측합니다.
+
 ## 14차 기능 시험 보강 (직전 시험 15add7b)
 
 - 원본 develop 87c1acf의 test/array_cwise.cpp에서 667행, 692행, 694행의 입력 형식을 추가했습니다. 기존 9개 시험 묶음의 난수 순서를 유지하려고 기존 10회 반복을 모두 마친 뒤 추가 검사를 10회 반복합니다.
@@ -513,7 +520,7 @@ read -r -a sdk_cxx <<< "$CXX"
 | `vectorwiseop` | `vectorwiseop.cpp` | `test_vectorwiseop_modi.cpp` | 행·열 단위 벡터 대입, 덧셈, 뺄셈, 곱셈·나눗셈, 논리 집계와 정규화 |
 | `block` | `block.cpp` | `test_block_modi.cpp` | 고정·동적 2×5 블록과 중첩 블록을 행렬·벡터로 복사 |
 | `is_same_dense` | `is_same_dense.cpp` | `test_is_same_dense_modi.cpp` | 행렬·블록·Ref가 같은 메모리 구간을 참조하는지 확인 |
-| `basicstuff` | `basicstuff.cpp` | `test_basicstuff_modi.cpp` | 행·열 복사, 대입, 실수부와 허수부, 동등 비교, noalias 복합 대입 |
+| `basicstuff` | `basicstuff.cpp` | `test_basicstuff_modi.cpp` | 행·열 복사, 대입, 복소수 스칼라 및 행렬의 실수부·허수부 읽기와 쓰기, 동등 비교, noalias 복합 대입 |
 | `miscmatrices` | `miscmatrices.cpp` | `test_miscmatrices_modi.cpp` | 1×1 대각 원소와 4×4 비대각 원소, 단위행렬 생성 |
 | `product_selfadjoint` | `product_selfadjoint.cpp` | `test_product_selfadjoint_modi.cpp` | 대칭행렬의 상·하삼각 영역과 부분 블록 갱신 |
 | `product_trmv` | `product_trmv.cpp` | `test_product_trmv_modi.cpp` | 삼각행렬과 벡터의 좌우 곱, 전치 및 켤레 |
