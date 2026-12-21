@@ -7,6 +7,7 @@
 
 // [VERIFICATION] Original scalar arithmetic, comparison and basic math on the GCC target.
 #include "support/support.hpp"
+#include <sstream>
 
 using Eigen::bfloat16;
 
@@ -273,6 +274,66 @@ void test_trigonometric_functions()
   VERIFY_IS_APPROX(numext::tan(bfloat16(3.5f)), bfloat16(tanf(3.5f)));
 }
 
+// [VERIFICATION] The original test prints NumTraits values. Capture its
+// stream locally so observations.csv stays valid. Check the bit patterns
+// against numeric_limits, including the quiet NaN which cannot compare equal.
+static void check_trait_bits() {
+    using T = bfloat16;
+    using Limits = std::numeric_limits<T>;
+    using Traits = Eigen::NumTraits<T>;
+    const auto bits = [](T value) { return Eigen::numext::bit_cast<Eigen::numext::uint16_t>(value); };
+    std::ostringstream actual, reference;
+    actual << Traits::highest();
+    reference << static_cast<float>((Limits::max)());
+#line 174 "upstream/test/bfloat16_float.cpp"
+    VERIFY(bits(Traits::epsilon()) == bits((Limits::epsilon)()));
+#line 175 "upstream/test/bfloat16_float.cpp"
+    VERIFY(bits(Traits::highest()) == bits((Limits::max)()) && actual.str() == reference.str());
+#line 176 "upstream/test/bfloat16_float.cpp"
+    VERIFY(bits(Traits::lowest()) == bits((Limits::lowest)()));
+#line 179 "upstream/test/bfloat16_float.cpp"
+    VERIFY(bits(Traits::infinity()) == bits((Limits::infinity)()));
+#line 180 "upstream/test/bfloat16_float.cpp"
+    VERIFY(bits(Traits::quiet_NaN()) == bits((Limits::quiet_NaN)()));
+}
+
+// [VERIFICATION] Keep the original expected bit constants. Log
+// unsigned integers through the shared observation writer.
+#define VERIFY_BFLOAT16_BITS_EQUAL(value, expected) \
+    VERIFY_IS_EQUAL(numext::bit_cast<numext::uint16_t>(value), static_cast<numext::uint16_t>(expected))
+static void conversion_bits() {
+    using Eigen::bfloat16_impl::__bfloat16_raw;
+#line 67 "upstream/test/bfloat16_float.cpp"
+  VERIFY_BFLOAT16_BITS_EQUAL(bfloat16(1.0f), 0x3f80);
+  VERIFY_BFLOAT16_BITS_EQUAL(bfloat16(0.5f), 0x3f00);
+  VERIFY_BFLOAT16_BITS_EQUAL(bfloat16(0.33333f), 0x3eab);
+  VERIFY_BFLOAT16_BITS_EQUAL(bfloat16(3.38e38f), 0x7f7e);
+  VERIFY_BFLOAT16_BITS_EQUAL(bfloat16(3.40e38f), 0x7f80);  // Becomes infinity.
+
+  // Verify round-to-nearest-even behavior.
+  float val1 = static_cast<float>(bfloat16(__bfloat16_raw(0x3c00)));
+  float val2 = static_cast<float>(bfloat16(__bfloat16_raw(0x3c01)));
+  float val3 = static_cast<float>(bfloat16(__bfloat16_raw(0x3c02)));
+  VERIFY_BFLOAT16_BITS_EQUAL(bfloat16(0.5f * (val1 + val2)), 0x3c00);
+  VERIFY_BFLOAT16_BITS_EQUAL(bfloat16(0.5f * (val2 + val3)), 0x3c02);
+
+  // Conversion from int.
+  VERIFY_BFLOAT16_BITS_EQUAL(bfloat16(-1), 0xbf80);
+  VERIFY_BFLOAT16_BITS_EQUAL(bfloat16(0), 0x0000);
+  VERIFY_BFLOAT16_BITS_EQUAL(bfloat16(1), 0x3f80);
+  VERIFY_BFLOAT16_BITS_EQUAL(bfloat16(2), 0x4000);
+  VERIFY_BFLOAT16_BITS_EQUAL(bfloat16(3), 0x4040);
+  VERIFY_BFLOAT16_BITS_EQUAL(bfloat16(12), 0x4140);
+
+  // Conversion from bool.
+  VERIFY_BFLOAT16_BITS_EQUAL(bfloat16(false), 0x0000);
+  VERIFY_BFLOAT16_BITS_EQUAL(bfloat16(true), 0x3f80);
+#line 110 "upstream/test/bfloat16_float.cpp"
+  VERIFY_BFLOAT16_BITS_EQUAL(bfloat16(0.0f), 0x0000);
+  VERIFY_BFLOAT16_BITS_EQUAL(bfloat16(-0.0f), 0x8000);
+}
+#undef VERIFY_BFLOAT16_BITS_EQUAL
+
 #line 1 "test_bfloat16_float_modi.cpp (driver)"
 // [VERIFICATION] Use the original repeat count through the existing report runner.
 int main() {
@@ -283,5 +344,7 @@ int main() {
         eigen_test::run("limits", [] { test_numtraits(); });
         eigen_test::run("conversion", [] { test_conversion(); });
         eigen_test::run("trigonometry", [] { test_trigonometric_functions(); });
+        eigen_test::run("trait_bits", [] { check_trait_bits(); });
+        eigen_test::run("conversion_bits", [] { conversion_bits(); });
     });
 }

@@ -505,6 +505,23 @@ static void complex_chol_updates(const MatrixType& m)
   eigen_test::run("ldlt_update_complex_2x2", [&] { test_chol_update<SquareMatrixType,LDLT>(symm); });
 }
 
+// [VERIFICATION] Combine the size constructor at 526 with the
+// reconstruction at 88. The tridiagonal input is positive definite.
+static void preallocated_llt() {
+    LLT<MatrixXf> chollo(10);
+#line 526 "upstream/test/cholesky.cpp"
+    VERIFY(chollo.rows() == 10 && chollo.cols() == 10);
+    MatrixXf symm = MatrixXf::Identity(10,10) * 4.f;
+    for (Index i = 1; i < 10; ++i)
+        symm(i,i-1) = symm(i-1,i) = 1.f;
+    chollo.compute(symm);
+    const MatrixXf lower = chollo.matrixLLT().triangularView<Lower>();
+#line 88 "upstream/test/cholesky.cpp"
+    VERIFY_IS_APPROX(symm, chollo.reconstructedMatrix());
+#line 88 "upstream/test/cholesky.cpp"
+    VERIFY_IS_APPROX(symm, lower * lower.transpose());
+}
+
 #line 1 "test_cholesky_modi.cpp (driver)"
 int main() {
     return eigen_test::run_original([] {
@@ -519,6 +536,9 @@ int main() {
         }
         for (eigen_test::repeat = 1; eigen_test::repeat <= EIGEN_FUNCTIONAL_TEST_REPEATS; ++eigen_test::repeat) {
             complex_chol_updates(MatrixXcd(2,2));
+        }
+        for (eigen_test::repeat = 1; eigen_test::repeat <= EIGEN_FUNCTIONAL_TEST_REPEATS; ++eigen_test::repeat) {
+            eigen_test::run("preallocated_llt", [] { preallocated_llt(); });
         }
     });
 }

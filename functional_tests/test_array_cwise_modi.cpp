@@ -236,6 +236,20 @@ template<typename ArrayType> void comparisons(const ArrayType& m)
 #line 302 "upstream/test/array_cwise.cpp"
   VERIFY_IS_APPROX( (m1<m2).select(m1,m2), m1.cwiseMin(m2) );
   VERIFY_IS_APPROX( (m1>m2).select(m1,m2), m1.cwiseMax(m2) );
+#line 304 "upstream/test/array_cwise.cpp"
+  Scalar mid = (m1.cwiseAbs().minCoeff() + m1.cwiseAbs().maxCoeff())/Scalar(2);
+  for (int j=0; j<cols; ++j)
+  for (int i=0; i<rows; ++i)
+    m3(i,j) = abs(m1(i,j))<mid ? 0 : m1(i,j);
+  VERIFY_IS_APPROX( (m1.abs()<ArrayType::Constant(rows,cols,mid))
+                        .select(ArrayType::Zero(rows,cols),m1), m3);
+  // shorter versions:
+  VERIFY_IS_APPROX( (m1.abs()<ArrayType::Constant(rows,cols,mid))
+                        .select(0,m1), m3);
+  VERIFY_IS_APPROX( (m1.abs()>=ArrayType::Constant(rows,cols,mid))
+                        .select(m1,0), m3);
+  // even shorter version:
+  VERIFY_IS_APPROX( (m1.abs()<mid).select(0,m1), m3);
 #line 318 "upstream/test/array_cwise.cpp"
   // count
   VERIFY(((m1.abs()+1)>RealScalar(0.1)).count() == rows*cols);
@@ -561,6 +575,66 @@ template<typename ArrayType> void array_real_unary(const ArrayType& m)
   VERIFY_IS_APPROX(m3.pow(RealScalar(-0.5)), m3.rsqrt());
 }
 
+// [VERIFICATION] Isolate the scalar operations behind array_real
+// (original calls 696-697). Compare against float results rounded once
+// to the same format. Fixed input fractions keep inverse trig in domain.
+static void half_real_components() {
+    using T = Eigen::half;
+    namespace ops = Eigen::half_impl;
+    for (float value : {-0.75f, -0.5f, 0.25f, 0.5f, 0.75f}) {
+        const T x(value);
+        const T positive(std::abs(value));
+#line 357 "upstream/test/array_cwise.cpp"
+        VERIFY_IS_EQUAL(float(ops::asin(x)), float(T(std::asin(float(x)))));
+#line 358 "upstream/test/array_cwise.cpp"
+        VERIFY_IS_EQUAL(float(ops::acos(x)), float(T(std::acos(float(x)))));
+#line 362 "upstream/test/array_cwise.cpp"
+        VERIFY_IS_EQUAL(float(ops::tanh(x)), float(T(std::tanh(float(x)))));
+#line 371 "upstream/test/array_cwise.cpp"
+        VERIFY_IS_EQUAL(float(ops::round(x)), float(T(std::round(float(x)))));
+#line 372 "upstream/test/array_cwise.cpp"
+        VERIFY_IS_EQUAL(float(ops::rint(x)), float(T(std::rint(float(x)))));
+#line 377 "upstream/test/array_cwise.cpp"
+        VERIFY_IS_EQUAL((ops::isfinite)(x), (std::isfinite)(value));
+#line 394 "upstream/test/array_cwise.cpp"
+        VERIFY_IS_EQUAL(float(ops::log10(positive)), float(T(std::log10(float(positive)))));
+#line 395 "upstream/test/array_cwise.cpp"
+        VERIFY_IS_EQUAL(float(ops::log2(positive)), float(T(std::log2(float(positive)))));
+    }
+}
+
+static void bfloat16_real_components() {
+    using T = Eigen::bfloat16;
+    namespace ops = Eigen::bfloat16_impl;
+    for (float value : {-0.75f, -0.5f, 0.25f, 0.5f, 0.75f}) {
+        const T x(value);
+        const T positive(std::abs(value));
+#line 357 "upstream/test/array_cwise.cpp"
+        VERIFY_IS_EQUAL(float(ops::asin(x)), float(T(std::asin(float(x)))));
+#line 358 "upstream/test/array_cwise.cpp"
+        VERIFY_IS_EQUAL(float(ops::acos(x)), float(T(std::acos(float(x)))));
+#line 359 "upstream/test/array_cwise.cpp"
+        VERIFY_IS_EQUAL(float(ops::atan(x)), float(T(std::atan(float(x)))));
+#line 360 "upstream/test/array_cwise.cpp"
+        VERIFY_IS_EQUAL(float(ops::sinh(x)), float(T(std::sinh(float(x)))));
+#line 361 "upstream/test/array_cwise.cpp"
+        VERIFY_IS_EQUAL(float(ops::cosh(x)), float(T(std::cosh(float(x)))));
+#line 362 "upstream/test/array_cwise.cpp"
+        VERIFY_IS_EQUAL(float(ops::tanh(x)), float(T(std::tanh(float(x)))));
+#line 371 "upstream/test/array_cwise.cpp"
+        VERIFY_IS_EQUAL(float(ops::round(x)), float(T(std::round(float(x)))));
+#line 372 "upstream/test/array_cwise.cpp"
+        VERIFY_IS_EQUAL(float(ops::rint(x)), float(T(std::rint(float(x)))));
+#line 377 "upstream/test/array_cwise.cpp"
+        VERIFY_IS_EQUAL((ops::isfinite)(x), (std::isfinite)(value));
+#line 394 "upstream/test/array_cwise.cpp"
+        VERIFY_IS_EQUAL(float(ops::log10(positive)), float(T(std::log10(float(positive)))));
+#line 395 "upstream/test/array_cwise.cpp"
+        VERIFY_IS_EQUAL(float(ops::log2(positive)), float(T(std::log2(float(positive)))));
+    }
+}
+
+
 #line 1 "test_array_cwise_modi.cpp (driver)"
 // [VERIFICATION] Record each selected upstream call separately.
 int main() {
@@ -581,6 +655,10 @@ int main() {
             eigen_test::run("power_float_1x1", [] { array_scalar_powers(Array<float, 1, 1>()); });
             eigen_test::run("unary_float_1x1", [] { array_real_unary(Array<float, 1, 1>()); });
             eigen_test::run("unary_double_4x4", [] { array_real_unary(Array44d()); });
+        }
+        for (eigen_test::repeat = 1; eigen_test::repeat <= EIGEN_FUNCTIONAL_TEST_REPEATS; ++eigen_test::repeat) {
+            eigen_test::run("half_components", [] { half_real_components(); });
+            eigen_test::run("bfloat16_components", [] { bfloat16_real_components(); });
         }
     });
 }

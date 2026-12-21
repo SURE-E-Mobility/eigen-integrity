@@ -1102,6 +1102,17 @@
             "occurrences": 10
           }
         }
+      },
+      {
+        "name": "preallocated_llt",
+        "upstream": "cholesky.cpp",
+        "checks": {
+          "526": "preallocated_dimensions",
+          "88": {
+            "name": "reconstruct_preallocated_and_stored",
+            "occurrences": 2
+          }
+        }
       }
     ],
     "targets": {
@@ -1193,6 +1204,16 @@
           "line": 152,
           "statement": "void JacobiRotation<Scalar>::makeGivens(const Scalar& p, const Scalar& q, Scalar* r, internal::true_type)"
         }
+      },
+      "LLT::LLT(size)": {
+        "file": "Eigen/src/Cholesky/LLT.h",
+        "line": 101,
+        "statement": "explicit LLT(Index size) : m_matrix(size, size),"
+      },
+      "LLT::matrixLLT": {
+        "file": "Eigen/src/Cholesky/LLT.h",
+        "line": 165,
+        "statement": "return m_matrix;"
       }
     }
   },
@@ -1581,6 +1602,15 @@
           "299": "abs_determinant",
           "300": "log_abs_determinant"
         }
+      },
+      {
+        "name": "preallocated_wide_qr",
+        "upstream": "qr_colpivoting.cpp",
+        "checks": {
+          "364": "preallocated_dimensions",
+          "113": "compute_status",
+          "125": "reconstruct_wide"
+        }
       }
     ],
     "targets": {
@@ -1638,6 +1668,21 @@
         "file": "Eigen/src/Core/Dot.h",
         "line": 299,
         "statement": "if(!internal::isApprox(self.col(i).squaredNorm(), static_cast<RealScalar>(1), prec))"
+      },
+      "ColPivHouseholderQR::matrixQ": {
+        "file": "Eigen/src/QR/ColPivHouseholderQR.h",
+        "line": 167,
+        "statement": "return householderQ();"
+      },
+      "ColPivHouseholderQR::matrixR": {
+        "file": "Eigen/src/QR/ColPivHouseholderQR.h",
+        "line": 190,
+        "statement": "return m_qr;"
+      },
+      "ColPivHouseholderQR::info": {
+        "file": "Eigen/src/QR/ColPivHouseholderQR.h",
+        "line": 397,
+        "statement": "return Success;"
       }
     }
   },
@@ -3060,6 +3105,18 @@
           "144": "complex_real_dot",
           "145": "real_complex_dot"
         }
+      },
+      {
+        "name": "complex_transpose_assignment",
+        "upstream": "adjoint.cpp",
+        "checks": {
+          "164": "transpose_assignment_164",
+          "165": "transpose_assignment_165",
+          "166": "transpose_assignment_166",
+          "167": "transpose_assignment_167",
+          "168": "transpose_assignment_168",
+          "169": "transpose_assignment_169"
+        }
       }
     ],
     "targets": {
@@ -3102,6 +3159,11 @@
         "file": "Eigen/src/Core/Dot.h",
         "line": 147,
         "statement": "derived() /= numext::sqrt(z);"
+      },
+      "Transpose::operator= (shared macro line)": {
+        "file": "Eigen/src/Core/Transpose.h",
+        "line": 65,
+        "statement": "EIGEN_INHERIT_ASSIGNMENT_OPERATORS(Transpose)"
       }
     }
   },
@@ -4150,6 +4212,39 @@
           "325": "vector_resize"
         },
         "once": true
+      },
+      {
+        "name": "blocking_float",
+        "upstream": "product_extra.cpp",
+        "checks": {
+          "266": {
+            "name": "zero_dimension_blocking",
+            "occurrences": 7
+          }
+        },
+        "once": true
+      },
+      {
+        "name": "blocking_double",
+        "upstream": "product_extra.cpp",
+        "checks": {
+          "266": {
+            "name": "zero_dimension_blocking",
+            "occurrences": 7
+          }
+        },
+        "once": true
+      },
+      {
+        "name": "blocking_complex_double",
+        "upstream": "product_extra.cpp",
+        "checks": {
+          "266": {
+            "name": "zero_dimension_blocking",
+            "occurrences": 7
+          }
+        },
+        "once": true
       }
     ],
     "targets": {
@@ -4162,6 +4257,11 @@
         "file": "Eigen/src/Core/Transpose.h",
         "line": 222,
         "statement": "return AdjointReturnType(this->transpose());"
+      },
+      "computeProductBlockingSizes(default factor)": {
+        "file": "Eigen/src/Core/products/GeneralBlockPanelKernel.h",
+        "line": 332,
+        "statement": "computeProductBlockingSizes<LhsScalar,RhsScalar,1,Index>(k, m, n, num_threads);"
       }
     }
   },
@@ -7207,7 +7307,11 @@
           "323": "count_either",
           "325": "count_outside_mean",
           "330": "column_counts",
-          "331": "row_counts"
+          "331": "row_counts",
+          "308": "select_threshold",
+          "311": "select_zero_left",
+          "313": "select_zero_right",
+          "316": "select_scalar_threshold"
         }
       },
       {
@@ -7373,6 +7477,94 @@
           "437": "exp_quotient",
           "439": "member_expm1",
           "445": "power_negative_half"
+        }
+      },
+      {
+        "name": "half_components",
+        "upstream": "array_cwise.cpp",
+        "checks": {
+          "357": {
+            "name": "component_asin",
+            "occurrences": 5
+          },
+          "358": {
+            "name": "component_acos",
+            "occurrences": 5
+          },
+          "362": {
+            "name": "component_tanh",
+            "occurrences": 5
+          },
+          "371": {
+            "name": "component_round",
+            "occurrences": 5
+          },
+          "372": {
+            "name": "component_rint",
+            "occurrences": 5
+          },
+          "377": {
+            "name": "component_isfinite",
+            "occurrences": 5
+          },
+          "394": {
+            "name": "component_log10",
+            "occurrences": 5
+          },
+          "395": {
+            "name": "component_log2",
+            "occurrences": 5
+          }
+        }
+      },
+      {
+        "name": "bfloat16_components",
+        "upstream": "array_cwise.cpp",
+        "checks": {
+          "357": {
+            "name": "component_asin",
+            "occurrences": 5
+          },
+          "358": {
+            "name": "component_acos",
+            "occurrences": 5
+          },
+          "359": {
+            "name": "component_atan",
+            "occurrences": 5
+          },
+          "360": {
+            "name": "component_sinh",
+            "occurrences": 5
+          },
+          "361": {
+            "name": "component_cosh",
+            "occurrences": 5
+          },
+          "362": {
+            "name": "component_tanh",
+            "occurrences": 5
+          },
+          "371": {
+            "name": "component_round",
+            "occurrences": 5
+          },
+          "372": {
+            "name": "component_rint",
+            "occurrences": 5
+          },
+          "377": {
+            "name": "component_isfinite",
+            "occurrences": 5
+          },
+          "394": {
+            "name": "component_log10",
+            "occurrences": 5
+          },
+          "395": {
+            "name": "component_log2",
+            "occurrences": 5
+          }
         }
       }
     ],
@@ -7792,6 +7984,106 @@
           "line": 992,
           "statement": "Packet packetOp(const Packet& x) const {"
         }
+      },
+      "ArrayBase::cwiseAbs": {
+        "file": "Eigen/src/plugins/MatrixCwiseUnaryOps.h",
+        "line": 23,
+        "statement": "cwiseAbs() const { return CwiseAbsReturnType(derived()); }"
+      },
+      "half_impl::asin": {
+        "file": "Eigen/src/Core/arch/Default/Half.h",
+        "line": 538,
+        "statement": "return half(::asinf(static_cast<float>(a))); // MISRA 8.2.2"
+      },
+      "half_impl::acos": {
+        "file": "Eigen/src/Core/arch/Default/Half.h",
+        "line": 541,
+        "statement": "return half(::acosf(static_cast<float>(a))); // MISRA 8.2.2"
+      },
+      "half_impl::tanh": {
+        "file": "Eigen/src/Core/arch/Default/Half.h",
+        "line": 535,
+        "statement": "return half(::tanhf(static_cast<float>(a))); // MISRA 8.2.2"
+      },
+      "half_impl::round": {
+        "file": "Eigen/src/Core/arch/Default/Half.h",
+        "line": 561,
+        "statement": "return half(::roundf(static_cast<float>(a))); // MISRA 8.2.2"
+      },
+      "half_impl::rint": {
+        "file": "Eigen/src/Core/arch/Default/Half.h",
+        "line": 558,
+        "statement": "return half(::rintf(static_cast<float>(a))); // MISRA 8.2.2"
+      },
+      "half_impl::isfinite": {
+        "file": "Eigen/src/Core/arch/Default/Half.h",
+        "line": 477,
+        "statement": "return !(isinf EIGEN_NOT_A_MACRO (a)) && !(isnan EIGEN_NOT_A_MACRO (a));"
+      },
+      "half_impl::log10": {
+        "file": "Eigen/src/Core/arch/Default/Half.h",
+        "line": 509,
+        "statement": "return half(::log10f(static_cast<float>(a))); // MISRA 8.2.2"
+      },
+      "half_impl::log2": {
+        "file": "Eigen/src/Core/arch/Default/Half.h",
+        "line": 512,
+        "statement": "return half(static_cast<float>(EIGEN_LOG2E) * ::logf(static_cast<float>(a))); // MISRA 8.2.2"
+      },
+      "bfloat16_impl::asin": {
+        "file": "Eigen/src/Core/arch/Default/BFloat16.h",
+        "line": 509,
+        "statement": "return bfloat16(::asinf(static_cast<float>(a))); // MISRA 8.2.2"
+      },
+      "bfloat16_impl::acos": {
+        "file": "Eigen/src/Core/arch/Default/BFloat16.h",
+        "line": 512,
+        "statement": "return bfloat16(::acosf(static_cast<float>(a))); // MISRA 8.2.2"
+      },
+      "bfloat16_impl::atan": {
+        "file": "Eigen/src/Core/arch/Default/BFloat16.h",
+        "line": 515,
+        "statement": "return bfloat16(::atanf(static_cast<float>(a))); // MISRA 8.2.2"
+      },
+      "bfloat16_impl::sinh": {
+        "file": "Eigen/src/Core/arch/Default/BFloat16.h",
+        "line": 518,
+        "statement": "return bfloat16(::sinhf(static_cast<float>(a))); // MISRA 8.2.2"
+      },
+      "bfloat16_impl::cosh": {
+        "file": "Eigen/src/Core/arch/Default/BFloat16.h",
+        "line": 521,
+        "statement": "return bfloat16(::coshf(static_cast<float>(a))); // MISRA 8.2.2"
+      },
+      "bfloat16_impl::tanh": {
+        "file": "Eigen/src/Core/arch/Default/BFloat16.h",
+        "line": 524,
+        "statement": "return bfloat16(::tanhf(static_cast<float>(a))); // MISRA 8.2.2"
+      },
+      "bfloat16_impl::round": {
+        "file": "Eigen/src/Core/arch/Default/BFloat16.h",
+        "line": 547,
+        "statement": "return bfloat16(::roundf(static_cast<float>(a))); // MISRA 8.2.2"
+      },
+      "bfloat16_impl::rint": {
+        "file": "Eigen/src/Core/arch/Default/BFloat16.h",
+        "line": 544,
+        "statement": "return bfloat16(::rintf(static_cast<float>(a))); // MISRA 8.2.2"
+      },
+      "bfloat16_impl::isfinite": {
+        "file": "Eigen/src/Core/arch/Default/BFloat16.h",
+        "line": 467,
+        "statement": "return !(isinf EIGEN_NOT_A_MACRO (a)) && !(isnan EIGEN_NOT_A_MACRO (a));"
+      },
+      "bfloat16_impl::log10": {
+        "file": "Eigen/src/Core/arch/Default/BFloat16.h",
+        "line": 488,
+        "statement": "return bfloat16(::log10f(static_cast<float>(a))); // MISRA 8.2.2"
+      },
+      "bfloat16_impl::log2": {
+        "file": "Eigen/src/Core/arch/Default/BFloat16.h",
+        "line": 491,
+        "statement": "return bfloat16(static_cast<float>(EIGEN_LOG2E) * ::logf(static_cast<float>(a))); // MISRA 8.2.2"
       }
     }
   },
@@ -8890,6 +9182,24 @@
           "37": "lower_reconstruction",
           "61": "upper_reconstruction"
         }
+      },
+      {
+        "name": "views_complex_float",
+        "upstream": "product_symm.cpp",
+        "checks": {
+          "44": "transpose_lower",
+          "50": "conjugate_lower",
+          "56": "adjoint_lower"
+        }
+      },
+      {
+        "name": "views_complex_double",
+        "upstream": "product_symm.cpp",
+        "checks": {
+          "44": "transpose_lower",
+          "50": "conjugate_lower",
+          "56": "adjoint_lower"
+        }
       }
     ],
     "targets": {
@@ -8897,6 +9207,21 @@
         "file": "Eigen/src/Core/SelfAdjointView.h",
         "line": 320,
         "statement": "return typename SelfAdjointViewReturnType<UpLo>::Type(derived());"
+      },
+      "SelfAdjointView::transpose const": {
+        "file": "Eigen/src/Core/SelfAdjointView.h",
+        "line": 207,
+        "statement": "return ConstTransposeReturnType(m_matrix.transpose());"
+      },
+      "SelfAdjointView::conjugate": {
+        "file": "Eigen/src/Core/SelfAdjointView.h",
+        "line": 179,
+        "statement": "{ return ConjugateReturnType(m_matrix.conjugate()); }"
+      },
+      "SelfAdjointView::adjoint": {
+        "file": "Eigen/src/Core/SelfAdjointView.h",
+        "line": 194,
+        "statement": "{ return AdjointReturnType(m_matrix.adjoint()); }"
       }
     }
   },
@@ -10234,6 +10559,42 @@
           "295": "tan_zero_adl",
           "299": "tan_3_5"
         }
+      },
+      {
+        "name": "trait_bits",
+        "upstream": "half_float.cpp",
+        "checks": {
+          "125": "numtraits_epsilon",
+          "126": "numtraits_highest",
+          "127": "numtraits_lowest",
+          "130": "numtraits_infinity",
+          "131": "numtraits_quiet_NaN"
+        }
+      },
+      {
+        "name": "conversion_bits",
+        "upstream": "half_float.cpp",
+        "checks": {
+          "43": "raw_bits_43",
+          "44": "raw_bits_44",
+          "45": "raw_bits_45",
+          "46": "raw_bits_46",
+          "47": "raw_bits_47",
+          "48": "raw_bits_48",
+          "49": "raw_bits_49",
+          "52": "raw_bits_52",
+          "53": "raw_bits_53",
+          "54": "raw_bits_54",
+          "60": "raw_bits_60",
+          "61": "raw_bits_61",
+          "64": "raw_bits_64",
+          "65": "raw_bits_65",
+          "66": "raw_bits_66",
+          "67": "raw_bits_67",
+          "68": "raw_bits_68",
+          "71": "raw_bits_71",
+          "72": "raw_bits_72"
+        }
       }
     ],
     "targets": {
@@ -10425,6 +10786,56 @@
           "line": 657,
           "statement": "EIGEN_STRONG_INLINE EIGEN_DEVICE_FUNC Eigen::half bit_cast<Eigen::half, uint16_t>(const uint16_t& src) {"
         }
+      },
+      "NumTraits<half>::epsilon": {
+        "file": "Eigen/src/Core/arch/Default/Half.h",
+        "line": 627,
+        "statement": "return half_impl::raw_uint16_to_half(0x0800);"
+      },
+      "NumTraits<half>::highest": {
+        "file": "Eigen/src/Core/arch/Default/Half.h",
+        "line": 633,
+        "statement": "return half_impl::raw_uint16_to_half(0x7bff);"
+      },
+      "NumTraits<half>::lowest": {
+        "file": "Eigen/src/Core/arch/Default/Half.h",
+        "line": 636,
+        "statement": "return half_impl::raw_uint16_to_half(0xfbff);"
+      },
+      "NumTraits<half>::infinity": {
+        "file": "Eigen/src/Core/arch/Default/Half.h",
+        "line": 639,
+        "statement": "return half_impl::raw_uint16_to_half(0x7c00);"
+      },
+      "NumTraits<half>::quiet_NaN": {
+        "file": "Eigen/src/Core/arch/Default/Half.h",
+        "line": 642,
+        "statement": "return half_impl::raw_uint16_to_half(0x7e00);"
+      },
+      "numeric_limits<half>::epsilon": {
+        "file": "Eigen/src/Core/arch/Default/Half.h",
+        "line": 198,
+        "statement": "static Eigen::half epsilon() { return Eigen::half_impl::raw_uint16_to_half(0x0800); }"
+      },
+      "numeric_limits<half>::max": {
+        "file": "Eigen/src/Core/arch/Default/Half.h",
+        "line": 197,
+        "statement": "static Eigen::half (max)() { return Eigen::half_impl::raw_uint16_to_half(0x7bff); }"
+      },
+      "numeric_limits<half>::lowest": {
+        "file": "Eigen/src/Core/arch/Default/Half.h",
+        "line": 196,
+        "statement": "static Eigen::half lowest() { return Eigen::half_impl::raw_uint16_to_half(0xfbff); }"
+      },
+      "half stream output": {
+        "file": "Eigen/src/Core/arch/Default/Half.h",
+        "line": 588,
+        "statement": "os << static_cast<float>(v);"
+      },
+      "half(bool)": {
+        "file": "Eigen/src/Core/arch/Default/Half.h",
+        "line": 147,
+        "statement": ": half_impl::half_base(half_impl::raw_uint16_to_half(b ? 0x3c00 : 0)) {}"
       }
     }
   },
@@ -10592,6 +11003,40 @@
           "323": "tan_zero",
           "324": "tan_zero_adl",
           "328": "tan_3_5"
+        }
+      },
+      {
+        "name": "trait_bits",
+        "upstream": "bfloat16_float.cpp",
+        "checks": {
+          "174": "numtraits_epsilon",
+          "175": "numtraits_highest",
+          "176": "numtraits_lowest",
+          "179": "numtraits_infinity",
+          "180": "numtraits_quiet_NaN"
+        }
+      },
+      {
+        "name": "conversion_bits",
+        "upstream": "bfloat16_float.cpp",
+        "checks": {
+          "67": "raw_bits_67",
+          "68": "raw_bits_68",
+          "69": "raw_bits_69",
+          "70": "raw_bits_70",
+          "71": "raw_bits_71",
+          "77": "raw_bits_77",
+          "78": "raw_bits_78",
+          "81": "raw_bits_81",
+          "82": "raw_bits_82",
+          "83": "raw_bits_83",
+          "84": "raw_bits_84",
+          "85": "raw_bits_85",
+          "86": "raw_bits_86",
+          "89": "raw_bits_89",
+          "90": "raw_bits_90",
+          "110": "raw_bits_110",
+          "111": "raw_bits_111"
         }
       }
     ],
@@ -10777,6 +11222,41 @@
         "file": "Eigen/src/Core/arch/Default/BFloat16.h",
         "line": 113,
         "statement": "static Eigen::bfloat16 epsilon() { return Eigen::bfloat16_impl::raw_uint16_to_bfloat16(0x3c00); }"
+      },
+      "NumTraits<bfloat16>::epsilon": {
+        "file": "Eigen/src/Core/arch/Default/BFloat16.h",
+        "line": 614,
+        "statement": "return bfloat16_impl::raw_uint16_to_bfloat16(0x3c00);"
+      },
+      "NumTraits<bfloat16>::highest": {
+        "file": "Eigen/src/Core/arch/Default/BFloat16.h",
+        "line": 621,
+        "statement": "return bfloat16_impl::raw_uint16_to_bfloat16(0x7F7F);"
+      },
+      "NumTraits<bfloat16>::lowest": {
+        "file": "Eigen/src/Core/arch/Default/BFloat16.h",
+        "line": 624,
+        "statement": "return bfloat16_impl::raw_uint16_to_bfloat16(0xFF7F);"
+      },
+      "numeric_limits<bfloat16>::max": {
+        "file": "Eigen/src/Core/arch/Default/BFloat16.h",
+        "line": 112,
+        "statement": "static Eigen::bfloat16 (max)() { return Eigen::bfloat16_impl::raw_uint16_to_bfloat16(0x7f7f); }"
+      },
+      "numeric_limits<bfloat16>::lowest": {
+        "file": "Eigen/src/Core/arch/Default/BFloat16.h",
+        "line": 111,
+        "statement": "static Eigen::bfloat16 lowest() { return Eigen::bfloat16_impl::raw_uint16_to_bfloat16(0xff7f); }"
+      },
+      "bfloat16 stream output": {
+        "file": "Eigen/src/Core/arch/Default/BFloat16.h",
+        "line": 577,
+        "statement": "os << static_cast<float>(v);"
+      },
+      "bfloat16(bool)": {
+        "file": "Eigen/src/Core/arch/Default/BFloat16.h",
+        "line": 62,
+        "statement": ": bfloat16_impl::bfloat16_base(bfloat16_impl::raw_uint16_to_bfloat16(b ? 0x3f80 : 0)) {}"
       }
     }
   },
@@ -13817,6 +14297,550 @@
           "781": "ldexp_large_exponent",
           "786": "ldexp_small_exponent",
           "794": "tanh"
+        }
+      },
+      {
+        "name": "shifts_Packet4c",
+        "upstream": "array_cwise.cpp",
+        "checks": {
+          "654": {
+            "name": "left_by_2",
+            "occurrences": 4
+          },
+          "659": {
+            "name": "arithmetic_right_2",
+            "occurrences": 4
+          }
+        }
+      },
+      {
+        "name": "shifts_Packet8c",
+        "upstream": "array_cwise.cpp",
+        "checks": {
+          "654": {
+            "name": "left_by_2",
+            "occurrences": 8
+          },
+          "659": {
+            "name": "arithmetic_right_2",
+            "occurrences": 8
+          }
+        }
+      },
+      {
+        "name": "shifts_Packet16c",
+        "upstream": "array_cwise.cpp",
+        "checks": {
+          "654": {
+            "name": "left_by_2",
+            "occurrences": 16
+          },
+          "659": {
+            "name": "arithmetic_right_2",
+            "occurrences": 16
+          }
+        }
+      },
+      {
+        "name": "shifts_Packet4uc",
+        "upstream": "array_cwise.cpp",
+        "checks": {
+          "654": {
+            "name": "left_by_2",
+            "occurrences": 4
+          },
+          "659": {
+            "name": "arithmetic_right_2",
+            "occurrences": 4
+          }
+        }
+      },
+      {
+        "name": "shifts_Packet8uc",
+        "upstream": "array_cwise.cpp",
+        "checks": {
+          "654": {
+            "name": "left_by_2",
+            "occurrences": 8
+          },
+          "659": {
+            "name": "arithmetic_right_2",
+            "occurrences": 8
+          }
+        }
+      },
+      {
+        "name": "shifts_Packet16uc",
+        "upstream": "array_cwise.cpp",
+        "checks": {
+          "654": {
+            "name": "left_by_2",
+            "occurrences": 16
+          },
+          "659": {
+            "name": "arithmetic_right_2",
+            "occurrences": 16
+          }
+        }
+      },
+      {
+        "name": "shifts_Packet4s",
+        "upstream": "array_cwise.cpp",
+        "checks": {
+          "654": {
+            "name": "left_by_2",
+            "occurrences": 4
+          },
+          "659": {
+            "name": "arithmetic_right_2",
+            "occurrences": 4
+          }
+        }
+      },
+      {
+        "name": "shifts_Packet8s",
+        "upstream": "array_cwise.cpp",
+        "checks": {
+          "654": {
+            "name": "left_by_2",
+            "occurrences": 8
+          },
+          "659": {
+            "name": "arithmetic_right_2",
+            "occurrences": 8
+          }
+        }
+      },
+      {
+        "name": "shifts_Packet4us",
+        "upstream": "array_cwise.cpp",
+        "checks": {
+          "654": {
+            "name": "left_by_2",
+            "occurrences": 4
+          },
+          "659": {
+            "name": "arithmetic_right_2",
+            "occurrences": 4
+          }
+        }
+      },
+      {
+        "name": "shifts_Packet8us",
+        "upstream": "array_cwise.cpp",
+        "checks": {
+          "654": {
+            "name": "left_by_2",
+            "occurrences": 8
+          },
+          "659": {
+            "name": "arithmetic_right_2",
+            "occurrences": 8
+          }
+        }
+      },
+      {
+        "name": "shifts_Packet2i",
+        "upstream": "array_cwise.cpp",
+        "checks": {
+          "654": {
+            "name": "left_by_2",
+            "occurrences": 2
+          },
+          "659": {
+            "name": "arithmetic_right_2",
+            "occurrences": 2
+          }
+        }
+      },
+      {
+        "name": "shifts_Packet4i",
+        "upstream": "array_cwise.cpp",
+        "checks": {
+          "654": {
+            "name": "left_by_2",
+            "occurrences": 4
+          },
+          "659": {
+            "name": "arithmetic_right_2",
+            "occurrences": 4
+          }
+        }
+      },
+      {
+        "name": "shifts_Packet2ui",
+        "upstream": "array_cwise.cpp",
+        "checks": {
+          "654": {
+            "name": "left_by_2",
+            "occurrences": 2
+          },
+          "659": {
+            "name": "arithmetic_right_2",
+            "occurrences": 2
+          }
+        }
+      },
+      {
+        "name": "shifts_Packet4ui",
+        "upstream": "array_cwise.cpp",
+        "checks": {
+          "654": {
+            "name": "left_by_2",
+            "occurrences": 4
+          },
+          "659": {
+            "name": "arithmetic_right_2",
+            "occurrences": 4
+          }
+        }
+      },
+      {
+        "name": "shifts_Packet2l",
+        "upstream": "array_cwise.cpp",
+        "checks": {
+          "654": {
+            "name": "left_by_2",
+            "occurrences": 2
+          },
+          "659": {
+            "name": "arithmetic_right_2",
+            "occurrences": 2
+          }
+        }
+      },
+      {
+        "name": "shifts_Packet2ul",
+        "upstream": "array_cwise.cpp",
+        "checks": {
+          "654": {
+            "name": "left_by_2",
+            "occurrences": 2
+          },
+          "659": {
+            "name": "arithmetic_right_2",
+            "occurrences": 2
+          }
+        }
+      },
+      {
+        "name": "scalar_packet_float",
+        "upstream": "packetmath.cpp",
+        "checks": {
+          "463": "psub",
+          "467": "pnegate",
+          "503": "ploaddup",
+          "513": "ploadquad",
+          "531": "predux_mul",
+          "582": "pblend",
+          "1033": "pabsdiff",
+          "1037": "predux_min",
+          "1040": "predux_max",
+          "1244": "pgather",
+          "756": "pldexp",
+          "1232": "pscatter",
+          "719": "pfrexp",
+          "617": "psqrt",
+          "618": "prsqrt",
+          "645": "plog",
+          "653": "psin",
+          "654": "pcos",
+          "655": "ptan",
+          "657": "pround",
+          "658": "pceil",
+          "659": "pfloor",
+          "660": "print",
+          "710": "pasin",
+          "711": "pacos",
+          "717": "pexp",
+          "794": "ptanh",
+          "853": "plog1p",
+          "856": "pexpm1"
+        }
+      },
+      {
+        "name": "scalar_packet_double",
+        "upstream": "packetmath.cpp",
+        "checks": {
+          "463": "psub",
+          "467": "pnegate",
+          "503": "ploaddup",
+          "513": "ploadquad",
+          "531": "predux_mul",
+          "582": "pblend",
+          "1033": "pabsdiff",
+          "1037": "predux_min",
+          "1040": "predux_max",
+          "1244": "pgather",
+          "756": "pldexp",
+          "1232": "pscatter",
+          "719": "pfrexp",
+          "617": "psqrt",
+          "618": "prsqrt",
+          "645": "plog",
+          "653": "psin",
+          "654": "pcos",
+          "655": "ptan",
+          "657": "pround",
+          "658": "pceil",
+          "659": "pfloor",
+          "660": "print",
+          "710": "pasin",
+          "711": "pacos",
+          "717": "pexp",
+          "794": "ptanh",
+          "853": "plog1p",
+          "856": "pexpm1"
+        }
+      },
+      {
+        "name": "scalar_packet_bool",
+        "upstream": "packetmath.cpp",
+        "checks": {
+          "467": "boolean_negation",
+          "599": "boolean_select"
+        }
+      },
+      {
+        "name": "complex_Packet1cf",
+        "upstream": "packetmath.cpp",
+        "checks": {
+          "1124": {
+            "name": "scalar_conj_mul",
+            "occurrences": 4
+          },
+          "1127": {
+            "name": "packet_conj_mul",
+            "occurrences": 4
+          },
+          "1132": {
+            "name": "scalar_conj_madd",
+            "occurrences": 4
+          },
+          "1136": {
+            "name": "packet_conj_madd",
+            "occurrences": 4
+          },
+          "1165": "complex_flip",
+          "503": "duplicate_load",
+          "1172": "complex_sqrt"
+        }
+      },
+      {
+        "name": "complex_Packet2cf",
+        "upstream": "packetmath.cpp",
+        "checks": {
+          "1124": {
+            "name": "scalar_conj_mul",
+            "occurrences": 8
+          },
+          "1127": {
+            "name": "packet_conj_mul",
+            "occurrences": 4
+          },
+          "1132": {
+            "name": "scalar_conj_madd",
+            "occurrences": 8
+          },
+          "1136": {
+            "name": "packet_conj_madd",
+            "occurrences": 4
+          },
+          "1165": "complex_flip",
+          "503": "duplicate_load",
+          "1172": "complex_sqrt"
+        }
+      },
+      {
+        "name": "complex_Packet1cd",
+        "upstream": "packetmath.cpp",
+        "checks": {
+          "1124": {
+            "name": "scalar_conj_mul",
+            "occurrences": 4
+          },
+          "1127": {
+            "name": "packet_conj_mul",
+            "occurrences": 4
+          },
+          "1132": {
+            "name": "scalar_conj_madd",
+            "occurrences": 4
+          },
+          "1136": {
+            "name": "packet_conj_madd",
+            "occurrences": 4
+          },
+          "1165": "complex_flip",
+          "503": "duplicate_load",
+          "1172": "complex_sqrt"
+        }
+      },
+      {
+        "name": "logical_Packet4c",
+        "upstream": "array_cwise.cpp",
+        "checks": {
+          "659": {
+            "name": "logical_right_2",
+            "occurrences": 4
+          }
+        }
+      },
+      {
+        "name": "logical_Packet8c",
+        "upstream": "array_cwise.cpp",
+        "checks": {
+          "659": {
+            "name": "logical_right_2",
+            "occurrences": 8
+          }
+        }
+      },
+      {
+        "name": "logical_Packet16c",
+        "upstream": "array_cwise.cpp",
+        "checks": {
+          "659": {
+            "name": "logical_right_2",
+            "occurrences": 16
+          }
+        }
+      },
+      {
+        "name": "logical_Packet4uc",
+        "upstream": "array_cwise.cpp",
+        "checks": {
+          "659": {
+            "name": "logical_right_2",
+            "occurrences": 4
+          }
+        }
+      },
+      {
+        "name": "logical_Packet8uc",
+        "upstream": "array_cwise.cpp",
+        "checks": {
+          "659": {
+            "name": "logical_right_2",
+            "occurrences": 8
+          }
+        }
+      },
+      {
+        "name": "logical_Packet16uc",
+        "upstream": "array_cwise.cpp",
+        "checks": {
+          "659": {
+            "name": "logical_right_2",
+            "occurrences": 16
+          }
+        }
+      },
+      {
+        "name": "logical_Packet4s",
+        "upstream": "array_cwise.cpp",
+        "checks": {
+          "659": {
+            "name": "logical_right_2",
+            "occurrences": 4
+          }
+        }
+      },
+      {
+        "name": "logical_Packet8s",
+        "upstream": "array_cwise.cpp",
+        "checks": {
+          "659": {
+            "name": "logical_right_2",
+            "occurrences": 8
+          }
+        }
+      },
+      {
+        "name": "logical_Packet4us",
+        "upstream": "array_cwise.cpp",
+        "checks": {
+          "659": {
+            "name": "logical_right_2",
+            "occurrences": 4
+          }
+        }
+      },
+      {
+        "name": "logical_Packet8us",
+        "upstream": "array_cwise.cpp",
+        "checks": {
+          "659": {
+            "name": "logical_right_2",
+            "occurrences": 8
+          }
+        }
+      },
+      {
+        "name": "logical_Packet2i",
+        "upstream": "array_cwise.cpp",
+        "checks": {
+          "659": {
+            "name": "logical_right_2",
+            "occurrences": 2
+          }
+        }
+      },
+      {
+        "name": "logical_Packet4i",
+        "upstream": "array_cwise.cpp",
+        "checks": {
+          "659": {
+            "name": "logical_right_2",
+            "occurrences": 4
+          }
+        }
+      },
+      {
+        "name": "logical_Packet2ui",
+        "upstream": "array_cwise.cpp",
+        "checks": {
+          "659": {
+            "name": "logical_right_2",
+            "occurrences": 2
+          }
+        }
+      },
+      {
+        "name": "logical_Packet4ui",
+        "upstream": "array_cwise.cpp",
+        "checks": {
+          "659": {
+            "name": "logical_right_2",
+            "occurrences": 4
+          }
+        }
+      },
+      {
+        "name": "logical_Packet2l",
+        "upstream": "array_cwise.cpp",
+        "checks": {
+          "659": {
+            "name": "logical_right_2",
+            "occurrences": 2
+          }
+        }
+      },
+      {
+        "name": "logical_Packet2ul",
+        "upstream": "array_cwise.cpp",
+        "checks": {
+          "659": {
+            "name": "logical_right_2",
+            "occurrences": 2
+          }
+        }
+      },
+      {
+        "name": "nan_max_Packet4bf",
+        "upstream": "packetmath.cpp",
+        "checks": {
+          "1090": "nan_propagation_by_lane"
         }
       }
     ],
@@ -19073,6 +20097,431 @@
           "line": 56,
           "statement": "EIGEN_STRONG_INLINE Packet4bf pldexp(const Packet4bf& a, const Packet4bf& exponent) {"
         }
+      },
+      "plogical_shift_left(Packet4c)": {
+        "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
+        "line": 1542,
+        "statement": "{ return vget_lane_s32(vreinterpret_s32_s8(vshl_n_s8(vreinterpret_s8_s32(vdup_n_s32(a)), N)), 0); }"
+      },
+      "parithmetic_shift_right(Packet4c)": {
+        "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
+        "line": 1497,
+        "statement": "{ return vget_lane_s32(vreinterpret_s32_s8(vshr_n_s8(vreinterpret_s8_s32(vdup_n_s32(a)), N)), 0); }"
+      },
+      "plogical_shift_right(Packet4c)": {
+        "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
+        "line": 1516,
+        "statement": "{ return vget_lane_s32(vreinterpret_s32_u8(vshr_n_u8(vreinterpret_u8_s32(vdup_n_s32(a)), N)), 0); }"
+      },
+      "plogical_shift_left(Packet8c)": {
+        "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
+        "line": 1543,
+        "statement": "template<int N> EIGEN_STRONG_INLINE Packet8c plogical_shift_left(Packet8c a) { return vshl_n_s8(a,N); }"
+      },
+      "parithmetic_shift_right(Packet8c)": {
+        "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
+        "line": 1498,
+        "statement": "template<int N> EIGEN_STRONG_INLINE Packet8c parithmetic_shift_right(Packet8c a) { return vshr_n_s8(a,N); }"
+      },
+      "plogical_shift_right(Packet8c)": {
+        "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
+        "line": 1518,
+        "statement": "{ return vreinterpret_s8_u8(vshr_n_u8(vreinterpret_u8_s8(a),N)); }"
+      },
+      "plogical_shift_left(Packet16c)": {
+        "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
+        "line": 1544,
+        "statement": "template<int N> EIGEN_STRONG_INLINE Packet16c plogical_shift_left(Packet16c a) { return vshlq_n_s8(a,N); }"
+      },
+      "parithmetic_shift_right(Packet16c)": {
+        "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
+        "line": 1499,
+        "statement": "template<int N> EIGEN_STRONG_INLINE Packet16c parithmetic_shift_right(Packet16c a) { return vshrq_n_s8(a,N); }"
+      },
+      "plogical_shift_right(Packet16c)": {
+        "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
+        "line": 1520,
+        "statement": "{ return vreinterpretq_s8_u8(vshrq_n_u8(vreinterpretq_u8_s8(a),N)); }"
+      },
+      "plogical_shift_left(Packet4uc)": {
+        "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
+        "line": 1546,
+        "statement": "{ return vget_lane_u32(vreinterpret_u32_u8(vshl_n_u8(vreinterpret_u8_u32(vdup_n_u32(a)), N)), 0); }"
+      },
+      "parithmetic_shift_right(Packet4uc)": {
+        "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
+        "line": 1501,
+        "statement": "{ return vget_lane_u32(vreinterpret_u32_u8(vshr_n_u8(vreinterpret_u8_u32(vdup_n_u32(a)), N)), 0); }"
+      },
+      "plogical_shift_right(Packet4uc)": {
+        "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
+        "line": 1522,
+        "statement": "{ return vget_lane_u32(vreinterpret_u32_s8(vshr_n_s8(vreinterpret_s8_u32(vdup_n_u32(a)), N)), 0); }"
+      },
+      "plogical_shift_left(Packet8uc)": {
+        "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
+        "line": 1547,
+        "statement": "template<int N> EIGEN_STRONG_INLINE Packet8uc plogical_shift_left(Packet8uc a) { return vshl_n_u8(a,N); }"
+      },
+      "parithmetic_shift_right(Packet8uc)": {
+        "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
+        "line": 1502,
+        "statement": "template<int N> EIGEN_STRONG_INLINE Packet8uc parithmetic_shift_right(Packet8uc a) { return vshr_n_u8(a,N); }"
+      },
+      "plogical_shift_right(Packet8uc)": {
+        "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
+        "line": 1523,
+        "statement": "template<int N> EIGEN_STRONG_INLINE Packet8uc plogical_shift_right(Packet8uc a) { return vshr_n_u8(a,N); }"
+      },
+      "plogical_shift_left(Packet16uc)": {
+        "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
+        "line": 1548,
+        "statement": "template<int N> EIGEN_STRONG_INLINE Packet16uc plogical_shift_left(Packet16uc a) { return vshlq_n_u8(a,N); }"
+      },
+      "parithmetic_shift_right(Packet16uc)": {
+        "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
+        "line": 1503,
+        "statement": "template<int N> EIGEN_STRONG_INLINE Packet16uc parithmetic_shift_right(Packet16uc a) { return vshrq_n_u8(a,N); }"
+      },
+      "plogical_shift_right(Packet16uc)": {
+        "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
+        "line": 1524,
+        "statement": "template<int N> EIGEN_STRONG_INLINE Packet16uc plogical_shift_right(Packet16uc a) { return vshrq_n_u8(a,N); }"
+      },
+      "plogical_shift_left(Packet4s)": {
+        "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
+        "line": 1549,
+        "statement": "template<int N> EIGEN_STRONG_INLINE Packet4s plogical_shift_left(Packet4s a) { return vshl_n_s16(a,N); }"
+      },
+      "parithmetic_shift_right(Packet4s)": {
+        "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
+        "line": 1504,
+        "statement": "template<int N> EIGEN_STRONG_INLINE Packet4s parithmetic_shift_right(Packet4s a) { return vshr_n_s16(a,N); }"
+      },
+      "plogical_shift_right(Packet4s)": {
+        "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
+        "line": 1526,
+        "statement": "{ return vreinterpret_s16_u16(vshr_n_u16(vreinterpret_u16_s16(a),N)); }"
+      },
+      "plogical_shift_left(Packet8s)": {
+        "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
+        "line": 1550,
+        "statement": "template<int N> EIGEN_STRONG_INLINE Packet8s plogical_shift_left(Packet8s a) { return vshlq_n_s16(a,N); }"
+      },
+      "parithmetic_shift_right(Packet8s)": {
+        "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
+        "line": 1505,
+        "statement": "template<int N> EIGEN_STRONG_INLINE Packet8s parithmetic_shift_right(Packet8s a) { return vshrq_n_s16(a,N); }"
+      },
+      "plogical_shift_right(Packet8s)": {
+        "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
+        "line": 1528,
+        "statement": "{ return vreinterpretq_s16_u16(vshrq_n_u16(vreinterpretq_u16_s16(a),N)); }"
+      },
+      "plogical_shift_left(Packet4us)": {
+        "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
+        "line": 1551,
+        "statement": "template<int N> EIGEN_STRONG_INLINE Packet4us plogical_shift_left(Packet4us a) { return vshl_n_u16(a,N); }"
+      },
+      "parithmetic_shift_right(Packet4us)": {
+        "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
+        "line": 1506,
+        "statement": "template<int N> EIGEN_STRONG_INLINE Packet4us parithmetic_shift_right(Packet4us a) { return vshr_n_u16(a,N); }"
+      },
+      "plogical_shift_right(Packet4us)": {
+        "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
+        "line": 1529,
+        "statement": "template<int N> EIGEN_STRONG_INLINE Packet4us plogical_shift_right(Packet4us a) { return vshr_n_u16(a,N); }"
+      },
+      "plogical_shift_left(Packet8us)": {
+        "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
+        "line": 1552,
+        "statement": "template<int N> EIGEN_STRONG_INLINE Packet8us plogical_shift_left(Packet8us a) { return vshlq_n_u16(a,N); }"
+      },
+      "parithmetic_shift_right(Packet8us)": {
+        "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
+        "line": 1507,
+        "statement": "template<int N> EIGEN_STRONG_INLINE Packet8us parithmetic_shift_right(Packet8us a) { return vshrq_n_u16(a,N); }"
+      },
+      "plogical_shift_right(Packet8us)": {
+        "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
+        "line": 1530,
+        "statement": "template<int N> EIGEN_STRONG_INLINE Packet8us plogical_shift_right(Packet8us a) { return vshrq_n_u16(a,N); }"
+      },
+      "plogical_shift_left(Packet2i)": {
+        "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
+        "line": 1553,
+        "statement": "template<int N> EIGEN_STRONG_INLINE Packet2i plogical_shift_left(Packet2i a) { return vshl_n_s32(a,N); }"
+      },
+      "parithmetic_shift_right(Packet2i)": {
+        "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
+        "line": 1508,
+        "statement": "template<int N> EIGEN_STRONG_INLINE Packet2i parithmetic_shift_right(Packet2i a) { return vshr_n_s32(a,N); }"
+      },
+      "plogical_shift_right(Packet2i)": {
+        "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
+        "line": 1532,
+        "statement": "{ return vreinterpret_s32_u32(vshr_n_u32(vreinterpret_u32_s32(a),N)); }"
+      },
+      "plogical_shift_left(Packet4i)": {
+        "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
+        "line": 1554,
+        "statement": "template<int N> EIGEN_STRONG_INLINE Packet4i plogical_shift_left(Packet4i a) { return vshlq_n_s32(a,N); }"
+      },
+      "parithmetic_shift_right(Packet4i)": {
+        "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
+        "line": 1509,
+        "statement": "template<int N> EIGEN_STRONG_INLINE Packet4i parithmetic_shift_right(Packet4i a) { return vshrq_n_s32(a,N); }"
+      },
+      "plogical_shift_right(Packet4i)": {
+        "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
+        "line": 1534,
+        "statement": "{ return vreinterpretq_s32_u32(vshrq_n_u32(vreinterpretq_u32_s32(a),N)); }"
+      },
+      "plogical_shift_left(Packet2ui)": {
+        "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
+        "line": 1555,
+        "statement": "template<int N> EIGEN_STRONG_INLINE Packet2ui plogical_shift_left(Packet2ui a) { return vshl_n_u32(a,N); }"
+      },
+      "parithmetic_shift_right(Packet2ui)": {
+        "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
+        "line": 1510,
+        "statement": "template<int N> EIGEN_STRONG_INLINE Packet2ui parithmetic_shift_right(Packet2ui a) { return vshr_n_u32(a,N); }"
+      },
+      "plogical_shift_right(Packet2ui)": {
+        "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
+        "line": 1535,
+        "statement": "template<int N> EIGEN_STRONG_INLINE Packet2ui plogical_shift_right(Packet2ui a) { return vshr_n_u32(a,N); }"
+      },
+      "plogical_shift_left(Packet4ui)": {
+        "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
+        "line": 1556,
+        "statement": "template<int N> EIGEN_STRONG_INLINE Packet4ui plogical_shift_left(Packet4ui a) { return vshlq_n_u32(a,N); }"
+      },
+      "parithmetic_shift_right(Packet4ui)": {
+        "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
+        "line": 1511,
+        "statement": "template<int N> EIGEN_STRONG_INLINE Packet4ui parithmetic_shift_right(Packet4ui a) { return vshrq_n_u32(a,N); }"
+      },
+      "plogical_shift_right(Packet4ui)": {
+        "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
+        "line": 1536,
+        "statement": "template<int N> EIGEN_STRONG_INLINE Packet4ui plogical_shift_right(Packet4ui a) { return vshrq_n_u32(a,N); }"
+      },
+      "plogical_shift_left(Packet2l)": {
+        "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
+        "line": 1557,
+        "statement": "template<int N> EIGEN_STRONG_INLINE Packet2l plogical_shift_left(Packet2l a) { return vshlq_n_s64(a,N); }"
+      },
+      "parithmetic_shift_right(Packet2l)": {
+        "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
+        "line": 1512,
+        "statement": "template<int N> EIGEN_STRONG_INLINE Packet2l parithmetic_shift_right(Packet2l a) { return vshrq_n_s64(a,N); }"
+      },
+      "plogical_shift_right(Packet2l)": {
+        "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
+        "line": 1538,
+        "statement": "{ return vreinterpretq_s64_u64(vshrq_n_u64(vreinterpretq_u64_s64(a),N)); }"
+      },
+      "plogical_shift_left(Packet2ul)": {
+        "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
+        "line": 1558,
+        "statement": "template<int N> EIGEN_STRONG_INLINE Packet2ul plogical_shift_left(Packet2ul a) { return vshlq_n_u64(a,N); }"
+      },
+      "parithmetic_shift_right(Packet2ul)": {
+        "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
+        "line": 1513,
+        "statement": "template<int N> EIGEN_STRONG_INLINE Packet2ul parithmetic_shift_right(Packet2ul a) { return vshrq_n_u64(a,N); }"
+      },
+      "plogical_shift_right(Packet2ul)": {
+        "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
+        "line": 1539,
+        "statement": "template<int N> EIGEN_STRONG_INLINE Packet2ul plogical_shift_right(Packet2ul a) { return vshrq_n_u64(a,N); }"
+      },
+      "psub (generic)": {
+        "file": "Eigen/src/Core/GenericPacketMath.h",
+        "line": 222,
+        "statement": "psub(const Packet& a, const Packet& b) { return a-b; }"
+      },
+      "pnegate (generic)": {
+        "file": "Eigen/src/Core/GenericPacketMath.h",
+        "line": 226,
+        "statement": "pnegate(const Packet& a) { return -a; }"
+      },
+      "pnegate<bool> (generic)": {
+        "file": "Eigen/src/Core/GenericPacketMath.h",
+        "line": 229,
+        "statement": "pnegate(const bool& a) { return !a; }"
+      },
+      "pselect<bool> (generic)": {
+        "file": "Eigen/src/Core/GenericPacketMath.h",
+        "line": 458,
+        "statement": "return cond ? a : b;"
+      },
+      "pfrexp (generic)": {
+        "file": "Eigen/src/Core/GenericPacketMath.h",
+        "line": 579,
+        "statement": "Packet result = static_cast<Packet>(frexp(a, &exp));"
+      },
+      "pldexp (generic)": {
+        "file": "Eigen/src/Core/GenericPacketMath.h",
+        "line": 590,
+        "statement": "return static_cast<Packet>(ldexp(a, static_cast<int>(exponent)));"
+      },
+      "pabsdiff (generic)": {
+        "file": "Eigen/src/Core/GenericPacketMath.h",
+        "line": 595,
+        "statement": "pabsdiff(const Packet& a, const Packet& b) { return pselect(pcmp_lt(a, b), psub(b, a), psub(a, b)); }"
+      },
+      "ploaddup (generic)": {
+        "file": "Eigen/src/Core/GenericPacketMath.h",
+        "line": 631,
+        "statement": "ploaddup(const typename unpacket_traits<Packet>::type* from) { return *from; }"
+      },
+      "ploadquad (generic)": {
+        "file": "Eigen/src/Core/GenericPacketMath.h",
+        "line": 641,
+        "statement": "{ return pload1<Packet>(from); }"
+      },
+      "pgather (generic)": {
+        "file": "Eigen/src/Core/GenericPacketMath.h",
+        "line": 713,
+        "statement": "{ return ploadu<Packet>(from); }"
+      },
+      "pscatter (generic)": {
+        "file": "Eigen/src/Core/GenericPacketMath.h",
+        "line": 716,
+        "statement": "{ pstore(to, from); }"
+      },
+      "psin (generic)": {
+        "file": "Eigen/src/Core/GenericPacketMath.h",
+        "line": 744,
+        "statement": "Packet psin(const Packet& a) { EIGEN_USING_STD(sin); return sin(a); }"
+      },
+      "pcos (generic)": {
+        "file": "Eigen/src/Core/GenericPacketMath.h",
+        "line": 748,
+        "statement": "Packet pcos(const Packet& a) { EIGEN_USING_STD(cos); return cos(a); }"
+      },
+      "ptan (generic)": {
+        "file": "Eigen/src/Core/GenericPacketMath.h",
+        "line": 752,
+        "statement": "Packet ptan(const Packet& a) { EIGEN_USING_STD(tan); return tan(a); }"
+      },
+      "pasin (generic)": {
+        "file": "Eigen/src/Core/GenericPacketMath.h",
+        "line": 756,
+        "statement": "Packet pasin(const Packet& a) { EIGEN_USING_STD(asin); return asin(a); }"
+      },
+      "pacos (generic)": {
+        "file": "Eigen/src/Core/GenericPacketMath.h",
+        "line": 760,
+        "statement": "Packet pacos(const Packet& a) { EIGEN_USING_STD(acos); return acos(a); }"
+      },
+      "ptanh (generic)": {
+        "file": "Eigen/src/Core/GenericPacketMath.h",
+        "line": 776,
+        "statement": "Packet ptanh(const Packet& a) { EIGEN_USING_STD(tanh); return tanh(a); }"
+      },
+      "pexp (generic)": {
+        "file": "Eigen/src/Core/GenericPacketMath.h",
+        "line": 780,
+        "statement": "Packet pexp(const Packet& a) { EIGEN_USING_STD(exp); return exp(a); }"
+      },
+      "pexpm1 (generic)": {
+        "file": "Eigen/src/Core/GenericPacketMath.h",
+        "line": 784,
+        "statement": "Packet pexpm1(const Packet& a) { return numext::expm1(a); }"
+      },
+      "plog (generic)": {
+        "file": "Eigen/src/Core/GenericPacketMath.h",
+        "line": 788,
+        "statement": "Packet plog(const Packet& a) { EIGEN_USING_STD(log); return log(a); }"
+      },
+      "plog1p (generic)": {
+        "file": "Eigen/src/Core/GenericPacketMath.h",
+        "line": 792,
+        "statement": "Packet plog1p(const Packet& a) { return numext::log1p(a); }"
+      },
+      "psqrt (generic)": {
+        "file": "Eigen/src/Core/GenericPacketMath.h",
+        "line": 807,
+        "statement": "Packet psqrt(const Packet& a) { return numext::sqrt(a); }"
+      },
+      "prsqrt (generic)": {
+        "file": "Eigen/src/Core/GenericPacketMath.h",
+        "line": 813,
+        "statement": "return pdiv(pset1<Packet>(Scalar(1)), psqrt(a));"
+      },
+      "pround (generic)": {
+        "file": "Eigen/src/Core/GenericPacketMath.h",
+        "line": 818,
+        "statement": "Packet pround(const Packet& a) { using numext::round; return round(a); }"
+      },
+      "pfloor (generic)": {
+        "file": "Eigen/src/Core/GenericPacketMath.h",
+        "line": 822,
+        "statement": "Packet pfloor(const Packet& a) { using numext::floor; return floor(a); }"
+      },
+      "print (generic)": {
+        "file": "Eigen/src/Core/GenericPacketMath.h",
+        "line": 827,
+        "statement": "Packet print(const Packet& a) { using numext::rint; return rint(a); }"
+      },
+      "pceil (generic)": {
+        "file": "Eigen/src/Core/GenericPacketMath.h",
+        "line": 831,
+        "statement": "Packet pceil(const Packet& a) { using numext::ceil; return ceil(a); }"
+      },
+      "predux_mul (generic)": {
+        "file": "Eigen/src/Core/GenericPacketMath.h",
+        "line": 877,
+        "statement": "return predux_helper(a, EIGEN_BINARY_OP_NAN_PROPAGATION(Scalar, (pmul<Scalar>)));"
+      },
+      "predux_min (generic)": {
+        "file": "Eigen/src/Core/GenericPacketMath.h",
+        "line": 885,
+        "statement": "return predux_helper(a, EIGEN_BINARY_OP_NAN_PROPAGATION(Scalar, (pmin<PropagateFast, Scalar>)));"
+      },
+      "predux_max (generic)": {
+        "file": "Eigen/src/Core/GenericPacketMath.h",
+        "line": 900,
+        "statement": "return predux_helper(a, EIGEN_BINARY_OP_NAN_PROPAGATION(Scalar, (pmax<PropagateFast, Scalar>)));"
+      },
+      "pblend (generic)": {
+        "file": "Eigen/src/Core/GenericPacketMath.h",
+        "line": 1020,
+        "statement": "return ifPacket.select[0] ? thenPacket : elsePacket;"
+      },
+      "ploaddup(Packet1cf)": {
+        "file": "Eigen/src/Core/arch/NEON/Complex.h",
+        "line": 232,
+        "statement": "{ return pset1<Packet1cf>(*from); }"
+      },
+      "ploaddup(Packet1cd)": {
+        "file": "Eigen/src/Core/arch/NEON/Complex.h",
+        "line": 512,
+        "statement": "{ return pset1<Packet1cd>(*from); }"
+      },
+      "psqrt(Packet1cf)": {
+        "file": "Eigen/src/Core/arch/NEON/Complex.h",
+        "line": 380,
+        "statement": "return psqrt_complex<Packet1cf>(a);"
+      },
+      "psqrt(Packet2cf)": {
+        "file": "Eigen/src/Core/arch/NEON/Complex.h",
+        "line": 384,
+        "statement": "return psqrt_complex<Packet2cf>(a);"
+      },
+      "psqrt(Packet1cd)": {
+        "file": "Eigen/src/Core/arch/NEON/Complex.h",
+        "line": 572,
+        "statement": "return psqrt_complex<Packet1cd>(a);"
+      },
+      "pmax<PropagateNaN>(Packet4bf)": {
+        "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
+        "line": 3268,
+        "statement": "return F32ToBf16(pmax<PropagateNaN, Packet4f>(Bf16ToF32(a), Bf16ToF32(b)));"
       }
     }
   },

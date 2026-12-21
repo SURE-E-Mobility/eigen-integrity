@@ -8,6 +8,7 @@
 // [VERIFICATION] Original scalar arithmetic, comparison and basic math on the GCC target.
 #define EIGEN_TEST_HALF_SCALAR
 #include "support/support.hpp"
+#include <sstream>
 
 using Eigen::half;
 
@@ -262,6 +263,69 @@ void test_trigonometric_functions()
   VERIFY_IS_APPROX(numext::tan(half(3.5f)), half(tanf(3.5f)));
 }
 
+// [VERIFICATION] The original test prints NumTraits values. Capture its
+// stream locally so observations.csv stays valid. Check the bit patterns
+// against numeric_limits, including the quiet NaN which cannot compare equal.
+static void check_trait_bits() {
+    using T = half;
+    using Limits = std::numeric_limits<T>;
+    using Traits = Eigen::NumTraits<T>;
+    const auto bits = [](T value) { return Eigen::numext::bit_cast<Eigen::numext::uint16_t>(value); };
+    std::ostringstream actual, reference;
+    actual << Traits::highest();
+    reference << static_cast<float>((Limits::max)());
+#line 125 "upstream/test/half_float.cpp"
+    VERIFY(bits(Traits::epsilon()) == bits((Limits::epsilon)()));
+#line 126 "upstream/test/half_float.cpp"
+    VERIFY(bits(Traits::highest()) == bits((Limits::max)()) && actual.str() == reference.str());
+#line 127 "upstream/test/half_float.cpp"
+    VERIFY(bits(Traits::lowest()) == bits((Limits::lowest)()));
+#line 130 "upstream/test/half_float.cpp"
+    VERIFY(bits(Traits::infinity()) == bits((Limits::infinity)()));
+#line 131 "upstream/test/half_float.cpp"
+    VERIFY(bits(Traits::quiet_NaN()) == bits((Limits::quiet_NaN)()));
+}
+
+// [VERIFICATION] Keep the original expected bit constants. Log
+// unsigned integers through the shared observation writer.
+#define VERIFY_HALF_BITS_EQUAL(value, expected) \
+    VERIFY_IS_EQUAL(numext::bit_cast<numext::uint16_t>(value), static_cast<numext::uint16_t>(expected))
+static void conversion_bits() {
+    using Eigen::half_impl::__half_raw;
+#line 43 "upstream/test/half_float.cpp"
+  VERIFY_HALF_BITS_EQUAL(half(1.0f), 0x3c00);
+  VERIFY_HALF_BITS_EQUAL(half(0.5f), 0x3800);
+  VERIFY_HALF_BITS_EQUAL(half(0.33333f), 0x3555);
+  VERIFY_HALF_BITS_EQUAL(half(0.0f), 0x0000);
+  VERIFY_HALF_BITS_EQUAL(half(-0.0f), 0x8000);
+  VERIFY_HALF_BITS_EQUAL(half(65504.0f), 0x7bff);
+  VERIFY_HALF_BITS_EQUAL(half(65536.0f), 0x7c00);  // Becomes infinity.
+
+  // Denormals.
+  VERIFY_HALF_BITS_EQUAL(half(-5.96046e-08f), 0x8001);
+  VERIFY_HALF_BITS_EQUAL(half(5.96046e-08f), 0x0001);
+  VERIFY_HALF_BITS_EQUAL(half(1.19209e-07f), 0x0002);
+
+  // Verify round-to-nearest-even behavior.
+  float val1 = float(half(__half_raw(0x3c00)));
+  float val2 = float(half(__half_raw(0x3c01)));
+  float val3 = float(half(__half_raw(0x3c02)));
+  VERIFY_HALF_BITS_EQUAL(half(0.5f * (val1 + val2)), 0x3c00);
+  VERIFY_HALF_BITS_EQUAL(half(0.5f * (val2 + val3)), 0x3c02);
+
+  // Conversion from int.
+  VERIFY_HALF_BITS_EQUAL(half(-1), 0xbc00);
+  VERIFY_HALF_BITS_EQUAL(half(0), 0x0000);
+  VERIFY_HALF_BITS_EQUAL(half(1), 0x3c00);
+  VERIFY_HALF_BITS_EQUAL(half(2), 0x4000);
+  VERIFY_HALF_BITS_EQUAL(half(3), 0x4200);
+
+  // Conversion from bool.
+  VERIFY_HALF_BITS_EQUAL(half(false), 0x0000);
+  VERIFY_HALF_BITS_EQUAL(half(true), 0x3c00);
+}
+#undef VERIFY_HALF_BITS_EQUAL
+
 #line 1 "test_half_float_modi.cpp (driver)"
 // [VERIFICATION] Use the original repeat count through the existing report runner.
 int main() {
@@ -273,5 +337,7 @@ int main() {
         eigen_test::run("conversion", [] { test_conversion(); });
         eigen_test::run("remainder", [] { remainder_cases(); });
         eigen_test::run("trigonometry", [] { test_trigonometric_functions(); });
+        eigen_test::run("trait_bits", [] { check_trait_bits(); });
+        eigen_test::run("conversion_bits", [] { conversion_bits(); });
     });
 }

@@ -1450,6 +1450,207 @@ void packetmath_numeric_minmax() {
   }
 }
 
+// [VERIFICATION] Use the original array_integer shift comparisons
+// (array_cwise.cpp 653-661) at the NEON packet boundary. The left
+// operand is bounded. The right operand includes unsigned high bits.
+// Compare every lane with scalar shifts, including unsigned logical >>.
+template<class Packet, bool Logical = false>
+static void integer_shifts() {
+    using S = typename internal::unpacket_traits<Packet>::type;
+    using U = std::make_unsigned_t<S>;
+    constexpr int lanes = internal::unpacket_traits<Packet>::size;
+    EIGEN_ALIGN_MAX S data[lanes], result[lanes];
+    for (int i = 0; i < lanes; ++i)
+        data[i] = S((i + eigen_test::repeat) % 31);
+    if constexpr (!Logical) {
+        Packet x = internal::pload<Packet>(data);
+        internal::pstore(result, internal::plogical_shift_left<2>(x));
+        for (int i = 0; i < lanes; ++i) {
+#line 654 "upstream/test/array_cwise.cpp"
+            VERIFY_IS_EQUAL(+result[i], +(S(data[i] << 2)));
+        }
+    }
+    for (int i = 0; i < lanes; ++i) {
+        if constexpr (std::is_unsigned_v<S>)
+            data[i] = S((std::numeric_limits<S>::max)() - i - eigen_test::repeat);
+        else
+            data[i] = S(-4 * (i + int(eigen_test::repeat)));
+    }
+    Packet x = internal::pload<Packet>(data);
+    if constexpr (Logical) {
+        internal::pstore(result, internal::plogical_shift_right<2>(x));
+        for (int i = 0; i < lanes; ++i) {
+#line 659 "upstream/test/array_cwise.cpp"
+            VERIFY_IS_EQUAL(+U(result[i]), +(U(U(data[i]) >> 2)));
+        }
+    } else {
+        internal::pstore(result, internal::parithmetic_shift_right<2>(x));
+        for (int i = 0; i < lanes; ++i) {
+#line 659 "upstream/test/array_cwise.cpp"
+            VERIFY_IS_EQUAL(+result[i], +(S(data[i] >> 2)));
+        }
+    }
+}
+
+// [VERIFICATION] Apply the packetmath comparisons to one-lane
+// product templates. Fixed finite inputs avoid crossing log/sqrt domains.
+// Scalar references do not invoke the packet under test.
+template<class T>
+static void scalar_packets() {
+    const T x = T(eigen_test::repeat) / T(16);
+    const T y = T(0.75);
+    const T a[] = {x, y, -x, -y};
+    T out[4] = {};
+    internal::Selector<1> mask;
+    mask.select[0] = eigen_test::repeat % 2;
+    int exponent = 0;
+    const T fraction = std::frexp(x, &exponent);
+    T exp_out = 0;
+    const T fraction_out = internal::pfrexp(x, exp_out);
+    internal::pscatter<T, T>(out, x, 3);
+#line 463 "upstream/test/packetmath.cpp"
+    VERIFY_IS_EQUAL(internal::psub(x,y), x-y);
+#line 467 "upstream/test/packetmath.cpp"
+    VERIFY_IS_EQUAL(internal::pnegate(x), -x);
+#line 503 "upstream/test/packetmath.cpp"
+    VERIFY_IS_EQUAL(internal::ploaddup<T>(a), x);
+#line 513 "upstream/test/packetmath.cpp"
+    VERIFY_IS_EQUAL(internal::ploadquad<T>(a), x);
+#line 531 "upstream/test/packetmath.cpp"
+    VERIFY_IS_EQUAL(internal::predux_mul(x), x);
+#line 582 "upstream/test/packetmath.cpp"
+    VERIFY_IS_EQUAL(internal::pblend(mask,x,y), mask.select[0] ? x : y);
+#line 1033 "upstream/test/packetmath.cpp"
+    VERIFY_IS_EQUAL(internal::pabsdiff(x,y), std::abs(x-y));
+#line 1037 "upstream/test/packetmath.cpp"
+    VERIFY_IS_EQUAL(internal::predux_min(x), x);
+#line 1040 "upstream/test/packetmath.cpp"
+    VERIFY_IS_EQUAL(internal::predux_max(x), x);
+#line 1244 "upstream/test/packetmath.cpp"
+    VERIFY_IS_EQUAL((internal::pgather<T,T>(a, 3)), x);
+#line 756 "upstream/test/packetmath.cpp"
+    VERIFY_IS_EQUAL(internal::pldexp(x, T(-3)), std::ldexp(x, -3));
+#line 1232 "upstream/test/packetmath.cpp"
+    VERIFY(out[0] == x && out[1] == 0 && out[2] == 0 && out[3] == 0);
+#line 719 "upstream/test/packetmath.cpp"
+    VERIFY(fraction_out == fraction && exp_out == T(exponent));
+#line 617 "upstream/test/packetmath.cpp"
+    VERIFY_IS_APPROX(internal::psqrt(x), std::sqrt(x));
+#line 618 "upstream/test/packetmath.cpp"
+    VERIFY_IS_APPROX(internal::prsqrt(x), T(1) / std::sqrt(x));
+#line 645 "upstream/test/packetmath.cpp"
+    VERIFY_IS_APPROX(internal::plog(x), std::log(x));
+#line 653 "upstream/test/packetmath.cpp"
+    VERIFY_IS_APPROX(internal::psin(x), std::sin(x));
+#line 654 "upstream/test/packetmath.cpp"
+    VERIFY_IS_APPROX(internal::pcos(x), std::cos(x));
+#line 655 "upstream/test/packetmath.cpp"
+    VERIFY_IS_APPROX(internal::ptan(x), std::tan(x));
+#line 657 "upstream/test/packetmath.cpp"
+    VERIFY_IS_APPROX(internal::pround(x), std::round(x));
+#line 658 "upstream/test/packetmath.cpp"
+    VERIFY_IS_APPROX(internal::pceil(x), std::ceil(x));
+#line 659 "upstream/test/packetmath.cpp"
+    VERIFY_IS_APPROX(internal::pfloor(x), std::floor(x));
+#line 660 "upstream/test/packetmath.cpp"
+    VERIFY_IS_APPROX(internal::print(x), std::rint(x));
+#line 710 "upstream/test/packetmath.cpp"
+    VERIFY_IS_APPROX(internal::pasin(x), std::asin(x));
+#line 711 "upstream/test/packetmath.cpp"
+    VERIFY_IS_APPROX(internal::pacos(x), std::acos(x));
+#line 717 "upstream/test/packetmath.cpp"
+    VERIFY_IS_APPROX(internal::pexp(x), std::exp(x));
+#line 794 "upstream/test/packetmath.cpp"
+    VERIFY_IS_APPROX(internal::ptanh(x), std::tanh(x));
+#line 853 "upstream/test/packetmath.cpp"
+    VERIFY_IS_APPROX(internal::plog1p(x), std::log1p(x));
+#line 856 "upstream/test/packetmath.cpp"
+    VERIFY_IS_APPROX(internal::pexpm1(x), std::expm1(x));
+}
+
+// [VERIFICATION] Use both masks with opposing boolean arguments.
+static void boolean_packets() {
+    const bool x = (eigen_test::repeat % 2) != 0;
+#line 467 "upstream/test/packetmath.cpp"
+    VERIFY_IS_EQUAL(internal::pnegate(x), !x);
+#line 599 "upstream/test/packetmath.cpp"
+    VERIFY_IS_EQUAL(internal::pselect(x, false, true), !x);
+}
+
+// [VERIFICATION] Retain upstream complex conjugation combinations.
+// Use finite deterministic values, without consuming existing random inputs.
+#line 1113 "upstream/test/packetmath.cpp"
+template <typename Scalar, typename Packet, bool ConjLhs, bool ConjRhs>
+void test_conj_helper(Scalar* data1, Scalar* data2, Scalar* ref, Scalar* pval) {
+  const int PacketSize = internal::unpacket_traits<Packet>::size;
+
+  internal::conj_if<ConjLhs> cj0;
+  internal::conj_if<ConjRhs> cj1;
+  internal::conj_helper<Scalar, Scalar, ConjLhs, ConjRhs> cj;
+  internal::conj_helper<Packet, Packet, ConjLhs, ConjRhs> pcj;
+
+  for (int i = 0; i < PacketSize; ++i) {
+    ref[i] = cj0(data1[i]) * cj1(data2[i]);
+    VERIFY(internal::isApprox(ref[i], cj.pmul(data1[i], data2[i])) && "conj_helper pmul");
+  }
+  internal::pstore(pval, pcj.pmul(internal::pload<Packet>(data1), internal::pload<Packet>(data2)));
+  VERIFY(test::areApprox(ref, pval, PacketSize) && "conj_helper pmul");
+
+  for (int i = 0; i < PacketSize; ++i) {
+    Scalar tmp = ref[i];
+    ref[i] += cj0(data1[i]) * cj1(data2[i]);
+    VERIFY(internal::isApprox(ref[i], cj.pmadd(data1[i], data2[i], tmp)) && "conj_helper pmadd");
+  }
+  internal::pstore(
+      pval, pcj.pmadd(internal::pload<Packet>(data1), internal::pload<Packet>(data2), internal::pload<Packet>(pval)));
+  VERIFY(test::areApprox(ref, pval, PacketSize) && "conj_helper pmadd");
+}
+
+template<class Scalar, class Packet>
+static void complex_packet_values() {
+    constexpr int PacketSize = internal::unpacket_traits<Packet>::size;
+    EIGEN_ALIGN_MAX Scalar data1[PacketSize], data2[PacketSize], ref[PacketSize], pval[PacketSize];
+    for (int i = 0; i < PacketSize; ++i) {
+        data1[i] = Scalar(int(eigen_test::repeat) - 5, i == 0 ? -2 : 3);
+        data2[i] = Scalar(i + 1, int(eigen_test::repeat) - 3);
+    }
+#line 1156 "upstream/test/packetmath.cpp"
+  test_conj_helper<Scalar, Packet, false, false>(data1, data2, ref, pval);
+  test_conj_helper<Scalar, Packet, false, true>(data1, data2, ref, pval);
+  test_conj_helper<Scalar, Packet, true, false>(data1, data2, ref, pval);
+  test_conj_helper<Scalar, Packet, true, true>(data1, data2, ref, pval);
+
+  // Test pcplxflip.
+  {
+    for (int i = 0; i < PacketSize; ++i) ref[i] = Scalar(std::imag(data1[i]), std::real(data1[i]));
+    internal::pstore(pval, internal::pcplxflip(internal::pload<Packet>(data1)));
+    VERIFY(test::areApprox(ref, pval, PacketSize) && "pcplxflip");
+  }
+
+    // Explicit one-lane specialization of the duplicate-load check.
+    for (int i = 0; i < PacketSize; ++i) ref[i] = data1[i / 2];
+    internal::pstore(pval, internal::ploaddup<Packet>(data1));
+#line 503 "upstream/test/packetmath.cpp"
+    VERIFY(test::areApprox(ref, pval, PacketSize));
+    for (int i = 0; i < PacketSize; ++i) ref[i] = std::sqrt(data1[i]);
+    internal::pstore(pval, internal::psqrt(internal::pload<Packet>(data1)));
+#line 1172 "upstream/test/packetmath.cpp"
+    VERIFY(test::areApprox(ref, pval, PacketSize));
+}
+
+// [VERIFICATION] Check the pairwise maximum in the original
+// NaN-propagating reduction before reducing across lanes.
+static void packet_bfloat_nan_max() {
+    using P = internal::Packet4bf;
+    const auto nan = NumTraits<bfloat16>::quiet_NaN();
+    EIGEN_ALIGN_MAX bfloat16 a[4] = {nan, bfloat16(1), bfloat16(2), bfloat16(-4)};
+    EIGEN_ALIGN_MAX bfloat16 b[4] = {bfloat16(3), nan, bfloat16(1), bfloat16(-3)};
+    EIGEN_ALIGN_MAX bfloat16 out[4];
+    internal::pstore(out, internal::pmax<PropagateNaN>(internal::pload<P>(a), internal::pload<P>(b)));
+#line 1090 "upstream/test/packetmath.cpp"
+    VERIFY((numext::isnan)(out[0]) && (numext::isnan)(out[1]) && float(out[2]) == 2.f && float(out[3]) == -3.f);
+}
+
 #line 1 "test_packetmath_modi.cpp (driver)"
 // [VERIFICATION] Record the selected upstream checks using the shared runner.
 int main() {
@@ -1511,5 +1712,44 @@ int main() {
         eigen_test::run("numbers_Packet4f", [] { packetmath_numeric_minmax<float, internal::Packet4f>(); });
         eigen_test::run("numbers_Packet4bf", [] { packetmath_numeric_minmax<bfloat16, internal::Packet4bf>(); });
         eigen_test::run("math_Packet4bf", [] { packet_real_functions<bfloat16, internal::Packet4bf>(); });
+        eigen_test::run("shifts_Packet4c", [] { integer_shifts<internal::Packet4c>(); });
+        eigen_test::run("shifts_Packet8c", [] { integer_shifts<internal::Packet8c>(); });
+        eigen_test::run("shifts_Packet16c", [] { integer_shifts<internal::Packet16c>(); });
+        eigen_test::run("shifts_Packet4uc", [] { integer_shifts<internal::Packet4uc>(); });
+        eigen_test::run("shifts_Packet8uc", [] { integer_shifts<internal::Packet8uc>(); });
+        eigen_test::run("shifts_Packet16uc", [] { integer_shifts<internal::Packet16uc>(); });
+        eigen_test::run("shifts_Packet4s", [] { integer_shifts<internal::Packet4s>(); });
+        eigen_test::run("shifts_Packet8s", [] { integer_shifts<internal::Packet8s>(); });
+        eigen_test::run("shifts_Packet4us", [] { integer_shifts<internal::Packet4us>(); });
+        eigen_test::run("shifts_Packet8us", [] { integer_shifts<internal::Packet8us>(); });
+        eigen_test::run("shifts_Packet2i", [] { integer_shifts<internal::Packet2i>(); });
+        eigen_test::run("shifts_Packet4i", [] { integer_shifts<internal::Packet4i>(); });
+        eigen_test::run("shifts_Packet2ui", [] { integer_shifts<internal::Packet2ui>(); });
+        eigen_test::run("shifts_Packet4ui", [] { integer_shifts<internal::Packet4ui>(); });
+        eigen_test::run("shifts_Packet2l", [] { integer_shifts<internal::Packet2l>(); });
+        eigen_test::run("shifts_Packet2ul", [] { integer_shifts<internal::Packet2ul>(); });
+        eigen_test::run("scalar_packet_float", [] { scalar_packets<float>(); });
+        eigen_test::run("scalar_packet_double", [] { scalar_packets<double>(); });
+        eigen_test::run("scalar_packet_bool", [] { boolean_packets(); });
+        eigen_test::run("complex_Packet1cf", [] { complex_packet_values<std::complex<float>, internal::Packet1cf>(); });
+        eigen_test::run("complex_Packet2cf", [] { complex_packet_values<std::complex<float>, internal::Packet2cf>(); });
+        eigen_test::run("complex_Packet1cd", [] { complex_packet_values<std::complex<double>, internal::Packet1cd>(); });
+        eigen_test::run("logical_Packet4c", [] { integer_shifts<internal::Packet4c, true>(); });
+        eigen_test::run("logical_Packet8c", [] { integer_shifts<internal::Packet8c, true>(); });
+        eigen_test::run("logical_Packet16c", [] { integer_shifts<internal::Packet16c, true>(); });
+        eigen_test::run("logical_Packet4uc", [] { integer_shifts<internal::Packet4uc, true>(); });
+        eigen_test::run("logical_Packet8uc", [] { integer_shifts<internal::Packet8uc, true>(); });
+        eigen_test::run("logical_Packet16uc", [] { integer_shifts<internal::Packet16uc, true>(); });
+        eigen_test::run("logical_Packet4s", [] { integer_shifts<internal::Packet4s, true>(); });
+        eigen_test::run("logical_Packet8s", [] { integer_shifts<internal::Packet8s, true>(); });
+        eigen_test::run("logical_Packet4us", [] { integer_shifts<internal::Packet4us, true>(); });
+        eigen_test::run("logical_Packet8us", [] { integer_shifts<internal::Packet8us, true>(); });
+        eigen_test::run("logical_Packet2i", [] { integer_shifts<internal::Packet2i, true>(); });
+        eigen_test::run("logical_Packet4i", [] { integer_shifts<internal::Packet4i, true>(); });
+        eigen_test::run("logical_Packet2ui", [] { integer_shifts<internal::Packet2ui, true>(); });
+        eigen_test::run("logical_Packet4ui", [] { integer_shifts<internal::Packet4ui, true>(); });
+        eigen_test::run("logical_Packet2l", [] { integer_shifts<internal::Packet2l, true>(); });
+        eigen_test::run("logical_Packet2ul", [] { integer_shifts<internal::Packet2ul, true>(); });
+        eigen_test::run("nan_max_Packet4bf", [] { packet_bfloat_nan_max(); });
     });
 }

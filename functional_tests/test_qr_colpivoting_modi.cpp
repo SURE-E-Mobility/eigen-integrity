@@ -140,6 +140,28 @@ template<typename MatrixType> void qr_verify_assert()
   VERIFY_RAISES_ASSERT(qr.logAbsDeterminant())
 }
 
+// [VERIFICATION] Reuse the original 10 x 20 constructor (364) for
+// the reconstruction at 120-125. Use the public matrixQ/matrixR accessors.
+static void preallocated_qr() {
+    ColPivHouseholderQR<MatrixXf> qr(10, 20);
+#line 364 "upstream/test/qr_colpivoting.cpp"
+    VERIFY(qr.rows() == 10 && qr.cols() == 20);
+    MatrixXf m1 = MatrixXf::Zero(10,20);
+    for (Index i = 0; i < 10; ++i) {
+        m1(i,i) = float(i+1);
+        m1(i,19-i) = float(12-i);
+        if (i > 0) m1(i,i-1) = -1.f;
+    }
+    qr.compute(m1);
+#line 113 "upstream/test/qr_colpivoting.cpp"
+    VERIFY(qr.info() == Success);
+    MatrixXf q = qr.matrixQ();
+    MatrixXf r = qr.matrixR().triangularView<Upper>();
+    MatrixXf c = q * r * qr.colsPermutation().inverse();
+#line 125 "upstream/test/qr_colpivoting.cpp"
+    VERIFY_IS_APPROX(m1, c);
+}
+
 #line 1 "test_qr_colpivoting_modi.cpp (driver)"
 int main() {
     return eigen_test::run_repeated([] {
@@ -147,5 +169,6 @@ int main() {
         eigen_test::run("double_dynamic_rank", [] { qr<MatrixXd>(); });
         eigen_test::run("double_6x2_rank", [] { qr_fixedsize<Matrix<double,6,2>, 3>(); });
         eigen_test::run("double_uninitialized", [] { qr_verify_assert<MatrixXd>(); });
+        eigen_test::run("preallocated_wide_qr", [] { preallocated_qr(); });
     });
 }

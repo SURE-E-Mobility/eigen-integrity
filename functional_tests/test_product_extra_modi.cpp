@@ -281,6 +281,35 @@ void bug_1308()
   VERIFY_IS_APPROX(r44.noalias() += Vector4d::Ones() * m44.col(0).transpose(), ones44);
 }
 
+// [VERIFICATION] Record the original seven zero-size combinations.
+// The small-product shortcut preserves all three input dimensions.
+#line 261 "upstream/test/product_extra.cpp"
+template<typename T>
+EIGEN_DONT_INLINE
+Index test_compute_block_size(Index m, Index n, Index k)
+{
+  Index mc(m), nc(n), kc(k);
+  internal::computeProductBlockingSizes<T,T>(kc, mc, nc);
+#line 266 "upstream/test/product_extra.cpp"
+  VERIFY(kc == k && mc == m && nc == n);
+#line 267 "upstream/test/product_extra.cpp"
+  return kc+mc+nc;
+}
+
+template<typename T>
+Index compute_block_size()
+{
+  Index ret = 0;
+  ret += test_compute_block_size<T>(0,1,1);
+  ret += test_compute_block_size<T>(1,0,1);
+  ret += test_compute_block_size<T>(1,1,0);
+  ret += test_compute_block_size<T>(0,0,1);
+  ret += test_compute_block_size<T>(0,1,0);
+  ret += test_compute_block_size<T>(1,0,0);
+  ret += test_compute_block_size<T>(0,0,0);
+  return ret;
+}
+
 #line 1 "test_product_extra_modi.cpp (driver)"
 // [VERIFICATION] Keep the three regressions outside the repeated input loop.
 int main() {
@@ -301,5 +330,8 @@ int main() {
         eigen_test::run("bug817", [] { bug_817<0>(); });
         eigen_test::run("bug1308", [] { bug_1308<0>(); });
         eigen_test::run("aliasing_resize", [] { aliasing_with_resize<void>(); });
+        eigen_test::run("blocking_float", [] { compute_block_size<float>(); });
+        eigen_test::run("blocking_double", [] { compute_block_size<double>(); });
+        eigen_test::run("blocking_complex_double", [] { compute_block_size<std::complex<double>>(); });
     });
 }

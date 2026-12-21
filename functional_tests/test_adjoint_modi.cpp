@@ -132,6 +132,41 @@ template<typename MatrixType> void adjoint(const MatrixType& m)
 #line 149 "upstream/test/adjoint.cpp"
 }
 
+// [VERIFICATION] Original non-aliasing regression, lines 164-169.
+// Initialise both matrices before reading them. Check the coefficients
+// after each assignment instead of relying only on absence of an assertion.
+static void adjoint_assignments() {
+    MatrixXcf a(10,10), b(10,10);
+    for (Index i = 0; i < a.size(); ++i) {
+        a(i) = std::complex<float>(float(i % 7), float(i % 5) - 2);
+        b(i) = std::complex<float>(float(i % 3) - 1, float(i % 11));
+    }
+    MatrixXcf expected = a;
+    a.transpose() = a.transpose();
+#line 164 "upstream/test/adjoint.cpp"
+    VERIFY_IS_APPROX(a, expected);
+    expected *= 2.f;
+    a.transpose() += a.transpose();
+#line 165 "upstream/test/adjoint.cpp"
+    VERIFY_IS_APPROX(a, expected);
+    expected = (expected * 2.f + b.transpose()).eval();
+    a.transpose() += a.transpose() + b;
+#line 166 "upstream/test/adjoint.cpp"
+    VERIFY_IS_APPROX(a, expected);
+    expected = expected.conjugate().eval();
+    a.transpose() = a.adjoint();
+#line 167 "upstream/test/adjoint.cpp"
+    VERIFY_IS_APPROX(a, expected);
+    expected = (expected + expected.conjugate()).eval();
+    a.transpose() += a.adjoint();
+#line 168 "upstream/test/adjoint.cpp"
+    VERIFY_IS_APPROX(a, expected);
+    expected = (expected + expected.conjugate() + b.transpose()).eval();
+    a.transpose() += a.adjoint() + b;
+#line 169 "upstream/test/adjoint.cpp"
+    VERIFY_IS_APPROX(a, expected);
+}
+
 #line 1 "test_adjoint_modi.cpp (driver)"
 // [VERIFICATION] Register the selected original calls with the test runner.
 int main() {
@@ -139,5 +174,6 @@ int main() {
         eigen_test::run("double_3x3", [] { adjoint(Matrix3d()); });
         eigen_test::run("float_4x4", [] { adjoint(Matrix4f()); });
         eigen_test::run("complex_float_dynamic", [] { adjoint(MatrixXcf(internal::random<int>(1,EIGEN_TEST_MAX_SIZE/2), internal::random<int>(1,EIGEN_TEST_MAX_SIZE/2))); });
+        eigen_test::run("complex_transpose_assignment", [] { adjoint_assignments(); });
     });
 }
