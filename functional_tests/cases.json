@@ -7275,6 +7275,56 @@
         "checks": {
           "371": "member_round"
         }
+      },
+      {
+        "name": "power_float_1x1",
+        "upstream": "array_cwise.cpp",
+        "checks": {
+          "196": "pow_cube",
+          "198": "negated_cube"
+        }
+      },
+      {
+        "name": "unary_float_1x1",
+        "upstream": "array_cwise.cpp",
+        "checks": {
+          "368": "member_logistic",
+          "372": "member_rint",
+          "373": "member_floor",
+          "374": "member_ceil",
+          "390": "rsqrt_reciprocal",
+          "392": "member_log",
+          "393": "member_log1p",
+          "394": "member_log10",
+          "395": "member_log2",
+          "406": "logistic_exp",
+          "435": "exp_product",
+          "436": "member_exp",
+          "437": "exp_quotient",
+          "439": "member_expm1",
+          "445": "power_negative_half"
+        }
+      },
+      {
+        "name": "unary_double_4x4",
+        "upstream": "array_cwise.cpp",
+        "checks": {
+          "368": "member_logistic",
+          "372": "member_rint",
+          "373": "member_floor",
+          "374": "member_ceil",
+          "390": "rsqrt_reciprocal",
+          "392": "member_log",
+          "393": "member_log1p",
+          "394": "member_log10",
+          "395": "member_log2",
+          "406": "logistic_exp",
+          "435": "exp_product",
+          "436": "member_exp",
+          "437": "exp_quotient",
+          "439": "member_expm1",
+          "445": "power_negative_half"
+        }
       }
     ],
     "targets": {
@@ -7639,6 +7689,59 @@
         "continuation": {
           "line": 291,
           "statement": "isFinite() const"
+        }
+      },
+      "scalar_exp_op::operator()(float)": {
+        "file": "Eigen/src/Core/functors/UnaryFunctors.h",
+        "line": 273,
+        "statement": "EIGEN_DEVICE_FUNC inline const Scalar operator() (const Scalar& a) const { return numext::exp(a); }"
+      },
+      "scalar_log2_op::operator()(float)": {
+        "file": "Eigen/src/Core/functors/UnaryFunctors.h",
+        "line": 389,
+        "statement": "EIGEN_DEVICE_FUNC inline const Scalar operator() (const Scalar& a) const { return Scalar(EIGEN_LOG2E) * numext::log(a); }"
+      },
+      "scalar_rsqrt_op::operator()(float)": {
+        "file": "Eigen/src/Core/functors/UnaryFunctors.h",
+        "line": 440,
+        "statement": "EIGEN_DEVICE_FUNC inline const Scalar operator() (const Scalar& a) const { return numext::rsqrt(a); }"
+      },
+      "scalar_cube_op::operator()(float)": {
+        "file": "Eigen/src/Core/functors/UnaryFunctors.h",
+        "line": 746,
+        "statement": "EIGEN_DEVICE_FUNC inline Scalar operator() (const Scalar& a) const { return a*a*a; }"
+      },
+      "scalar_floor_op::operator()(float)": {
+        "file": "Eigen/src/Core/functors/UnaryFunctors.h",
+        "line": 793,
+        "statement": "EIGEN_DEVICE_FUNC EIGEN_STRONG_INLINE const Scalar operator() (const Scalar& a) const { return numext::floor(a); }"
+      },
+      "scalar_rint_op::operator()(float)": {
+        "file": "Eigen/src/Core/functors/UnaryFunctors.h",
+        "line": 812,
+        "statement": "EIGEN_DEVICE_FUNC EIGEN_STRONG_INLINE const Scalar operator() (const Scalar& a) const { return numext::rint(a); }"
+      },
+      "scalar_ceil_op::operator()(float)": {
+        "file": "Eigen/src/Core/functors/UnaryFunctors.h",
+        "line": 831,
+        "statement": "EIGEN_DEVICE_FUNC EIGEN_STRONG_INLINE const Scalar operator() (const Scalar& a) const { return numext::ceil(a); }"
+      },
+      "scalar_logistic_op::operator()(float)": {
+        "file": "Eigen/src/Core/functors/UnaryFunctors.h",
+        "line": 1014,
+        "statement": "return packetOp(x);",
+        "continuation": {
+          "line": 1013,
+          "statement": "EIGEN_DEVICE_FUNC EIGEN_STRONG_INLINE float operator()(const float& x) const {"
+        }
+      },
+      "scalar_logistic_op<double>::packetOp": {
+        "file": "Eigen/src/Core/functors/UnaryFunctors.h",
+        "line": 994,
+        "statement": "return pdiv(one, padd(one, pexp(pnegate(x))));",
+        "continuation": {
+          "line": 992,
+          "statement": "Packet packetOp(const Packet& x) const {"
         }
       }
     }

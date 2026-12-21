@@ -48,6 +48,13 @@ watch -n 5 bash functional_tests/show_status.sh lu
 
 `all`은 표 순서대로 실행하며, 각 시험의 결과는 `report/<시험 이름>/run_*/`에 저장합니다. `summary.json`은 빌드·시험·커버리지 상태, `observations.csv`는 각 비교의 결과를 기록합니다. 수집한 로그를 바탕으로 고객 양식의 `SWUnitTestReport.xlsx`를 생성합니다. 함수 실행 여부는 제품 헤더의 gcov 기록으로 판단합니다. `block`의 반환문처럼 한 문장이 두 줄에 걸칠 때는 등록한 두 줄 중 실행 기록이 있는 한 줄만 사용합니다. 두 줄의 횟수를 더하지 않으며, 실제 집계한 줄 번호를 `summary.json`에 남깁니다. 일부 확인 위치에 실행 기록이 없어도 시험 판정과 커버리지 상태는 각각 확인할 수 있습니다.
 
+## 14차 기능 시험 보강 (직전 시험 15add7b)
+
+- 원본 develop 87c1acf의 test/array_cwise.cpp에서 667행, 692행, 694행의 입력 형식을 추가했습니다. 기존 9개 시험 묶음의 난수 순서를 유지하려고 기존 10회 반복을 모두 마친 뒤 추가 검사를 10회 반복합니다.
+- 1×1 float 배열의 세제곱을 196행과 198행의 거듭제곱 식으로 확인합니다. 1×1 float와 4×4 double 배열에는 368~445행에서 선별한 검사 15개씩을 적용합니다. 반올림, 로그, 지수, 제곱근의 역수, 로지스틱 함수가 포함됩니다.
+- 원본 349행의 select는 0 입력을 피하는 데 사용합니다. 원본 전역 함수는 비교식에 사용합니다. 이들 보조 헤더는 제품 함수 집계에서 제외합니다.
+- 예상 비교는 기존 1,870회에 (2 + 15 + 15) × 10회를 더한 2,190회입니다. Core/functors/UnaryFunctors.h에서 실행 여부를 확인할 9개 위치를 추가했습니다. 위치별 실행과 이전 누계 대비 신규 함수 수는 gcov로 따로 확인합니다.
+
 ## 13차 기능 시험 보강 (직전 시험 1329ddd)
 
 기준은 로컬 develop 87c1acf의 test/cholesky.cpp와 test/jacobi.cpp입니다. 두 시험 모두 시드 12345에서 기존 10회 반복을 먼저 마친 다음 추가 검사를 10회 반복합니다. 기존 시험에 공급되는 난수 순서를 보존합니다.
@@ -517,7 +524,7 @@ read -r -a sdk_cxx <<< "$CXX"
 | `dense_storage` | `dense_storage.cpp` | `test_dense_storage_modi.cpp` | 고정·동적 저장 공간의 복사 생성, 대입 및 크기가 다른 두 저장 공간 교환 |
 | `initializer_list_construction` | `initializer_list_construction.cpp` | `test_initializer_list_construction_modi.cpp` | 정수 인수 해석, 길이 4·5 벡터와 배열, 고정·동적 5×4 행렬과 배열, 동적 열 벡터 |
 | `diagonal_matrix_variadic_ctor` | `diagonal_matrix_variadic_ctor.cpp` | `test_diagonal_matrix_variadic_ctor_modi.cpp` | 크기 0·3·4·5·7 대각행렬 생성, 암시적 형 변환 및 대각 원소 확인 |
-| `array_cwise` | `array_cwise.cpp` | `test_array_cwise_modi.cpp` | 배열, 스칼라·Map, 비교, 부호·역수·전치, 거듭제곱, 최소·최대, 절대차 및 지수 연산 |
+| `array_cwise` | `array_cwise.cpp` | `test_array_cwise_modi.cpp` | 배열, 스칼라·Map, 비교, 부호·역수·전치, 거듭제곱, 최소·최대, 절대차, 1×1 실수 및 4×4 배정밀도 배열의 지수·로그·반올림 |
 | `array_for_matrix` | `array_for_matrix.cpp` | `test_array_for_matrix_modi.cpp` | 벡터 노름과 행렬·배열의 원소별 최솟값 및 최댓값, 빈 벡터 노름 |
 | `dynalloc` | `dynalloc.cpp` | `test_dynalloc_modi.cpp` | 1~999바이트 할당 시 주소 정렬과 메모리 쓰기·해제 |
 | `integer_types` | `integer_types.cpp` | `test_integer_types_modi.cpp` | 부호 없는 정수의 대입과 동등 비교, 복합 대입 및 행렬 곱 |

@@ -498,18 +498,89 @@ template<typename ArrayType> void array_real_round(const ArrayType& m)
   VERIFY_IS_APPROX(m1.round(), round(m1));
 }
 
+// [VERIFICATION] array_cwise.cpp:667. Keep the original 1x1 input and cube identities.
+template<typename ArrayType> void array_scalar_powers(const ArrayType& m)
+{
+#line 92 "upstream/test/array_cwise.cpp"
+  Index rows = m.rows();
+  Index cols = m.cols();
+
+  ArrayType m1 = ArrayType::Random(rows, cols),
+             m2 = ArrayType::Random(rows, cols),
+             m3(rows, cols);
+#line 196 "upstream/test/array_cwise.cpp"
+  VERIFY_IS_APPROX(m1.pow(3), m1.cube());
+#line 198 "upstream/test/array_cwise.cpp"
+  VERIFY_IS_APPROX((-m1).pow(3), -m1.cube());
+}
+
+// [VERIFICATION] Selected array_real checks for the calls at lines 692 and 694.
+// Select.h supplies the original input guard. The product supplies the unary operations.
+template<typename ArrayType> void array_real_unary(const ArrayType& m)
+{
+#line 336 "upstream/test/array_cwise.cpp"
+  using std::abs;
+  using std::sqrt;
+  typedef typename ArrayType::Scalar Scalar;
+  typedef typename NumTraits<Scalar>::Real RealScalar;
+
+  Index rows = m.rows();
+  Index cols = m.cols();
+
+  ArrayType m1 = ArrayType::Random(rows, cols),
+            m2 = ArrayType::Random(rows, cols),
+            m3(rows, cols),
+            m4 = m1;
+
+  m4 = (m4.abs()==Scalar(0)).select(Scalar(1),m4);
+#line 368 "upstream/test/array_cwise.cpp"
+  VERIFY_IS_APPROX(m1.logistic(), logistic(m1));
+#line 372 "upstream/test/array_cwise.cpp"
+  VERIFY_IS_APPROX(m1.rint(), rint(m1));
+  VERIFY_IS_APPROX(m1.floor(), floor(m1));
+  VERIFY_IS_APPROX(m1.ceil(), ceil(m1));
+#line 387 "upstream/test/array_cwise.cpp"
+  // avoid inf and NaNs so verification doesn't fail
+  m3 = m4.abs();
+#line 390 "upstream/test/array_cwise.cpp"
+  VERIFY_IS_APPROX(m3.rsqrt(), Scalar(1)/sqrt(abs(m3)));
+#line 392 "upstream/test/array_cwise.cpp"
+  VERIFY_IS_APPROX(m3.log(), log(m3));
+  VERIFY_IS_APPROX(m3.log1p(), log1p(m3));
+  VERIFY_IS_APPROX(m3.log10(), log10(m3));
+  VERIFY_IS_APPROX(m3.log2(), log2(m3));
+#line 406 "upstream/test/array_cwise.cpp"
+  VERIFY_IS_APPROX(logistic(m1), (Scalar(1)/(Scalar(1)+exp(-m1))));
+#line 435 "upstream/test/array_cwise.cpp"
+  VERIFY_IS_APPROX(m1.exp() * m2.exp(), exp(m1+m2));
+  VERIFY_IS_APPROX(m1.exp(), exp(m1));
+  VERIFY_IS_APPROX(m1.exp() / m2.exp(),(m1-m2).exp());
+#line 439 "upstream/test/array_cwise.cpp"
+  VERIFY_IS_APPROX(m1.expm1(), expm1(m1));
+#line 445 "upstream/test/array_cwise.cpp"
+  VERIFY_IS_APPROX(m3.pow(RealScalar(-0.5)), m3.rsqrt());
+}
+
 #line 1 "test_array_cwise_modi.cpp (driver)"
 // [VERIFICATION] Record each selected upstream call separately.
 int main() {
-    return eigen_test::run_repeated([] {
-        eigen_test::run("float_2x2", [] { array(Array22f()); });
-        eigen_test::run("double_4x4", [] { array(Array44d()); });
-        eigen_test::run("compare_float_2x2", [] { comparisons(Array22f()); });
-        eigen_test::run("compare_double_4x4", [] { comparisons(Array44d()); });
-        eigen_test::run("real_float_2x2", [] { array_real(Array22f()); });
-        eigen_test::run("min_max_float_2x2", [] { min_max(Array22f()); });
-        eigen_test::run("complex_float_dynamic", [] { array_complex(ArrayXXcf(internal::random<int>(1,EIGEN_TEST_MAX_SIZE), internal::random<int>(1,EIGEN_TEST_MAX_SIZE))); });
-        eigen_test::run("signed_shifts", [] { array_integer(ArrayXXi(5,5)); });
-        eigen_test::run("round_float_1x1", [] { array_real_round(Array<float, 1, 1>()); });
+    return eigen_test::run_original([] {
+        // [VERIFICATION] Keep the original random stream for the existing nine suites.
+        for (eigen_test::repeat = 1; eigen_test::repeat <= EIGEN_FUNCTIONAL_TEST_REPEATS; ++eigen_test::repeat) {
+            eigen_test::run("float_2x2", [] { array(Array22f()); });
+            eigen_test::run("double_4x4", [] { array(Array44d()); });
+            eigen_test::run("compare_float_2x2", [] { comparisons(Array22f()); });
+            eigen_test::run("compare_double_4x4", [] { comparisons(Array44d()); });
+            eigen_test::run("real_float_2x2", [] { array_real(Array22f()); });
+            eigen_test::run("min_max_float_2x2", [] { min_max(Array22f()); });
+            eigen_test::run("complex_float_dynamic", [] { array_complex(ArrayXXcf(internal::random<int>(1,EIGEN_TEST_MAX_SIZE), internal::random<int>(1,EIGEN_TEST_MAX_SIZE))); });
+            eigen_test::run("signed_shifts", [] { array_integer(ArrayXXi(5,5)); });
+            eigen_test::run("round_float_1x1", [] { array_real_round(Array<float, 1, 1>()); });
+        }
+        for (eigen_test::repeat = 1; eigen_test::repeat <= EIGEN_FUNCTIONAL_TEST_REPEATS; ++eigen_test::repeat) {
+            eigen_test::run("power_float_1x1", [] { array_scalar_powers(Array<float, 1, 1>()); });
+            eigen_test::run("unary_float_1x1", [] { array_real_unary(Array<float, 1, 1>()); });
+            eigen_test::run("unary_double_4x4", [] { array_real_unary(Array44d()); });
+        }
     });
 }
