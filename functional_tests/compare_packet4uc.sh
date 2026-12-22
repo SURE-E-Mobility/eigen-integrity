@@ -46,6 +46,13 @@ sed -n '/^template<class Packet, bool Logical = false>$/,/^}$/p' batch_test.cpp 
     grep -Fq 'integer_shifts<internal::Packet4uc, true>()' batch_test.cpp ||
     { echo 'Missing batch shift test' >&2; exit 1; }
 cat > check.cpp <<'CPP'
+// Like support.hpp, override eigen_assert before loading either product.
+// The reduced headers lack eigen_plain_assert in the debug configuration.
+#include <cassert>
+#ifdef NDEBUG
+#error Packet4uc comparison requires active assertions
+#endif
+#define eigen_assert(condition) assert((condition))
 #include <Eigen/Core>
 #include <cstdio>
 #include <type_traits>
@@ -78,7 +85,12 @@ for side in original modified; do
         "${cxx[@]}" -std=c++17 -O0 -g0 -UNDEBUG --coverage -fprofile-abs-path -fno-inline \
             -I "$PWD" -c ../check.cpp -o check.o || exit 1
         "${cxx[@]}" --coverage check.o -o check
-    ) > "$side.build.log" 2>&1 || { tail -n 15 "$side.build.log" >&2; exit 1; }
+    ) > "$side.build.log" 2>&1 || {
+        echo "Build failed: $out/$side.build.log" >&2
+        grep -m 3 -E 'error:|undefined reference|not found' "$side.build.log" >&2 ||
+            tail -n 15 "$side.build.log" >&2
+        exit 1
+    }
     qemu-aarch64 -L "$SDKTARGETSYSROOT" "$out/$side/check" > "$side.csv" 2> "$side.run.log" ||
         { tail -n 15 "$side.run.log" >&2; exit 1; }
 done
