@@ -340,6 +340,28 @@ void svd_verify_assert(const MatrixType& m, bool fullOnly = false)
   }
 }
 
+#line 1 "test_jacobisvd_modi.cpp (restore_default_threshold)"
+// [VERIFICATION] Extend svd_common.h's threshold and rank checks. Use
+// two distinct singular values with a known rank on each side of the cutoff.
+static void restore_default_threshold() {
+    using Solver = JacobiSVD<Matrix2d, NoQRPreconditioner>;
+    Matrix2d m;
+    m << 1., 0., 0., 0.125;
+    Solver svd(m, ComputeFullU | ComputeFullV);
+    const SVDBase<Solver>& base = svd;
+    const double initial = base.threshold();
+    svd.setThreshold(0.25);
+#line 118 "upstream/test/svd_common.h"
+    VERIFY(base.derived().rank() == 1 && base.threshold() == 0.25);
+    svd.setThreshold(Default);
+#line 130 "upstream/test/svd_common.h"
+    VERIFY(base.threshold() == initial && base.rank() == 2);
+    const Vector2d rhs(2., 0.5);
+    const Vector2d x = svd.solve(rhs);
+#line 137 "upstream/test/svd_common.h"
+    VERIFY_IS_APPROX(m.adjoint()*(m*x), m.adjoint()*rhs);
+}
+
 #line 1 "test_jacobisvd_modi.cpp (driver)"
 int main() {
     return eigen_test::run_repeated([] {
@@ -365,5 +387,6 @@ int main() {
         }
         // [VERIFICATION] jacobisvd.cpp:121 runs once per upstream repetition.
         eigen_test::run("inf_nan_float", [] { svd_inf_nan<JacobiSVD<MatrixXf>, MatrixXf>(); });
+        eigen_test::run("restore_default_threshold", [] { restore_default_threshold(); });
     });
 }

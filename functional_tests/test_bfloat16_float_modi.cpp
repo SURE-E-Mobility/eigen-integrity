@@ -334,6 +334,31 @@ static void conversion_bits() {
 }
 #undef VERIFY_BFLOAT16_BITS_EQUAL
 
+#line 1 "test_bfloat16_float_modi.cpp (complex_and_finite_bfloat)"
+// [VERIFICATION] Apply the conversion and classification checks to the
+// complex constructor and the bfloat16 specialization of numext::isfinite.
+static void complex_and_finite_bfloat() {
+    const bfloat16 value(std::complex<float>(0.5f, -4.f));
+#line 68 "upstream/test/bfloat16_float.cpp"
+    VERIFY(numext::bit_cast<numext::uint16_t>(value) == 0x3f00);
+#line 153 "upstream/test/bfloat16_float.cpp"
+    VERIFY((numext::isfinite)(value));
+#line 165 "upstream/test/bfloat16_float.cpp"
+    VERIFY(!(numext::isfinite)(std::numeric_limits<bfloat16>::infinity()));
+#line 166 "upstream/test/bfloat16_float.cpp"
+    VERIFY(!(numext::isfinite)(std::numeric_limits<bfloat16>::quiet_NaN()));
+}
+
+#line 1 "test_bfloat16_float_modi.cpp (bfloat_remainder)"
+// [VERIFICATION] Extend the half_float remainder check to the retained
+// bfloat16 implementation using exactly representable fractional inputs.
+static void bfloat_remainder() {
+#line 273 "upstream/test/half_float.cpp"
+    VERIFY(float(Eigen::bfloat16_impl::fmod(bfloat16(5.5f), bfloat16(2.f))) == 1.5f);
+#line 275 "upstream/test/half_float.cpp"
+    VERIFY(float(Eigen::bfloat16_impl::fmod(bfloat16(-5.5f), bfloat16(-2.f))) == -1.5f);
+}
+
 #line 1 "test_bfloat16_float_modi.cpp (driver)"
 // [VERIFICATION] Use the original repeat count through the existing report runner.
 int main() {
@@ -346,5 +371,7 @@ int main() {
         eigen_test::run("trigonometry", [] { test_trigonometric_functions(); });
         eigen_test::run("trait_bits", [] { check_trait_bits(); });
         eigen_test::run("conversion_bits", [] { conversion_bits(); });
+        eigen_test::run("complex_and_finite_bfloat", [] { complex_and_finite_bfloat(); });
+        eigen_test::run("bfloat_remainder", [] { bfloat_remainder(); });
     });
 }

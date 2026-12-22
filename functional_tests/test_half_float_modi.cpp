@@ -326,6 +326,18 @@ static void conversion_bits() {
 }
 #undef VERIFY_HALF_BITS_EQUAL
 
+#line 1 "test_half_float_modi.cpp (complex_and_default_half)"
+// [VERIFICATION] Reuse the original expected half bits for a complex
+// source with a nonzero imaginary component and a default raw value.
+static void complex_and_default_half() {
+    const half value(std::complex<float>(0.5f, -4.f));
+    half zero;
+#line 44 "upstream/test/half_float.cpp"
+    VERIFY(numext::bit_cast<numext::uint16_t>(value) == 0x3800);
+#line 46 "upstream/test/half_float.cpp"
+    VERIFY(numext::bit_cast<numext::uint16_t>(zero) == 0x0000);
+}
+
 #line 1 "test_half_float_modi.cpp (driver)"
 // [VERIFICATION] Use the original repeat count through the existing report runner.
 int main() {
@@ -339,5 +351,6 @@ int main() {
         eigen_test::run("trigonometry", [] { test_trigonometric_functions(); });
         eigen_test::run("trait_bits", [] { check_trait_bits(); });
         eigen_test::run("conversion_bits", [] { conversion_bits(); });
+        eigen_test::run("complex_and_default_half", [] { complex_and_default_half(); });
     });
 }

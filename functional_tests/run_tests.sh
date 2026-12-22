@@ -172,6 +172,9 @@ objects=()
 test_include_flags=(-I "$root")
 # Apply each upstream build condition to both the test and support.cpp.
 case "$test_name" in
+    # Separate reports for supplemental groups in the same upstream file.
+    lu_preallocated) test_include_flags+=(-DEIGEN_FUNCTIONAL_LU_PREALLOCATED) ;;
+    packetmath_neon) test_include_flags+=(-DEIGEN_FUNCTIONAL_PACKETMATH_NEON) ;;
     dontalign) test_include_flags+=(-DEIGEN_DONT_ALIGN) ;;
     vectorization_logic) test_include_flags+=(-DEIGEN_UNALIGNED_VECTORIZE=1) ;;
     exceptions) test_include_flags+=(-DEIGEN_STACK_ALLOCATION_LIMIT=100000000) ;;

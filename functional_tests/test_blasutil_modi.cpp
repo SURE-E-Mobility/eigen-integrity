@@ -177,6 +177,29 @@ void run_bdmp_spec_1()
     delete[] d;
 }
 
+#line 1 "test_blasutil_modi.cpp (strided_packet_mapper)"
+// [VERIFICATION] Adapt the upstream mapper checks to an inner increment
+// of two. Check every output position, including the untouched gaps.
+static void strided_packet_mapper() {
+    using Packet = internal::Packet4f;
+    using Mapper = internal::blas_data_mapper<float, int, ColMajor, Unaligned, 2>;
+    EIGEN_ALIGN_MAX float data[16], loaded[4];
+    for (int i=0; i<16; ++i) data[i] = float(i+1);
+    Mapper mapper(data, 8, 2);
+    internal::pstore(loaded, mapper.loadPacket<Packet>(0,1));
+#line 35 "upstream/test/blasutil.cpp"
+    VERIFY(loaded[0]==9 && loaded[1]==11 && loaded[2]==13 && loaded[3]==15);
+    internal::PacketBlock<Packet, 2> block;
+    block.packet[0] = internal::pset1<Packet>(-1.f);
+    block.packet[1] = internal::pset1<Packet>(-2.f);
+    mapper.storePacketBlock<Packet, 2>(0,0,block);
+    bool preserved = true;
+    for (int i=0; i<16; ++i)
+        preserved &= data[i] == (i%2 ? float(i+1) : (i<8 ? -1.f : -2.f));
+#line 90 "upstream/test/blasutil.cpp"
+    VERIFY(preserved);
+}
+
 #line 1 "test_blasutil_modi.cpp (driver)"
 // [VERIFICATION] Register the selected original cases with the shared logger.
 int main() {
@@ -185,5 +208,6 @@ int main() {
         eigen_test::run("float_ColMajor", [&] { run_bdmp_spec_1<float, ColMajor, 4>(); });
         eigen_test::run("double_RowMajor", [&] { run_bdmp_spec_1<double, RowMajor, 4>(); });
         eigen_test::run("double_ColMajor", [&] { run_bdmp_spec_1<double, ColMajor, 4>(); });
+        eigen_test::run("strided_packet_mapper", [] { strided_packet_mapper(); });
     });
 }

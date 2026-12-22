@@ -16,6 +16,26 @@ using namespace Eigen;
 
 #include "../data/upstream/test/solverbase.h"
 
+#ifdef EIGEN_FUNCTIONAL_LU_PREALLOCATED
+// [VERIFICATION] Expand lu.cpp:249 into a functional check of the
+// preallocated solver, separate from the long dynamic LU runs.
+int main() {
+    return eigen_test::run_repeated([] {
+        eigen_test::run("preallocated_partial_piv", [] {
+            PartialPivLU<MatrixXf> plu(10);
+#line 205 "upstream/test/lu.cpp"
+            VERIFY_RAISES_ASSERT(plu.matrixLU());
+            MatrixXf m1 = MatrixXf::Identity(10,10);
+            m1(0,0) = 0.f;
+            m1(0,1) = 1.f;
+            m1(1,0) = float(eigen_test::repeat + 1);
+            plu.compute(m1);
+#line 168 "upstream/test/lu.cpp"
+            VERIFY_IS_APPROX(m1, plu.reconstructedMatrix());
+        });
+    });
+}
+#else
 #line 155 "upstream/test/lu.cpp"
 template<typename MatrixType> void lu_partial_piv(Index size = MatrixType::ColsAtCompileTime)
 {
@@ -86,3 +106,4 @@ int main() {
         eigen_test::run("supplemental_partial_piv_lu", [] { check_partial_piv_lu_entry(); });
     });
 }
+#endif  // EIGEN_FUNCTIONAL_LU_PREALLOCATED

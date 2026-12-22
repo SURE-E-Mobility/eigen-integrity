@@ -271,6 +271,32 @@ template<typename MatrixType> void basicStuffComplexMatrix(const MatrixType& m)
   VERIFY(!static_cast<const MatrixType&>(cm).imag().isZero());
 }
 
+#line 1 "test_basicstuff_modi.cpp (scalar_reference_inputs)"
+// [VERIFICATION] Check read-only real access, Boolean comparisons and
+// component storage using the original raw-array and complex-value checks.
+static void scalar_reference_inputs() {
+    const std::complex<double> s1(2.5, -7.);
+#line 173 "upstream/test/basicstuff.cpp"
+    VERIFY(numext::real_ref(s1) == s1.real());
+    MatrixXcd cm(2,2);
+    cm.setConstant(s1);
+    auto view = cm.real();
+    internal::evaluator<decltype(view)> real_eval(view);
+    real_eval.coeffRef(1,0) = 6.;
+#line 185 "upstream/test/basicstuff.cpp"
+    VERIFY(cm(1,0) == std::complex<double>(6., -7.) && cm(0,0) == s1);
+    const bool value = (eigen_test::repeat % 2) != 0;
+#line 117 "upstream/test/basicstuff.cpp"
+    VERIFY(internal::isApprox(value, value, false) && !internal::isApprox(value, !value, false));
+#line 194 "upstream/test/basicstuff.cpp"
+    VERIFY(internal::isMuchSmallerThan(value, true, false) == !value);
+    Array<double,4,1> a{internal::constructor_without_unaligned_array_assert()};
+    const double raw[] = {1., -2., 0., 4.};
+    for (int i=0; i<4; ++i) a(i) = raw[i];
+#line 282 "upstream/test/basicstuff.cpp"
+    VERIFY(a(0) == raw[0] && a(1) == raw[1] && a(2) == raw[2] && a(3) == raw[3]);
+}
+
 #line 1 "test_basicstuff_modi.cpp (driver)"
 // [VERIFICATION] Record each selected upstream call separately.
 int main() {
@@ -293,6 +319,9 @@ int main() {
                 basicStuffComplexMatrix(MatrixXcd(internal::random<int>(1,EIGEN_TEST_MAX_SIZE),
                                                  internal::random<int>(1,EIGEN_TEST_MAX_SIZE)));
             });
+        }
+        for (eigen_test::repeat = 1; eigen_test::repeat <= EIGEN_FUNCTIONAL_TEST_REPEATS; ++eigen_test::repeat) {
+            eigen_test::run("scalar_reference_inputs", [] { scalar_reference_inputs(); });
         }
     });
 }

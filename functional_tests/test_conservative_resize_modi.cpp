@@ -109,6 +109,26 @@ void run_vector_tests()
   }
 }
 
+#line 1 "test_conservative_resize_modi.cpp (bounded_resize)"
+// [VERIFICATION] Preserve the original top-left comparisons with bounded
+// storage. Keep the contiguous dimension fixed for each layout.
+static void bounded_resize() {
+    Matrix<double, 3, 3> m;
+    m << 1,2,3,4,5,6,7,8,9;
+    Matrix<double, Dynamic, 3, RowMajor, 4, 3> rows = m;
+    Matrix<double, 3, Dynamic, ColMajor, 3, 4> cols = m;
+    Matrix<double, Dynamic, Dynamic, ColMajor, 4, 4> both = m;
+    rows.conservativeResize(1, NoChange);
+    cols.conservativeResize(NoChange, 1);
+    both.conservativeResize(NoChange, 2);
+#line 27 "upstream/test/conservative_resize.cpp"
+    VERIFY_IS_APPROX(rows, m.block(0,0,1,3));
+#line 31 "upstream/test/conservative_resize.cpp"
+    VERIFY_IS_APPROX(cols, m.block(0,0,3,1));
+#line 44 "upstream/test/conservative_resize.cpp"
+    VERIFY_IS_APPROX(both, m.block(0,0,3,2));
+}
+
 #line 1 "test_conservative_resize_modi.cpp (driver)"
 // [VERIFICATION] Register the selected original calls with the test runner.
 int main() {
@@ -116,5 +136,6 @@ int main() {
         eigen_test::run("float_row_major", [] { (run_matrix_tests<float, Eigen::RowMajor>()); });
         eigen_test::run("float_col_major", [] { (run_matrix_tests<float, Eigen::ColMajor>()); });
         eigen_test::run("float_row_vector", [] { (run_vector_tests<float>()); });
+        eigen_test::run("bounded_resize", [] { bounded_resize(); });
     });
 }

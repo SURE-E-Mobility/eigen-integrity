@@ -305,6 +305,26 @@ static void inner_storage_blocks() {
     VERIFY(block.startRow() == 1 && block.startCol() == 2 && block(0,0) == m(1,2));
 }
 
+#line 1 "test_block_modi.cpp (reversed_block_writes)"
+// [VERIFICATION] Use a writable expression without DirectAccessBit so a
+// write must pass through BlockImpl_dense rather than an address offset.
+static void reversed_block_writes() {
+    Matrix3d m;
+    m << 1,2,3,4,5,6,7,8,9;
+    auto reversed = m.reverse();
+    auto part = reversed.block(1,0,2,2);
+    part.coeffRef(0,1) = 11.;
+#line 89 "upstream/test/block.cpp"
+    VERIFY(m(1,1) == 11. && part(1,1) == 2.);
+    auto row = reversed.row(0);
+    row.coeffRef(1) = -8.;
+#line 90 "upstream/test/block.cpp"
+    VERIFY(m(2,1) == -8. && row(0) == 9.);
+    const auto transposed = m.transpose();
+#line 91 "upstream/test/block.cpp"
+    VERIFY(transposed.coeffRef(1) == m(1,0) && transposed.coeffRef(5) == -8.);
+}
+
 #line 1 "test_block_modi.cpp (driver)"
 // [VERIFICATION] Register the selected original calls with the test runner.
 int main() {
@@ -315,5 +335,6 @@ int main() {
         eigen_test::run("stride_col_major", [] { data_and_stride(MatrixXf(5,6)); });
         eigen_test::run("stride_row_major", [] { data_and_stride(Matrix<int,Dynamic,Dynamic,RowMajor>(5,6)); });
         eigen_test::run("inner_storage_blocks", [] { inner_storage_blocks(); });
+        eigen_test::run("reversed_block_writes", [] { reversed_block_writes(); });
     });
 }

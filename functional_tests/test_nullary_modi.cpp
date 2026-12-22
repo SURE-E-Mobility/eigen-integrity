@@ -252,6 +252,23 @@ static void fixed_sequence_variants() {
     VERIFY_IS_APPROX(by_index, expected);
 }
 
+#line 1 "test_nullary_modi.cpp (packet_sequence_endpoints)"
+// [VERIFICATION] The packet form of LinSpaced must agree with the
+// original scalar sequence at both ends and for both index forms.
+static void packet_sequence_endpoints() {
+    using Op = internal::linspaced_op<float>;
+    using Packet = internal::Packet4f;
+    const internal::nullary_wrapper<float,Op,false,true,false> wrapper;
+    const Op increasing(0.f, 7.f, 8), decreasing(7.f, 0.f, 8);
+    EIGEN_ALIGN_MAX float first[4], last[4];
+    internal::pstore(first, wrapper.packetOp<Packet>(decreasing, 0, 0));
+    internal::pstore(last, wrapper.packetOp<Packet>(increasing, 4));
+#line 93 "upstream/test/nullary.cpp"
+    VERIFY(first[0]==7.f && first[1]==6.f && first[2]==5.f && first[3]==4.f);
+#line 112 "upstream/test/nullary.cpp"
+    VERIFY(last[0]==4.f && last[1]==5.f && last[2]==6.f && last[3]==7.f);
+}
+
 #line 1 "test_nullary_modi.cpp (driver)"
 // [VERIFICATION] Register the selected original calls with the test runner.
 int main() {
@@ -272,5 +289,6 @@ int main() {
         eigen_test::run("nullary_ref", [] { nullary_internal_logic<0>(); });
         eigen_test::run("integer_linspaced_reverse", [] { integer_linspaced(VectorXi(internal::random<int>(9,300))); });
         eigen_test::run("fixed_sequence_variants", [] { fixed_sequence_variants(); });
+        eigen_test::run("packet_sequence_endpoints", [] { packet_sequence_endpoints(); });
     });
 }

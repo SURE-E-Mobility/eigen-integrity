@@ -667,6 +667,117 @@ static void coefficient_math_views() {
     VERIFY_IS_APPROX(matrix.cwiseSign(), signs.matrix());
 }
 
+#line 1 "test_array_cwise_modi.cpp (inverse_hyperbolic_bfloat)"
+// [VERIFICATION] Compare the scalar components of the original composite
+// operations against float references rounded to the same result format.
+static void inverse_hyperbolic_bfloat() {
+    using T = Eigen::bfloat16;
+    namespace ops = Eigen::bfloat16_impl;
+    const T x((int(eigen_test::repeat) - 5) / 8.f);
+    const T y(1.5f + float(x));
+#line 364 "upstream/test/array_cwise.cpp"
+    VERIFY_IS_EQUAL(float(ops::atanh(x)), float(T(std::atanh(float(x)))));
+#line 365 "upstream/test/array_cwise.cpp"
+    VERIFY_IS_EQUAL(float(ops::asinh(x)), float(T(std::asinh(float(x)))));
+#line 366 "upstream/test/array_cwise.cpp"
+    VERIFY_IS_EQUAL(float(ops::acosh(y)), float(T(std::acosh(float(y)))));
+}
+
+#line 1 "test_array_cwise_modi.cpp (precision_and_fallbacks)"
+// [VERIFICATION] Extend the precision, log and exp checks to the retained
+// fallback implementations and the integer base-two logarithm.
+static void precision_and_fallbacks() {
+    const double x = double(eigen_test::repeat) / 16.;
+    // Use runtime calls for limits that are otherwise constant-folded.
+    auto volatile precision = &NumTraits<ArrayXXd>::dummy_precision;
+    auto volatile extended = &NumTraits<long double>::dummy_precision;
+    auto volatile epsilon = &NumTraits<ArrayXXd>::epsilon;
+    auto volatile lowest = &NumTraits<double>::lowest;
+    const double p = precision();
+#line 431 "upstream/test/array_cwise.cpp"
+    VERIFY(p == NumTraits<double>::dummy_precision() && extended() == 1e-15L);
+#line 457 "upstream/test/array_cwise.cpp"
+    VERIFY(epsilon() == std::numeric_limits<double>::epsilon());
+#line 433 "upstream/test/array_cwise.cpp"
+    VERIFY_IS_APPROX(internal::std_fallback::log1p(x), std::log1p(x));
+#line 440 "upstream/test/array_cwise.cpp"
+    VERIFY_IS_APPROX(internal::std_fallback::expm1(x), std::expm1(x));
+    const int k = int(eigen_test::repeat);
+#line 454 "upstream/test/array_cwise.cpp"
+    VERIFY(numext::log2(0) == 0 && numext::log2(1 << k) == k && numext::log2((1 << k) - 1) == k-1);
+#line 405 "upstream/test/array_cwise.cpp"
+    VERIFY_IS_APPROX(numext::tanh(x), (std::exp(x)-std::exp(-x))/(std::exp(x)+std::exp(-x)));
+    Array<double, 3, 1> a, expected;
+    a << -2., 1., 3.;
+    expected << 3., 0., 2.;
+#line 420 "upstream/test/array_cwise.cpp"
+    VERIFY_IS_APPROX(a.absolute_difference(1.), expected);
+#line 377 "upstream/test/array_cwise.cpp"
+    VERIFY(lowest() == std::numeric_limits<double>::lowest() && NumTraits<int>::lowest() == std::numeric_limits<int>::lowest());
+}
+
+#line 1 "test_array_cwise_modi.cpp (packet_scalar_math)"
+// [VERIFICATION] Exercise the existing one-element packet implementations.
+// The reference is the mathematical operation on the corresponding scalar.
+static void packet_scalar_math() {
+    const double x = (int(eigen_test::repeat) - 5) / 8.;
+    const double y = 1. + x;
+#line 356 "upstream/test/array_cwise.cpp"
+    VERIFY_IS_APPROX(internal::scalar_tan_op<double>().packetOp(x), std::tan(x));
+#line 357 "upstream/test/array_cwise.cpp"
+    VERIFY_IS_APPROX(internal::scalar_asin_op<double>().packetOp(x), std::asin(x));
+#line 358 "upstream/test/array_cwise.cpp"
+    VERIFY_IS_APPROX(internal::scalar_acos_op<double>().packetOp(x), std::acos(x));
+#line 359 "upstream/test/array_cwise.cpp"
+    VERIFY_IS_APPROX(internal::scalar_atan_op<double>().packetOp(x), std::atan(x));
+#line 360 "upstream/test/array_cwise.cpp"
+    VERIFY_IS_APPROX(internal::scalar_sinh_op<double>().packetOp(x), std::sinh(x));
+#line 361 "upstream/test/array_cwise.cpp"
+    VERIFY_IS_APPROX(internal::scalar_cosh_op<double>().packetOp(x), std::cosh(x));
+#line 370 "upstream/test/array_cwise.cpp"
+    VERIFY_IS_APPROX(internal::scalar_arg_op<double>().packetOp(x), std::arg(x));
+#line 371 "upstream/test/array_cwise.cpp"
+    VERIFY_IS_EQUAL(internal::scalar_round_op<double>().packetOp(x), std::round(x));
+#line 393 "upstream/test/array_cwise.cpp"
+    VERIFY_IS_APPROX(internal::scalar_log1p_op<double>().packetOp(x), std::log1p(x));
+#line 394 "upstream/test/array_cwise.cpp"
+    VERIFY_IS_APPROX(internal::scalar_log10_op<double>().packetOp(y), std::log10(y));
+#line 439 "upstream/test/array_cwise.cpp"
+    VERIFY_IS_APPROX(internal::scalar_expm1_op<double>().packetOp(x), std::expm1(x));
+}
+
+#line 1 "test_array_cwise_modi.cpp (packet_binary_checks)"
+// [VERIFICATION] Preserve operand order and compare all Boolean pairs.
+// Use the same complementary conditions as the original comparison cases.
+static void packet_binary_checks() {
+    using Difference = internal::scalar_difference_op<double,double>;
+    const double x = double(eigen_test::repeat);
+    const internal::bind1st_op<Difference> first(2.);
+    const internal::bind2nd_op<Difference> second(2.);
+#line 110 "upstream/test/array_cwise.cpp"
+    VERIFY_IS_EQUAL(first.packetOp(x), 2.-x);
+#line 111 "upstream/test/array_cwise.cpp"
+    VERIFY_IS_EQUAL(second.packetOp(x), x-2.);
+    const bool a = (eigen_test::repeat & 1) != 0;
+    const bool b = (eigen_test::repeat & 2) != 0;
+#line 286 "upstream/test/array_cwise.cpp"
+    VERIFY(internal::scalar_boolean_and_op().packetOp(a,b) == (a && b));
+#line 287 "upstream/test/array_cwise.cpp"
+    VERIFY(internal::scalar_boolean_or_op().packetOp(a,b) == (a || b));
+#line 398 "upstream/test/array_cwise.cpp"
+    VERIFY(internal::scalar_boolean_xor_op().packetOp(a,b) == (a != b));
+}
+
+#line 1 "test_array_cwise_modi.cpp (packet_exponents)"
+// [VERIFICATION] Check the scalar packet fallback on the original
+// square identity. This target lacks a four-float pround specialization.
+static void packet_exponents() {
+    const internal::scalar_pow_op<float,float> op;
+    const float x = 0.25f * float(eigen_test::repeat);
+#line 202 "upstream/test/array_cwise.cpp"
+    VERIFY_IS_APPROX(op.packetOp(x, 2.f), x*x);
+}
+
 #line 1 "test_array_cwise_modi.cpp (driver)"
 // [VERIFICATION] Record each selected upstream call separately.
 int main() {
@@ -694,6 +805,21 @@ int main() {
         }
         for (eigen_test::repeat = 1; eigen_test::repeat <= EIGEN_FUNCTIONAL_TEST_REPEATS; ++eigen_test::repeat) {
             eigen_test::run("coefficient_math_views", [] { coefficient_math_views(); });
+        }
+        for (eigen_test::repeat = 1; eigen_test::repeat <= EIGEN_FUNCTIONAL_TEST_REPEATS; ++eigen_test::repeat) {
+            eigen_test::run("inverse_hyperbolic_bfloat", [] { inverse_hyperbolic_bfloat(); });
+        }
+        for (eigen_test::repeat = 1; eigen_test::repeat <= EIGEN_FUNCTIONAL_TEST_REPEATS; ++eigen_test::repeat) {
+            eigen_test::run("precision_and_fallbacks", [] { precision_and_fallbacks(); });
+        }
+        for (eigen_test::repeat = 1; eigen_test::repeat <= EIGEN_FUNCTIONAL_TEST_REPEATS; ++eigen_test::repeat) {
+            eigen_test::run("packet_scalar_math", [] { packet_scalar_math(); });
+        }
+        for (eigen_test::repeat = 1; eigen_test::repeat <= EIGEN_FUNCTIONAL_TEST_REPEATS; ++eigen_test::repeat) {
+            eigen_test::run("packet_binary_checks", [] { packet_binary_checks(); });
+        }
+        for (eigen_test::repeat = 1; eigen_test::repeat <= EIGEN_FUNCTIONAL_TEST_REPEATS; ++eigen_test::repeat) {
+            eigen_test::run("packet_exponents", [] { packet_exponents(); });
         }
     });
 }

@@ -522,10 +522,37 @@ static void evaluator_cases()
   }
 }
 
+#line 1 "test_evaluators_modi.cpp (view_evaluator_writes)"
+// [VERIFICATION] As in the upstream block and diagonal copies, compare
+// evaluator writes against independent coordinates in the backing matrix.
+static void view_evaluator_writes() {
+    Matrix3f m = Matrix3f::Zero(), expected = m;
+    auto reverse = m.reverse();
+    auto b = reverse.block(1,0,2,2);
+    internal::evaluator<decltype(b)> block_eval(b);
+    block_eval.coeffRef(1,1) = 5.f;
+    expected(0,1) = 5.f;
+#line 310 "upstream/test/evaluators.cpp"
+    VERIFY_IS_APPROX(m, expected);
+    auto row = reverse.row(0);
+    internal::evaluator<decltype(row)> row_eval(row);
+    row_eval.coeffRef(2) = 3.f;
+    expected(2,0) = 3.f;
+#line 317 "upstream/test/evaluators.cpp"
+    VERIFY_IS_APPROX(m, expected);
+    auto diagonal = m.diagonal(1);
+    internal::evaluator<decltype(diagonal)> diag_eval(diagonal);
+    diag_eval.coeffRef(1,0) = 7.f;
+    expected(1,2) = 7.f;
+#line 389 "upstream/test/evaluators.cpp"
+    VERIFY_IS_APPROX(m, expected);
+}
+
 #line 1 "test_evaluators_modi.cpp (driver)"
 // [VERIFICATION] Record the selected upstream checks using the shared runner.
 int main() {
     return eigen_test::run_repeated([] {
         eigen_test::run("dense_evaluators", [] { evaluator_cases(); });
+        eigen_test::run("view_evaluator_writes", [] { view_evaluator_writes(); });
     });
 }

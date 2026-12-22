@@ -22,6 +22,157 @@ using namespace Eigen;
 static_assert(internal::packet_traits<float>::size == 4 && internal::packet_traits<double>::size == 2,
               "Packet sizes must match the observation counts");
 
+#ifdef EIGEN_FUNCTIONAL_PACKETMATH_NEON
+#include <cstring>
+
+// [VERIFICATION] Separate executable for additional packetmath checks.
+// Keep the existing packetmath run and any failures in its own report.
+// Extend the scalar reference and packet-store checks from packetmath.cpp.
+// Use small, exactly representable inputs so signed products cannot overflow.
+template<class Packet>
+static void integer_multiply_add() {
+    using Scalar = typename internal::unpacket_traits<Packet>::type;
+    constexpr int size = internal::unpacket_traits<Packet>::size;
+    EIGEN_ALIGN_MAX Scalar a[size], b[size], c[size], ref[size], result[size];
+    for (int i = 0; i < size; ++i) {
+        const int x = (i + int(eigen_test::repeat)) % 11;
+        a[i] = Scalar(std::is_signed<Scalar>::value ? x - 5 : x);
+        b[i] = Scalar(2 + i % 4);
+        c[i] = Scalar(1 + i);
+        ref[i] = Scalar(a[i] * b[i] + c[i]);
+    }
+    internal::pstore(result, internal::pmadd(internal::pload<Packet>(a),
+        internal::pload<Packet>(b), internal::pload<Packet>(c)));
+#line 1136 "upstream/test/packetmath.cpp"
+    VERIFY(std::memcmp(ref, result, sizeof(ref)) == 0);
+}
+
+// [VERIFICATION] Combine the original addition and subtraction references
+// in alternating lanes. Each parity is verified independently.
+template<class Packet>
+static void alternating_sum() {
+    using Scalar = typename internal::unpacket_traits<Packet>::type;
+    constexpr int size = internal::unpacket_traits<Packet>::size;
+    EIGEN_ALIGN_MAX Scalar a[size], b[size], result[size];
+    for (int i = 0; i < size; ++i) {
+        a[i] = Scalar(int(eigen_test::repeat) - 5 + i);
+        b[i] = Scalar(2 * i + 1);
+    }
+    internal::pstore(result, internal::paddsub(internal::pload<Packet>(a), internal::pload<Packet>(b)));
+    bool even = true, odd = true;
+    for (int i = 0; i < size; i += 2) {
+        even &= result[i] == a[i] - b[i];
+        odd &= result[i+1] == a[i+1] + b[i+1];
+    }
+#line 462 "upstream/test/packetmath.cpp"
+    VERIFY(odd);
+    VERIFY(even);
+}
+
+// [VERIFICATION] Extend the load/convert/store check at upstream line 170.
+// preinterpret must preserve every byte, including signed zero and sign bits.
+// The reference is the source byte sequence, not a numeric pcast result.
+template<class To, class From>
+static void preserve_bits() {
+    using Src = typename internal::unpacket_traits<From>::type;
+    using Dst = typename internal::unpacket_traits<To>::type;
+    EIGEN_ALIGN_MAX Src input[internal::unpacket_traits<From>::size];
+    EIGEN_ALIGN_MAX Dst output[internal::unpacket_traits<To>::size];
+    static_assert(sizeof(input) == sizeof(output), "Mismatched packet widths");
+    unsigned char bytes[sizeof(input)] = {};
+    for (unsigned i = 0; i < sizeof(input); ++i) {
+        if (eigen_test::repeat == 1) bytes[i] = i % 4 == 3 ? 0x80 : 0;
+        else bytes[i] = static_cast<unsigned char>((i * 37 + eigen_test::repeat * 17) & 0xfd);
+    }
+    std::memcpy(input, bytes, sizeof(input));
+    const From src = internal::pload<From>(input);
+    internal::pstore(output, internal::preinterpret<To>(src));
+#line 170 "upstream/test/packetmath.cpp"
+    VERIFY(std::memcmp(bytes, output, sizeof(output)) == 0);
+}
+
+// [VERIFICATION] Compare the scalar packet fallback to an independent
+// conversion. Unused source positions are distinct from the first value.
+static void scalar_cast_widths() {
+    const int x = int(eigen_test::repeat) - 6;
+    const float expected = static_cast<float>(x);
+#line 170 "upstream/test/packetmath.cpp"
+    VERIFY((internal::pcast<int, float>(x) == expected));
+#line 170 "upstream/test/packetmath.cpp"
+    VERIFY((internal::pcast<int, float>(x, 11) == expected));
+#line 170 "upstream/test/packetmath.cpp"
+    VERIFY((internal::pcast<int, float>(x, 11, 12, 13) == expected));
+#line 170 "upstream/test/packetmath.cpp"
+    VERIFY((internal::pcast<int, float>(x, 11, 12, 13, 14, 15, 16, 17) == expected));
+}
+
+// [VERIFICATION] Mixed scalar types select the generic conjugation helpers.
+static void mixed_conjugation() {
+    using Complex = std::complex<double>;
+    const Complex x(1., double(eigen_test::repeat)), z(-1., 2.);
+    const double y = -2.;
+    const internal::conj_helper<Complex, double, true, true> both;
+    const internal::conj_helper<Complex, double, false, true> rhs;
+#line 1124 "upstream/test/packetmath.cpp"
+    VERIFY(both.pmul(x, y) == std::conj(x) * y);
+#line 1132 "upstream/test/packetmath.cpp"
+    VERIFY(both.pmadd(x, y, z) == std::conj(x) * y + z);
+#line 1132 "upstream/test/packetmath.cpp"
+    VERIFY(rhs.pmadd(x, y, z) == x * y + z);
+#line 1165 "upstream/test/packetmath.cpp"
+    VERIFY(internal::pcplxflip(x) == Complex(x.imag(), x.real()));
+}
+
+#line 1 "test_packetmath_modi.cpp (NEON extension)"
+int main() {
+    return eigen_test::run_repeated([] {
+        eigen_test::run("paddsub_Packet2f", [] { alternating_sum<internal::Packet2f>(); });
+        eigen_test::run("paddsub_Packet4f", [] { alternating_sum<internal::Packet4f>(); });
+        eigen_test::run("pmadd_Packet4c", [] { integer_multiply_add<internal::Packet4c>(); });
+        eigen_test::run("pmadd_Packet8c", [] { integer_multiply_add<internal::Packet8c>(); });
+        eigen_test::run("pmadd_Packet16c", [] { integer_multiply_add<internal::Packet16c>(); });
+        eigen_test::run("pmadd_Packet4uc", [] { integer_multiply_add<internal::Packet4uc>(); });
+        eigen_test::run("pmadd_Packet8uc", [] { integer_multiply_add<internal::Packet8uc>(); });
+        eigen_test::run("pmadd_Packet16uc", [] { integer_multiply_add<internal::Packet16uc>(); });
+        eigen_test::run("pmadd_Packet4s", [] { integer_multiply_add<internal::Packet4s>(); });
+        eigen_test::run("pmadd_Packet8s", [] { integer_multiply_add<internal::Packet8s>(); });
+        eigen_test::run("pmadd_Packet4us", [] { integer_multiply_add<internal::Packet4us>(); });
+        eigen_test::run("pmadd_Packet8us", [] { integer_multiply_add<internal::Packet8us>(); });
+        eigen_test::run("pmadd_Packet2i", [] { integer_multiply_add<internal::Packet2i>(); });
+        eigen_test::run("pmadd_Packet4i", [] { integer_multiply_add<internal::Packet4i>(); });
+        eigen_test::run("pmadd_Packet2ui", [] { integer_multiply_add<internal::Packet2ui>(); });
+        eigen_test::run("pmadd_Packet4ui", [] { integer_multiply_add<internal::Packet4ui>(); });
+        eigen_test::run("paddsub_Packet2d", [] { alternating_sum<internal::Packet2d>(); });
+        eigen_test::run("bits_Packet2ui_to_Packet2f", [] { preserve_bits<internal::Packet2f, internal::Packet2ui>(); });
+        eigen_test::run("bits_Packet4ui_to_Packet4f", [] { preserve_bits<internal::Packet4f, internal::Packet4ui>(); });
+        eigen_test::run("bits_Packet4uc_to_Packet4c", [] { preserve_bits<internal::Packet4c, internal::Packet4uc>(); });
+        eigen_test::run("bits_Packet8uc_to_Packet8c", [] { preserve_bits<internal::Packet8c, internal::Packet8uc>(); });
+        eigen_test::run("bits_Packet16uc_to_Packet16c", [] { preserve_bits<internal::Packet16c, internal::Packet16uc>(); });
+        eigen_test::run("bits_Packet4c_to_Packet4uc", [] { preserve_bits<internal::Packet4uc, internal::Packet4c>(); });
+        eigen_test::run("bits_Packet8c_to_Packet8uc", [] { preserve_bits<internal::Packet8uc, internal::Packet8c>(); });
+        eigen_test::run("bits_Packet16c_to_Packet16uc", [] { preserve_bits<internal::Packet16uc, internal::Packet16c>(); });
+        eigen_test::run("bits_Packet4us_to_Packet4s", [] { preserve_bits<internal::Packet4s, internal::Packet4us>(); });
+        eigen_test::run("bits_Packet8us_to_Packet8s", [] { preserve_bits<internal::Packet8s, internal::Packet8us>(); });
+        eigen_test::run("bits_Packet4s_to_Packet4us", [] { preserve_bits<internal::Packet4us, internal::Packet4s>(); });
+        eigen_test::run("bits_Packet8s_to_Packet8us", [] { preserve_bits<internal::Packet8us, internal::Packet8s>(); });
+        eigen_test::run("bits_Packet2ui_to_Packet2i", [] { preserve_bits<internal::Packet2i, internal::Packet2ui>(); });
+        eigen_test::run("bits_Packet4ui_to_Packet4i", [] { preserve_bits<internal::Packet4i, internal::Packet4ui>(); });
+        eigen_test::run("bits_Packet2f_to_Packet2ui", [] { preserve_bits<internal::Packet2ui, internal::Packet2f>(); });
+        eigen_test::run("bits_Packet2i_to_Packet2ui", [] { preserve_bits<internal::Packet2ui, internal::Packet2i>(); });
+        eigen_test::run("bits_Packet4f_to_Packet4ui", [] { preserve_bits<internal::Packet4ui, internal::Packet4f>(); });
+        eigen_test::run("bits_Packet4i_to_Packet4ui", [] { preserve_bits<internal::Packet4ui, internal::Packet4i>(); });
+        eigen_test::run("bits_Packet2ul_to_Packet2l", [] { preserve_bits<internal::Packet2l, internal::Packet2ul>(); });
+        eigen_test::run("bits_Packet2l_to_Packet2ul", [] { preserve_bits<internal::Packet2ul, internal::Packet2l>(); });
+        eigen_test::run("bits_Packet2ul_to_Packet2d", [] { preserve_bits<internal::Packet2d, internal::Packet2ul>(); });
+        eigen_test::run("bits_Packet2d_to_Packet2ul", [] { preserve_bits<internal::Packet2ul, internal::Packet2d>(); });
+        eigen_test::run("bits_Packet4i_to_Packet2d", [] { preserve_bits<internal::Packet2d, internal::Packet4i>(); });
+        eigen_test::run("bits_Packet2d_to_Packet4i", [] { preserve_bits<internal::Packet4i, internal::Packet2d>(); });
+        eigen_test::run("scalar_cast_widths", [] { scalar_cast_widths(); });
+        eigen_test::run("mixed_conjugation", [] { mixed_conjugation(); });
+    });
+}
+#else
+
 #line 14 "upstream/test/packetmath.cpp"
 template <typename T>
 inline T REF_ADD(const T& a, const T& b) {
@@ -1753,3 +1904,4 @@ int main() {
         eigen_test::run("nan_max_Packet4bf", [] { packet_bfloat_nan_max(); });
     });
 }
+#endif  // EIGEN_FUNCTIONAL_PACKETMATH_NEON

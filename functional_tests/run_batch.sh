@@ -3,13 +3,17 @@
 set -euo pipefail
 root="$(cd -- "$(dirname -- "$0")/.." && pwd -P)"
 cd "$root"
-batch17=0
+batch_number=0
 if (( $# == 0 )); then
     set -- half_float bfloat16_float adjoint product_symm product_extra cholesky qr_colpivoting array_cwise packetmath
 elif [[ $# == 1 && $1 == --batch17 ]]; then
-    batch17=1
+    batch_number=17
     set -- resize smallvectors miscmatrices diagonal diagonalmatrices block nullary \
         array_for_matrix array_cwise triangular permutationmatrices householder qr_colpivoting cholesky
+elif [[ $# == 1 && $1 == --batch18 ]]; then
+    batch_number=18
+    set -- lu_preallocated half_float bfloat16_float ref selfadjoint array_reverse \
+        conservative_resize block evaluators blasutil nullary basicstuff jacobisvd array_cwise packetmath_neon
 fi
 for tool in jq tar gzip tee; do
     command -v "$tool" >/dev/null || { echo "Missing command: $tool" >&2; exit 2; }
@@ -59,19 +63,45 @@ for name in "$@"; do
     printf '%s\t-\tNO_SUMMARY\t-\t-\t-\t-\t-\n' "$name" >> "$batch/results.tsv"
     status=1
 done
+if (( batch_number == 18 )); then
+    # Join only the new IDs to the runs just completed. A missing result
+    # must stay visible even when compilation stopped before summary.json.
+    trace="$batch/targets.tsv"
+    printf 'test\trun\tfunction_id\ttarget\tstatus\tline\tline_hits\n' > "$trace"
+    while IFS=$'\t' read -r name run rest; do
+        [[ $name == test ]] && continue
+        summary="report/$name/$run/summary.json"
+        if [[ $run == - || ! -s "$summary" ]]; then summary=/dev/null; fi
+        jq -r --arg name "$name" --arg run "$run" --slurpfile result "$summary" '
+            .[$name].targets | to_entries[] | select(.value.function_id != null)
+            | ($result[0].targets[.key] // {}) as $hit
+            | [$name, $run, .value.function_id, .key, ($hit.status // "NO_RESULT"),
+               ($hit.line // .value.line), ($hit.line_hits // "-")] | @tsv
+        ' functional_tests/cases.json >> "$trace"
+    done < "$batch/results.tsv"
+    printf '%s\0' "$trace" >> "$list"
+    awk -F '\t' 'NR>1 {
+        if (ids[$3]++) {duplicate++; next}
+        total++
+        if ($5=="EXECUTED") hits++; else print $3, $1, $4, $5, "line", $6
+    } END {
+        printf "Batch 18 new target locations: %d/%d EXECUTED, %d duplicate IDs\n",hits,total,duplicate
+        if (total!=114 || duplicate || hits!=total) exit 1
+    }' "$trace" || status=1
+fi
 printf '%s\0' "$batch/revision.txt" "$batch/results.tsv" "$batch"/*.log >> "$list"
 tar -czf "$out" --null -T "$list"
 gzip -t "$out"
 cat "$batch/results.tsv"
-if (( batch17 )); then
+if (( batch_number )); then
     # Print only diagnostics from this invocation for users without file transfer.
     expected=$(jq -er '[$ARGS.positional[] as $name | .[$name] |
         .repeats as $repeats | .suites[] | (if .once then 1 else $repeats end) *
         ([.checks[] | if type=="object" then (.occurrences // 1) else 1 end] | add)] | add' \
         --args "$@" < functional_tests/cases.json)
-    awk -F '\t' -v expected="$expected" 'NR>1 {total+=$7; passed+=$8; if ($3=="PASS" && $4=="PASS") ok++}
-        END {printf "Batch 17: %d/%d functional PASS, %d/%d passed, %d comparisons recorded\n",
-             ok,NR-1,passed,expected,total}' "$batch/results.tsv"
+    awk -F '\t' -v batch_number="$batch_number" -v expected="$expected" 'NR>1 {total+=$7; passed+=$8; if ($3=="PASS" && $4=="PASS") ok++}
+        END {printf "Batch %d: %d/%d functional PASS, %d/%d passed, %d comparisons recorded\n",
+             batch_number,ok,NR-1,passed,expected,total}' "$batch/results.tsv"
     while IFS=$'\t' read -r name run build functional coverage report rest; do
         [[ $name == test ]] && continue
         if [[ $run == - ]]; then echo "$name: missing summary"; continue; fi

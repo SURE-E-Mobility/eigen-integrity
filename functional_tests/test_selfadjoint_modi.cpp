@@ -49,11 +49,27 @@ template<typename MatrixType> void selfadjoint(const MatrixType& m)
 #line 51 "upstream/test/selfadjoint.cpp"
 }
 
+#line 1 "test_selfadjoint_modi.cpp (upper_write_transpose)"
+// [VERIFICATION] Keep the upper-triangle source distinct from the unused
+// lower triangle. Check the mirrored entry after a write and a transpose.
+static void upper_write_transpose() {
+    Matrix2d m, expected;
+    m << 1., 3., -9., 4.;
+    auto upper = m.selfadjointView<Upper>();
+    upper.coeffRef(0,1) = 7.;
+    expected << 1., 7., 7., 4.;
+#line 32 "upstream/test/selfadjoint.cpp"
+    VERIFY(m(0,1) == 7. && m(1,0) == -9.);
+#line 33 "upstream/test/selfadjoint.cpp"
+    VERIFY_IS_APPROX(Matrix2d(upper.transpose()), expected);
+}
+
 #line 1 "test_selfadjoint_modi.cpp (driver)"
 // [VERIFICATION] Register the selected original calls with the test runner.
 int main() {
     return eigen_test::run_repeated([] {
         eigen_test::run("float_1x1", [] { selfadjoint(Matrix<float, 1, 1>()); });
         eigen_test::run("float_2x2", [] { selfadjoint(Matrix<float, 2, 2>()); });
+        eigen_test::run("upper_write_transpose", [] { upper_write_transpose(); });
     });
 }

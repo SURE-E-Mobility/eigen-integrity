@@ -1940,6 +1940,15 @@
           "334": "regression_791_small",
           "342": "regression_791_multiple"
         }
+      },
+      {
+        "name": "restore_default_threshold",
+        "upstream": "svd_common.h",
+        "checks": {
+          "118": "prescribed_threshold",
+          "130": "restored_rank",
+          "137": "normal_equation_after_reset"
+        }
       }
     ],
     "targets": {
@@ -2074,6 +2083,22 @@
         "file": "Eigen/src/SVD/SVDBase.h",
         "line": 89,
         "statement": "Derived& derived() { return *static_cast<Derived*>(this); }"
+      },
+      "SVDBase::derived const": {
+        "file": "Eigen/src/SVD/SVDBase.h",
+        "line": 90,
+        "statement": "const Derived& derived() const { return *static_cast<const Derived*>(this); }",
+        "function_id": "EF04210"
+      },
+      "SVDBase::setThreshold(Default)": {
+        "file": "Eigen/src/SVD/SVDBase.h",
+        "line": 190,
+        "statement": "m_usePrescribedThreshold = false;",
+        "continuation": {
+          "line": 188,
+          "statement": "Derived& setThreshold(Default_t)"
+        },
+        "function_id": "EF04217"
       }
     }
   },
@@ -2996,6 +3021,15 @@
           "180": "column_swap",
           "182": "copied_columns"
         }
+      },
+      {
+        "name": "const_reverse_views",
+        "upstream": "array_reverse.cpp",
+        "checks": {
+          "41": "reverse_stride",
+          "79": "const_columns",
+          "87": "const_rows"
+        }
       }
     ],
     "targets": {
@@ -3013,6 +3047,26 @@
         "file": "Eigen/src/Core/Reverse.h",
         "line": 212,
         "statement": "internal::vectorwise_reverse_inplace_impl<Direction>::run(m_matrix);"
+      },
+      "VectorwiseOp::reverse": {
+        "file": "Eigen/src/Core/VectorwiseOp.h",
+        "line": 410,
+        "statement": "{ return ConstReverseReturnType( _expression() ); }",
+        "continuation": {
+          "line": 409,
+          "statement": "const ConstReverseReturnType reverse() const"
+        },
+        "function_id": "EF03944"
+      },
+      "Reverse::innerStride": {
+        "file": "Eigen/src/Core/Reverse.h",
+        "line": 99,
+        "statement": "return -m_matrix.innerStride();",
+        "continuation": {
+          "line": 97,
+          "statement": "EIGEN_DEVICE_FUNC inline Index innerStride() const"
+        },
+        "function_id": "EF03985"
       }
     }
   },
@@ -3419,6 +3473,15 @@
             "occurrences": 50
           }
         }
+      },
+      {
+        "name": "bounded_resize",
+        "upstream": "conservative_resize.cpp",
+        "checks": {
+          "27": "shrink_rows",
+          "31": "shrink_cols",
+          "44": "shrink_bounded"
+        }
       }
     ],
     "targets": {
@@ -3436,6 +3499,44 @@
         "file": "Eigen/src/Core/PlainObjectBase.h",
         "line": 283,
         "statement": "internal::conservative_resize_like_impl<Derived,OtherDerived>::run(*this, other);"
+      },
+      "DenseStorage::conservativeResize(bounded)": {
+        "file": "Eigen/src/Core/DenseStorage.h",
+        "line": 292,
+        "statement": "EIGEN_DEVICE_FUNC void conservativeResize(Index, Index rows, Index cols) { m_rows = rows; m_cols = cols; }",
+        "function_id": "EF02797"
+      },
+      "DenseStorage::conservativeResize(fixed columns)": {
+        "file": "Eigen/src/Core/DenseStorage.h",
+        "line": 330,
+        "statement": "EIGEN_DEVICE_FUNC void conservativeResize(Index, Index rows, Index) { m_rows = rows; }",
+        "function_id": "EF02809"
+      },
+      "DenseStorage::conservativeResize(fixed rows)": {
+        "file": "Eigen/src/Core/DenseStorage.h",
+        "line": 366,
+        "statement": "EIGEN_DEVICE_FUNC void conservativeResize(Index, Index, Index cols) { m_cols = cols; }",
+        "function_id": "EF02821"
+      },
+      "PlainObjectBase::conservativeResize(rows,NoChange)": {
+        "file": "Eigen/src/Core/PlainObjectBase.h",
+        "line": 257,
+        "statement": "conservativeResize(rows, cols());",
+        "continuation": {
+          "line": 254,
+          "statement": "EIGEN_STRONG_INLINE void conservativeResize(Index rows, NoChange_t)"
+        },
+        "function_id": "EF02911"
+      },
+      "PlainObjectBase::conservativeResize(NoChange,cols)": {
+        "file": "Eigen/src/Core/PlainObjectBase.h",
+        "line": 263,
+        "statement": "conservativeResize(rows(), cols);",
+        "continuation": {
+          "line": 260,
+          "statement": "EIGEN_STRONG_INLINE void conservativeResize(NoChange_t, Index cols)"
+        },
+        "function_id": "EF02912"
       }
     }
   },
@@ -4104,6 +4205,14 @@
           "138": "row_write",
           "141": "row_noalias"
         }
+      },
+      {
+        "name": "const_ref_copies",
+        "upstream": "ref.cpp",
+        "checks": {
+          "56": "original_view",
+          "72": "copied_view"
+        }
       }
     ],
     "targets": {
@@ -4121,6 +4230,22 @@
         "file": "Eigen/src/Core/Ref.h",
         "line": 345,
         "statement": "construct(expr.derived(), typename Traits::template match<Derived>::type());"
+      },
+      "Ref::Ref(const Ref&)": {
+        "file": "Eigen/src/Core/Ref.h",
+        "line": 348,
+        "statement": "EIGEN_DEVICE_FUNC inline Ref(const Ref& other) : Base(other) {",
+        "function_id": "EF03161"
+      },
+      "Ref::Ref(const RefBase&)": {
+        "file": "Eigen/src/Core/Ref.h",
+        "line": 354,
+        "statement": "construct(other.derived(), typename Traits::template match<OtherRef>::type());",
+        "continuation": {
+          "line": 353,
+          "statement": "EIGEN_DEVICE_FUNC inline Ref(const RefBase<OtherRef>& other) {"
+        },
+        "function_id": "EF03162"
       }
     }
   },
@@ -4581,6 +4706,14 @@
           "108": "sequential_dynamic",
           "112": "indexed_sequence"
         }
+      },
+      {
+        "name": "packet_sequence_endpoints",
+        "upstream": "nullary.cpp",
+        "checks": {
+          "93": "decreasing_first_packet",
+          "112": "increasing_last_packet"
+        }
       }
     ],
     "targets": {
@@ -4648,6 +4781,38 @@
         "file": "Eigen/src/Core/CwiseNullaryOp.h",
         "line": 254,
         "statement": "return DenseBase<Derived>::NullaryExpr(Derived::SizeAtCompileTime, internal::linspaced_op<Scalar>(low,high,Derived::SizeAtCompileTime));"
+      },
+      "linspaced_op_impl::packetOp": {
+        "file": "Eigen/src/Core/functors/NullaryFunctors.h",
+        "line": 65,
+        "statement": "if(m_flip)",
+        "continuation": {
+          "line": 61,
+          "statement": "EIGEN_DEVICE_FUNC EIGEN_STRONG_INLINE const Packet packetOp(IndexType i) const"
+        },
+        "function_id": "EF02107"
+      },
+      "linspaced_op::packetOp": {
+        "file": "Eigen/src/Core/functors/NullaryFunctors.h",
+        "line": 140,
+        "statement": "EIGEN_DEVICE_FUNC EIGEN_STRONG_INLINE const Packet packetOp(IndexType i) const { return impl.template packetOp<Packet>(i); }",
+        "function_id": "EF02112"
+      },
+      "nullary_wrapper::packetOp(vector,i,j)": {
+        "file": "Eigen/src/Core/CoreEvaluators.h",
+        "line": 430,
+        "statement": "return op.template packetOp<T>(i+j);",
+        "continuation": {
+          "line": 428,
+          "statement": "template <typename T, typename IndexType> EIGEN_DEVICE_FUNC EIGEN_STRONG_INLINE T packetOp(const NullaryOp& op, IndexType i, IndexType j) const {"
+        },
+        "function_id": "EF02390"
+      },
+      "nullary_wrapper::packetOp(vector,i)": {
+        "file": "Eigen/src/Core/CoreEvaluators.h",
+        "line": 436,
+        "statement": "EIGEN_DEVICE_FUNC EIGEN_STRONG_INLINE T packetOp(const NullaryOp& op, IndexType i) const { return op.template packetOp<T>(i); }",
+        "function_id": "EF02392"
       }
     }
   },
@@ -4982,6 +5147,14 @@
           "42": "upper_addition",
           "47": "lower_subtraction"
         }
+      },
+      {
+        "name": "upper_write_transpose",
+        "upstream": "selfadjoint.cpp",
+        "checks": {
+          "32": "upper_write",
+          "33": "transposed_view"
+        }
       }
     ],
     "targets": {
@@ -4994,6 +5167,26 @@
         "file": "Eigen/src/Core/TriangularMatrix.h",
         "line": 559,
         "statement": "return typename TriangularViewReturnType<Mode>::Type(derived());"
+      },
+      "SelfAdjointView::coeffRef": {
+        "file": "Eigen/src/Core/SelfAdjointView.h",
+        "line": 97,
+        "statement": "return m_matrix.coeffRef(row, col);",
+        "continuation": {
+          "line": 93,
+          "statement": "inline Scalar& coeffRef(Index row, Index col)"
+        },
+        "function_id": "EF03565"
+      },
+      "SelfAdjointView::transpose": {
+        "file": "Eigen/src/Core/SelfAdjointView.h",
+        "line": 201,
+        "statement": "return TransposeReturnType(tmp);",
+        "continuation": {
+          "line": 197,
+          "statement": "inline TransposeReturnType transpose()"
+        },
+        "function_id": "EF03576"
       }
     }
   },
@@ -5992,6 +6185,15 @@
           "129": "fixed_tail",
           "155": "block_origin"
         }
+      },
+      {
+        "name": "reversed_block_writes",
+        "upstream": "block.cpp",
+        "checks": {
+          "89": "reverse_block_write",
+          "90": "reverse_row_write",
+          "91": "transpose_const_linear"
+        }
       }
     ],
     "targets": {
@@ -6057,12 +6259,20 @@
       "DenseBase::innerVectors mutable": {
         "file": "Eigen/src/plugins/BlockMethods.h",
         "line": 971,
-        "statement": "return Block<Derived,Dynamic,Dynamic,true>(derived(),"
+        "statement": "return Block<Derived,Dynamic,Dynamic,true>(derived(),",
+        "continuation": {
+          "line": 973,
+          "statement": "IsRowMajor ? outerSize : rows(), IsRowMajor ? cols() : outerSize);"
+        }
       },
       "DenseBase::innerVectors const": {
         "file": "Eigen/src/plugins/BlockMethods.h",
         "line": 984,
-        "statement": "return Block<const Derived,Dynamic,Dynamic,true>(derived(),"
+        "statement": "return Block<const Derived,Dynamic,Dynamic,true>(derived(),",
+        "continuation": {
+          "line": 986,
+          "statement": "IsRowMajor ? outerSize : rows(), IsRowMajor ? cols() : outerSize);"
+        }
       },
       "Block::startRow": {
         "file": "Eigen/src/Core/Block.h",
@@ -6073,6 +6283,36 @@
         "file": "Eigen/src/Core/Block.h",
         "line": 390,
         "statement": "StorageIndex startCol() const EIGEN_NOEXCEPT { return m_startCol.value(); }"
+      },
+      "BlockImpl_dense::coeffRef(row,col)": {
+        "file": "Eigen/src/Core/Block.h",
+        "line": 214,
+        "statement": "return m_xpr.coeffRef(rowId + m_startRow.value(), colId + m_startCol.value());",
+        "continuation": {
+          "line": 211,
+          "statement": "inline Scalar& coeffRef(Index rowId, Index colId)"
+        },
+        "function_id": "EF03182"
+      },
+      "BlockImpl_dense::coeffRef(index)": {
+        "file": "Eigen/src/Core/Block.h",
+        "line": 230,
+        "statement": "return m_xpr.coeffRef(m_startRow.value() + (RowsAtCompileTime == 1 ? 0 : index),",
+        "continuation": {
+          "line": 227,
+          "statement": "inline Scalar& coeffRef(Index index)"
+        },
+        "function_id": "EF03185"
+      },
+      "TransposeImpl::coeffRef": {
+        "file": "Eigen/src/Core/Transpose.h",
+        "line": 153,
+        "statement": "return derived().nestedExpression().coeffRef(index);",
+        "continuation": {
+          "line": 151,
+          "statement": "const Scalar& coeffRef(Index index) const"
+        },
+        "function_id": "EF03226"
       }
     }
   },
@@ -6315,6 +6555,17 @@
           "194": "real_cleared",
           "195": "imag_nonzero_after_real_clear"
         }
+      },
+      {
+        "name": "scalar_reference_inputs",
+        "upstream": "basicstuff.cpp",
+        "checks": {
+          "173": "const_real_component",
+          "185": "write_real_component",
+          "117": "boolean_same",
+          "194": "boolean_zero",
+          "282": "raw_array_copy"
+        }
       }
     ],
     "targets": {
@@ -6382,6 +6633,56 @@
         "file": "Eigen/src/Core/functors/UnaryFunctors.h",
         "line": 259,
         "statement": "EIGEN_STRONG_INLINE result_type& operator() (const Scalar& a) const { return numext::imag_ref(*const_cast<Scalar*>(&a)); }"
+      },
+      "numext::real_ref(const complex)": {
+        "file": "Eigen/src/Core/MathFunctions.h",
+        "line": 919,
+        "statement": "return internal::real_ref_impl<Scalar>::run(x);",
+        "continuation": {
+          "line": 917,
+          "statement": "inline typename internal::add_const_on_value_type< EIGEN_MATHFUNC_RETVAL(real_ref, Scalar) >::type real_ref(const Scalar& x)"
+        },
+        "function_id": "EF00202"
+      },
+      "scalar_fuzzy_impl::isMuchSmallerThan": {
+        "file": "Eigen/src/Core/MathFunctions.h",
+        "line": 1415,
+        "statement": "return !x;",
+        "continuation": {
+          "line": 1413,
+          "statement": "static inline bool isMuchSmallerThan(const bool& x, const bool&, const bool&)"
+        },
+        "function_id": "EF00265"
+      },
+      "scalar_fuzzy_impl::isApprox": {
+        "file": "Eigen/src/Core/MathFunctions.h",
+        "line": 1420,
+        "statement": "return x == y;",
+        "continuation": {
+          "line": 1418,
+          "statement": "static inline bool isApprox(bool x, bool y, bool)"
+        },
+        "function_id": "EF00266"
+      },
+      "unary_evaluator::coeffRef(real view)": {
+        "file": "Eigen/src/Core/CoreEvaluators.h",
+        "line": 801,
+        "statement": "return m_d.func()(m_d.argImpl.coeffRef(row, col));",
+        "continuation": {
+          "line": 799,
+          "statement": "Scalar& coeffRef(Index row, Index col)"
+        },
+        "function_id": "EF02424"
+      },
+      "Array::Array(internal tag)": {
+        "file": "Eigen/src/Core/Array.h",
+        "line": 115,
+        "statement": "Base::_check_template_params();",
+        "continuation": {
+          "line": 112,
+          "statement": "explicit Array(internal::constructor_without_unaligned_array_assert)"
+        },
+        "function_id": "EF03003"
       }
     }
   },
@@ -8244,6 +8545,64 @@
           "419": "matrix_sqrt",
           "422": "matrix_sign"
         }
+      },
+      {
+        "name": "inverse_hyperbolic_bfloat",
+        "upstream": "array_cwise.cpp",
+        "checks": {
+          "364": "inverse_tanh",
+          "365": "inverse_sinh",
+          "366": "inverse_cosh"
+        }
+      },
+      {
+        "name": "precision_and_fallbacks",
+        "upstream": "array_cwise.cpp",
+        "checks": {
+          "431": "precision_for_small_inputs",
+          "457": "epsilon_for_array",
+          "433": "log_one_plus_fallback",
+          "440": "exponential_minus_one_fallback",
+          "454": "integer_log2",
+          "405": "scalar_tanh",
+          "420": "scalar_absolute_difference",
+          "377": "finite_lower_limit"
+        }
+      },
+      {
+        "name": "packet_scalar_math",
+        "upstream": "array_cwise.cpp",
+        "checks": {
+          "356": "tangent",
+          "357": "arcsine",
+          "358": "arccosine",
+          "359": "arctangent",
+          "360": "hyperbolic_sine",
+          "361": "hyperbolic_cosine",
+          "370": "phase",
+          "371": "nearest",
+          "393": "log_one_plus",
+          "394": "decimal_log",
+          "439": "exp_minus_one"
+        }
+      },
+      {
+        "name": "packet_binary_checks",
+        "upstream": "array_cwise.cpp",
+        "checks": {
+          "110": "left_scalar",
+          "111": "right_scalar",
+          "286": "boolean_and",
+          "287": "boolean_or",
+          "398": "boolean_xor"
+        }
+      },
+      {
+        "name": "packet_exponents",
+        "upstream": "array_cwise.cpp",
+        "checks": {
+          "202": "square_by_packet"
+        }
       }
     ],
     "targets": {
@@ -8787,6 +9146,244 @@
         "file": "Eigen/src/plugins/MatrixCwiseUnaryOps.h",
         "line": 40,
         "statement": "cwiseArg() const { return CwiseArgReturnType(derived()); }"
+      },
+      "bfloat16_impl::asinh": {
+        "file": "Eigen/src/Core/arch/Default/BFloat16.h",
+        "line": 528,
+        "statement": "return bfloat16(::asinhf(static_cast<float>(a)));",
+        "continuation": {
+          "line": 527,
+          "statement": "EIGEN_STRONG_INLINE EIGEN_DEVICE_FUNC bfloat16 asinh(const bfloat16& a) {"
+        },
+        "function_id": "EF00568"
+      },
+      "bfloat16_impl::acosh": {
+        "file": "Eigen/src/Core/arch/Default/BFloat16.h",
+        "line": 531,
+        "statement": "return bfloat16(::acoshf(static_cast<float>(a)));",
+        "continuation": {
+          "line": 530,
+          "statement": "EIGEN_STRONG_INLINE EIGEN_DEVICE_FUNC bfloat16 acosh(const bfloat16& a) {"
+        },
+        "function_id": "EF00569"
+      },
+      "bfloat16_impl::atanh": {
+        "file": "Eigen/src/Core/arch/Default/BFloat16.h",
+        "line": 534,
+        "statement": "return bfloat16(::atanhf(static_cast<float>(a)));",
+        "continuation": {
+          "line": 533,
+          "statement": "EIGEN_STRONG_INLINE EIGEN_DEVICE_FUNC bfloat16 atanh(const bfloat16& a) {"
+        },
+        "function_id": "EF00570"
+      },
+      "NumTraits<long double>::dummy_precision": {
+        "file": "Eigen/src/Core/NumTraits.h",
+        "line": 260,
+        "statement": "static inline long double dummy_precision() { return 1e-15L; }",
+        "function_id": "EF00141"
+      },
+      "NumTraits<Array>::epsilon": {
+        "file": "Eigen/src/Core/NumTraits.h",
+        "line": 306,
+        "statement": "static inline RealScalar epsilon() { return NumTraits<RealScalar>::epsilon(); }",
+        "function_id": "EF00145"
+      },
+      "NumTraits<Array>::dummy_precision": {
+        "file": "Eigen/src/Core/NumTraits.h",
+        "line": 308,
+        "statement": "static inline RealScalar dummy_precision() { return NumTraits<RealScalar>::dummy_precision(); }",
+        "function_id": "EF00146"
+      },
+      "std_fallback::log1p": {
+        "file": "Eigen/src/Core/MathFunctions.h",
+        "line": 592,
+        "statement": "Scalar x1p = RealScalar(1) + x;",
+        "continuation": {
+          "line": 588,
+          "statement": "EIGEN_DEVICE_FUNC inline Scalar log1p(const Scalar& x) {"
+        },
+        "function_id": "EF00180"
+      },
+      "std_fallback::expm1": {
+        "file": "Eigen/src/Core/MathFunctions.h",
+        "line": 522,
+        "statement": "Scalar u = exp(x);",
+        "continuation": {
+          "line": 517,
+          "statement": "EIGEN_DEVICE_FUNC inline Scalar expm1(const Scalar& x) {"
+        },
+        "function_id": "EF00176"
+      },
+      "numext::log2(int)": {
+        "file": "Eigen/src/Core/MathFunctions.h",
+        "line": 1061,
+        "statement": "v = static_cast<uint32_t>(x);",
+        "continuation": {
+          "line": 1057,
+          "statement": "inline int log2(int x)"
+        },
+        "function_id": "EF00226"
+      },
+      "numext::tanh": {
+        "file": "Eigen/src/Core/MathFunctions.h",
+        "line": 1247,
+        "statement": "return tanh(x);",
+        "continuation": {
+          "line": 1245,
+          "statement": "T tanh(const T &x) {"
+        },
+        "function_id": "EF00246"
+      },
+      "ArrayBase::absolute_difference(scalar)": {
+        "file": "Eigen/src/plugins/ArrayCwiseBinaryOps.h",
+        "line": 83,
+        "statement": "return (absolute_difference)(Derived::PlainObject::Constant(rows(), cols(), other));",
+        "continuation": {
+          "line": 79,
+          "statement": "(absolute_difference)"
+        },
+        "function_id": "EF02641"
+      },
+      "GenericNumTraits::lowest": {
+        "file": "Eigen/src/Core/NumTraits.h",
+        "line": 225,
+        "statement": "return IsInteger ? (numext::numeric_limits<T>::min)()",
+        "continuation": {
+          "line": 224,
+          "statement": "static inline T lowest()  {"
+        },
+        "function_id": "EF00136"
+      },
+      "scalar_arg_op::packetOp": {
+        "file": "Eigen/src/Core/functors/UnaryFunctors.h",
+        "line": 142,
+        "statement": "{ return internal::parg(a); }",
+        "continuation": {
+          "line": 141,
+          "statement": "EIGEN_DEVICE_FUNC EIGEN_STRONG_INLINE const Packet packetOp(const Packet& a) const"
+        },
+        "function_id": "EF01928"
+      },
+      "scalar_expm1_op::packetOp": {
+        "file": "Eigen/src/Core/functors/UnaryFunctors.h",
+        "line": 306,
+        "statement": "EIGEN_DEVICE_FUNC inline Packet packetOp(const Packet& a) const { return internal::pexpm1(a); }",
+        "function_id": "EF01959"
+      },
+      "scalar_log1p_op::packetOp": {
+        "file": "Eigen/src/Core/functors/UnaryFunctors.h",
+        "line": 355,
+        "statement": "EIGEN_DEVICE_FUNC inline Packet packetOp(const Packet& a) const { return internal::plog1p(a); }",
+        "function_id": "EF01967"
+      },
+      "scalar_log10_op::packetOp": {
+        "file": "Eigen/src/Core/functors/UnaryFunctors.h",
+        "line": 375,
+        "statement": "EIGEN_DEVICE_FUNC inline Packet packetOp(const Packet& a) const { return internal::plog10(a); }",
+        "function_id": "EF01971"
+      },
+      "scalar_tan_op::packetOp": {
+        "file": "Eigen/src/Core/functors/UnaryFunctors.h",
+        "line": 500,
+        "statement": "EIGEN_DEVICE_FUNC inline Packet packetOp(const Packet& a) const { return internal::ptan(a); }",
+        "function_id": "EF01999"
+      },
+      "scalar_acos_op::packetOp": {
+        "file": "Eigen/src/Core/functors/UnaryFunctors.h",
+        "line": 519,
+        "statement": "EIGEN_DEVICE_FUNC inline Packet packetOp(const Packet& a) const { return internal::pacos(a); }",
+        "function_id": "EF02003"
+      },
+      "scalar_asin_op::packetOp": {
+        "file": "Eigen/src/Core/functors/UnaryFunctors.h",
+        "line": 538,
+        "statement": "EIGEN_DEVICE_FUNC inline Packet packetOp(const Packet& a) const { return internal::pasin(a); }",
+        "function_id": "EF02007"
+      },
+      "scalar_atan_op::packetOp": {
+        "file": "Eigen/src/Core/functors/UnaryFunctors.h",
+        "line": 558,
+        "statement": "EIGEN_DEVICE_FUNC inline Packet packetOp(const Packet& a) const { return internal::patan(a); }",
+        "function_id": "EF02011"
+      },
+      "scalar_sinh_op::packetOp": {
+        "file": "Eigen/src/Core/functors/UnaryFunctors.h",
+        "line": 626,
+        "statement": "EIGEN_DEVICE_FUNC inline Packet packetOp(const Packet& a) const { return internal::psinh(a); }",
+        "function_id": "EF02022"
+      },
+      "scalar_cosh_op::packetOp": {
+        "file": "Eigen/src/Core/functors/UnaryFunctors.h",
+        "line": 662,
+        "statement": "EIGEN_DEVICE_FUNC inline Packet packetOp(const Packet& a) const { return internal::pcosh(a); }",
+        "function_id": "EF02029"
+      },
+      "scalar_round_op::packetOp": {
+        "file": "Eigen/src/Core/functors/UnaryFunctors.h",
+        "line": 776,
+        "statement": "EIGEN_DEVICE_FUNC inline Packet packetOp(const Packet& a) const { return internal::pround(a); }",
+        "function_id": "EF02056"
+      },
+      "scalar_boolean_and_op::packetOp": {
+        "file": "Eigen/src/Core/functors/BinaryFunctors.h",
+        "line": 396,
+        "statement": "{ return internal::pand(a,b); }",
+        "continuation": {
+          "line": 395,
+          "statement": "EIGEN_DEVICE_FUNC EIGEN_STRONG_INLINE const Packet packetOp(const Packet& a, const Packet& b) const"
+        },
+        "function_id": "EF01884"
+      },
+      "scalar_boolean_or_op::packetOp": {
+        "file": "Eigen/src/Core/functors/BinaryFunctors.h",
+        "line": 415,
+        "statement": "{ return internal::por(a,b); }",
+        "continuation": {
+          "line": 414,
+          "statement": "EIGEN_DEVICE_FUNC EIGEN_STRONG_INLINE const Packet packetOp(const Packet& a, const Packet& b) const"
+        },
+        "function_id": "EF01888"
+      },
+      "scalar_boolean_xor_op::packetOp": {
+        "file": "Eigen/src/Core/functors/BinaryFunctors.h",
+        "line": 434,
+        "statement": "{ return internal::pxor(a,b); }",
+        "continuation": {
+          "line": 433,
+          "statement": "EIGEN_DEVICE_FUNC EIGEN_STRONG_INLINE const Packet packetOp(const Packet& a, const Packet& b) const"
+        },
+        "function_id": "EF01892"
+      },
+      "bind1st_op::packetOp": {
+        "file": "Eigen/src/Core/functors/BinaryFunctors.h",
+        "line": 490,
+        "statement": "{ return BinaryOp::packetOp(internal::pset1<Packet>(m_value), b); }",
+        "continuation": {
+          "line": 489,
+          "statement": "EIGEN_DEVICE_FUNC EIGEN_STRONG_INLINE const Packet packetOp(const Packet& b) const"
+        },
+        "function_id": "EF01899"
+      },
+      "bind2nd_op::packetOp": {
+        "file": "Eigen/src/Core/functors/BinaryFunctors.h",
+        "line": 509,
+        "statement": "{ return BinaryOp::packetOp(a,internal::pset1<Packet>(m_value)); }",
+        "continuation": {
+          "line": 508,
+          "statement": "EIGEN_DEVICE_FUNC EIGEN_STRONG_INLINE const Packet packetOp(const Packet& a) const"
+        },
+        "function_id": "EF01902"
+      },
+      "scalar_pow_op::packetOp": {
+        "file": "Eigen/src/Core/functors/BinaryFunctors.h",
+        "line": 311,
+        "statement": "return generic_pow(a,b);",
+        "continuation": {
+          "line": 309,
+          "statement": "EIGEN_DEVICE_FUNC EIGEN_STRONG_INLINE const Packet packetOp(const Packet& a, const Packet& b) const"
+        },
+        "function_id": "EF01872"
       }
     }
   },
@@ -9858,6 +10455,14 @@
             "occurrences": 12
           }
         }
+      },
+      {
+        "name": "strided_packet_mapper",
+        "upstream": "blasutil.cpp",
+        "checks": {
+          "35": "strided_load",
+          "90": "strided_store_and_gaps"
+        }
       }
     ],
     "targets": {
@@ -9900,6 +10505,26 @@
         "file": "Eigen/src/Core/util/BlasUtil.h",
         "line": 227,
         "statement": "pbm.store(m_data, m_stride, i, j, block);"
+      },
+      "blas_data_mapper::loadPacket(stride 2)": {
+        "file": "Eigen/src/Core/util/BlasUtil.h",
+        "line": 289,
+        "statement": "return pgather<Scalar,PacketType>(&operator()(i, j),m_incr.value());",
+        "continuation": {
+          "line": 288,
+          "statement": "EIGEN_DEVICE_FUNC EIGEN_ALWAYS_INLINE PacketType loadPacket(Index i, Index j) const {"
+        },
+        "function_id": "EF02718"
+      },
+      "blas_data_mapper::storePacketBlock(stride 2)": {
+        "file": "Eigen/src/Core/util/BlasUtil.h",
+        "line": 376,
+        "statement": "spb.store(this, i,j,block);",
+        "continuation": {
+          "line": 374,
+          "statement": "EIGEN_DEVICE_FUNC EIGEN_ALWAYS_INLINE void storePacketBlock(Index i, Index j, const PacketBlock<SubPacket, n>&block) const {"
+        },
+        "function_id": "EF02728"
       }
     }
   },
@@ -11336,6 +11961,14 @@
           "71": "raw_bits_71",
           "72": "raw_bits_72"
         }
+      },
+      {
+        "name": "complex_and_default_half",
+        "upstream": "half_float.cpp",
+        "checks": {
+          "44": "complex_real_half",
+          "46": "default_half_zero"
+        }
       }
     ],
     "targets": {
@@ -11577,6 +12210,22 @@
         "file": "Eigen/src/Core/arch/Default/Half.h",
         "line": 147,
         "statement": ": half_impl::half_base(half_impl::raw_uint16_to_half(b ? 0x3c00 : 0)) {}"
+      },
+      "half_impl::__half_raw::__half_raw": {
+        "file": "Eigen/src/Core/arch/Default/Half.h",
+        "line": 90,
+        "statement": "EIGEN_DEVICE_FUNC EIGEN_CONSTEXPR __half_raw() : x(0) {}",
+        "function_id": "EF00418"
+      },
+      "half::half(complex)": {
+        "file": "Eigen/src/Core/arch/Default/Half.h",
+        "line": 158,
+        "statement": ": half_impl::half_base(half_impl::float_to_half_rtne(static_cast<float>(c.real()))) {}",
+        "continuation": {
+          "line": 157,
+          "statement": "explicit EIGEN_DEVICE_FUNC half(std::complex<RealScalar> c)"
+        },
+        "function_id": "EF00427"
       }
     }
   },
@@ -11778,6 +12427,24 @@
           "90": "raw_bits_90",
           "110": "raw_bits_110",
           "111": "raw_bits_111"
+        }
+      },
+      {
+        "name": "complex_and_finite_bfloat",
+        "upstream": "bfloat16_float.cpp",
+        "checks": {
+          "68": "complex_real_bfloat",
+          "153": "finite_value",
+          "165": "infinite_value",
+          "166": "nan_value"
+        }
+      },
+      {
+        "name": "bfloat_remainder",
+        "upstream": "half_float.cpp",
+        "checks": {
+          "273": "positive_remainder",
+          "275": "negative_remainder"
         }
       }
     ],
@@ -11998,6 +12665,36 @@
         "file": "Eigen/src/Core/arch/Default/BFloat16.h",
         "line": 62,
         "statement": ": bfloat16_impl::bfloat16_base(bfloat16_impl::raw_uint16_to_bfloat16(b ? 0x3f80 : 0)) {}"
+      },
+      "bfloat16::bfloat16(complex)": {
+        "file": "Eigen/src/Core/arch/Default/BFloat16.h",
+        "line": 75,
+        "statement": ": bfloat16_impl::bfloat16_base(bfloat16_impl::float_to_bfloat16_rtne<false>(static_cast<float>(val.real()))) {}",
+        "continuation": {
+          "line": 74,
+          "statement": "explicit EIGEN_DEVICE_FUNC EIGEN_CONSTEXPR bfloat16(const std::complex<RealScalar>& val)"
+        },
+        "function_id": "EF00508"
+      },
+      "numext::isfinite": {
+        "file": "Eigen/src/Core/arch/Default/BFloat16.h",
+        "line": 654,
+        "statement": "return (bfloat16_impl::isfinite)(h);",
+        "continuation": {
+          "line": 653,
+          "statement": "bool (isfinite)(const Eigen::bfloat16& h) {"
+        },
+        "function_id": "EF00591"
+      },
+      "bfloat16_impl::fmod": {
+        "file": "Eigen/src/Core/arch/Default/BFloat16.h",
+        "line": 550,
+        "statement": "return bfloat16(::fmodf(static_cast<float>(a), static_cast<float>(b)));",
+        "continuation": {
+          "line": 549,
+          "statement": "EIGEN_STRONG_INLINE EIGEN_DEVICE_FUNC bfloat16 fmod(const bfloat16& a, const bfloat16& b) {"
+        },
+        "function_id": "EF00575"
       }
     }
   },
@@ -12153,6 +12850,15 @@
           "503": "expression_503",
           "522": "expression_522"
         }
+      },
+      {
+        "name": "view_evaluator_writes",
+        "upstream": "evaluators.cpp",
+        "checks": {
+          "310": "block_two_indices",
+          "317": "block_one_index",
+          "389": "diagonal_offset"
+        }
       }
     ],
     "targets": {
@@ -12175,6 +12881,36 @@
         "file": "Eigen/src/Core/AssignEvaluator.h",
         "line": 879,
         "statement": "dense_assignment_loop<Kernel>::run(kernel);"
+      },
+      "unary_evaluator::coeffRef(block,row,col)": {
+        "file": "Eigen/src/Core/CoreEvaluators.h",
+        "line": 1087,
+        "statement": "return m_argImpl.coeffRef(m_startRow.value() + row, m_startCol.value() + col);",
+        "continuation": {
+          "line": 1085,
+          "statement": "Scalar& coeffRef(Index row, Index col)"
+        },
+        "function_id": "EF02446"
+      },
+      "unary_evaluator::coeffRef(block,index)": {
+        "file": "Eigen/src/Core/CoreEvaluators.h",
+        "line": 1093,
+        "statement": "return linear_coeffRef_impl(index, bool_constant<ForwardLinearAccess>());",
+        "continuation": {
+          "line": 1091,
+          "statement": "Scalar& coeffRef(Index index)"
+        },
+        "function_id": "EF02447"
+      },
+      "evaluator::coeffRef(diagonal,row,col)": {
+        "file": "Eigen/src/Core/CoreEvaluators.h",
+        "line": 1601,
+        "statement": "return m_argImpl.coeffRef(row + rowOffset(), row + colOffset());",
+        "continuation": {
+          "line": 1599,
+          "statement": "Scalar& coeffRef(Index row, Index)"
+        },
+        "function_id": "EF02488"
       }
     }
   },
@@ -22114,6 +22850,840 @@
         "file": "Eigen/src/Core/util/Memory.h",
         "line": 896,
         "statement": "internal::aligned_free(p);"
+      }
+    }
+  },
+  "packetmath_neon": {
+    "source": "test_packetmath_modi.cpp",
+    "log": "packetmath_neon_unit_test.json",
+    "repeats": 10,
+    "suites": [
+      {
+        "name": "paddsub_Packet2f",
+        "upstream": "packetmath.cpp",
+        "checks": {
+          "462": "odd_lanes_add",
+          "463": "even_lanes_subtract"
+        }
+      },
+      {
+        "name": "paddsub_Packet4f",
+        "upstream": "packetmath.cpp",
+        "checks": {
+          "462": "odd_lanes_add",
+          "463": "even_lanes_subtract"
+        }
+      },
+      {
+        "name": "pmadd_Packet4c",
+        "upstream": "packetmath.cpp",
+        "checks": {
+          "1136": "integer_multiply_add"
+        }
+      },
+      {
+        "name": "pmadd_Packet8c",
+        "upstream": "packetmath.cpp",
+        "checks": {
+          "1136": "integer_multiply_add"
+        }
+      },
+      {
+        "name": "pmadd_Packet16c",
+        "upstream": "packetmath.cpp",
+        "checks": {
+          "1136": "integer_multiply_add"
+        }
+      },
+      {
+        "name": "pmadd_Packet4uc",
+        "upstream": "packetmath.cpp",
+        "checks": {
+          "1136": "integer_multiply_add"
+        }
+      },
+      {
+        "name": "pmadd_Packet8uc",
+        "upstream": "packetmath.cpp",
+        "checks": {
+          "1136": "integer_multiply_add"
+        }
+      },
+      {
+        "name": "pmadd_Packet16uc",
+        "upstream": "packetmath.cpp",
+        "checks": {
+          "1136": "integer_multiply_add"
+        }
+      },
+      {
+        "name": "pmadd_Packet4s",
+        "upstream": "packetmath.cpp",
+        "checks": {
+          "1136": "integer_multiply_add"
+        }
+      },
+      {
+        "name": "pmadd_Packet8s",
+        "upstream": "packetmath.cpp",
+        "checks": {
+          "1136": "integer_multiply_add"
+        }
+      },
+      {
+        "name": "pmadd_Packet4us",
+        "upstream": "packetmath.cpp",
+        "checks": {
+          "1136": "integer_multiply_add"
+        }
+      },
+      {
+        "name": "pmadd_Packet8us",
+        "upstream": "packetmath.cpp",
+        "checks": {
+          "1136": "integer_multiply_add"
+        }
+      },
+      {
+        "name": "pmadd_Packet2i",
+        "upstream": "packetmath.cpp",
+        "checks": {
+          "1136": "integer_multiply_add"
+        }
+      },
+      {
+        "name": "pmadd_Packet4i",
+        "upstream": "packetmath.cpp",
+        "checks": {
+          "1136": "integer_multiply_add"
+        }
+      },
+      {
+        "name": "pmadd_Packet2ui",
+        "upstream": "packetmath.cpp",
+        "checks": {
+          "1136": "integer_multiply_add"
+        }
+      },
+      {
+        "name": "pmadd_Packet4ui",
+        "upstream": "packetmath.cpp",
+        "checks": {
+          "1136": "integer_multiply_add"
+        }
+      },
+      {
+        "name": "paddsub_Packet2d",
+        "upstream": "packetmath.cpp",
+        "checks": {
+          "462": "odd_lanes_add",
+          "463": "even_lanes_subtract"
+        }
+      },
+      {
+        "name": "bits_Packet2ui_to_Packet2f",
+        "upstream": "packetmath.cpp",
+        "checks": {
+          "170": "preserve_all_bytes"
+        }
+      },
+      {
+        "name": "bits_Packet4ui_to_Packet4f",
+        "upstream": "packetmath.cpp",
+        "checks": {
+          "170": "preserve_all_bytes"
+        }
+      },
+      {
+        "name": "bits_Packet4uc_to_Packet4c",
+        "upstream": "packetmath.cpp",
+        "checks": {
+          "170": "preserve_all_bytes"
+        }
+      },
+      {
+        "name": "bits_Packet8uc_to_Packet8c",
+        "upstream": "packetmath.cpp",
+        "checks": {
+          "170": "preserve_all_bytes"
+        }
+      },
+      {
+        "name": "bits_Packet16uc_to_Packet16c",
+        "upstream": "packetmath.cpp",
+        "checks": {
+          "170": "preserve_all_bytes"
+        }
+      },
+      {
+        "name": "bits_Packet4c_to_Packet4uc",
+        "upstream": "packetmath.cpp",
+        "checks": {
+          "170": "preserve_all_bytes"
+        }
+      },
+      {
+        "name": "bits_Packet8c_to_Packet8uc",
+        "upstream": "packetmath.cpp",
+        "checks": {
+          "170": "preserve_all_bytes"
+        }
+      },
+      {
+        "name": "bits_Packet16c_to_Packet16uc",
+        "upstream": "packetmath.cpp",
+        "checks": {
+          "170": "preserve_all_bytes"
+        }
+      },
+      {
+        "name": "bits_Packet4us_to_Packet4s",
+        "upstream": "packetmath.cpp",
+        "checks": {
+          "170": "preserve_all_bytes"
+        }
+      },
+      {
+        "name": "bits_Packet8us_to_Packet8s",
+        "upstream": "packetmath.cpp",
+        "checks": {
+          "170": "preserve_all_bytes"
+        }
+      },
+      {
+        "name": "bits_Packet4s_to_Packet4us",
+        "upstream": "packetmath.cpp",
+        "checks": {
+          "170": "preserve_all_bytes"
+        }
+      },
+      {
+        "name": "bits_Packet8s_to_Packet8us",
+        "upstream": "packetmath.cpp",
+        "checks": {
+          "170": "preserve_all_bytes"
+        }
+      },
+      {
+        "name": "bits_Packet2ui_to_Packet2i",
+        "upstream": "packetmath.cpp",
+        "checks": {
+          "170": "preserve_all_bytes"
+        }
+      },
+      {
+        "name": "bits_Packet4ui_to_Packet4i",
+        "upstream": "packetmath.cpp",
+        "checks": {
+          "170": "preserve_all_bytes"
+        }
+      },
+      {
+        "name": "bits_Packet2f_to_Packet2ui",
+        "upstream": "packetmath.cpp",
+        "checks": {
+          "170": "preserve_all_bytes"
+        }
+      },
+      {
+        "name": "bits_Packet2i_to_Packet2ui",
+        "upstream": "packetmath.cpp",
+        "checks": {
+          "170": "preserve_all_bytes"
+        }
+      },
+      {
+        "name": "bits_Packet4f_to_Packet4ui",
+        "upstream": "packetmath.cpp",
+        "checks": {
+          "170": "preserve_all_bytes"
+        }
+      },
+      {
+        "name": "bits_Packet4i_to_Packet4ui",
+        "upstream": "packetmath.cpp",
+        "checks": {
+          "170": "preserve_all_bytes"
+        }
+      },
+      {
+        "name": "bits_Packet2ul_to_Packet2l",
+        "upstream": "packetmath.cpp",
+        "checks": {
+          "170": "preserve_all_bytes"
+        }
+      },
+      {
+        "name": "bits_Packet2l_to_Packet2ul",
+        "upstream": "packetmath.cpp",
+        "checks": {
+          "170": "preserve_all_bytes"
+        }
+      },
+      {
+        "name": "bits_Packet2ul_to_Packet2d",
+        "upstream": "packetmath.cpp",
+        "checks": {
+          "170": "preserve_all_bytes"
+        }
+      },
+      {
+        "name": "bits_Packet2d_to_Packet2ul",
+        "upstream": "packetmath.cpp",
+        "checks": {
+          "170": "preserve_all_bytes"
+        }
+      },
+      {
+        "name": "bits_Packet4i_to_Packet2d",
+        "upstream": "packetmath.cpp",
+        "checks": {
+          "170": "preserve_all_bytes"
+        }
+      },
+      {
+        "name": "bits_Packet2d_to_Packet4i",
+        "upstream": "packetmath.cpp",
+        "checks": {
+          "170": "preserve_all_bytes"
+        }
+      },
+      {
+        "name": "scalar_cast_widths",
+        "upstream": "packetmath.cpp",
+        "checks": {
+          "170": {
+            "name": "scalar_cast",
+            "occurrences": 4
+          }
+        }
+      },
+      {
+        "name": "mixed_conjugation",
+        "upstream": "packetmath.cpp",
+        "checks": {
+          "1124": "both_multiply",
+          "1132": {
+            "name": "mixed_multiply_add",
+            "occurrences": 2
+          },
+          "1165": "flip_components"
+        }
+      }
+    ],
+    "targets": {
+      "paddsub(Packet2f)": {
+        "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
+        "line": 827,
+        "statement": "return padd(a, pxor(mask, b));",
+        "continuation": {
+          "line": 825,
+          "statement": "template<> EIGEN_STRONG_INLINE Packet2f paddsub<Packet2f>(const Packet2f& a, const Packet2f & b) {"
+        },
+        "function_id": "EF00697"
+      },
+      "paddsub(Packet4f)": {
+        "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
+        "line": 832,
+        "statement": "return padd(a, pxor(mask, b));",
+        "continuation": {
+          "line": 830,
+          "statement": "template<> EIGEN_STRONG_INLINE Packet4f paddsub<Packet4f>(const Packet4f& a, const Packet4f& b) {"
+        },
+        "function_id": "EF00698"
+      },
+      "pmadd(Packet4c)": {
+        "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
+        "line": 1016,
+        "statement": "return vget_lane_s32(vreinterpret_s32_s8(vmla_s8(",
+        "continuation": {
+          "line": 1014,
+          "statement": "template<> EIGEN_STRONG_INLINE Packet4c pmadd(const Packet4c& a, const Packet4c& b, const Packet4c& c)"
+        },
+        "function_id": "EF00765"
+      },
+      "pmadd(Packet8c)": {
+        "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
+        "line": 1022,
+        "statement": "{ return vmla_s8(c,a,b); }",
+        "continuation": {
+          "line": 1021,
+          "statement": "template<> EIGEN_STRONG_INLINE Packet8c pmadd(const Packet8c& a, const Packet8c& b, const Packet8c& c)"
+        },
+        "function_id": "EF00766"
+      },
+      "pmadd(Packet16c)": {
+        "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
+        "line": 1024,
+        "statement": "{ return vmlaq_s8(c,a,b); }",
+        "continuation": {
+          "line": 1023,
+          "statement": "template<> EIGEN_STRONG_INLINE Packet16c pmadd(const Packet16c& a, const Packet16c& b, const Packet16c& c)"
+        },
+        "function_id": "EF00767"
+      },
+      "pmadd(Packet4uc)": {
+        "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
+        "line": 1027,
+        "statement": "return vget_lane_u32(vreinterpret_u32_u8(vmla_u8(",
+        "continuation": {
+          "line": 1025,
+          "statement": "template<> EIGEN_STRONG_INLINE Packet4uc pmadd(const Packet4uc& a, const Packet4uc& b, const Packet4uc& c)"
+        },
+        "function_id": "EF00768"
+      },
+      "pmadd(Packet8uc)": {
+        "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
+        "line": 1033,
+        "statement": "{ return vmla_u8(c,a,b); }",
+        "continuation": {
+          "line": 1032,
+          "statement": "template<> EIGEN_STRONG_INLINE Packet8uc pmadd(const Packet8uc& a, const Packet8uc& b, const Packet8uc& c)"
+        },
+        "function_id": "EF00769"
+      },
+      "pmadd(Packet16uc)": {
+        "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
+        "line": 1035,
+        "statement": "{ return vmlaq_u8(c,a,b); }",
+        "continuation": {
+          "line": 1034,
+          "statement": "template<> EIGEN_STRONG_INLINE Packet16uc pmadd(const Packet16uc& a, const Packet16uc& b, const Packet16uc& c)"
+        },
+        "function_id": "EF00770"
+      },
+      "pmadd(Packet4s)": {
+        "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
+        "line": 1037,
+        "statement": "{ return vmla_s16(c,a,b); }",
+        "continuation": {
+          "line": 1036,
+          "statement": "template<> EIGEN_STRONG_INLINE Packet4s pmadd(const Packet4s& a, const Packet4s& b, const Packet4s& c)"
+        },
+        "function_id": "EF00771"
+      },
+      "pmadd(Packet8s)": {
+        "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
+        "line": 1039,
+        "statement": "{ return vmlaq_s16(c,a,b); }",
+        "continuation": {
+          "line": 1038,
+          "statement": "template<> EIGEN_STRONG_INLINE Packet8s pmadd(const Packet8s& a, const Packet8s& b, const Packet8s& c)"
+        },
+        "function_id": "EF00772"
+      },
+      "pmadd(Packet4us)": {
+        "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
+        "line": 1041,
+        "statement": "{ return vmla_u16(c,a,b); }",
+        "continuation": {
+          "line": 1040,
+          "statement": "template<> EIGEN_STRONG_INLINE Packet4us pmadd(const Packet4us& a, const Packet4us& b, const Packet4us& c)"
+        },
+        "function_id": "EF00773"
+      },
+      "pmadd(Packet8us)": {
+        "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
+        "line": 1043,
+        "statement": "{ return vmlaq_u16(c,a,b); }",
+        "continuation": {
+          "line": 1042,
+          "statement": "template<> EIGEN_STRONG_INLINE Packet8us pmadd(const Packet8us& a, const Packet8us& b, const Packet8us& c)"
+        },
+        "function_id": "EF00774"
+      },
+      "pmadd(Packet2i)": {
+        "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
+        "line": 1045,
+        "statement": "{ return vmla_s32(c,a,b); }",
+        "continuation": {
+          "line": 1044,
+          "statement": "template<> EIGEN_STRONG_INLINE Packet2i pmadd(const Packet2i& a, const Packet2i& b, const Packet2i& c)"
+        },
+        "function_id": "EF00775"
+      },
+      "pmadd(Packet4i)": {
+        "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
+        "line": 1047,
+        "statement": "{ return vmlaq_s32(c,a,b); }",
+        "continuation": {
+          "line": 1046,
+          "statement": "template<> EIGEN_STRONG_INLINE Packet4i pmadd(const Packet4i& a, const Packet4i& b, const Packet4i& c)"
+        },
+        "function_id": "EF00776"
+      },
+      "pmadd(Packet2ui)": {
+        "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
+        "line": 1049,
+        "statement": "{ return vmla_u32(c,a,b); }",
+        "continuation": {
+          "line": 1048,
+          "statement": "template<> EIGEN_STRONG_INLINE Packet2ui pmadd(const Packet2ui& a, const Packet2ui& b, const Packet2ui& c)"
+        },
+        "function_id": "EF00777"
+      },
+      "pmadd(Packet4ui)": {
+        "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
+        "line": 1051,
+        "statement": "{ return vmlaq_u32(c,a,b); }",
+        "continuation": {
+          "line": 1050,
+          "statement": "template<> EIGEN_STRONG_INLINE Packet4ui pmadd(const Packet4ui& a, const Packet4ui& b, const Packet4ui& c)"
+        },
+        "function_id": "EF00778"
+      },
+      "paddsub(Packet2d)": {
+        "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
+        "line": 3534,
+        "statement": "return padd(a, pxor(mask, b));",
+        "continuation": {
+          "line": 3532,
+          "statement": "template<> EIGEN_STRONG_INLINE Packet2d paddsub<Packet2d>(const Packet2d& a, const Packet2d& b){"
+        },
+        "function_id": "EF01431"
+      },
+      "preinterpret<Packet2f, Packet2ui>": {
+        "file": "Eigen/src/Core/arch/NEON/TypeCasting.h",
+        "line": 1082,
+        "statement": "return vreinterpret_f32_u32(a);",
+        "continuation": {
+          "line": 1081,
+          "statement": "EIGEN_STRONG_INLINE Packet2f preinterpret<Packet2f, Packet2ui>(const Packet2ui& a) {"
+        },
+        "function_id": "EF01611"
+      },
+      "preinterpret<Packet4f, Packet4ui>": {
+        "file": "Eigen/src/Core/arch/NEON/TypeCasting.h",
+        "line": 1090,
+        "statement": "return vreinterpretq_f32_u32(a);",
+        "continuation": {
+          "line": 1089,
+          "statement": "EIGEN_STRONG_INLINE Packet4f preinterpret<Packet4f, Packet4ui>(const Packet4ui& a) {"
+        },
+        "function_id": "EF01613"
+      },
+      "preinterpret<Packet4c, Packet4uc>": {
+        "file": "Eigen/src/Core/arch/NEON/TypeCasting.h",
+        "line": 1095,
+        "statement": "return static_cast<Packet4c>(a);",
+        "continuation": {
+          "line": 1094,
+          "statement": "EIGEN_STRONG_INLINE Packet4c preinterpret<Packet4c, Packet4uc>(const Packet4uc& a) {"
+        },
+        "function_id": "EF01614"
+      },
+      "preinterpret<Packet8c, Packet8uc>": {
+        "file": "Eigen/src/Core/arch/NEON/TypeCasting.h",
+        "line": 1099,
+        "statement": "return vreinterpret_s8_u8(a);",
+        "continuation": {
+          "line": 1098,
+          "statement": "EIGEN_STRONG_INLINE Packet8c preinterpret<Packet8c, Packet8uc>(const Packet8uc& a) {"
+        },
+        "function_id": "EF01615"
+      },
+      "preinterpret<Packet16c, Packet16uc>": {
+        "file": "Eigen/src/Core/arch/NEON/TypeCasting.h",
+        "line": 1103,
+        "statement": "return vreinterpretq_s8_u8(a);",
+        "continuation": {
+          "line": 1102,
+          "statement": "EIGEN_STRONG_INLINE Packet16c preinterpret<Packet16c, Packet16uc>(const Packet16uc& a) {"
+        },
+        "function_id": "EF01616"
+      },
+      "preinterpret<Packet4uc, Packet4c>": {
+        "file": "Eigen/src/Core/arch/NEON/TypeCasting.h",
+        "line": 1108,
+        "statement": "return static_cast<Packet4uc>(a);",
+        "continuation": {
+          "line": 1107,
+          "statement": "EIGEN_STRONG_INLINE Packet4uc preinterpret<Packet4uc, Packet4c>(const Packet4c& a) {"
+        },
+        "function_id": "EF01617"
+      },
+      "preinterpret<Packet8uc, Packet8c>": {
+        "file": "Eigen/src/Core/arch/NEON/TypeCasting.h",
+        "line": 1112,
+        "statement": "return vreinterpret_u8_s8(a);",
+        "continuation": {
+          "line": 1111,
+          "statement": "EIGEN_STRONG_INLINE Packet8uc preinterpret<Packet8uc, Packet8c>(const Packet8c& a) {"
+        },
+        "function_id": "EF01618"
+      },
+      "preinterpret<Packet16uc, Packet16c>": {
+        "file": "Eigen/src/Core/arch/NEON/TypeCasting.h",
+        "line": 1116,
+        "statement": "return vreinterpretq_u8_s8(a);",
+        "continuation": {
+          "line": 1115,
+          "statement": "EIGEN_STRONG_INLINE Packet16uc preinterpret<Packet16uc, Packet16c>(const Packet16c& a) {"
+        },
+        "function_id": "EF01619"
+      },
+      "preinterpret<Packet4s, Packet4us>": {
+        "file": "Eigen/src/Core/arch/NEON/TypeCasting.h",
+        "line": 1121,
+        "statement": "return vreinterpret_s16_u16(a);",
+        "continuation": {
+          "line": 1120,
+          "statement": "EIGEN_STRONG_INLINE Packet4s preinterpret<Packet4s, Packet4us>(const Packet4us& a) {"
+        },
+        "function_id": "EF01620"
+      },
+      "preinterpret<Packet8s, Packet8us>": {
+        "file": "Eigen/src/Core/arch/NEON/TypeCasting.h",
+        "line": 1125,
+        "statement": "return vreinterpretq_s16_u16(a);",
+        "continuation": {
+          "line": 1124,
+          "statement": "EIGEN_STRONG_INLINE Packet8s preinterpret<Packet8s, Packet8us>(const Packet8us& a) {"
+        },
+        "function_id": "EF01621"
+      },
+      "preinterpret<Packet4us, Packet4s>": {
+        "file": "Eigen/src/Core/arch/NEON/TypeCasting.h",
+        "line": 1130,
+        "statement": "return vreinterpret_u16_s16(a);",
+        "continuation": {
+          "line": 1129,
+          "statement": "EIGEN_STRONG_INLINE Packet4us preinterpret<Packet4us, Packet4s>(const Packet4s& a) {"
+        },
+        "function_id": "EF01622"
+      },
+      "preinterpret<Packet8us, Packet8s>": {
+        "file": "Eigen/src/Core/arch/NEON/TypeCasting.h",
+        "line": 1134,
+        "statement": "return vreinterpretq_u16_s16(a);",
+        "continuation": {
+          "line": 1133,
+          "statement": "EIGEN_STRONG_INLINE Packet8us preinterpret<Packet8us, Packet8s>(const Packet8s& a) {"
+        },
+        "function_id": "EF01623"
+      },
+      "preinterpret<Packet2i, Packet2ui>": {
+        "file": "Eigen/src/Core/arch/NEON/TypeCasting.h",
+        "line": 1143,
+        "statement": "return vreinterpret_s32_u32(a);",
+        "continuation": {
+          "line": 1142,
+          "statement": "EIGEN_STRONG_INLINE Packet2i preinterpret<Packet2i, Packet2ui>(const Packet2ui& a) {"
+        },
+        "function_id": "EF01625"
+      },
+      "preinterpret<Packet4i, Packet4ui>": {
+        "file": "Eigen/src/Core/arch/NEON/TypeCasting.h",
+        "line": 1151,
+        "statement": "return vreinterpretq_s32_u32(a);",
+        "continuation": {
+          "line": 1150,
+          "statement": "EIGEN_STRONG_INLINE Packet4i preinterpret<Packet4i, Packet4ui>(const Packet4ui& a) {"
+        },
+        "function_id": "EF01627"
+      },
+      "preinterpret<Packet2ui, Packet2f>": {
+        "file": "Eigen/src/Core/arch/NEON/TypeCasting.h",
+        "line": 1156,
+        "statement": "return vreinterpret_u32_f32(a);",
+        "continuation": {
+          "line": 1155,
+          "statement": "EIGEN_STRONG_INLINE Packet2ui preinterpret<Packet2ui, Packet2f>(const Packet2f& a) {"
+        },
+        "function_id": "EF01628"
+      },
+      "preinterpret<Packet2ui, Packet2i>": {
+        "file": "Eigen/src/Core/arch/NEON/TypeCasting.h",
+        "line": 1160,
+        "statement": "return vreinterpret_u32_s32(a);",
+        "continuation": {
+          "line": 1159,
+          "statement": "EIGEN_STRONG_INLINE Packet2ui preinterpret<Packet2ui, Packet2i>(const Packet2i& a) {"
+        },
+        "function_id": "EF01629"
+      },
+      "preinterpret<Packet4ui, Packet4f>": {
+        "file": "Eigen/src/Core/arch/NEON/TypeCasting.h",
+        "line": 1164,
+        "statement": "return vreinterpretq_u32_f32(a);",
+        "continuation": {
+          "line": 1163,
+          "statement": "EIGEN_STRONG_INLINE Packet4ui preinterpret<Packet4ui, Packet4f>(const Packet4f& a) {"
+        },
+        "function_id": "EF01630"
+      },
+      "preinterpret<Packet4ui, Packet4i>": {
+        "file": "Eigen/src/Core/arch/NEON/TypeCasting.h",
+        "line": 1168,
+        "statement": "return vreinterpretq_u32_s32(a);",
+        "continuation": {
+          "line": 1167,
+          "statement": "EIGEN_STRONG_INLINE Packet4ui preinterpret<Packet4ui, Packet4i>(const Packet4i& a) {"
+        },
+        "function_id": "EF01631"
+      },
+      "preinterpret<Packet2l, Packet2ul>": {
+        "file": "Eigen/src/Core/arch/NEON/TypeCasting.h",
+        "line": 1173,
+        "statement": "return vreinterpretq_s64_u64(a);",
+        "continuation": {
+          "line": 1172,
+          "statement": "EIGEN_STRONG_INLINE Packet2l preinterpret<Packet2l, Packet2ul>(const Packet2ul& a) {"
+        },
+        "function_id": "EF01632"
+      },
+      "preinterpret<Packet2ul, Packet2l>": {
+        "file": "Eigen/src/Core/arch/NEON/TypeCasting.h",
+        "line": 1177,
+        "statement": "return vreinterpretq_u64_s64(a);",
+        "continuation": {
+          "line": 1176,
+          "statement": "EIGEN_STRONG_INLINE Packet2ul preinterpret<Packet2ul, Packet2l>(const Packet2l& a) {"
+        },
+        "function_id": "EF01633"
+      },
+      "preinterpret<Packet2d, Packet2ul>": {
+        "file": "Eigen/src/Core/arch/NEON/TypeCasting.h",
+        "line": 1384,
+        "statement": "return vreinterpretq_f64_u64(a);",
+        "continuation": {
+          "line": 1383,
+          "statement": "EIGEN_STRONG_INLINE Packet2d preinterpret<Packet2d, Packet2ul>(const Packet2ul& a) {"
+        },
+        "function_id": "EF01654"
+      },
+      "preinterpret<Packet2ul, Packet2d>": {
+        "file": "Eigen/src/Core/arch/NEON/TypeCasting.h",
+        "line": 1392,
+        "statement": "return vreinterpretq_u64_f64(a);",
+        "continuation": {
+          "line": 1391,
+          "statement": "EIGEN_STRONG_INLINE Packet2ul preinterpret<Packet2ul, Packet2d>(const Packet2d& a) {"
+        },
+        "function_id": "EF01656"
+      },
+      "preinterpret<Packet2d, Packet4i>": {
+        "file": "Eigen/src/Core/arch/NEON/TypeCasting.h",
+        "line": 1396,
+        "statement": "return vreinterpretq_f64_s32(a);",
+        "continuation": {
+          "line": 1395,
+          "statement": "EIGEN_STRONG_INLINE Packet2d preinterpret<Packet2d, Packet4i>(const Packet4i& a) {"
+        },
+        "function_id": "EF01657"
+      },
+      "preinterpret<Packet4i, Packet2d>": {
+        "file": "Eigen/src/Core/arch/NEON/TypeCasting.h",
+        "line": 1400,
+        "statement": "return vreinterpretq_s32_f64(a);",
+        "continuation": {
+          "line": 1399,
+          "statement": "EIGEN_STRONG_INLINE Packet4i preinterpret<Packet4i, Packet2d>(const Packet2d& a) {"
+        },
+        "function_id": "EF01658"
+      },
+      "pcast scalar (1 inputs)": {
+        "file": "Eigen/src/Core/GenericPacketMath.h",
+        "line": 189,
+        "statement": "return static_cast<TgtPacket>(a);",
+        "continuation": {
+          "line": 188,
+          "statement": "pcast(const SrcPacket& a) {"
+        },
+        "function_id": "EF00275"
+      },
+      "pcast scalar (2 inputs)": {
+        "file": "Eigen/src/Core/GenericPacketMath.h",
+        "line": 194,
+        "statement": "return static_cast<TgtPacket>(a);",
+        "continuation": {
+          "line": 193,
+          "statement": "pcast(const SrcPacket& a, const SrcPacket& /*b*/) {"
+        },
+        "function_id": "EF00276"
+      },
+      "pcast scalar (4 inputs)": {
+        "file": "Eigen/src/Core/GenericPacketMath.h",
+        "line": 199,
+        "statement": "return static_cast<TgtPacket>(a);",
+        "continuation": {
+          "line": 198,
+          "statement": "pcast(const SrcPacket& a, const SrcPacket& /*b*/, const SrcPacket& /*c*/, const SrcPacket& /*d*/) {"
+        },
+        "function_id": "EF00277"
+      },
+      "pcast scalar (8 inputs)": {
+        "file": "Eigen/src/Core/GenericPacketMath.h",
+        "line": 205,
+        "statement": "return static_cast<TgtPacket>(a);",
+        "continuation": {
+          "line": 203,
+          "statement": "pcast(const SrcPacket& a, const SrcPacket& /*b*/, const SrcPacket& /*c*/, const SrcPacket& /*d*/,"
+        },
+        "function_id": "EF00278"
+      },
+      "pcplxflip(scalar)": {
+        "file": "Eigen/src/Core/GenericPacketMath.h",
+        "line": 735,
+        "statement": "return Packet(numext::imag(a),numext::real(a));",
+        "continuation": {
+          "line": 733,
+          "statement": "template<typename Packet> EIGEN_DEVICE_FUNC inline Packet pcplxflip(const Packet& a)"
+        },
+        "function_id": "EF00359"
+      },
+      "conj_helper::pmadd(mixed)": {
+        "file": "Eigen/src/Core/arch/Default/ConjHelper.h",
+        "line": 68,
+        "statement": "{ return this->pmul(x, y) + c; }",
+        "continuation": {
+          "line": 67,
+          "statement": "pmadd(const LhsType& x, const RhsType& y, const ResultType& c) const"
+        },
+        "function_id": "EF00410"
+      },
+      "conj_helper::pmadd(both)": {
+        "file": "Eigen/src/Core/arch/Default/ConjHelper.h",
+        "line": 81,
+        "statement": "{ return this->pmul(x, y) + c; }",
+        "continuation": {
+          "line": 80,
+          "statement": "pmadd(const LhsScalar& x, const RhsScalar& y, const ResultType& c) const"
+        },
+        "function_id": "EF00412"
+      },
+      "conj_helper::pmul(both)": {
+        "file": "Eigen/src/Core/arch/Default/ConjHelper.h",
+        "line": 86,
+        "statement": "{ return numext::conj(x * y); }",
+        "continuation": {
+          "line": 85,
+          "statement": "pmul(const LhsScalar& x, const RhsScalar& y) const"
+        },
+        "function_id": "EF00413"
+      }
+    }
+  },
+  "lu_preallocated": {
+    "source": "test_lu_modi.cpp",
+    "log": "lu_preallocated_unit_test.json",
+    "repeats": 10,
+    "suites": [
+      {
+        "name": "preallocated_partial_piv",
+        "upstream": "lu.cpp",
+        "checks": {
+          "168": "reconstruct_after_compute",
+          "205": "uninitialized_matrix_access"
+        }
+      }
+    ],
+    "targets": {
+      "PartialPivLU::PartialPivLU(size)": {
+        "file": "Eigen/src/LU/PartialPivLU.h",
+        "line": 269,
+        "statement": "PartialPivLU<MatrixType>::PartialPivLU(Index size)",
+        "function_id": "EF04285"
       }
     }
   }

@@ -189,6 +189,23 @@ template<typename VectorType> void ref_vector(const VectorType& m)
   VERIFY_IS_APPROX(mat1, mat2);
 }
 
+#line 1 "test_ref_modi.cpp (const_ref_copies)"
+// [VERIFICATION] Repeat the shared-storage checks after copying a const
+// reference and constructing it from the mutable reference's base.
+static void const_ref_copies() {
+    MatrixXd m(2,2);
+    m << 1, 2, 3, 4;
+    Ref<MatrixXd> writable(m);
+    const RefBase<Ref<MatrixXd>>& base = writable;
+    Ref<const MatrixXd> original(base);
+    Ref<const MatrixXd> copied(original);
+#line 56 "upstream/test/ref.cpp"
+    VERIFY_IS_EQUAL(original, m);
+    writable(1,0) = -7.;
+#line 72 "upstream/test/ref.cpp"
+    VERIFY(copied.data() == m.data() && copied(1,0) == -7. && original(1,0) == -7.);
+}
+
 #line 1 "test_ref_modi.cpp (driver)"
 // [VERIFICATION] Register the selected original calls with the test runner.
 int main() {
@@ -198,5 +215,6 @@ int main() {
         eigen_test::run("float_3x5", [] { ref_matrix(Matrix<float,3,5>()); });
         eigen_test::run("fixed_vectors_3x5", [] { ref_vector_fixed_sizes<float,3,5>(); });
         eigen_test::run("vector_double4", [] { ref_vector(Vector4d()); });
+        eigen_test::run("const_ref_copies", [] { const_ref_copies(); });
     });
 }

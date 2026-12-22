@@ -166,6 +166,22 @@ void bug1684()
   VERIFY_IS_APPROX(m2, m1.rowwise().reverse().eval());
 }
 
+#line 1 "test_array_reverse_modi.cpp (const_reverse_views)"
+// [VERIFICATION] Keep the expression const and check independent indices.
+static void const_reverse_views() {
+    Matrix<double, 2, 3> m;
+    m << 1, 2, 3, 4, 5, 6;
+    const auto columns = m.colwise();
+    const auto rows = m.rowwise();
+    const auto reversed = m.reverse();
+#line 41 "upstream/test/array_reverse.cpp"
+    VERIFY(reversed.innerStride() == -m.innerStride() && reversed(0,0) == m(1,2));
+#line 79 "upstream/test/array_reverse.cpp"
+    VERIFY(columns.reverse()(0,1) == m(1,1) && columns.reverse()(1,2) == m(0,2));
+#line 87 "upstream/test/array_reverse.cpp"
+    VERIFY(rows.reverse()(0,0) == m(0,2) && rows.reverse()(1,2) == m(1,0));
+}
+
 #line 1 "test_array_reverse_modi.cpp (driver)"
 // [VERIFICATION] Register the original calls and record their checks.
 int main() {
@@ -175,5 +191,6 @@ int main() {
         eigen_test::run("double_4x4", [] { reverse(Matrix4d()); });
         eigen_test::run("extra_vector4f", [] { array_reverse_extra<0>(); });
         eigen_test::run("bug1684", [] { bug1684<0>(); });
+        eigen_test::run("const_reverse_views", [] { const_reverse_views(); });
     });
 }
