@@ -1949,6 +1949,14 @@
           "130": "restored_rank",
           "137": "normal_equation_after_reset"
         }
+      },
+      {
+        "name": "svd_exact_nonzero",
+        "upstream": "svd_common.h",
+        "checks": {
+          "118": "threshold_preserves_nonzero",
+          "130": "exact_zero_count"
+        }
       }
     ],
     "targets": {
@@ -2099,6 +2107,17 @@
           "statement": "Derived& setThreshold(Default_t)"
         },
         "function_id": "EF04217"
+      },
+      "SVDBase::nonzeroSingularValues": {
+        "file": "Eigen/src/SVD/SVDBase.h",
+        "line": 139,
+        "statement": "return m_nonzeroSingularValues;",
+        "continuation": {
+          "line": 136,
+          "statement": "Index nonzeroSingularValues() const"
+        },
+        "function_id": "EF04214",
+        "batch": 19
       }
     }
   },
@@ -7406,6 +7425,16 @@
           "48": "mixed_not_finite",
           "49": "array_not_finite"
         }
+      },
+      {
+        "name": "complex_special_values",
+        "upstream": "special_numbers.cpp",
+        "checks": {
+          "36": "finite_pair",
+          "40": "infinite_components",
+          "45": "nan_components",
+          "46": "reject_infinity"
+        }
       }
     ],
     "targets": {
@@ -7418,6 +7447,28 @@
         "file": "Eigen/src/Core/BooleanRedux.h",
         "line": 158,
         "statement": "return !((derived()-derived()).hasNaN());"
+      },
+      "isfinite_impl(complex)": {
+        "file": "Eigen/src/Core/MathFunctions.h",
+        "line": 1290,
+        "statement": "return (numext::isfinite)(numext::real(x)) && (numext::isfinite)(numext::imag(x));",
+        "continuation": {
+          "line": 1288,
+          "statement": "EIGEN_DEVICE_FUNC bool isfinite_impl(const std::complex<T>& x)"
+        },
+        "function_id": "EF00249",
+        "batch": 19
+      },
+      "isinf_impl(complex)": {
+        "file": "Eigen/src/Core/MathFunctions.h",
+        "line": 1302,
+        "statement": "return ((numext::isinf)(numext::real(x)) || (numext::isinf)(numext::imag(x))) && (!(numext::isnan)(x));",
+        "continuation": {
+          "line": 1300,
+          "statement": "EIGEN_DEVICE_FUNC bool isinf_impl(const std::complex<T>& x)"
+        },
+        "function_id": "EF00251",
+        "batch": 19
       }
     }
   },
@@ -8603,6 +8654,45 @@
         "checks": {
           "202": "square_by_packet"
         }
+      },
+      {
+        "name": "scalar_shift_widths",
+        "upstream": "array_cwise.cpp",
+        "checks": {
+          "654": "left_int",
+          "656": "left_long",
+          "659": "right_int",
+          "661": "right_long"
+        }
+      },
+      {
+        "name": "precision_digits",
+        "upstream": "array_cwise.cpp",
+        "checks": {
+          "431": "decimal_digits",
+          "457": "radix_and_array_digits"
+        }
+      },
+      {
+        "name": "scalar_boundaries",
+        "upstream": "array_cwise.cpp",
+        "checks": {
+          "196": "integer_power",
+          "379": "real_one_norm",
+          "420": "absdiff_widths",
+          "433": "complex_log1p",
+          "521": "complex_expm1"
+        }
+      },
+      {
+        "name": "comparison_boundaries",
+        "upstream": "array_cwise.cpp",
+        "checks": {
+          "323": "boolean_xor",
+          "410": "floating_tolerance",
+          "411": "integer_order",
+          "412": "boolean_order"
+        }
       }
     ],
     "targets": {
@@ -9384,6 +9474,248 @@
           "statement": "EIGEN_DEVICE_FUNC EIGEN_STRONG_INLINE const Packet packetOp(const Packet& a, const Packet& b) const"
         },
         "function_id": "EF01872"
+      },
+      "parithmetic_shift_right(int)": {
+        "file": "Eigen/src/Core/GenericPacketMath.h",
+        "line": 556,
+        "statement": "parithmetic_shift_right(const int& a) { return a >> N; }",
+        "function_id": "EF00334",
+        "batch": 19
+      },
+      "parithmetic_shift_right(long)": {
+        "file": "Eigen/src/Core/GenericPacketMath.h",
+        "line": 558,
+        "statement": "parithmetic_shift_right(const long int& a) { return a >> N; }",
+        "function_id": "EF00335",
+        "batch": 19
+      },
+      "plogical_shift_right(int)": {
+        "file": "Eigen/src/Core/GenericPacketMath.h",
+        "line": 562,
+        "statement": "plogical_shift_right(const int& a) { return static_cast<int>(static_cast<unsigned int>(a) >> N); }",
+        "function_id": "EF00336",
+        "batch": 19
+      },
+      "plogical_shift_right(long)": {
+        "file": "Eigen/src/Core/GenericPacketMath.h",
+        "line": 564,
+        "statement": "plogical_shift_right(const long int& a) { return static_cast<long>(static_cast<unsigned long>(a) >> N); }",
+        "function_id": "EF00337",
+        "batch": 19
+      },
+      "plogical_shift_left(int)": {
+        "file": "Eigen/src/Core/GenericPacketMath.h",
+        "line": 568,
+        "statement": "plogical_shift_left(const int& a) { return a << N; }",
+        "function_id": "EF00338",
+        "batch": 19
+      },
+      "plogical_shift_left(long)": {
+        "file": "Eigen/src/Core/GenericPacketMath.h",
+        "line": 570,
+        "statement": "plogical_shift_left(const long int& a) { return a << N; }",
+        "function_id": "EF00339",
+        "batch": 19
+      },
+      "default_digits10_impl::run(double)": {
+        "file": "Eigen/src/Core/NumTraits.h",
+        "line": 25,
+        "statement": "static int run() { return std::numeric_limits<T>::digits10; }",
+        "function_id": "EF00122",
+        "batch": 19
+      },
+      "default_digits_impl::run(double)": {
+        "file": "Eigen/src/Core/NumTraits.h",
+        "line": 56,
+        "statement": "static int run() { return std::numeric_limits<T>::digits; }",
+        "function_id": "EF00125",
+        "batch": 19
+      },
+      "GenericNumTraits::digits10": {
+        "file": "Eigen/src/Core/NumTraits.h",
+        "line": 190,
+        "statement": "return internal::default_digits10_impl<T>::run();",
+        "continuation": {
+          "line": 188,
+          "statement": "static inline int digits10()"
+        },
+        "function_id": "EF00130",
+        "batch": 19
+      },
+      "GenericNumTraits::digits": {
+        "file": "Eigen/src/Core/NumTraits.h",
+        "line": 196,
+        "statement": "return internal::default_digits_impl<T>::run();",
+        "continuation": {
+          "line": 194,
+          "statement": "static inline int digits()"
+        },
+        "function_id": "EF00131",
+        "batch": 19
+      },
+      "NumTraits<complex>::digits10": {
+        "file": "Eigen/src/Core/NumTraits.h",
+        "line": 281,
+        "statement": "static inline int digits10() { return NumTraits<Real>::digits10(); }",
+        "function_id": "EF00144",
+        "batch": 19
+      },
+      "NumTraits<Array>::digits10": {
+        "file": "Eigen/src/Core/NumTraits.h",
+        "line": 311,
+        "statement": "static inline int digits10() { return NumTraits<Scalar>::digits10(); }",
+        "function_id": "EF00147",
+        "batch": 19
+      },
+      "pow_impl::run(integer)": {
+        "file": "Eigen/src/Core/MathFunctions.h",
+        "line": 661,
+        "statement": "return res;",
+        "continuation": {
+          "line": 649,
+          "statement": "static EIGEN_DEVICE_FUNC inline ScalarX run(ScalarX x, ScalarY y)"
+        },
+        "function_id": "EF00184",
+        "batch": 19
+      },
+      "norm1_default_impl::run(real)": {
+        "file": "Eigen/src/Core/MathFunctions.h",
+        "line": 351,
+        "statement": "return abs(x);",
+        "continuation": {
+          "line": 348,
+          "statement": "static inline Scalar run(const Scalar& x)"
+        },
+        "function_id": "EF00168",
+        "batch": 19
+      },
+      "numext::absdiff(int)": {
+        "file": "Eigen/src/Core/MathFunctions.h",
+        "line": 969,
+        "statement": "return (x > y) ? x - y : y - x; // MISRA 8.0.1",
+        "continuation": {
+          "line": 967,
+          "statement": "EIGEN_ALWAYS_INLINE T absdiff(const T& x, const T& y)"
+        },
+        "function_id": "EF00211",
+        "batch": 19
+      },
+      "numext::absdiff(float)": {
+        "file": "Eigen/src/Core/MathFunctions.h",
+        "line": 974,
+        "statement": "return fabsf(x - y);",
+        "continuation": {
+          "line": 972,
+          "statement": "EIGEN_ALWAYS_INLINE float absdiff(const float& x, const float& y)"
+        },
+        "function_id": "EF00212",
+        "batch": 19
+      },
+      "numext::absdiff(long double)": {
+        "file": "Eigen/src/Core/MathFunctions.h",
+        "line": 986,
+        "statement": "return fabsl(x - y);",
+        "continuation": {
+          "line": 985,
+          "statement": "EIGEN_ALWAYS_INLINE long double absdiff(const long double& x, const long double& y) {"
+        },
+        "function_id": "EF00214",
+        "batch": 19
+      },
+      "log_impl::run(complex)": {
+        "file": "Eigen/src/Core/MathFunctions.h",
+        "line": 576,
+        "statement": "return complex_log(z);",
+        "continuation": {
+          "line": 574,
+          "statement": "EIGEN_DEVICE_FUNC static inline std::complex<Scalar> run(const std::complex<Scalar>& z)"
+        },
+        "function_id": "EF00179",
+        "batch": 19
+      },
+      "log1p_impl::run(complex)": {
+        "file": "Eigen/src/Core/MathFunctions.h",
+        "line": 619,
+        "statement": "return std_fallback::log1p(x);",
+        "continuation": {
+          "line": 616,
+          "statement": "EIGEN_DEVICE_FUNC static inline std::complex<RealScalar> run("
+        },
+        "function_id": "EF00182",
+        "batch": 19
+      },
+      "expm1_impl::run(complex)": {
+        "file": "Eigen/src/Core/MathFunctions.h",
+        "line": 1458,
+        "statement": "return std::complex<RealScalar>(real_part, er * s);",
+        "continuation": {
+          "line": 1438,
+          "statement": "EIGEN_DEVICE_FUNC static inline std::complex<RealScalar> run("
+        },
+        "function_id": "EF00268",
+        "batch": 19
+      },
+      "ArrayBase::operator^": {
+        "file": "Eigen/src/plugins/ArrayCwiseBinaryOps.h",
+        "line": 239,
+        "statement": "return CwiseBinaryOp<internal::scalar_boolean_xor_op, const Derived, const OtherDerived>(derived(),other.derived());",
+        "continuation": {
+          "line": 235,
+          "statement": "operator^(const EIGEN_CURRENT_STORAGE_BASE_CLASS<OtherDerived> &other) const"
+        },
+        "function_id": "EF02667",
+        "batch": 19
+      },
+      "scalar_boolean_xor_op::operator()": {
+        "file": "Eigen/src/Core/functors/BinaryFunctors.h",
+        "line": 431,
+        "statement": "EIGEN_DEVICE_FUNC EIGEN_STRONG_INLINE bool operator() (const bool& a, const bool& b) const { return a != b; } // MISRA 4.1.3, MISRA 7.0.1, MISRA 7.0.2, MISRA 7.0.6",
+        "function_id": "EF01891",
+        "batch": 19
+      },
+      "isApproxOrLessThan": {
+        "file": "Eigen/src/Core/MathFunctions.h",
+        "line": 1388,
+        "statement": "return scalar_fuzzy_impl<Scalar>::isApproxOrLessThan(x, y, precision);",
+        "continuation": {
+          "line": 1385,
+          "statement": "inline bool isApproxOrLessThan(const Scalar& x, const Scalar& y,"
+        },
+        "function_id": "EF00262",
+        "batch": 19
+      },
+      "scalar_fuzzy_default_impl::isApproxOrLessThan(real)": {
+        "file": "Eigen/src/Core/MathFunctions.h",
+        "line": 1329,
+        "statement": "return x <= y || isApprox(x, y, prec);",
+        "continuation": {
+          "line": 1327,
+          "statement": "static inline bool isApproxOrLessThan(const Scalar& x, const Scalar& y, const RealScalar& prec)"
+        },
+        "function_id": "EF00254",
+        "batch": 19
+      },
+      "scalar_fuzzy_default_impl::isApproxOrLessThan(integer)": {
+        "file": "Eigen/src/Core/MathFunctions.h",
+        "line": 1348,
+        "statement": "return x <= y;",
+        "continuation": {
+          "line": 1346,
+          "statement": "static inline bool isApproxOrLessThan(const Scalar& x, const Scalar& y, const RealScalar&)"
+        },
+        "function_id": "EF00257",
+        "batch": 19
+      },
+      "scalar_fuzzy_impl::isApproxOrLessThan(bool)": {
+        "file": "Eigen/src/Core/MathFunctions.h",
+        "line": 1425,
+        "statement": "return (!x) || y;",
+        "continuation": {
+          "line": 1423,
+          "statement": "static inline bool isApproxOrLessThan(const bool& x, const bool& y, const bool&)"
+        },
+        "function_id": "EF00267",
+        "batch": 19
       }
     }
   },
@@ -23176,6 +23508,15 @@
           },
           "1165": "flip_components"
         }
+      },
+      {
+        "name": "packet_memory_and_xor",
+        "upstream": "packetmath.cpp",
+        "checks": {
+          "419": "readonly_load",
+          "473": "broadcast_store",
+          "607": "xor_sign"
+        }
       }
     ],
     "targets": {
@@ -23668,6 +24009,39 @@
           "statement": "pmul(const LhsScalar& x, const RhsScalar& y) const"
         },
         "function_id": "EF00413"
+      },
+      "ploadt_ro(Packet4f)": {
+        "file": "Eigen/src/Core/GenericPacketMath.h",
+        "line": 978,
+        "statement": "return ploadt<Packet, LoadMode>(from);",
+        "continuation": {
+          "line": 976,
+          "statement": "EIGEN_DEVICE_FUNC EIGEN_ALWAYS_INLINE Packet ploadt_ro(const typename unpacket_traits<Packet>::type* from)"
+        },
+        "function_id": "EF00395",
+        "batch": 19
+      },
+      "pstore1(Packet4f)": {
+        "file": "Eigen/src/Core/GenericPacketMath.h",
+        "line": 938,
+        "statement": "pstore(to, pset1<Packet>(a));",
+        "continuation": {
+          "line": 936,
+          "statement": "inline void pstore1(typename unpacket_traits<Packet>::type* to, const typename unpacket_traits<Packet>::type& a)"
+        },
+        "function_id": "EF00391",
+        "batch": 19
+      },
+      "bytewise_bitwise_helper::bitwise_xor(float)": {
+        "file": "Eigen/src/Core/GenericPacketMath.h",
+        "line": 363,
+        "statement": "return binary(a, b, bit_xor<unsigned char>());",
+        "continuation": {
+          "line": 362,
+          "statement": "EIGEN_DEVICE_FUNC static inline T bitwise_xor(const T& a, const T& b) {"
+        },
+        "function_id": "EF00308",
+        "batch": 19
       }
     }
   },
@@ -23683,6 +24057,13 @@
           "168": "reconstruct_after_compute",
           "205": "uninitialized_matrix_access"
         }
+      },
+      {
+        "name": "lu_alias_reconstruction",
+        "upstream": "lu.cpp",
+        "checks": {
+          "168": "lu_alias_reconstruct"
+        }
       }
     ],
     "targets": {
@@ -23691,6 +24072,17 @@
         "line": 269,
         "statement": "PartialPivLU<MatrixType>::PartialPivLU(Index size)",
         "function_id": "EF04285"
+      },
+      "MatrixBase::lu": {
+        "file": "Eigen/src/LU/PartialPivLU.h",
+        "line": 593,
+        "statement": "return PartialPivLU<PlainObject>(eval());",
+        "continuation": {
+          "line": 591,
+          "statement": "MatrixBase<Derived>::lu() const"
+        },
+        "function_id": "EF04296",
+        "batch": 19
       }
     }
   }

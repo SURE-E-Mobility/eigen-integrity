@@ -17,6 +17,18 @@ using namespace Eigen;
 #include "../data/upstream/test/solverbase.h"
 
 #ifdef EIGEN_FUNCTIONAL_LU_PREALLOCATED
+#line 1 "test_lu_modi.cpp (lu_alias_reconstruction)"
+// [VERIFICATION] Repeat the upstream reconstruction through MatrixBase::lu().
+static void lu_alias_reconstruction() {
+    MatrixXf m1 = MatrixXf::Identity(3,3);
+    m1(0,0) = 0.f;
+    m1(0,1) = 1.f;
+    m1(1,0) = float(eigen_test::repeat + 1);
+    const auto plu = m1.lu();
+#line 168 "upstream/test/lu.cpp"
+    VERIFY_IS_APPROX(m1, plu.reconstructedMatrix());
+}
+
 // [VERIFICATION] Expand lu.cpp:249 into a functional check of the
 // preallocated solver, separate from the long dynamic LU runs.
 int main() {
@@ -33,6 +45,7 @@ int main() {
 #line 168 "upstream/test/lu.cpp"
             VERIFY_IS_APPROX(m1, plu.reconstructedMatrix());
         });
+        eigen_test::run("lu_alias_reconstruction", [] { lu_alias_reconstruction(); });
     });
 }
 #else

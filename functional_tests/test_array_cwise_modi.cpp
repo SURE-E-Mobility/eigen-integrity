@@ -778,6 +778,75 @@ static void packet_exponents() {
     VERIFY_IS_APPROX(op.packetOp(x, 2.f), x*x);
 }
 
+#line 1 "test_array_cwise_modi.cpp (scalar_shift_widths)"
+// [VERIFICATION] Use bounded positive left operands. Check sign extension
+// and zero fill independently for the two signed widths on ARM64.
+static void scalar_shift_widths() {
+    const int i = 4 * (eigen_test::repeat + 1);
+    const long j = 512L * (eigen_test::repeat + 1);
+#line 654 "upstream/test/array_cwise.cpp"
+    VERIFY(internal::plogical_shift_left<2>(i) == i * 4);
+#line 656 "upstream/test/array_cwise.cpp"
+    VERIFY(internal::plogical_shift_left<9>(j) == j * 512L);
+#line 659 "upstream/test/array_cwise.cpp"
+    VERIFY(internal::parithmetic_shift_right<2>(-i) == -i / 4 && internal::plogical_shift_right<2>(-i) == int(static_cast<unsigned>(-i) >> 2));
+#line 661 "upstream/test/array_cwise.cpp"
+    VERIFY(internal::parithmetic_shift_right<9>(-j) == -j / 512L && internal::plogical_shift_right<9>(-j) == static_cast<long>(static_cast<unsigned long>(-j) >> 9));
+}
+
+#line 1 "test_array_cwise_modi.cpp (precision_digits)"
+// [VERIFICATION] Extend the precision checks to radix and decimal digits.
+// Read through function pointers so constexpr calls are observable at runtime.
+static void precision_digits() {
+    auto volatile digits = &NumTraits<double>::digits;
+    auto volatile decimal = &NumTraits<double>::digits10;
+    auto volatile complex_digits = &NumTraits<std::complex<double>>::digits10;
+    auto volatile array_digits = &NumTraits<ArrayXXf>::digits10;
+#line 431 "upstream/test/array_cwise.cpp"
+    VERIFY(decimal() == std::numeric_limits<double>::digits10 && complex_digits() == std::numeric_limits<double>::digits10);
+#line 457 "upstream/test/array_cwise.cpp"
+    VERIFY(digits() == std::numeric_limits<double>::digits && array_digits() == std::numeric_limits<float>::digits10);
+}
+
+#line 1 "test_array_cwise_modi.cpp (scalar_boundaries)"
+// [VERIFICATION] Compare scalar forms with independent arithmetic and
+// standard-library references using the upstream identities.
+static void scalar_boundaries() {
+    const int i = eigen_test::repeat;
+    const double x = double(i) / 16.;
+    const std::complex<double> z(x, -0.125);
+#line 196 "upstream/test/array_cwise.cpp"
+    VERIFY(numext::pow(-i, 3) == -i*i*i && numext::pow(i, 0) == 1);
+#line 379 "upstream/test/array_cwise.cpp"
+    VERIFY(numext::norm1(-x) == x);
+#line 420 "upstream/test/array_cwise.cpp"
+    VERIFY(numext::absdiff(-i, i) == 2*i && numext::absdiff(float(i), -1.f) == float(i+1) && numext::absdiff(-1.L, static_cast<long double>(i)) == i+1.L);
+#line 433 "upstream/test/array_cwise.cpp"
+    VERIFY(std::abs(numext::log1p(z) - std::log(1.0 + z)) < 1.e-12);
+#line 521 "upstream/test/array_cwise.cpp"
+    VERIFY(std::abs(numext::expm1(z) - (std::exp(z) - 1.0)) < 1.e-12);
+}
+
+#line 1 "test_array_cwise_modi.cpp (comparison_boundaries)"
+// [VERIFICATION] Check exact and tolerant ordering separately. Exercise
+// all four Boolean pairs through the array XOR expression and scalar functor.
+static void comparison_boundaries() {
+    const int i = eigen_test::repeat;
+    const double x = double(i);
+    Array<bool, 4, 1> a, b;
+    a << false, false, true, true;
+    b << false, true, false, true;
+    const auto different = a ^ b;
+#line 323 "upstream/test/array_cwise.cpp"
+    VERIFY(!different.coeff(0) && different.coeff(1) && different.coeff(2) && !different.coeff(3));
+#line 410 "upstream/test/array_cwise.cpp"
+    VERIFY(internal::isApproxOrLessThan(x + 1.e-7, x, 1.e-6) && !internal::isApproxOrLessThan(x + 0.5, x, 1.e-6));
+#line 411 "upstream/test/array_cwise.cpp"
+    VERIFY(internal::isApproxOrLessThan(i, i, 0) && !internal::isApproxOrLessThan(i+1, i, 0));
+#line 412 "upstream/test/array_cwise.cpp"
+    VERIFY(internal::isApproxOrLessThan(false, true, false) && !internal::isApproxOrLessThan(true, false, false));
+}
+
 #line 1 "test_array_cwise_modi.cpp (driver)"
 // [VERIFICATION] Record each selected upstream call separately.
 int main() {
@@ -820,6 +889,18 @@ int main() {
         }
         for (eigen_test::repeat = 1; eigen_test::repeat <= EIGEN_FUNCTIONAL_TEST_REPEATS; ++eigen_test::repeat) {
             eigen_test::run("packet_exponents", [] { packet_exponents(); });
+        }
+        for (eigen_test::repeat = 1; eigen_test::repeat <= EIGEN_FUNCTIONAL_TEST_REPEATS; ++eigen_test::repeat) {
+            eigen_test::run("scalar_shift_widths", [] { scalar_shift_widths(); });
+        }
+        for (eigen_test::repeat = 1; eigen_test::repeat <= EIGEN_FUNCTIONAL_TEST_REPEATS; ++eigen_test::repeat) {
+            eigen_test::run("precision_digits", [] { precision_digits(); });
+        }
+        for (eigen_test::repeat = 1; eigen_test::repeat <= EIGEN_FUNCTIONAL_TEST_REPEATS; ++eigen_test::repeat) {
+            eigen_test::run("scalar_boundaries", [] { scalar_boundaries(); });
+        }
+        for (eigen_test::repeat = 1; eigen_test::repeat <= EIGEN_FUNCTIONAL_TEST_REPEATS; ++eigen_test::repeat) {
+            eigen_test::run("comparison_boundaries", [] { comparison_boundaries(); });
         }
     });
 }

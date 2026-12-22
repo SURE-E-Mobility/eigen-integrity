@@ -53,11 +53,29 @@ template<typename Scalar> void special_numbers()
   VERIFY(!mboth.array().allFinite());
 }
 
+#line 1 "test_special_numbers_modi.cpp (complex_special_values)"
+// [VERIFICATION] Place infinity and NaN in separate components of a scalar.
+static void complex_special_values() {
+    using C = std::complex<double>;
+    const double x = double(eigen_test::repeat);
+    const double inf = std::numeric_limits<double>::infinity();
+    const double nan = std::numeric_limits<double>::quiet_NaN();
+#line 36 "upstream/test/special_numbers.cpp"
+    VERIFY((numext::isfinite)(C(x,-x)) && !(numext::isinf)(C(x,-x)));
+#line 40 "upstream/test/special_numbers.cpp"
+    VERIFY((numext::isinf)(C(inf,x)) && (numext::isinf)(C(x,-inf)));
+#line 45 "upstream/test/special_numbers.cpp"
+    VERIFY(!(numext::isfinite)(C(nan,x)) && !(numext::isinf)(C(x,nan)));
+#line 46 "upstream/test/special_numbers.cpp"
+    VERIFY(!(numext::isfinite)(C(x,inf)) && !(numext::isfinite)(C(-inf,x)));
+}
+
 #line 1 "test_special_numbers_modi.cpp (driver)"
 // [VERIFICATION] Record each selected upstream call separately.
 int main() {
     return eigen_test::run_repeated([] {
         eigen_test::run("float_dynamic", [] { special_numbers<float>(); });
         eigen_test::run("double_dynamic", [] { special_numbers<double>(); });
+        eigen_test::run("complex_special_values", [] { complex_special_values(); });
     });
 }

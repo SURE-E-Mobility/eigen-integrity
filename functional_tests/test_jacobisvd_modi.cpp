@@ -362,6 +362,22 @@ static void restore_default_threshold() {
     VERIFY_IS_APPROX(m.adjoint()*(m*x), m.adjoint()*rhs);
 }
 
+#line 1 "test_jacobisvd_modi.cpp (svd_exact_nonzero)"
+// [VERIFICATION] Extend the upstream rank check. A threshold can lower
+// the numerical rank without making the smaller singular value zero.
+static void svd_exact_nonzero() {
+    Matrix2d m;
+    m << 1., 0., 0., 0.125;
+    JacobiSVD<Matrix2d, NoQRPreconditioner> svd(m, ComputeFullU | ComputeFullV);
+    svd.setThreshold(0.25);
+#line 118 "upstream/test/svd_common.h"
+    VERIFY(svd.nonzeroSingularValues() == 2 && svd.rank() == 1);
+    m(1,1) = 0.;
+    svd.compute(m, ComputeFullU | ComputeFullV);
+#line 130 "upstream/test/svd_common.h"
+    VERIFY(svd.nonzeroSingularValues() == 1 && svd.rank() == 1);
+}
+
 #line 1 "test_jacobisvd_modi.cpp (driver)"
 int main() {
     return eigen_test::run_repeated([] {
@@ -388,5 +404,6 @@ int main() {
         // [VERIFICATION] jacobisvd.cpp:121 runs once per upstream repetition.
         eigen_test::run("inf_nan_float", [] { svd_inf_nan<JacobiSVD<MatrixXf>, MatrixXf>(); });
         eigen_test::run("restore_default_threshold", [] { restore_default_threshold(); });
+        eigen_test::run("svd_exact_nonzero", [] { svd_exact_nonzero(); });
     });
 }

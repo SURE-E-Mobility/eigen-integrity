@@ -123,6 +123,24 @@ static void mixed_conjugation() {
     VERIFY(internal::pcplxflip(x) == Complex(x.imag(), x.real()));
 }
 
+#line 1 "test_packetmath_modi.cpp (packet_memory_and_xor)"
+// [VERIFICATION] Check all lanes of the generic load and broadcast helpers.
+// Toggle the sign bit using the scalar form of the upstream packet XOR.
+static void packet_memory_and_xor() {
+    using Packet = internal::Packet4f;
+    const float x = float(eigen_test::repeat);
+    EIGEN_ALIGN_MAX float src[4] = {x, -x, x+1.f, x+2.f};
+    EIGEN_ALIGN_MAX float dst[4];
+    internal::pstore(dst, internal::ploadt_ro<Packet, Aligned>(src));
+#line 419 "upstream/test/packetmath.cpp"
+    VERIFY(dst[0]==src[0] && dst[1]==src[1] && dst[2]==src[2] && dst[3]==src[3]);
+    internal::pstore1<Packet>(dst, x);
+#line 473 "upstream/test/packetmath.cpp"
+    VERIFY(dst[0]==x && dst[1]==x && dst[2]==x && dst[3]==x);
+#line 607 "upstream/test/packetmath.cpp"
+    VERIFY(internal::pxor(x, -0.0f) == -x);
+}
+
 #line 1 "test_packetmath_modi.cpp (NEON extension)"
 int main() {
     return eigen_test::run_repeated([] {
@@ -169,6 +187,7 @@ int main() {
         eigen_test::run("bits_Packet2d_to_Packet4i", [] { preserve_bits<internal::Packet4i, internal::Packet2d>(); });
         eigen_test::run("scalar_cast_widths", [] { scalar_cast_widths(); });
         eigen_test::run("mixed_conjugation", [] { mixed_conjugation(); });
+        eigen_test::run("packet_memory_and_xor", [] { packet_memory_and_xor(); });
     });
 }
 #else

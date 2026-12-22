@@ -4,6 +4,7 @@ set -euo pipefail
 root="$(cd -- "$(dirname -- "$0")/.." && pwd -P)"
 cd "$root"
 batch_number=0
+target_count=0
 if (( $# == 0 )); then
     set -- half_float bfloat16_float adjoint product_symm product_extra cholesky qr_colpivoting array_cwise packetmath
 elif [[ $# == 1 && $1 == --batch17 ]]; then
@@ -12,8 +13,13 @@ elif [[ $# == 1 && $1 == --batch17 ]]; then
         array_for_matrix array_cwise triangular permutationmatrices householder qr_colpivoting cholesky
 elif [[ $# == 1 && $1 == --batch18 ]]; then
     batch_number=18
+    target_count=114
     set -- lu_preallocated half_float bfloat16_float ref selfadjoint array_reverse \
         conservative_resize block evaluators blasutil nullary basicstuff jacobisvd array_cwise packetmath_neon
+elif [[ $# == 1 && $1 == --batch19 ]]; then
+    batch_number=19
+    target_count=33
+    set -- lu_preallocated packetmath_neon special_numbers array_cwise jacobisvd
 fi
 for tool in jq tar gzip tee; do
     command -v "$tool" >/dev/null || { echo "Missing command: $tool" >&2; exit 2; }
@@ -63,7 +69,7 @@ for name in "$@"; do
     printf '%s\t-\tNO_SUMMARY\t-\t-\t-\t-\t-\n' "$name" >> "$batch/results.tsv"
     status=1
 done
-if (( batch_number == 18 )); then
+if (( target_count > 0 )); then
     # Join only the new IDs to the runs just completed. A missing result
     # must stay visible even when compilation stopped before summary.json.
     trace="$batch/targets.tsv"
@@ -72,21 +78,22 @@ if (( batch_number == 18 )); then
         [[ $name == test ]] && continue
         summary="report/$name/$run/summary.json"
         if [[ $run == - || ! -s "$summary" ]]; then summary=/dev/null; fi
-        jq -r --arg name "$name" --arg run "$run" --slurpfile result "$summary" '
+        jq -r --arg name "$name" --arg run "$run" --argjson batch "$batch_number" --slurpfile result "$summary" '
             .[$name].targets | to_entries[] | select(.value.function_id != null)
+            | select((.value.batch // 18) == $batch)
             | ($result[0].targets[.key] // {}) as $hit
             | [$name, $run, .value.function_id, .key, ($hit.status // "NO_RESULT"),
                ($hit.line // .value.line), ($hit.line_hits // "-")] | @tsv
         ' functional_tests/cases.json >> "$trace"
     done < "$batch/results.tsv"
     printf '%s\0' "$trace" >> "$list"
-    awk -F '\t' 'NR>1 {
+    awk -F '\t' -v batch="$batch_number" -v expected_ids="$target_count" 'NR>1 {
         if (ids[$3]++) {duplicate++; next}
         total++
         if ($5=="EXECUTED") hits++; else print $3, $1, $4, $5, "line", $6
     } END {
-        printf "Batch 18 new target locations: %d/%d EXECUTED, %d duplicate IDs\n",hits,total,duplicate
-        if (total!=114 || duplicate || hits!=total) exit 1
+        printf "Batch %d new target locations: %d/%d EXECUTED, %d duplicate IDs\n",batch,hits,total,duplicate
+        if (total!=expected_ids || duplicate || hits!=total) exit 1
     }' "$trace" || status=1
 fi
 printf '%s\0' "$batch/revision.txt" "$batch/results.tsv" "$batch"/*.log >> "$list"
