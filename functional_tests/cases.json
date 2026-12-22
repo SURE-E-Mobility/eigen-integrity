@@ -10521,8 +10521,8 @@
         "line": 376,
         "statement": "spb.store(this, i,j,block);",
         "continuation": {
-          "line": 374,
-          "statement": "EIGEN_DEVICE_FUNC EIGEN_ALWAYS_INLINE void storePacketBlock(Index i, Index j, const PacketBlock<SubPacket, n>&block) const {"
+          "line": 377,
+          "statement": "}"
         },
         "function_id": "EF02728"
       }
@@ -11968,6 +11968,13 @@
         "checks": {
           "44": "complex_real_half",
           "46": "default_half_zero"
+        }
+      },
+      {
+        "name": "default_raw_half",
+        "upstream": "half_float.cpp",
+        "checks": {
+          "46": "default_raw_half_zero"
         }
       }
     ],

@@ -8,6 +8,7 @@
 // [VERIFICATION] Original scalar arithmetic, comparison and basic math on the GCC target.
 #define EIGEN_TEST_HALF_SCALAR
 #include "support/support.hpp"
+#include <new>
 #include <sstream>
 
 using Eigen::half;
@@ -338,6 +339,18 @@ static void complex_and_default_half() {
     VERIFY(numext::bit_cast<numext::uint16_t>(zero) == 0x0000);
 }
 
+#line 1 "test_half_float_modi.cpp (default_raw_half)"
+// [VERIFICATION] Keep the public half check above. Construct the raw
+// representation directly in nonzero storage and check the same zero bits.
+static void default_raw_half() {
+    using Raw = Eigen::half_impl::__half_raw;
+    alignas(Raw) unsigned char storage[sizeof(Raw)];
+    for (auto& byte : storage) byte = 0xff;
+    const Raw* raw = ::new (static_cast<void*>(storage)) Raw;
+#line 46 "upstream/test/half_float.cpp"
+    VERIFY(numext::bit_cast<numext::uint16_t>(half(*raw)) == 0x0000);
+}
+
 #line 1 "test_half_float_modi.cpp (driver)"
 // [VERIFICATION] Use the original repeat count through the existing report runner.
 int main() {
@@ -352,5 +365,6 @@ int main() {
         eigen_test::run("trait_bits", [] { check_trait_bits(); });
         eigen_test::run("conversion_bits", [] { conversion_bits(); });
         eigen_test::run("complex_and_default_half", [] { complex_and_default_half(); });
+        eigen_test::run("default_raw_half", [] { default_raw_half(); });
     });
 }
