@@ -282,8 +282,10 @@ void data_and_stride(const MatrixType& m)
 static void inner_storage_blocks() {
     Matrix4d m;
     m << 1., 2., 3., 4., 5., 6., 7., 8., 9., 10., 11., 12., 13., 14., 15., 16.;
-    const Matrix4d& cm = m;
-    Matrix<double, 4, 4, RowMajor> r = m;
+    // [VERIFICATION] innerVector uses Dynamic for the inner dimension.
+    // Match Block's constructor contract while keeping the same 4x4 data.
+    const MatrixXd cm = m;
+    Matrix<double, Dynamic, Dynamic, RowMajor> r = m;
     const auto& cr = r;
 #line 90 "upstream/test/block.cpp"
     VERIFY_IS_EQUAL(r.innerVector(1), m.row(1));

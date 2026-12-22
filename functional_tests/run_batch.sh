@@ -81,9 +81,15 @@ if (( batch17 )); then
             grep -m 3 -E 'error:|undefined reference|Killed' "$dir/build.log" | cut -c1-450 || true
             continue
         fi
-        if [[ $functional != PASS && -s "$dir/observations.csv" ]]; then
-            echo "$name: first failed comparisons"
-            grep -m 3 ',FAIL' "$dir/observations.csv" | cut -c1-300 || true
+        if [[ $functional != PASS ]]; then
+            jq -r --arg name "$name" '"\($name): exit=\(.exit_code), recorded=\(.observations), passed=\(.passed)"' "$dir/summary.json"
+            if [[ -s "$dir/run.log" ]]; then
+                head -n 3 "$dir/run.log" | cut -c1-450
+            fi
+            if [[ -s "$dir/observations.csv" ]] && grep -q ',FAIL' "$dir/observations.csv"; then
+                echo "$name: first failed comparisons"
+                grep -m 3 ',FAIL' "$dir/observations.csv" | cut -c1-300 || true
+            fi
         fi
         if [[ $coverage != CONFIRMED ]]; then
             jq -r --arg name "$name" '(.targets // {}) | to_entries[] | select(.value.status!="EXECUTED")
