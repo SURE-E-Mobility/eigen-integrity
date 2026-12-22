@@ -1113,6 +1113,15 @@
             "occurrences": 2
           }
         }
+      },
+      {
+        "name": "matrix_factor_access",
+        "upstream": "cholesky.cpp",
+        "checks": {
+          "88": "llt_from_matrix",
+          "160": "ldlt_from_view",
+          "176": "diagonal_storage"
+        }
       }
     ],
     "targets": {
@@ -1213,6 +1222,26 @@
       "LLT::matrixLLT": {
         "file": "Eigen/src/Cholesky/LLT.h",
         "line": 165,
+        "statement": "return m_matrix;"
+      },
+      "MatrixBase::llt": {
+        "file": "Eigen/src/Cholesky/LLT.h",
+        "line": 528,
+        "statement": "return LLT<PlainObject>(derived());"
+      },
+      "LLT::LLT(const EigenBase&)": {
+        "file": "Eigen/src/Cholesky/LLT.h",
+        "line": 109,
+        "statement": "compute(matrix.derived());"
+      },
+      "SelfAdjointView::ldlt": {
+        "file": "Eigen/src/Cholesky/LDLT.h",
+        "line": 655,
+        "statement": "return LDLT<PlainObject,UpLo>(m_matrix);"
+      },
+      "LDLT::matrixLDLT": {
+        "file": "Eigen/src/Cholesky/LDLT.h",
+        "line": 217,
         "statement": "return m_matrix;"
       }
     }
@@ -1399,6 +1428,15 @@
           "131": "right_sequence",
           "133": "dense_right_sequence"
         }
+      },
+      {
+        "name": "sequence_factories",
+        "upstream": "householder.cpp",
+        "checks": {
+          "105": "left_reflection",
+          "118": "inverse_reflection",
+          "131": "right_reflection"
+        }
       }
     ],
     "targets": {
@@ -1434,6 +1472,21 @@
           "line": 210,
           "statement": "ConjugateReturnType conjugate() const"
         }
+      },
+      "householderSequence": {
+        "file": "Eigen/src/Householder/HouseholderSequence.h",
+        "line": 475,
+        "statement": "return HouseholderSequence<VectorsType,CoeffsType,OnTheLeft>(v, h);"
+      },
+      "rightHouseholderSequence": {
+        "file": "Eigen/src/Householder/HouseholderSequence.h",
+        "line": 487,
+        "statement": "return HouseholderSequence<VectorsType,CoeffsType,OnTheRight>(v, h);"
+      },
+      "HouseholderSequence::inverse": {
+        "file": "Eigen/src/Householder/HouseholderSequence.h",
+        "line": 239,
+        "statement": "AdjointReturnType inverse() const { return adjoint(); }"
       }
     }
   },
@@ -1611,6 +1664,15 @@
           "113": "compute_status",
           "125": "reconstruct_wide"
         }
+      },
+      {
+        "name": "qr_threshold_and_transpose",
+        "upstream": "qr_colpivoting.cpp",
+        "checks": {
+          "114": "prescribed_rank",
+          "115": "restored_kernel",
+          "157": "transposed_solution"
+        }
       }
     ],
     "targets": {
@@ -1683,6 +1745,36 @@
         "file": "Eigen/src/QR/ColPivHouseholderQR.h",
         "line": 397,
         "statement": "return Success;"
+      },
+      "MatrixBase::colPivHouseholderQr": {
+        "file": "Eigen/src/QR/ColPivHouseholderQR.h",
+        "line": 652,
+        "statement": "return ColPivHouseholderQR<PlainObject>(eval());"
+      },
+      "ColPivHouseholderQR::ColPivHouseholderQR(const EigenBase&)": {
+        "file": "Eigen/src/QR/ColPivHouseholderQR.h",
+        "line": 138,
+        "statement": "compute(matrix.derived());"
+      },
+      "ColPivHouseholderQR::setThreshold(value)": {
+        "file": "Eigen/src/QR/ColPivHouseholderQR.h",
+        "line": 338,
+        "statement": "m_usePrescribedThreshold = true;"
+      },
+      "ColPivHouseholderQR::setThreshold(Default)": {
+        "file": "Eigen/src/QR/ColPivHouseholderQR.h",
+        "line": 353,
+        "statement": "m_usePrescribedThreshold = false;"
+      },
+      "ColPivHouseholderQR::_solve_impl_transposed": {
+        "file": "Eigen/src/QR/ColPivHouseholderQR.h",
+        "line": 596,
+        "statement": "const Index nonzero_pivots = nonzeroPivots();"
+      },
+      "HouseholderSequence::conjugateIf": {
+        "file": "Eigen/src/Householder/HouseholderSequence.h",
+        "line": 226,
+        "statement": "return ReturnType(m_vectors.template conjugateIf<Cond>(), m_coeffs.template conjugateIf<Cond>());"
       }
     }
   },
@@ -2431,6 +2523,15 @@
           "25": "row_vector_dimensions",
           "29": "column_vector_dimensions"
         }
+      },
+      {
+        "name": "resize_view_dimensions",
+        "upstream": "resize.cpp",
+        "checks": {
+          "20": "same_matrix_shape",
+          "25": "same_row_length",
+          "29": "same_column_length"
+        }
       }
     ],
     "targets": {
@@ -2458,6 +2559,21 @@
         "file": "Eigen/src/Core/PlainObjectBase.h",
         "line": 208,
         "statement": "m_storage.resize(size, 1, size);"
+      },
+      "DenseBase::nonZeros": {
+        "file": "Eigen/src/Core/DenseBase.h",
+        "line": 215,
+        "statement": "inline Index nonZeros() const { return size(); }"
+      },
+      "DenseBase::resize(size)": {
+        "file": "Eigen/src/Core/DenseBase.h",
+        "line": 244,
+        "statement": "eigen_assert(newSize == this->size()"
+      },
+      "DenseBase::resize(rows,cols)": {
+        "file": "Eigen/src/Core/DenseBase.h",
+        "line": 251,
+        "statement": "eigen_assert(rows == this->rows() && cols == this->cols()"
       }
     }
   },
@@ -2654,6 +2770,19 @@
           "69": "upper_empty_diagonal",
           "70": "lower_empty_diagonal"
         }
+      },
+      {
+        "name": "const_offset_views",
+        "upstream": "diagonal.cpp",
+        "checks": {
+          "39": "positive_size",
+          "40": "negative_size",
+          "44": "positive_first",
+          "46": "positive_scaled",
+          "54": "second_entry",
+          "64": "diagonal_address",
+          "66": "negative_first"
+        }
       }
     ],
     "targets": {
@@ -2671,6 +2800,41 @@
         "file": "Eigen/src/Core/Diagonal.h",
         "line": 229,
         "statement": "return typename DiagonalIndexReturnType<Index_>::Type(derived());"
+      },
+      "Diagonal::data const": {
+        "file": "Eigen/src/Core/Diagonal.h",
+        "line": 103,
+        "statement": "inline const Scalar* data() const { return &(m_matrix.coeffRef(rowOffset(), colOffset())); }"
+      },
+      "Diagonal::coeffRef(row,col)": {
+        "file": "Eigen/src/Core/Diagonal.h",
+        "line": 108,
+        "statement": "return m_matrix.coeffRef(row+rowOffset(), row+colOffset());"
+      },
+      "Diagonal::coeffRef(row,col) const": {
+        "file": "Eigen/src/Core/Diagonal.h",
+        "line": 113,
+        "statement": "return m_matrix.coeffRef(row+rowOffset(), row+colOffset());"
+      },
+      "Diagonal::coeff(row,col)": {
+        "file": "Eigen/src/Core/Diagonal.h",
+        "line": 118,
+        "statement": "return m_matrix.coeff(row+rowOffset(), row+colOffset());"
+      },
+      "Diagonal::coeffRef(index) const": {
+        "file": "Eigen/src/Core/Diagonal.h",
+        "line": 129,
+        "statement": "return m_matrix.coeffRef(idx+rowOffset(), idx+colOffset());"
+      },
+      "MatrixBase::diagonal(index) const": {
+        "file": "Eigen/src/Core/Diagonal.h",
+        "line": 210,
+        "statement": "return ConstDiagonalDynamicIndexReturnType(derived(), index);"
+      },
+      "MatrixBase::diagonal<index>() const": {
+        "file": "Eigen/src/Core/Diagonal.h",
+        "line": 238,
+        "statement": "return typename ConstDiagonalIndexReturnType<Index_>::Type(derived());"
       }
     }
   },
@@ -4408,6 +4572,15 @@
             "occurrences": 4
           }
         }
+      },
+      {
+        "name": "fixed_sequence_variants",
+        "upstream": "nullary.cpp",
+        "checks": {
+          "93": "sequential_fixed",
+          "108": "sequential_dynamic",
+          "112": "indexed_sequence"
+        }
       }
     ],
     "targets": {
@@ -4460,6 +4633,21 @@
         "file": "Eigen/src/Core/functors/NullaryFunctors.h",
         "line": 104,
         "statement": "if(m_use_divisor) return m_low + convert_index<Scalar>(i)/m_divisor;"
+      },
+      "DenseBase::NullaryExpr(functor)": {
+        "file": "Eigen/src/Core/CwiseNullaryOp.h",
+        "line": 165,
+        "statement": "return CwiseNullaryOp<CustomNullaryOp, PlainObject>(RowsAtCompileTime, ColsAtCompileTime, func);"
+      },
+      "DenseBase::LinSpaced(Sequential,size,low,high)": {
+        "file": "Eigen/src/Core/CwiseNullaryOp.h",
+        "line": 241,
+        "statement": "return DenseBase<Derived>::NullaryExpr(size, internal::linspaced_op<Scalar>(low,high,size));"
+      },
+      "DenseBase::LinSpaced(Sequential,low,high)": {
+        "file": "Eigen/src/Core/CwiseNullaryOp.h",
+        "line": 254,
+        "statement": "return DenseBase<Derived>::NullaryExpr(Derived::SizeAtCompileTime, internal::linspaced_op<Scalar>(low,high,Derived::SizeAtCompileTime));"
       }
     }
   },
@@ -4884,6 +5072,21 @@
           "166": "map_inverse_permutation_product"
         },
         "once": true
+      },
+      {
+        "name": "mapped_permutations_and_swaps",
+        "upstream": "permutationmatrices.cpp",
+        "checks": {
+          "47": "row_swap",
+          "52": "mapped_assignment",
+          "60": "inverse_as_dense",
+          "66": "inverse_product",
+          "68": "swap_sign",
+          "80": "identity_swaps",
+          "108": "swap_indices",
+          "130": "mapped_swaps",
+          "132": "inverse_swaps"
+        }
       }
     ],
     "targets": {
@@ -4931,6 +5134,91 @@
         "file": "Eigen/src/Core/MathFunctions.h",
         "line": 1344,
         "statement": "return x == y;"
+      },
+      "Map<PermutationMatrix>::Map(ptr)": {
+        "file": "Eigen/src/Core/PermutationMatrix.h",
+        "line": 417,
+        "statement": ": m_indices(indicesPtr)"
+      },
+      "PermutationMatrix::PermutationMatrix(permutation)": {
+        "file": "Eigen/src/Core/PermutationMatrix.h",
+        "line": 323,
+        "statement": ": m_indices(other.indices()) {}"
+      },
+      "PermutationMatrix::operator=(permutation)": {
+        "file": "Eigen/src/Core/PermutationMatrix.h",
+        "line": 348,
+        "statement": "m_indices = other.indices();"
+      },
+      "InverseImpl::toDenseMatrix": {
+        "file": "Eigen/src/Core/PermutationMatrix.h",
+        "line": 568,
+        "statement": "DenseMatrixType toDenseMatrix() const { return derived(); }"
+      },
+      "InverseImpl::evalTo": {
+        "file": "Eigen/src/Core/PermutationMatrix.h",
+        "line": 559,
+        "statement": "other.setZero();"
+      },
+      "inverse * permutation": {
+        "file": "Eigen/src/Core/PermutationMatrix.h",
+        "line": 236,
+        "statement": "{ return PlainPermutationType(internal::PermPermProduct_t::PermPermProduct, other.eval(), perm); } // MISRA 10.2.2"
+      },
+      "PermutationBase::determinant": {
+        "file": "Eigen/src/Core/PermutationMatrix.h",
+        "line": 264,
+        "statement": "return res;"
+      },
+      "TranspositionsBase::setIdentity": {
+        "file": "Eigen/src/Core/Transpositions.h",
+        "line": 65,
+        "statement": "for(StorageIndex i = 0; i < indices().size(); ++i)"
+      },
+      "TranspositionsBase::operator() const": {
+        "file": "Eigen/src/Core/Transpositions.h",
+        "line": 45,
+        "statement": "inline const StorageIndex& operator()(Index i) const { return indices()(i); }"
+      },
+      "TranspositionsBase::operator() mutable": {
+        "file": "Eigen/src/Core/Transpositions.h",
+        "line": 47,
+        "statement": "inline StorageIndex& operator()(Index i) { return indices()(i); }"
+      },
+      "TranspositionsBase::operator[] const": {
+        "file": "Eigen/src/Core/Transpositions.h",
+        "line": 49,
+        "statement": "inline const StorageIndex& operator[](Index i) const { return indices()(i); }"
+      },
+      "TranspositionsBase::operator[] mutable": {
+        "file": "Eigen/src/Core/Transpositions.h",
+        "line": 51,
+        "statement": "inline StorageIndex& operator[](Index i) { return indices()(i); }"
+      },
+      "Map<Transpositions>::Map(ptr)": {
+        "file": "Eigen/src/Core/Transpositions.h",
+        "line": 190,
+        "statement": ": m_indices(indicesPtr)"
+      },
+      "Map<Transpositions>::Map(ptr,size)": {
+        "file": "Eigen/src/Core/Transpositions.h",
+        "line": 194,
+        "statement": ": m_indices(indicesPtr,size)"
+      },
+      "Transpositions::Transpositions(base)": {
+        "file": "Eigen/src/Core/Transpositions.h",
+        "line": 139,
+        "statement": ": m_indices(other.indices()) {}"
+      },
+      "Transpositions::operator=(base)": {
+        "file": "Eigen/src/Core/Transpositions.h",
+        "line": 150,
+        "statement": "return Base::operator=(other);"
+      },
+      "TranspositionsBase::operator=": {
+        "file": "Eigen/src/Core/Transpositions.h",
+        "line": 33,
+        "statement": "indices() = other.indices();"
       }
     }
   },
@@ -5017,6 +5305,19 @@
         "checks": {
           "149": "bug987_left_product"
         }
+      },
+      {
+        "name": "dynamic_diagonal_storage",
+        "upstream": "diagonalmatrices.cpp",
+        "checks": {
+          "39": "zero_dense",
+          "41": "identity_dense",
+          "43": "copied_identity",
+          "47": "mutable_diagonal",
+          "49": "resized_zero",
+          "52": "two_scalar_diagonal",
+          "54": "off_diagonal_detected"
+        }
       }
     ],
     "targets": {
@@ -5054,6 +5355,71 @@
         "file": "Eigen/src/Core/DiagonalMatrix.h",
         "line": 93,
         "statement": "return (diagonal() - other.diagonal()).asDiagonal();"
+      },
+      "DiagonalBase::derived mutable": {
+        "file": "Eigen/src/Core/DiagonalMatrix.h",
+        "line": 41,
+        "statement": "inline Derived& derived() { return *static_cast<Derived*>(this); }"
+      },
+      "DiagonalBase::diagonal mutable": {
+        "file": "Eigen/src/Core/DiagonalMatrix.h",
+        "line": 46,
+        "statement": "inline DiagonalVectorType& diagonal() { return derived().diagonal(); }"
+      },
+      "DiagonalMatrix::DiagonalMatrix(size)": {
+        "file": "Eigen/src/Core/DiagonalMatrix.h",
+        "line": 148,
+        "statement": "explicit inline DiagonalMatrix(Index dim) : m_diagonal(dim) {}"
+      },
+      "DiagonalMatrix::DiagonalMatrix(x,y)": {
+        "file": "Eigen/src/Core/DiagonalMatrix.h",
+        "line": 150,
+        "statement": "inline DiagonalMatrix(const Scalar& x, const Scalar& y) : m_diagonal(x,y) {}"
+      },
+      "DiagonalMatrix::operator=(same type)": {
+        "file": "Eigen/src/Core/DiagonalMatrix.h",
+        "line": 199,
+        "statement": "m_diagonal = other.diagonal();"
+      },
+      "DiagonalMatrix::resize": {
+        "file": "Eigen/src/Core/DiagonalMatrix.h",
+        "line": 204,
+        "statement": "inline void resize(Index size) { m_diagonal.resize(size); }"
+      },
+      "DiagonalMatrix::setZero()": {
+        "file": "Eigen/src/Core/DiagonalMatrix.h",
+        "line": 205,
+        "statement": "inline void setZero() { m_diagonal.setZero(); }"
+      },
+      "DiagonalMatrix::setZero(size)": {
+        "file": "Eigen/src/Core/DiagonalMatrix.h",
+        "line": 206,
+        "statement": "inline void setZero(Index size) { m_diagonal.setZero(size); }"
+      },
+      "DiagonalMatrix::setIdentity()": {
+        "file": "Eigen/src/Core/DiagonalMatrix.h",
+        "line": 207,
+        "statement": "inline void setIdentity() { m_diagonal.setOnes(); }"
+      },
+      "DiagonalMatrix::setIdentity(size)": {
+        "file": "Eigen/src/Core/DiagonalMatrix.h",
+        "line": 208,
+        "statement": "inline void setIdentity(Index size) { m_diagonal.setOnes(size); }"
+      },
+      "MatrixBase::isDiagonal": {
+        "file": "Eigen/src/Core/DiagonalMatrix.h",
+        "line": 300,
+        "statement": "if(!internal::isMuchSmallerThan(coeff(i, j), maxAbsOnDiagonal, prec)) return false;"
+      },
+      "PlainObjectBase::setZero(size)": {
+        "file": "Eigen/src/Core/CwiseNullaryOp.h",
+        "line": 567,
+        "statement": "return setConstant(Scalar(0));"
+      },
+      "PlainObjectBase::setOnes(size)": {
+        "file": "Eigen/src/Core/CwiseNullaryOp.h",
+        "line": 719,
+        "statement": "return setConstant(Scalar(1));"
       }
     }
   },
@@ -5091,6 +5457,18 @@
           "33": "four_coefficients_z",
           "34": "four_coefficients_w"
         }
+      },
+      {
+        "name": "const_basis_coordinates",
+        "upstream": "smallvectors.cpp",
+        "checks": {
+          "28": "basis_x",
+          "29": "basis_y",
+          "31": "const_row_y",
+          "32": "basis_z",
+          "33": "const_row_z",
+          "34": "basis_w_and_const_row"
+        }
       }
     ],
     "targets": {
@@ -5113,6 +5491,46 @@
         "file": "Eigen/src/Core/DenseCoeffsBase.h",
         "line": 410,
         "statement": "return (*this)[3];"
+      },
+      "DenseCoeffsBase::y const": {
+        "file": "Eigen/src/Core/DenseCoeffsBase.h",
+        "line": 170,
+        "statement": "return (*this)[1];"
+      },
+      "DenseCoeffsBase::z const": {
+        "file": "Eigen/src/Core/DenseCoeffsBase.h",
+        "line": 179,
+        "statement": "return (*this)[2];"
+      },
+      "DenseCoeffsBase::w const": {
+        "file": "Eigen/src/Core/DenseCoeffsBase.h",
+        "line": 188,
+        "statement": "return (*this)[3];"
+      },
+      "MatrixBase::Unit(index)": {
+        "file": "Eigen/src/Core/CwiseNullaryOp.h",
+        "line": 920,
+        "statement": "return BasisReturnType(SquareMatrixType::Identity(),i);"
+      },
+      "MatrixBase::UnitX": {
+        "file": "Eigen/src/Core/CwiseNullaryOp.h",
+        "line": 931,
+        "statement": "{ return Derived::Unit(0); }"
+      },
+      "MatrixBase::UnitY": {
+        "file": "Eigen/src/Core/CwiseNullaryOp.h",
+        "line": 941,
+        "statement": "{ return Derived::Unit(1); }"
+      },
+      "MatrixBase::UnitZ": {
+        "file": "Eigen/src/Core/CwiseNullaryOp.h",
+        "line": 951,
+        "statement": "{ return Derived::Unit(2); }"
+      },
+      "MatrixBase::UnitW": {
+        "file": "Eigen/src/Core/CwiseNullaryOp.h",
+        "line": 961,
+        "statement": "{ return Derived::Unit(3); }"
       }
     }
   },
@@ -5561,6 +5979,19 @@
             "occurrences": 22
           }
         }
+      },
+      {
+        "name": "inner_storage_blocks",
+        "upstream": "block.cpp",
+        "checks": {
+          "90": "row_major_inner",
+          "91": "col_major_inner",
+          "107": "inner_columns",
+          "113": "inner_rows",
+          "124": "fixed_head",
+          "129": "fixed_tail",
+          "155": "block_origin"
+        }
       }
     ],
     "targets": {
@@ -5602,6 +6033,46 @@
         "file": "Eigen/src/Core/Block.h",
         "line": 146,
         "statement": "eigen_assert(startRow >= 0 && blockRows >= 0 && startRow  <= xpr.rows() - blockRows"
+      },
+      "DenseBase::head<N> const": {
+        "file": "Eigen/src/plugins/BlockMethods.h",
+        "line": 915,
+        "statement": "return typename ConstFixedSegmentReturnType<N>::Type(derived(), 0, n);"
+      },
+      "DenseBase::tail<N> const": {
+        "file": "Eigen/src/plugins/BlockMethods.h",
+        "line": 947,
+        "statement": "return typename ConstFixedSegmentReturnType<N>::Type(derived(), size() - n);"
+      },
+      "DenseBase::innerVector mutable": {
+        "file": "Eigen/src/plugins/BlockMethods.h",
+        "line": 955,
+        "statement": "{ return InnerVectorReturnType(derived(), outer); }"
+      },
+      "DenseBase::innerVector const": {
+        "file": "Eigen/src/plugins/BlockMethods.h",
+        "line": 962,
+        "statement": "{ return ConstInnerVectorReturnType(derived(), outer); }"
+      },
+      "DenseBase::innerVectors mutable": {
+        "file": "Eigen/src/plugins/BlockMethods.h",
+        "line": 971,
+        "statement": "return Block<Derived,Dynamic,Dynamic,true>(derived(),"
+      },
+      "DenseBase::innerVectors const": {
+        "file": "Eigen/src/plugins/BlockMethods.h",
+        "line": 984,
+        "statement": "return Block<const Derived,Dynamic,Dynamic,true>(derived(),"
+      },
+      "Block::startRow": {
+        "file": "Eigen/src/Core/Block.h",
+        "line": 387,
+        "statement": "StorageIndex startRow() const EIGEN_NOEXCEPT { return m_startRow.value(); }"
+      },
+      "Block::startCol": {
+        "file": "Eigen/src/Core/Block.h",
+        "line": 390,
+        "statement": "StorageIndex startCol() const EIGEN_NOEXCEPT { return m_startCol.value(); }"
       }
     }
   },
@@ -5938,6 +6409,17 @@
           "31": "off_diagonal_zero",
           "34": "identity"
         }
+      },
+      {
+        "name": "ones_and_resized_storage",
+        "upstream": "miscmatrices.cpp",
+        "checks": {
+          "23": "preserve_rows",
+          "25": "preserve_cols",
+          "31": "off_diagonal_zero",
+          "30": "ones_diagonal",
+          "34": "identity_from_ones"
+        }
       }
     ],
     "targets": {
@@ -5950,6 +6432,66 @@
         "file": "Eigen/src/Core/DiagonalMatrix.h",
         "line": 275,
         "statement": "return DiagonalWrapper<const Derived>(derived());"
+      },
+      "DenseBase::isApproxToConstant": {
+        "file": "Eigen/src/Core/CwiseNullaryOp.h",
+        "line": 311,
+        "statement": "if(!internal::isApprox(self.coeff(i, j), val, prec))"
+      },
+      "DenseBase::isConstant": {
+        "file": "Eigen/src/Core/CwiseNullaryOp.h",
+        "line": 325,
+        "statement": "return isApproxToConstant(val, prec);"
+      },
+      "PlainObjectBase::setConstant(size,value)": {
+        "file": "Eigen/src/Core/CwiseNullaryOp.h",
+        "line": 361,
+        "statement": "resize(size);"
+      },
+      "PlainObjectBase::setConstant(rows,cols,value)": {
+        "file": "Eigen/src/Core/CwiseNullaryOp.h",
+        "line": 380,
+        "statement": "resize(rows, cols);"
+      },
+      "PlainObjectBase::setConstant(NoChange,cols,value)": {
+        "file": "Eigen/src/Core/CwiseNullaryOp.h",
+        "line": 394,
+        "statement": "return setConstant(rows(), cols, val);"
+      },
+      "PlainObjectBase::setConstant(rows,NoChange,value)": {
+        "file": "Eigen/src/Core/CwiseNullaryOp.h",
+        "line": 407,
+        "statement": "return setConstant(rows, cols(), val);"
+      },
+      "PlainObjectBase::setZero(NoChange,cols)": {
+        "file": "Eigen/src/Core/CwiseNullaryOp.h",
+        "line": 598,
+        "statement": "return setZero(rows(), cols);"
+      },
+      "PlainObjectBase::setZero(rows,NoChange)": {
+        "file": "Eigen/src/Core/CwiseNullaryOp.h",
+        "line": 611,
+        "statement": "return setZero(rows, cols());"
+      },
+      "DenseBase::isOnes": {
+        "file": "Eigen/src/Core/CwiseNullaryOp.h",
+        "line": 689,
+        "statement": "return isApproxToConstant(Scalar(1), prec);"
+      },
+      "PlainObjectBase::setOnes(rows,cols)": {
+        "file": "Eigen/src/Core/CwiseNullaryOp.h",
+        "line": 737,
+        "statement": "return setConstant(Scalar(1));"
+      },
+      "PlainObjectBase::setOnes(rows,NoChange)": {
+        "file": "Eigen/src/Core/CwiseNullaryOp.h",
+        "line": 750,
+        "statement": "return setOnes(rows, cols());"
+      },
+      "PlainObjectBase::setOnes(NoChange,cols)": {
+        "file": "Eigen/src/Core/CwiseNullaryOp.h",
+        "line": 763,
+        "statement": "return setOnes(rows(), cols);"
       }
     }
   },
@@ -6354,6 +6896,23 @@
           "250": "unit_lower_diagonal",
           "257": "swapped_upper"
         }
+      },
+      {
+        "name": "upper_view_access",
+        "upstream": "triangular.cpp",
+        "checks": {
+          "76": "upper_copy",
+          "82": "read_written_coeff",
+          "87": "restore_coeff",
+          "89": "storage_strides",
+          "113": "upper_scale",
+          "120": "upper_rescale",
+          "130": "upper_diagonal_product",
+          "141": "filled_upper",
+          "148": "upper_lazy_copy",
+          "152": "upper_selfadjoint",
+          "154": "upper_const_selfadjoint"
+        }
       }
     ],
     "targets": {
@@ -6396,6 +6955,111 @@
         "file": "Eigen/src/Core/SelfAdjointView.h",
         "line": 174,
         "statement": "TriangularView<typename MatrixType::AdjointReturnType,TriMode> >::type(tmp2);"
+      },
+      "TriangularBase::outerStride": {
+        "file": "Eigen/src/Core/TriangularMatrix.h",
+        "line": 62,
+        "statement": "inline Index outerStride() const EIGEN_NOEXCEPT { return derived().outerStride(); }"
+      },
+      "TriangularBase::innerStride": {
+        "file": "Eigen/src/Core/TriangularMatrix.h",
+        "line": 64,
+        "statement": "inline Index innerStride() const EIGEN_NOEXCEPT { return derived().innerStride(); }"
+      },
+      "TriangularBase::resize": {
+        "file": "Eigen/src/Core/TriangularMatrix.h",
+        "line": 70,
+        "statement": "eigen_assert(rows==this->rows() && cols==this->cols());"
+      },
+      "TriangularBase::coeff": {
+        "file": "Eigen/src/Core/TriangularMatrix.h",
+        "line": 73,
+        "statement": "inline Scalar coeff(Index row, Index col) const  { return derived().coeff(row,col); }"
+      },
+      "TriangularBase::coeffRef": {
+        "file": "Eigen/src/Core/TriangularMatrix.h",
+        "line": 74,
+        "statement": "inline Scalar& coeffRef(Index row, Index col) { return derived().coeffRef(row,col); }"
+      },
+      "TriangularBase::copyCoeff": {
+        "file": "Eigen/src/Core/TriangularMatrix.h",
+        "line": 81,
+        "statement": "derived().coeffRef(row, col) = other.coeff(row, col);"
+      },
+      "TriangularBase::operator() const": {
+        "file": "Eigen/src/Core/TriangularMatrix.h",
+        "line": 86,
+        "statement": "check_coordinates(row, col);"
+      },
+      "TriangularBase::operator() mutable": {
+        "file": "Eigen/src/Core/TriangularMatrix.h",
+        "line": 91,
+        "statement": "check_coordinates(row, col);"
+      },
+      "TriangularBase::check_coordinates": {
+        "file": "Eigen/src/Core/TriangularMatrix.h",
+        "line": 118,
+        "statement": "eigen_assert(col>=0 && col<cols() && row>=0 && row<rows());"
+      },
+      "TriangularView::selfadjointView mutable": {
+        "file": "Eigen/src/Core/TriangularMatrix.h",
+        "line": 264,
+        "statement": "return SelfAdjointView<MatrixTypeNestedNonRef,Mode>(m_matrix);"
+      },
+      "TriangularView::selfadjointView const": {
+        "file": "Eigen/src/Core/TriangularMatrix.h",
+        "line": 270,
+        "statement": "return SelfAdjointView<MatrixTypeNestedNonRef,Mode>(m_matrix);"
+      },
+      "TriangularView::determinant": {
+        "file": "Eigen/src/Core/TriangularMatrix.h",
+        "line": 281,
+        "statement": "{ return m_matrix.diagonal().prod(); } // MISRA 9.3.1"
+      },
+      "TriangularViewImpl::outerStride": {
+        "file": "Eigen/src/Core/TriangularMatrix.h",
+        "line": 322,
+        "statement": "inline Index outerStride() const { return derived().nestedExpression().outerStride(); }"
+      },
+      "TriangularViewImpl::innerStride": {
+        "file": "Eigen/src/Core/TriangularMatrix.h",
+        "line": 323,
+        "statement": "inline Index innerStride() const { return derived().nestedExpression().innerStride(); }"
+      },
+      "TriangularViewImpl::operator*=": {
+        "file": "Eigen/src/Core/TriangularMatrix.h",
+        "line": 338,
+        "statement": "TriangularViewType&  operator*=(const typename internal::traits<MatrixType>::Scalar& other) { return *this = derived().nestedExpression() * other; }"
+      },
+      "TriangularViewImpl::operator/=": {
+        "file": "Eigen/src/Core/TriangularMatrix.h",
+        "line": 339,
+        "statement": "TriangularViewType&  operator/=(const typename internal::traits<MatrixType>::Scalar& other) { return *this = derived().nestedExpression() / other; }"
+      },
+      "TriangularViewImpl::fill": {
+        "file": "Eigen/src/Core/TriangularMatrix.h",
+        "line": 341,
+        "statement": "void fill(const Scalar& value) { setConstant(value); }"
+      },
+      "TriangularViewImpl::coeff": {
+        "file": "Eigen/src/Core/TriangularMatrix.h",
+        "line": 350,
+        "statement": "return derived().nestedExpression().coeff(row, col);"
+      },
+      "TriangularViewImpl::coeffRef": {
+        "file": "Eigen/src/Core/TriangularMatrix.h",
+        "line": 357,
+        "statement": "return derived().nestedExpression().coeffRef(row, col);"
+      },
+      "TriangularViewImpl::lazyAssign(matrix)": {
+        "file": "Eigen/src/Core/TriangularMatrix.h",
+        "line": 498,
+        "statement": "internal::call_assignment_no_alias(derived(), other.template triangularView<Mode>());"
+      },
+      "TriangularViewImpl::lazyAssign(triangular)": {
+        "file": "Eigen/src/Core/TriangularMatrix.h",
+        "line": 518,
+        "statement": "internal::call_assignment_no_alias(derived(), other.derived());"
       }
     }
   },
@@ -7566,6 +8230,20 @@
             "occurrences": 5
           }
         }
+      },
+      {
+        "name": "coefficient_math_views",
+        "upstream": "array_cwise.cpp",
+        "checks": {
+          "138": "quotient",
+          "370": "array_arg",
+          "378": "array_inverse",
+          "384": "array_sign",
+          "389": "array_sqrt",
+          "407": "matrix_arg",
+          "419": "matrix_sqrt",
+          "422": "matrix_sign"
+        }
       }
     ],
     "targets": {
@@ -8084,6 +8762,31 @@
         "file": "Eigen/src/Core/arch/Default/BFloat16.h",
         "line": 491,
         "statement": "return bfloat16(static_cast<float>(EIGEN_LOG2E) * ::logf(static_cast<float>(a))); // MISRA 8.2.2"
+      },
+      "ArrayBase::cwiseQuotient(array)": {
+        "file": "Eigen/src/plugins/MatrixCwiseBinaryOps.h",
+        "line": 117,
+        "statement": "return CwiseBinaryOp<internal::scalar_quotient_op<Scalar>, const Derived, const OtherDerived>(derived(), other.derived());"
+      },
+      "ArrayBase::cwiseSqrt": {
+        "file": "Eigen/src/plugins/MatrixCwiseUnaryOps.h",
+        "line": 29,
+        "statement": "cwiseSqrt() const { return CwiseSqrtReturnType(derived()); }"
+      },
+      "ArrayBase::cwiseSign": {
+        "file": "Eigen/src/plugins/MatrixCwiseUnaryOps.h",
+        "line": 32,
+        "statement": "cwiseSign() const { return CwiseSignReturnType(derived()); }"
+      },
+      "ArrayBase::cwiseInverse": {
+        "file": "Eigen/src/plugins/MatrixCwiseUnaryOps.h",
+        "line": 36,
+        "statement": "cwiseInverse() const { return CwiseInverseReturnType(derived()); }"
+      },
+      "ArrayBase::cwiseArg": {
+        "file": "Eigen/src/plugins/MatrixCwiseUnaryOps.h",
+        "line": 40,
+        "statement": "cwiseArg() const { return CwiseArgReturnType(derived()); }"
       }
     }
   },
@@ -8240,6 +8943,19 @@
           "236": "array_vector_resize",
           "238": "matrix_vector_resize"
         }
+      },
+      {
+        "name": "array_view_min_max",
+        "upstream": "array_for_matrix.cpp",
+        "checks": {
+          "116": "one_unequal",
+          "119": "three_equal",
+          "120": "scalar_equal",
+          "198": "min_lower",
+          "199": "min_upper",
+          "203": "max_upper",
+          "204": "max_lower"
+        }
       }
     ],
     "targets": {
@@ -8297,6 +9013,31 @@
         "file": "Eigen/src/Core/ArrayWrapper.h",
         "line": 166,
         "statement": "return m_expression.coeffRef(index);"
+      },
+      "ArrayBase::cwiseEqual(array)": {
+        "file": "Eigen/src/plugins/MatrixCwiseBinaryOps.h",
+        "line": 43,
+        "statement": "return CwiseBinaryOp<numext::equal_to<Scalar>, const Derived, const OtherDerived>(derived(), other.derived());"
+      },
+      "ArrayBase::cwiseNotEqual(array)": {
+        "file": "Eigen/src/plugins/MatrixCwiseBinaryOps.h",
+        "line": 62,
+        "statement": "return CwiseBinaryOp<numext::not_equal_to<Scalar>, const Derived, const OtherDerived>(derived(), other.derived());"
+      },
+      "ArrayBase::cwiseMin(scalar)": {
+        "file": "Eigen/src/plugins/MatrixCwiseBinaryOps.h",
+        "line": 82,
+        "statement": "return cwiseMin(Derived::Constant(rows(), cols(), other));"
+      },
+      "ArrayBase::cwiseMax(scalar)": {
+        "file": "Eigen/src/plugins/MatrixCwiseBinaryOps.h",
+        "line": 102,
+        "statement": "return cwiseMax(Derived::Constant(rows(), cols(), other));"
+      },
+      "ArrayBase::cwiseEqual(scalar)": {
+        "file": "Eigen/src/plugins/MatrixCwiseBinaryOps.h",
+        "line": 125,
+        "statement": "return CwiseScalarEqualReturnType(derived(), Derived::Constant(rows(), cols(), s), internal::scalar_cmp_op<Scalar,Scalar,internal::cmp_EQ>());"
       }
     }
   },

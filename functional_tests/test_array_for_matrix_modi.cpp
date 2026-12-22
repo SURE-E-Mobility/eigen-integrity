@@ -228,6 +228,31 @@ template<typename MatrixTraits> void resize(const MatrixTraits& t)
   VERIFY(a1.size()==cols);
 }
 
+#line 1 "test_array_for_matrix_modi.cpp (array_view_min_max)"
+// [VERIFICATION] Apply the original comparison and scalar min/max checks to array views.
+static void array_view_min_max() {
+    ArrayXXd values(2, 2);
+    values << -3., 1., 0., 4.;
+    ArrayXXd other = values;
+    other(0, 0) = -2.;
+    const double low = values.minCoeff();
+    const double high = values.maxCoeff();
+#line 116 "upstream/test/array_for_matrix.cpp"
+    VERIFY(values.cwiseNotEqual(other).count() == 1);
+#line 119 "upstream/test/array_for_matrix.cpp"
+    VERIFY(values.cwiseEqual(other).count() == 3);
+#line 120 "upstream/test/array_for_matrix.cpp"
+    VERIFY(values.cwiseEqual(values(1,1)).count() == 1);
+#line 198 "upstream/test/array_for_matrix.cpp"
+    VERIFY_IS_APPROX(ArrayXXd::Constant(2, 2, low), values.cwiseMin(low));
+#line 199 "upstream/test/array_for_matrix.cpp"
+    VERIFY_IS_APPROX(values, values.cwiseMin(high));
+#line 203 "upstream/test/array_for_matrix.cpp"
+    VERIFY_IS_APPROX(ArrayXXd::Constant(2, 2, high), values.cwiseMax(high));
+#line 204 "upstream/test/array_for_matrix.cpp"
+    VERIFY_IS_APPROX(values, values.cwiseMax(low));
+}
+
 #line 1 "test_array_for_matrix_modi.cpp (driver)"
 // [VERIFICATION] Record each selected upstream call separately.
 int main() {
@@ -241,5 +266,6 @@ int main() {
         eigen_test::run("array_view_2x2", [] { array_for_matrix(Matrix2f()); });
         eigen_test::run("view_comparisons_2x2", [] { comparisons(Matrix2f()); });
         eigen_test::run("resize_float", [] { resize(MatrixXf(internal::random<int>(1,EIGEN_TEST_MAX_SIZE), internal::random<int>(1,EIGEN_TEST_MAX_SIZE))); });
+        eigen_test::run("array_view_min_max", [] { array_view_min_max(); });
     });
 }

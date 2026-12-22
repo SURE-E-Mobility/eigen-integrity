@@ -142,6 +142,39 @@ void bug987()
   VERIFY_IS_APPROX( res1 = diag.asDiagonal() * points.topRows<2>(), res2 = diag.asDiagonal() * tmp1 );
 }
 
+#line 1 "test_diagonalmatrices_modi.cpp (dynamic_diagonal_storage)"
+// [VERIFICATION] Reuse the upstream diagonal and dense comparisons after resize, copy and reset.
+static void dynamic_diagonal_storage() {
+    using D = DiagonalMatrix<double, Dynamic>;
+    D d(2);
+    d.setZero();
+#line 39 "upstream/test/diagonalmatrices.cpp"
+    VERIFY_IS_APPROX(d.toDenseMatrix(), Matrix2d::Zero());
+    d.setIdentity(3);
+#line 41 "upstream/test/diagonalmatrices.cpp"
+    VERIFY_IS_APPROX(d.toDenseMatrix(), Matrix3d::Identity());
+    d.resize(4);
+    d.setIdentity();
+    D copy(4);
+    copy = d;
+#line 43 "upstream/test/diagonalmatrices.cpp"
+    VERIFY_IS_APPROX(copy.toDenseMatrix(), Matrix4d::Identity());
+    DiagonalBase<D>& base = copy;
+    base.diagonal()(0) = 2.;
+#line 47 "upstream/test/diagonalmatrices.cpp"
+    VERIFY(copy.diagonal()(0) == 2. && d.diagonal()(0) == 1.);
+    copy.setZero(2);
+#line 49 "upstream/test/diagonalmatrices.cpp"
+    VERIFY(copy.rows() == 2 && copy.diagonal().isZero());
+    const DiagonalMatrix<double, 2> pair(2., 3.);
+    Matrix2d dense = pair.toDenseMatrix();
+#line 52 "upstream/test/diagonalmatrices.cpp"
+    VERIFY(dense.isDiagonal() && dense(0,0) == 2. && dense(1,1) == 3.);
+    dense(1,0) = 1.;
+#line 54 "upstream/test/diagonalmatrices.cpp"
+    VERIFY(!dense.isDiagonal());
+}
+
 #line 1 "test_diagonalmatrices_modi.cpp (driver)"
 // [VERIFICATION] Register the selected original calls with the test runner.
 int main() {
@@ -151,5 +184,6 @@ int main() {
         eigen_test::run("double_4x4", [] { diagonalmatrices(Matrix4d()); });
         eigen_test::run("scalar_float_1x1", [] { as_scalar_product(MatrixXf(1,1)); });
         eigen_test::run("bug987_left", [] { bug987<0>(); });
+        eigen_test::run("dynamic_diagonal_storage", [] { dynamic_diagonal_storage(); });
     });
 }

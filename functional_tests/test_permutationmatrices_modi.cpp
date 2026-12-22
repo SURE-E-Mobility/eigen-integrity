@@ -165,6 +165,48 @@ template<typename MatrixType> void permutationmatrices(const MatrixType& m)
   VERIFY_IS_APPROX(m_permuted = m_permuted * rt.inverse(), m_original * rt.inverse());
 }
 
+#line 1 "test_permutationmatrices_modi.cpp (mapped_permutations_and_swaps)"
+// [VERIFICATION] Use one row swap in the original mapping, inverse and identity checks. Maps stay read-only.
+static void mapped_permutations_and_swaps() {
+    int indices[] = {1, 0, 2};
+    const Map<PermutationMatrix<3>> mapped(indices);
+    PermutationMatrix<3> p(mapped);
+    PermutationMatrix<Dynamic> assigned(3);
+    assigned = mapped;
+    Matrix3d original;
+    original << 1., 2., 3., 4., 5., 6., 7., 8., 9.;
+    Matrix3d swapped;
+    swapped << 4., 5., 6., 1., 2., 3., 7., 8., 9.;
+#line 47 "upstream/test/permutationmatrices.cpp"
+    VERIFY_IS_APPROX(p * original, swapped);
+#line 52 "upstream/test/permutationmatrices.cpp"
+    VERIFY_IS_APPROX(assigned * original, swapped);
+#line 60 "upstream/test/permutationmatrices.cpp"
+    VERIFY_IS_APPROX((p.inverse().toDenseMatrix().cast<double>() * swapped).eval(), original);
+#line 66 "upstream/test/permutationmatrices.cpp"
+    VERIFY((p.inverse() * p).toDenseMatrix().isIdentity());
+#line 68 "upstream/test/permutationmatrices.cpp"
+    VERIFY_IS_EQUAL(p.determinant(), Index(-1));
+    Transpositions<3> tr;
+    tr.setIdentity();
+#line 80 "upstream/test/permutationmatrices.cpp"
+    VERIFY_IS_APPROX(tr * original, original);
+    tr(0) = 1;
+    tr[1] = 1;
+    const auto& view = tr;
+#line 108 "upstream/test/permutationmatrices.cpp"
+    VERIFY(view(0) == 1 && view[1] == 1);
+    const Map<Transpositions<3>> fixed(tr.indices().data());
+    const Map<Transpositions<Dynamic>> dynamic(tr.indices().data(), 3);
+    Transpositions<3> copied(fixed);
+    Transpositions<Dynamic> other(3);
+    other = dynamic;
+#line 130 "upstream/test/permutationmatrices.cpp"
+    VERIFY_IS_APPROX(copied * original, swapped);
+#line 132 "upstream/test/permutationmatrices.cpp"
+    VERIFY_IS_APPROX(other.inverse() * swapped, original);
+}
+
 #line 1 "test_permutationmatrices_modi.cpp (driver)"
 // [VERIFICATION] Register the selected original calls with the test runner.
 int main() {
@@ -173,5 +215,6 @@ int main() {
         eigen_test::run("permutation_matrix4d", [] { permutationmatrices(Matrix4d()); });
         if (eigen_test::repeat == 1)
             eigen_test::run("map_permutation", [] { bug890<double>(); });
+        eigen_test::run("mapped_permutations_and_swaps", [] { mapped_permutations_and_swaps(); });
     });
 }

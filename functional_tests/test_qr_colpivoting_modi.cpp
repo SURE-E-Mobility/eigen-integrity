@@ -162,6 +162,26 @@ static void preallocated_qr() {
     VERIFY_IS_APPROX(m1, c);
 }
 
+#line 1 "test_qr_colpivoting_modi.cpp (qr_threshold_and_transpose)"
+// [VERIFICATION] Extend the upstream rank and solve checks to the matrix factory, threshold reset and transposed system.
+static void qr_threshold_and_transpose() {
+    MatrixXd m(3, 3);
+    m << 4., 1., 0., 0., 2., 0., 0., 0., 0.125;
+    auto qr = m.colPivHouseholderQr();
+    qr.setThreshold(0.1);
+#line 114 "upstream/test/qr_colpivoting.cpp"
+    VERIFY_IS_EQUAL(qr.rank(), Index(2));
+    qr.setThreshold(Default);
+#line 115 "upstream/test/qr_colpivoting.cpp"
+    VERIFY_IS_EQUAL(qr.dimensionOfKernel(), Index(0));
+    MatrixXd expected(3, 2);
+    expected << 2., 1., 4., 3., -1., 5.;
+    const MatrixXd rhs = m.transpose() * expected;
+    const MatrixXd solution = qr.transpose().solve(rhs);
+#line 157 "upstream/test/qr_colpivoting.cpp"
+    VERIFY_IS_APPROX(solution, expected);
+}
+
 #line 1 "test_qr_colpivoting_modi.cpp (driver)"
 int main() {
     return eigen_test::run_repeated([] {
@@ -170,5 +190,6 @@ int main() {
         eigen_test::run("double_6x2_rank", [] { qr_fixedsize<Matrix<double,6,2>, 3>(); });
         eigen_test::run("double_uninitialized", [] { qr_verify_assert<MatrixXd>(); });
         eigen_test::run("preallocated_wide_qr", [] { preallocated_qr(); });
+        eigen_test::run("qr_threshold_and_transpose", [] { qr_threshold_and_transpose(); });
     });
 }

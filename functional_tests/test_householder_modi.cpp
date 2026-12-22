@@ -142,10 +142,31 @@ template<typename MatrixType> void householder(const MatrixType& m)
   VERIFY_IS_APPROX(m3 * m5, m1); // test evaluating rhseq to a dense matrix, then applying
 }
 
+#line 1 "test_householder_modi.cpp (sequence_factories)"
+// [VERIFICATION] Repeat left/right application and adjoint checks using a single real reflector.
+static void sequence_factories() {
+    Matrix2d storage = Matrix2d::Zero();
+    Vector2d coefficients(2., 0.);
+    auto left = householderSequence(storage, coefficients);
+    auto right = rightHouseholderSequence(storage, coefficients);
+    left.setLength(1);
+    right.setLength(1);
+    Matrix2d expected = Matrix2d::Identity();
+    expected(0,0) = -1.;
+    const Matrix2d identity = Matrix2d::Identity();
+#line 105 "upstream/test/householder.cpp"
+    VERIFY_IS_APPROX(left * identity, expected);
+#line 118 "upstream/test/householder.cpp"
+    VERIFY_IS_APPROX(left.inverse() * identity, expected.adjoint());
+#line 131 "upstream/test/householder.cpp"
+    VERIFY_IS_APPROX(right * identity, expected);
+}
+
 #line 1 "test_householder_modi.cpp (driver)"
 int main() {
     return eigen_test::run_repeated([] {
         eigen_test::run("double_2x2", [] { householder(Matrix2d()); });
         eigen_test::run("float_4x4", [] { householder(Matrix4f()); });
+        eigen_test::run("sequence_factories", [] { sequence_factories(); });
     });
 }

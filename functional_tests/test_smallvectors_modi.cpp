@@ -40,11 +40,34 @@ template<typename Scalar> void smallVectors()
 #line 58 "upstream/test/smallvectors.cpp"
 }
 
+#line 1 "test_smallvectors_modi.cpp (const_basis_coordinates)"
+// [VERIFICATION] Repeat upstream coordinate checks with const unit vectors and a row vector.
+static void const_basis_coordinates() {
+    const Vector4d x = Vector4d::UnitX();
+    const Vector4d y = Vector4d::UnitY();
+    const Vector4d z = Vector4d::UnitZ();
+    const Vector4d w = Vector4d::UnitW();
+    const RowVector4d v4(1., 2., 3., 4.);
+#line 28 "upstream/test/smallvectors.cpp"
+    VERIFY_IS_EQUAL(x.x(), 1.);
+#line 29 "upstream/test/smallvectors.cpp"
+    VERIFY_IS_EQUAL(y.y(), 1.);
+#line 31 "upstream/test/smallvectors.cpp"
+    VERIFY_IS_EQUAL(v4.y(), 2.);
+#line 32 "upstream/test/smallvectors.cpp"
+    VERIFY_IS_EQUAL(z.z(), 1.);
+#line 33 "upstream/test/smallvectors.cpp"
+    VERIFY_IS_EQUAL(v4.z(), 3.);
+#line 34 "upstream/test/smallvectors.cpp"
+    VERIFY(w.w() == 1. && v4.w() == 4. && (x + y + z + w).isOnes());
+}
+
 #line 1 "test_smallvectors_modi.cpp (driver)"
 // [VERIFICATION] Register the selected original calls with the test runner.
 int main() {
     return eigen_test::run_repeated([] {
         eigen_test::run("float_coordinates", [] { smallVectors<float>(); });
         eigen_test::run("double_coordinates", [] { smallVectors<double>(); });
+        eigen_test::run("const_basis_coordinates", [] { const_basis_coordinates(); });
     });
 }

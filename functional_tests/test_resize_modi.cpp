@@ -36,6 +36,27 @@ void resizeLikeTest12() { resizeLikeTest<1,2>(); }
 void resizeLikeTest1020() { resizeLikeTest<10,20>(); }
 void resizeLikeTest31() { resizeLikeTest<3,1>(); }
 
+#line 1 "test_resize_modi.cpp (resize_view_dimensions)"
+// [VERIFICATION] Repeat resizeLike shape checks through dense base references. View extents must stay unchanged.
+static void resize_view_dimensions() {
+    MatrixXf matrix = MatrixXf::Ones(2, 3);
+    auto view = matrix.block(0, 1, 2, 2);
+    DenseBase<decltype(view)>& base = view;
+    base.resize(2, 2);
+#line 20 "upstream/test/resize.cpp"
+    VERIFY(view.rows() == 2 && view.cols() == 2 && base.nonZeros() == 4);
+    auto row = matrix.row(0);
+    DenseBase<decltype(row)>& rowBase = row;
+    rowBase.resize(3);
+#line 25 "upstream/test/resize.cpp"
+    VERIFY(row.rows() == 1 && row.cols() == 3);
+    auto col = matrix.col(1);
+    DenseBase<decltype(col)>& colBase = col;
+    colBase.resize(2);
+#line 29 "upstream/test/resize.cpp"
+    VERIFY(col.rows() == 2 && col.cols() == 1);
+}
+
 #line 1 "test_resize_modi.cpp (driver)"
 // [VERIFICATION] Register the original calls and record their checks.
 int main() {
@@ -43,5 +64,6 @@ int main() {
         eigen_test::run("float_1x2", [] { resizeLikeTest12(); });
         eigen_test::run("float_10x20", [] { resizeLikeTest1020(); });
         eigen_test::run("float_3x1", [] { resizeLikeTest31(); });
+        eigen_test::run("resize_view_dimensions", [] { resize_view_dimensions(); });
     });
 }

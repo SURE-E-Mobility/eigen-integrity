@@ -251,6 +251,48 @@ template<typename MatrixType> void triangular_rect(const MatrixType& m)
   VERIFY_IS_APPROX(m2,m3);
 }
 
+#line 1 "test_triangular_modi.cpp (upper_view_access)"
+// [VERIFICATION] Check upper assignment, coefficient access and scaling against the same dense reference.
+static void upper_view_access() {
+    Matrix3d source;
+    source << 2., 3., 4., 0., 5., 6., 0., 0., 7.;
+    Matrix3d dst = Matrix3d::Zero();
+    auto upper = dst.triangularView<Upper>();
+    TriangularBase<decltype(upper)>& base = upper;
+    const auto& readOnly = upper;
+    base.resize(3, 3);
+    upper.lazyAssign(source);
+#line 76 "upstream/test/triangular.cpp"
+    VERIFY_IS_APPROX(dst, source);
+    base(0,1) = 9.;
+#line 82 "upstream/test/triangular.cpp"
+    VERIFY_IS_EQUAL(readOnly(0,1), 9.);
+    base.copyCoeff(0,1,source);
+#line 87 "upstream/test/triangular.cpp"
+    VERIFY_IS_APPROX(dst, source);
+#line 89 "upstream/test/triangular.cpp"
+    VERIFY(base.innerStride() == dst.innerStride() && base.outerStride() == dst.outerStride());
+    upper *= 3.;
+#line 113 "upstream/test/triangular.cpp"
+    VERIFY_IS_APPROX(dst, 3. * source);
+    upper /= 3.;
+#line 120 "upstream/test/triangular.cpp"
+    VERIFY_IS_APPROX(dst, source);
+#line 130 "upstream/test/triangular.cpp"
+    VERIFY_IS_EQUAL(upper.determinant(), 70.);
+    upper.fill(1.);
+#line 141 "upstream/test/triangular.cpp"
+    VERIFY_IS_APPROX(dst, Matrix3d::Ones().triangularView<Upper>().toDenseMatrix());
+    const Matrix3d& original = source;
+    upper.lazyAssign(original.triangularView<Upper>());
+#line 148 "upstream/test/triangular.cpp"
+    VERIFY_IS_APPROX(dst, source);
+#line 152 "upstream/test/triangular.cpp"
+    VERIFY_IS_APPROX(upper.selfadjointView().triangularView<Upper>().toDenseMatrix(), source);
+#line 154 "upstream/test/triangular.cpp"
+    VERIFY_IS_APPROX(readOnly.selfadjointView().triangularView<Lower>().toDenseMatrix(), source.transpose());
+}
+
 #line 1 "test_triangular_modi.cpp (driver)"
 // [VERIFICATION] Record each selected upstream call separately.
 int main() {
@@ -259,5 +301,6 @@ int main() {
         eigen_test::run("double_3x3", [] { triangular_square(Matrix3d()); });
         eigen_test::run("rectangular_float_4x5", [] { triangular_rect(Matrix<float,4,5>()); });
         eigen_test::run("matrix_swap_5x7", [] { triangular_deprecated(Matrix<float,5,7>()); });
+        eigen_test::run("upper_view_access", [] { upper_view_access(); });
     });
 }

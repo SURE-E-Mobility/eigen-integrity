@@ -277,6 +277,32 @@ void data_and_stride(const MatrixType& m)
   compare_using_data_and_stride(m1.col(c1).transpose());
 }
 
+#line 1 "test_block_modi.cpp (inner_storage_blocks)"
+// [VERIFICATION] Repeat upstream row/column and fixed segment checks using both storage orders.
+static void inner_storage_blocks() {
+    Matrix4d m;
+    m << 1., 2., 3., 4., 5., 6., 7., 8., 9., 10., 11., 12., 13., 14., 15., 16.;
+    const Matrix4d& cm = m;
+    Matrix<double, 4, 4, RowMajor> r = m;
+    const auto& cr = r;
+#line 90 "upstream/test/block.cpp"
+    VERIFY_IS_EQUAL(r.innerVector(1), m.row(1));
+#line 91 "upstream/test/block.cpp"
+    VERIFY_IS_EQUAL(cm.innerVector(2), r.col(2));
+#line 107 "upstream/test/block.cpp"
+    VERIFY_IS_EQUAL(m.innerVectors(1,2), r.block(0,1,4,2));
+#line 113 "upstream/test/block.cpp"
+    VERIFY_IS_EQUAL(cr.innerVectors(1,2), m.block(1,0,2,4));
+    const Vector4d v1 = m.col(0);
+#line 124 "upstream/test/block.cpp"
+    VERIFY_IS_EQUAL(v1.head<2>(), v1.block(0,0,2,1));
+#line 129 "upstream/test/block.cpp"
+    VERIFY_IS_EQUAL(v1.tail<2>(), v1.block(2,0,2,1));
+    const auto block = m.block(1,2,2,2);
+#line 155 "upstream/test/block.cpp"
+    VERIFY(block.startRow() == 1 && block.startCol() == 2 && block(0,0) == m(1,2));
+}
+
 #line 1 "test_block_modi.cpp (driver)"
 // [VERIFICATION] Register the selected original calls with the test runner.
 int main() {
@@ -286,5 +312,6 @@ int main() {
         eigen_test::run("float_dynamic_5x8", [] { block(MatrixXf(5,8)); });
         eigen_test::run("stride_col_major", [] { data_and_stride(MatrixXf(5,6)); });
         eigen_test::run("stride_row_major", [] { data_and_stride(Matrix<int,Dynamic,Dynamic,RowMajor>(5,6)); });
+        eigen_test::run("inner_storage_blocks", [] { inner_storage_blocks(); });
     });
 }

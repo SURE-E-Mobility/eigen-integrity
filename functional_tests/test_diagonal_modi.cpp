@@ -74,6 +74,32 @@ template<typename MatrixType> void diagonal(const MatrixType& m)
   VERIFY( m1.diagonal(-rows).size()==0 );
 }
 
+#line 1 "test_diagonal_modi.cpp (const_offset_views)"
+// [VERIFICATION] Repeat the original offset checks with const matrices and explicit coefficient access.
+static void const_offset_views() {
+    Matrix3d m;
+    m << 1., 2., 3., 4., 5., 6., 7., 8., 9.;
+    const Matrix3d& original = m;
+    auto upper = m.diagonal(1);
+    const auto& readonly = upper;
+#line 39 "upstream/test/diagonal.cpp"
+    VERIFY(original.diagonal<1>().size() == original.diagonal(1).size());
+#line 40 "upstream/test/diagonal.cpp"
+    VERIFY(original.diagonal<-1>().size() == original.diagonal(-1).size());
+    upper.coeffRef(0, 0) *= 2.;
+#line 44 "upstream/test/diagonal.cpp"
+    VERIFY_IS_APPROX(readonly.coeff(0, 0), 4.);
+    upper.coeffRef(0, 0) *= 3.;
+#line 46 "upstream/test/diagonal.cpp"
+    VERIFY_IS_APPROX(readonly.coeffRef(0, 0), 12.);
+#line 54 "upstream/test/diagonal.cpp"
+    VERIFY_IS_APPROX(readonly.coeffRef(1), m(1, 2));
+#line 64 "upstream/test/diagonal.cpp"
+    VERIFY(readonly.data() == &m(0, 1));
+#line 66 "upstream/test/diagonal.cpp"
+    VERIFY_IS_APPROX(original.diagonal(-1).coeff(0), 4.);
+}
+
 #line 1 "test_diagonal_modi.cpp (driver)"
 // [VERIFICATION] Register the original calls and record their checks.
 int main() {
@@ -83,5 +109,6 @@ int main() {
         eigen_test::run("float_7x3", [] { diagonal(Matrix<float, 7, 3>()); });
         eigen_test::run("double_4x4", [] { diagonal(Matrix4d()); });
         eigen_test::run("float_dynamic_rows_3x4", [] { diagonal(Matrix<float,Dynamic,4>(3, 4)); });
+        eigen_test::run("const_offset_views", [] { const_offset_views(); });
     });
 }

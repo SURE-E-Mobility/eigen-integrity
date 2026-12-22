@@ -522,6 +522,22 @@ static void preallocated_llt() {
     VERIFY_IS_APPROX(symm, lower * lower.transpose());
 }
 
+#line 1 "test_cholesky_modi.cpp (matrix_factor_access)"
+// [VERIFICATION] Use the original reconstruction checks for a const matrix and its lower self-adjoint view.
+static void matrix_factor_access() {
+    MatrixXd input(3, 3);
+    input << 4., 2., 0., 2., 5., 1., 0., 1., 3.;
+    const MatrixXd& symm = input;
+    const auto lower = symm.llt();
+#line 88 "upstream/test/cholesky.cpp"
+    VERIFY_IS_APPROX(lower.reconstructedMatrix(), symm);
+    const auto factor = symm.selfadjointView<Lower>().ldlt();
+#line 160 "upstream/test/cholesky.cpp"
+    VERIFY_IS_APPROX(factor.reconstructedMatrix(), symm);
+#line 176 "upstream/test/cholesky.cpp"
+    VERIFY_IS_APPROX(factor.matrixLDLT().diagonal(), factor.vectorD());
+}
+
 #line 1 "test_cholesky_modi.cpp (driver)"
 int main() {
     return eigen_test::run_original([] {
@@ -539,6 +555,9 @@ int main() {
         }
         for (eigen_test::repeat = 1; eigen_test::repeat <= EIGEN_FUNCTIONAL_TEST_REPEATS; ++eigen_test::repeat) {
             eigen_test::run("preallocated_llt", [] { preallocated_llt(); });
+        }
+        for (eigen_test::repeat = 1; eigen_test::repeat <= EIGEN_FUNCTIONAL_TEST_REPEATS; ++eigen_test::repeat) {
+            eigen_test::run("matrix_factor_access", [] { matrix_factor_access(); });
         }
     });
 }

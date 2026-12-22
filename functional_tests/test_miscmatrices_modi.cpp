@@ -42,11 +42,40 @@ template<typename MatrixType> void miscMatrices(const MatrixType& m)
   VERIFY_IS_APPROX(square, MatrixType::Identity(rows, rows));
 }
 
+#line 1 "test_miscmatrices_modi.cpp (ones_and_resized_storage)"
+// [VERIFICATION] Exercise the original ones and identity checks after resizing either dimension.
+static void ones_and_resized_storage() {
+    MatrixXd m(2, 2);
+    m.setConstant(NoChange, 3, 2.);
+#line 23 "upstream/test/miscmatrices.cpp"
+    VERIFY(m.rows() == 2 && m.cols() == 3 && m.isConstant(2.));
+    m.setConstant(4, NoChange, 1.);
+#line 25 "upstream/test/miscmatrices.cpp"
+    VERIFY(m.rows() == 4 && m.cols() == 3 && m.isOnes());
+    m.setZero(NoChange, 2);
+    const bool zeroCols = m.rows() == 4 && m.cols() == 2 && m.isZero();
+    m.setOnes(3, NoChange);
+    const bool oneRows = m.rows() == 3 && m.cols() == 2 && m.isOnes();
+    m.setZero(2, NoChange);
+#line 31 "upstream/test/miscmatrices.cpp"
+    VERIFY(zeroCols && m.rows() == 2 && m.cols() == 2 && m.isZero() && m(0,1) == 0.);
+    m.setOnes(NoChange, 4);
+#line 30 "upstream/test/miscmatrices.cpp"
+    VERIFY(oneRows && m.rows() == 2 && m.cols() == 4 && m(1,1) == 1. && m.isOnes());
+    VectorXd v;
+    v.setConstant(4, 1.);
+    MatrixXd square = MatrixXd::Zero(4, 4);
+    square.diagonal() = v;
+#line 34 "upstream/test/miscmatrices.cpp"
+    VERIFY_IS_APPROX(square, MatrixXd::Identity(4, 4));
+}
+
 #line 1 "test_miscmatrices_modi.cpp (driver)"
 // [VERIFICATION] Record each selected upstream call separately.
 int main() {
     return eigen_test::run_repeated([] {
         eigen_test::run("float_1x1", [] { miscMatrices(Matrix<float, 1, 1>()); });
         eigen_test::run("double_4x4_off_diagonal", [] { miscMatrices(Matrix4d()); });
+        eigen_test::run("ones_and_resized_storage", [] { ones_and_resized_storage(); });
     });
 }

@@ -3,8 +3,13 @@
 set -euo pipefail
 root="$(cd -- "$(dirname -- "$0")/.." && pwd -P)"
 cd "$root"
+batch17=0
 if (( $# == 0 )); then
     set -- half_float bfloat16_float adjoint product_symm product_extra cholesky qr_colpivoting array_cwise packetmath
+elif [[ $# == 1 && $1 == --batch17 ]]; then
+    batch17=1
+    set -- resize smallvectors miscmatrices diagonal diagonalmatrices block nullary \
+        array_for_matrix array_cwise triangular permutationmatrices householder qr_colpivoting cholesky
 fi
 for tool in jq tar gzip tee; do
     command -v "$tool" >/dev/null || { echo "Missing command: $tool" >&2; exit 2; }
@@ -58,6 +63,35 @@ printf '%s\0' "$batch/revision.txt" "$batch/results.tsv" "$batch"/*.log >> "$lis
 tar -czf "$out" --null -T "$list"
 gzip -t "$out"
 cat "$batch/results.tsv"
+if (( batch17 )); then
+    # Print only diagnostics from this invocation for users without file transfer.
+    expected=$(jq -er '[$ARGS.positional[] as $name | .[$name] |
+        .repeats as $repeats | .suites[] | (if .once then 1 else $repeats end) *
+        ([.checks[] | if type=="object" then (.occurrences // 1) else 1 end] | add)] | add' \
+        --args "$@" < functional_tests/cases.json)
+    awk -F '\t' -v expected="$expected" 'NR>1 {total+=$7; passed+=$8; if ($3=="PASS" && $4=="PASS") ok++}
+        END {printf "Batch 17: %d/%d functional PASS, %d/%d passed, %d comparisons recorded\n",
+             ok,NR-1,passed,expected,total}' "$batch/results.tsv"
+    while IFS=$'\t' read -r name run build functional coverage report rest; do
+        [[ $name == test ]] && continue
+        if [[ $run == - ]]; then echo "$name: missing summary"; continue; fi
+        dir="report/$name/$run"
+        if [[ $build != PASS ]]; then
+            echo "$name: build errors"
+            grep -m 3 -E 'error:|undefined reference|Killed' "$dir/build.log" | cut -c1-450 || true
+            continue
+        fi
+        if [[ $functional != PASS && -s "$dir/observations.csv" ]]; then
+            echo "$name: first failed comparisons"
+            grep -m 3 ',FAIL' "$dir/observations.csv" | cut -c1-300 || true
+        fi
+        if [[ $coverage != CONFIRMED ]]; then
+            jq -r --arg name "$name" '(.targets // {}) | to_entries[] | select(.value.status!="EXECUTED")
+                | [$name,.key,.value.file,.value.line,.value.status] | @tsv' "$dir/summary.json"
+        fi
+        if [[ $report != GENERATED && -s "$dir/report.log" ]]; then tail -n 3 "$dir/report.log"; fi
+    done < "$batch/results.tsv"
+fi
 printf '\nEvidence: %s\n' "$out"
 if command -v wslpath >/dev/null; then wslpath -w "$out" || true; fi
 if (( status )); then echo 'Review the non-passing rows and the attached logs.' >&2; fi

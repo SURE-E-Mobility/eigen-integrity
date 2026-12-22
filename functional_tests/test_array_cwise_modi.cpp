@@ -635,6 +635,38 @@ static void bfloat16_real_components() {
 }
 
 
+#line 1 "test_array_cwise_modi.cpp (coefficient_math_views)"
+// [VERIFICATION] Repeat array_cwise unary checks through both array and matrix entry points with scalar references.
+static void coefficient_math_views() {
+    ArrayXXd values(2, 2);
+    values << -4., -1., 1., 4.;
+    const MatrixXd matrix = values.matrix();
+    ArrayXXd phase(2, 2), signs(2, 2), roots(2, 2), reciprocals(2, 2);
+    for (Index i = 0; i < values.size(); ++i) {
+        phase(i) = values(i) < 0. ? std::acos(-1.) : 0.;
+        signs(i) = values(i) < 0. ? -1. : 1.;
+        roots(i) = std::sqrt(std::abs(values(i)));
+        reciprocals(i) = 1. / values(i);
+    }
+    const ArrayXXd squares = values * values;
+#line 138 "upstream/test/array_cwise.cpp"
+    VERIFY_IS_APPROX(squares.cwiseQuotient(values), values);
+#line 370 "upstream/test/array_cwise.cpp"
+    VERIFY_IS_APPROX(values.cwiseArg(), phase);
+#line 378 "upstream/test/array_cwise.cpp"
+    VERIFY_IS_APPROX(values.cwiseInverse(), reciprocals);
+#line 384 "upstream/test/array_cwise.cpp"
+    VERIFY_IS_APPROX(values.cwiseSign(), signs);
+#line 389 "upstream/test/array_cwise.cpp"
+    VERIFY_IS_APPROX(values.abs().cwiseSqrt(), roots);
+#line 407 "upstream/test/array_cwise.cpp"
+    VERIFY_IS_APPROX(matrix.cwiseArg(), phase.matrix());
+#line 419 "upstream/test/array_cwise.cpp"
+    VERIFY_IS_APPROX(matrix.cwiseAbs2().cwiseSqrt(), values.abs().matrix());
+#line 422 "upstream/test/array_cwise.cpp"
+    VERIFY_IS_APPROX(matrix.cwiseSign(), signs.matrix());
+}
+
 #line 1 "test_array_cwise_modi.cpp (driver)"
 // [VERIFICATION] Record each selected upstream call separately.
 int main() {
@@ -659,6 +691,9 @@ int main() {
         for (eigen_test::repeat = 1; eigen_test::repeat <= EIGEN_FUNCTIONAL_TEST_REPEATS; ++eigen_test::repeat) {
             eigen_test::run("half_components", [] { half_real_components(); });
             eigen_test::run("bfloat16_components", [] { bfloat16_real_components(); });
+        }
+        for (eigen_test::repeat = 1; eigen_test::repeat <= EIGEN_FUNCTIONAL_TEST_REPEATS; ++eigen_test::repeat) {
+            eigen_test::run("coefficient_math_views", [] { coefficient_math_views(); });
         }
     });
 }

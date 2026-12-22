@@ -236,6 +236,22 @@ void integer_linspaced(const VectorType& base)
     }
   }
 
+#line 1 "test_nullary_modi.cpp (fixed_sequence_variants)"
+// [VERIFICATION] Use the original evenly spaced reference for both sequential overloads and fixed-size NullaryExpr.
+static void fixed_sequence_variants() {
+    Vector4d expected;
+    expected << -3., -1., 1., 3.;
+    const Vector4d fixed = Vector4d::LinSpaced(Sequential, -3., 3.);
+    const VectorXd dynamic = VectorXd::LinSpaced(Sequential, 4, -3., 3.);
+#line 93 "upstream/test/nullary.cpp"
+    VERIFY_IS_APPROX(fixed, expected);
+#line 108 "upstream/test/nullary.cpp"
+    VERIFY_IS_APPROX(dynamic, expected);
+    const Vector4d by_index = Vector4d::NullaryExpr([](Index i) { return 2. * i - 3.; });
+#line 112 "upstream/test/nullary.cpp"
+    VERIFY_IS_APPROX(by_index, expected);
+}
+
 #line 1 "test_nullary_modi.cpp (driver)"
 // [VERIFICATION] Register the selected original calls with the test runner.
 int main() {
@@ -255,5 +271,6 @@ int main() {
         eigen_test::run("integer_large_range", [] { nullary_overflow<0>(); });
         eigen_test::run("nullary_ref", [] { nullary_internal_logic<0>(); });
         eigen_test::run("integer_linspaced_reverse", [] { integer_linspaced(VectorXi(internal::random<int>(9,300))); });
+        eigen_test::run("fixed_sequence_variants", [] { fixed_sequence_variants(); });
     });
 }
