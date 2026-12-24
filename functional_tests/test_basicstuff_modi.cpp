@@ -297,6 +297,22 @@ static void scalar_reference_inputs() {
     VERIFY(a(0) == raw[0] && a(1) == raw[1] && a(2) == raw[2] && a(3) == raw[3]);
 }
 
+#line 1 "test_basicstuff_modi.cpp (write_outer_inner)"
+// [VERIFICATION] Apply the coefficient reference check to both storage orders.
+static void write_outer_inner() {
+    Matrix<int,2,3,RowMajor> row;
+    Matrix<int,2,3,ColMajor> col;
+    row.setZero();
+    col.setZero();
+    const int x = eigen_test::repeat;
+    row.coeffRefByOuterInner(1,2) = x;
+    col.coeffRefByOuterInner(2,1) = -x;
+#line 41 "upstream/test/basicstuff.cpp"
+    VERIFY(row(1,2)==x && row(1,1)==0 && row.sum()==x);
+#line 42 "upstream/test/basicstuff.cpp"
+    VERIFY(col(1,2)==-x && col(0,2)==0 && col.sum()==-x);
+}
+
 #line 1 "test_basicstuff_modi.cpp (driver)"
 // [VERIFICATION] Record each selected upstream call separately.
 int main() {
@@ -322,6 +338,9 @@ int main() {
         }
         for (eigen_test::repeat = 1; eigen_test::repeat <= EIGEN_FUNCTIONAL_TEST_REPEATS; ++eigen_test::repeat) {
             eigen_test::run("scalar_reference_inputs", [] { scalar_reference_inputs(); });
+        }
+        for (eigen_test::repeat = 1; eigen_test::repeat <= EIGEN_FUNCTIONAL_TEST_REPEATS; ++eigen_test::repeat) {
+            eigen_test::run("write_outer_inner", [] { write_outer_inner(); });
         }
     });
 }

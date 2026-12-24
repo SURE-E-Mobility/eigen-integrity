@@ -76,6 +76,24 @@ void test_blocks()
 #line 55 "upstream/test/commainitializer.cpp"
 }
 
+#line 1 "test_commainitializer_modi.cpp (resume_block_fill)"
+// [VERIFICATION] Copy a partially filled initializer, then finish the same four-block layout.
+static void resume_block_fill() {
+    Matrix4d m;
+    const Matrix2d a = Matrix2d::Constant(1.), b = Matrix2d::Constant(2.);
+    const Matrix2d c = Matrix2d::Constant(3.), d = Matrix2d::Constant(4.);
+    {
+        auto first = (m << a);
+        CommaInitializer<Matrix4d> rest(first);
+        rest, b, c, d;
+    }
+    bool correct = true;
+    for (int r=0; r<4; ++r)
+        for (int col=0; col<4; ++col) correct &= m(r,col)==1+2*(r/2)+col/2;
+#line 31 "upstream/test/commainitializer.cpp"
+    VERIFY(correct);
+}
+
 #line 1 "test_commainitializer_modi.cpp (driver)"
 // [VERIFICATION] Register the original calls and record their checks.
 int main() {
@@ -83,5 +101,6 @@ int main() {
         eigen_test::run("matrix3d_values", [] { test_basics(); });
         eigen_test::run("blocks_2x2", [] { test_blocks<1,1,1,1>(); });
         eigen_test::run("blocks_zero_width", [] { test_blocks<1,1,0,1>(); });
+        eigen_test::run("resume_block_fill", [] { resume_block_fill(); });
     });
 }

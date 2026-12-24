@@ -351,6 +351,41 @@ static void default_raw_half() {
     VERIFY(numext::bit_cast<numext::uint16_t>(half(*raw)) == 0x0000);
 }
 
+#line 1 "test_half_float_modi.cpp (half_compound)"
+// [VERIFICATION] Extend representable arithmetic to compound assignment, Index division and equal operands.
+static void half_compound() {
+    const half two(2.f);
+    half v{float(eigen_test::repeat)};
+    half& product = (v *= two);
+#line 166 "upstream/test/half_float.cpp"
+    VERIFY(&product == &v && float(v) == 2.f*eigen_test::repeat);
+    half& quotient = (v /= two);
+#line 167 "upstream/test/half_float.cpp"
+    VERIFY(&quotient == &v && float(v) == float(eigen_test::repeat));
+#line 168 "upstream/test/half_float.cpp"
+    VERIFY_IS_EQUAL(float(v / Eigen::Index(2)), 0.5f*eigen_test::repeat);
+#line 189 "upstream/test/half_float.cpp"
+    VERIFY(v >= v && half(-0.f) >= half(0.f) && !(half(-1.f) >= v));
+#line 190 "upstream/test/half_float.cpp"
+    VERIFY((Eigen::half_impl::max)(v,half(-1.f)) == v && (Eigen::half_impl::max)(half(-1.f),v) == v);
+#line 156 "upstream/test/half_float.cpp"
+    VERIFY_IS_EQUAL(float(std::numeric_limits<half>::round_error()), 0.5f);
+}
+
+#line 1 "test_half_float_modi.cpp (half_scalar_cast)"
+// [VERIFICATION] Use the scalar conversion functors on known binary16 patterns.
+static void half_scalar_cast() {
+    const half x = Eigen::internal::scalar_cast_op<float,half>()(0.5f);
+    const half y = Eigen::internal::scalar_cast_op<int,half>()(-2);
+#line 44 "upstream/test/half_float.cpp"
+    VERIFY(numext::bit_cast<numext::uint16_t>(x) == 0x3800);
+#line 67 "upstream/test/half_float.cpp"
+    VERIFY(numext::bit_cast<numext::uint16_t>(y) == 0xc000);
+    const Eigen::internal::scalar_cast_op<half,float> widen;
+#line 43 "upstream/test/half_float.cpp"
+    VERIFY(widen(x)==0.5f && widen(y)==-2.f);
+}
+
 #line 1 "test_half_float_modi.cpp (driver)"
 // [VERIFICATION] Use the original repeat count through the existing report runner.
 int main() {
@@ -366,5 +401,7 @@ int main() {
         eigen_test::run("conversion_bits", [] { conversion_bits(); });
         eigen_test::run("complex_and_default_half", [] { complex_and_default_half(); });
         eigen_test::run("default_raw_half", [] { default_raw_half(); });
+        eigen_test::run("half_compound", [] { half_compound(); });
+        eigen_test::run("half_scalar_cast", [] { half_scalar_cast(); });
     });
 }

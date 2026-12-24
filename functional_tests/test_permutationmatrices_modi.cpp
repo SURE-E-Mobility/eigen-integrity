@@ -207,6 +207,23 @@ static void mapped_permutations_and_swaps() {
     VERIFY_IS_APPROX(other.inverse() * swapped, original);
 }
 
+#line 1 "test_permutationmatrices_modi.cpp (permutation_from_swaps)"
+// [VERIFICATION] Construct the permutation from two non-commuting row swaps.
+static void permutation_from_swaps() {
+    Transpositions<3> swaps;
+    swaps.setIdentity();
+    swaps(0) = 1;
+    swaps(1) = 2;
+    const PermutationMatrix<3> p(swaps);
+    Vector3d input, expected;
+    input << 4., 8., -double(eigen_test::repeat);
+    expected << input(1), input(2), input(0);
+#line 39 "upstream/test/permutationmatrices.cpp"
+    VERIFY(p.indices()(0)==2 && p.indices()(1)==0 && p.indices()(2)==1);
+#line 43 "upstream/test/permutationmatrices.cpp"
+    VERIFY_IS_APPROX(p*input,expected);
+}
+
 #line 1 "test_permutationmatrices_modi.cpp (driver)"
 // [VERIFICATION] Register the selected original calls with the test runner.
 int main() {
@@ -216,5 +233,6 @@ int main() {
         if (eigen_test::repeat == 1)
             eigen_test::run("map_permutation", [] { bug890<double>(); });
         eigen_test::run("mapped_permutations_and_swaps", [] { mapped_permutations_and_swaps(); });
+        eigen_test::run("permutation_from_swaps", [] { permutation_from_swaps(); });
     });
 }

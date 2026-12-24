@@ -167,6 +167,42 @@ static void adjoint_assignments() {
     VERIFY_IS_APPROX(a, expected);
 }
 
+#line 1 "test_adjoint_modi.cpp (orthogonality_threshold)"
+// [VERIFICATION] Use the dot product criterion on both sides of an explicit tolerance.
+static void orthogonality_threshold() {
+    Vector2d x, y;
+    x << double(eigen_test::repeat), 0.;
+    y << 0., 1.;
+#line 19 "upstream/test/adjoint.cpp"
+    VERIFY(x.isOrthogonal(y,1.e-4) && !x.isOrthogonal(x,1.e-4));
+    y(0) = 0.00005;
+#line 20 "upstream/test/adjoint.cpp"
+    VERIFY(x.isOrthogonal(y,1.e-4));
+    y(0) = 0.0002;
+#line 23 "upstream/test/adjoint.cpp"
+    VERIFY(!x.isOrthogonal(y,1.e-4));
+}
+
+#line 1 "test_adjoint_modi.cpp (square_transpose_tiles)"
+// [VERIFICATION] Repeat the original in-place transpose on complete and partial NEON tiles.
+static void square_transpose_tiles() {
+    auto check = [](int n) {
+        MatrixXf m(n,n);
+        for (int i=0; i<n; ++i)
+            for (int j=0; j<n; ++j) m(i,j) = float(i*n+j+eigen_test::repeat);
+        const MatrixXf before = m;
+        m.transposeInPlace();
+        for (int i=0; i<n; ++i)
+            for (int j=0; j<n; ++j)
+                if (m(i,j) != before(j,i)) return false;
+        return true;
+    };
+#line 118 "upstream/test/adjoint.cpp"
+    VERIFY(check(8));
+#line 120 "upstream/test/adjoint.cpp"
+    VERIFY(check(9));
+}
+
 #line 1 "test_adjoint_modi.cpp (driver)"
 // [VERIFICATION] Register the selected original calls with the test runner.
 int main() {
@@ -175,5 +211,7 @@ int main() {
         eigen_test::run("float_4x4", [] { adjoint(Matrix4f()); });
         eigen_test::run("complex_float_dynamic", [] { adjoint(MatrixXcf(internal::random<int>(1,EIGEN_TEST_MAX_SIZE/2), internal::random<int>(1,EIGEN_TEST_MAX_SIZE/2))); });
         eigen_test::run("complex_transpose_assignment", [] { adjoint_assignments(); });
+        eigen_test::run("orthogonality_threshold", [] { orthogonality_threshold(); });
+        eigen_test::run("square_transpose_tiles", [] { square_transpose_tiles(); });
     });
 }

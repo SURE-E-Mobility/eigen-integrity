@@ -43,6 +43,24 @@ void rvalue_copyassign(const MatrixType& m)
 #line 49 "upstream/test/rvalue_types.cpp"
 }
 
+#line 1 "test_rvalue_types_modi.cpp (fixed_row_array_move)"
+// [VERIFICATION] Exercise move assignment with different dynamic column counts.
+static void fixed_row_array_move() {
+    using T = Array<float,2,Dynamic>;
+    T source(2,3), target(2,1);
+    for (Index i=0; i<source.size(); ++i) source(i) = float(i+eigen_test::repeat);
+    const T saved(source);
+    target = std::move(source);
+#line 101 "upstream/test/rvalue_types.cpp"
+    VERIFY(target.rows()==2 && target.cols()==3);
+#line 111 "upstream/test/rvalue_types.cpp"
+    VERIFY_IS_APPROX(target,saved);
+    source.resize(2,2);
+    source.setConstant(-1.f);
+#line 112 "upstream/test/rvalue_types.cpp"
+    VERIFY(source(1,1)==-1.f && target(0,0)==saved(0,0));
+}
+
 #line 1 "test_rvalue_types_modi.cpp (driver)"
 // [VERIFICATION] Register the selected original cases with the shared logger.
 int main() {
@@ -59,5 +77,6 @@ int main() {
         eigen_test::run("array22", [&] { rvalue_copyassign( Array<float,2,2>::Random().eval() ); });
         eigen_test::run("array33", [&] { rvalue_copyassign( Array<float,3,3>::Random().eval() ); });
         eigen_test::run("array44", [&] { rvalue_copyassign( Array<float,4,4>::Random().eval() ); });
+        eigen_test::run("fixed_row_array_move", [] { fixed_row_array_move(); });
     });
 }

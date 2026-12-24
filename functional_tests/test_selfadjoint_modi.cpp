@@ -64,6 +64,22 @@ static void upper_write_transpose() {
     VERIFY_IS_APPROX(Matrix2d(upper.transpose()), expected);
 }
 
+#line 1 "test_selfadjoint_modi.cpp (scaled_selfadjoint)"
+// [VERIFICATION] Read stored upper coefficients and apply a scalar before mirroring the upper triangle.
+static void scaled_selfadjoint() {
+    Matrix2d m;
+    m << 2.,3.,-99.,-4.;
+    const auto upper = m.selfadjointView<Upper>();
+#line 32 "upstream/test/selfadjoint.cpp"
+    VERIFY(upper.coeff(0,1)==3. && upper.coeff(1,1)==-4.);
+    const double s = -double(eigen_test::repeat);
+    Matrix2d expected;
+    expected << 2.*s, 3.*s, 3.*s, -4.*s;
+    const Matrix2d actual(s*upper);
+#line 36 "upstream/test/selfadjoint.cpp"
+    VERIFY_IS_APPROX(actual,expected);
+}
+
 #line 1 "test_selfadjoint_modi.cpp (driver)"
 // [VERIFICATION] Register the selected original calls with the test runner.
 int main() {
@@ -71,5 +87,6 @@ int main() {
         eigen_test::run("float_1x1", [] { selfadjoint(Matrix<float, 1, 1>()); });
         eigen_test::run("float_2x2", [] { selfadjoint(Matrix<float, 2, 2>()); });
         eigen_test::run("upper_write_transpose", [] { upper_write_transpose(); });
+        eigen_test::run("scaled_selfadjoint", [] { scaled_selfadjoint(); });
     });
 }

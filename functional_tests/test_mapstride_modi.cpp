@@ -229,6 +229,19 @@ template<int Alignment,typename MatrixType> void map_class_matrix(const MatrixTy
   internal::aligned_delete(a_array1, arraysize+1);
 }
 
+#line 1 "test_mapstride_modi.cpp (stride_accessors)"
+// [VERIFICATION] Compare read-only and writable maps with the distance between stored elements.
+static void stride_accessors() {
+    double buffer[16] = {};
+    Map<const VectorXd,Unaligned,InnerStride<3>> read(buffer,4);
+    Map<MatrixXd,Unaligned,OuterStride<Dynamic>> write(buffer,2,3,OuterStride<Dynamic>(5));
+    write(1,1) = double(eigen_test::repeat);
+#line 28 "upstream/test/mapstride.cpp"
+    VERIFY(read.stride()==3 && read(2)==buffer[6]);
+#line 81 "upstream/test/mapstride.cpp"
+    VERIFY(write.stride()==5 && &write(0,1)-&write(0,0)==5 && read(2)==double(eigen_test::repeat));
+}
+
 #line 1 "test_mapstride_modi.cpp (driver)"
 // [VERIFICATION] Register the selected original calls with the test runner.
 int main() {
@@ -243,5 +256,6 @@ int main() {
         eigen_test::run("matrix4d_aligned", [] { map_class_matrix<Aligned>(Matrix4d()); });
         // [VERIFICATION] Exercise upstream line 174 with the same dimensions and row-major storage.
         eigen_test::run("matrix4d_aligned_row_major", [] { map_class_matrix<Aligned>(Matrix<double,4,4,RowMajor>()); });
+        eigen_test::run("stride_accessors", [] { stride_accessors(); });
     });
 }

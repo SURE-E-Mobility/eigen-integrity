@@ -20,6 +20,13 @@ elif [[ $# == 1 && $1 == --batch19 ]]; then
     batch_number=19
     target_count=33
     set -- lu_preallocated packetmath_neon special_numbers array_cwise jacobisvd
+elif [[ $# == 1 && $1 == --batch20 ]]; then
+    batch_number=20
+    target_count=88
+    set -- bfloat16_float half_float array_cwise rand \
+        dynalloc dense_storage blasutil packetmath_neon \
+        stable_norm adjoint diagonal resize commainitializer constructor \
+        rvalue_types basicstuff mapstride selfadjoint product_small permutationmatrices
 fi
 for tool in jq tar gzip tee; do
     command -v "$tool" >/dev/null || { echo "Missing command: $tool" >&2; exit 2; }

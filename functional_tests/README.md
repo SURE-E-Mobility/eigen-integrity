@@ -11,12 +11,56 @@
 `feature/oss_verification`의 `Eigen/src/`에 구현이 남아 있는 기능을 대상으로 원본 검사를 선별합니다. 선언만 남은 기능이나 삭제된 구현을 직접 검사하는 케이스는 제외합니다. 같은 파일에 유효한 다른 검사가 있으면 해당 검사와 원본 줄 번호를 유지합니다.
 
 - `support/`와 `data/upstream/`에서 가져온 코드는 검증 대상과 커버리지 집계에서 제외합니다. `Random.h`는 입력 생성, `Fuzzy.h`는 결과 비교, `HouseholderQR.h`는 역행렬 및 열 피벗 QR 시험의 입력 구성에만 사용합니다.
-- `rand`는 제품 `Core/MathFunctions.h`의 정수 난수 생성을 검사합니다. 지원 코드에 있는 행렬 `Random()`의 범위 검사는 제외합니다.
+- `rand`는 제품의 정수, half, 복소수 및 bool 난수 생성을 검사합니다. 지원 코드에 있는 행렬 `Random()`의 범위 검사는 제외합니다.
 - `lu`와 `cholesky`의 조건수 추정 함수 `rcond()`는 제품에 남아 있습니다. 조건수 추정 과정에 필요한 `Select.h`와 `CwiseUnaryView.h`는 시험용 의존성입니다. 이 결과는 해당 의존성을 제공한 환경에서의 확인이며, 제품만으로 빌드할 수 있다는 근거로 사용하지 않습니다.
 
 ## 실행
 
+### 20차 일괄 시험
+
+19차까지 확인한 제품 함수는 3,711개 중 3,285개입니다. 남은 426개 중 88개를 대상으로
+기존 19개 파일과 새 `test_stable_norm_modi.cpp`에 검사 그룹 32개를 추가했습니다.
+아래 수치는 실행 계획이며 실제 확인한 함수 수는 결과를 대조한 뒤 집계합니다.
+
+Yocto ARM64 SDK 설정 후 저장소 루트에서 실행합니다.
+
+```bash
+bash functional_tests/run_batch.sh --batch20
+```
+
+| 실행 그룹 | 신규 대상 함수 | 추가 비교 | 전체 비교 |
+|---|---:|---:|---:|
+| bfloat16_float | 14 | 160 | 2,650 |
+| half_float | 9 | 90 | 1,630 |
+| array_cwise | 11 | 110 | 3,800 |
+| rand | 4 | 4 | 2,824 |
+| dynalloc | 11 | 7 | 1,006 |
+| dense_storage | 4 | 5 | 1,205 |
+| blasutil | 7 | 60 | 7,680 |
+| packetmath_neon | 8 | 70 | 620 |
+| stable_norm | 2 | 60 | 60 |
+| adjoint | 2 | 50 | 650 |
+| diagonal | 1 | 10 | 650 |
+| resize | 2 | 2 | 14 |
+| commainitializer | 1 | 1 | 17 |
+| constructor | 1 | 2 | 17 |
+| rvalue_types | 2 | 30 | 330 |
+| basicstuff | 1 | 20 | 1,620 |
+| mapstride | 2 | 20 | 6,600 |
+| selfadjoint | 2 | 20 | 160 |
+| product_small | 3 | 30 | 424 |
+| permutationmatrices | 1 | 20 | 782 |
+| 합계 | 88 | 771 | 32,739 |
+
+- 원본 stable_norm.cpp의 184~191행에서 정규화 검사 6개를 선별했습니다. 큰 값과 작은 값은 double 범위 내에서 구성했습니다. stableNorm 구현이 필요한 193~194행은 제외했습니다.
+- 나머지 그룹은 원본의 비교 기준 또는 입력을 응용한 확장 검사입니다. 원본 참고 행은 검사 설계의 출처입니다. 예를 들어 bfloat16의 증감 검사는 half_float.cpp를 참고했습니다.
+- packetmath_neon은 기존 packetmath와 소스 파일을 공유합니다. 이번 명령은 NEON 별도 그룹만 실행합니다.
+- 같은 줄에 정의되는 배열 연산자와 binaryExpr는 gcov에 기록된 함수명으로도 구분합니다. 기호가 일치하지 않으면 해당 줄의 다른 함수가 실행돼도 NO_DATA로 남깁니다.
+- `report/batches/batch_*/results.tsv`에 그룹별 판정, `targets.tsv`에 20차 대상 ID와 실행 위치가 기록됩니다. 각 시험의 JSON과 엑셀은 해당 실행 폴더에 남습니다. 마지막에 표시되는 압축 파일은 로그와 커버리지 자료를 포함합니다.
+
 ### 19차 일괄 시험
+
+아래는 19차 당시 비교 횟수입니다. 20차 코드에서 19차 명령을 사용하면 array_cwise와 packetmath_neon의 추가 비교 180건도 실행됩니다.
 
 18차 재확인까지 제품 함수 3,711개 중 3,251개에서 실행 근거를 확인했습니다.
 나머지 460개 중 33개를 확인하기 위해 기존 원본 시험의 입력과 비교 항목을 확장했습니다.
@@ -43,7 +87,7 @@ bash functional_tests/run_batch.sh --batch19
 ### 18차 일괄 시험
 
 아래 표는 18차 재확인까지의 결과입니다. 현재 `--batch18`을 다시 실행하면
-19차와 겹치는 네 그룹의 추가 비교 210건을 포함해 32,651건을 비교합니다.
+19~20차에 추가된 비교를 포함해 33,181건을 비교합니다.
 지정 ID 집계는 18차의 114개로 유지됩니다.
 
 Yocto ARM64 SDK를 설정한 WSL에서 저장소 루트로 이동해 실행합니다.
@@ -121,7 +165,7 @@ bash functional_tests/run_batch.sh half_float blasutil
 ### 17차 일괄 시험
 
 아래 표는 17차 당시의 결과입니다. 현재 브랜치에서 다음 명령을 사용하면
-14개 파일에 반영된 18차와 19차 검사도 함께 실행되어 총 15,718회가 됩니다.
+14개 파일에 반영된 18~20차 검사도 함께 실행되어 총 15,860회가 됩니다.
 
 ```bash
 bash functional_tests/run_batch.sh --batch17

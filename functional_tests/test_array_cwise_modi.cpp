@@ -847,6 +847,71 @@ static void comparison_boundaries() {
     VERIFY(internal::isApproxOrLessThan(false, true, false) && !internal::isApproxOrLessThan(true, false, false));
 }
 
+#line 1 "test_array_cwise_modi.cpp (scalar_compare_orders)"
+// [VERIFICATION] Include equality and distinguish scalar-left friends from the member overload.
+static void scalar_compare_orders() {
+    const double pivot = double(eigen_test::repeat);
+    Array<double,3,1> a;
+    a << pivot-1., pivot, pivot+1.;
+    const Array<bool,3,1> le = a <= pivot;
+    const Array<bool,3,1> ge = pivot <= a;
+    const Array<bool,3,1> reverse = pivot >= a;
+#line 287 "upstream/test/array_cwise.cpp"
+    VERIFY(le(0) && le(1) && !le(2));
+#line 323 "upstream/test/array_cwise.cpp"
+    VERIFY(!ge(0) && ge(1) && ge(2));
+#line 325 "upstream/test/array_cwise.cpp"
+    VERIFY(reverse(0) && reverse(1) && !reverse(2));
+}
+
+#line 1 "test_array_cwise_modi.cpp (unordered_comparisons)"
+// [VERIFICATION] Compare each predicate against a scalar reference with NaN on either side.
+static void unordered_comparisons() {
+    const double nan = std::numeric_limits<double>::quiet_NaN();
+    Array<double,5,1> a,b;
+    a << 1.,2.,3.,nan,4.;
+    b << 3.,2.,1.,4.,nan;
+    const Array<bool,5,1> gt = a.binaryExpr(b, internal::scalar_cmp_op<double,double,internal::cmp_GT>());
+    const Array<bool,5,1> ge = a.binaryExpr(b, internal::scalar_cmp_op<double,double,internal::cmp_GE>());
+    const Array<bool,5,1> unordered = a.binaryExpr(b, internal::scalar_cmp_op<double,double,internal::cmp_UNORD>());
+#line 287 "upstream/test/array_cwise.cpp"
+    VERIFY(!gt(0) && !gt(1) && gt(2) && !gt(3) && !gt(4));
+#line 323 "upstream/test/array_cwise.cpp"
+    VERIFY(!ge(0) && ge(1) && ge(2) && !ge(3) && !ge(4));
+#line 375 "upstream/test/array_cwise.cpp"
+    VERIFY(!unordered(0) && !unordered(1) && !unordered(2) && unordered(3) && unordered(4));
+}
+
+#line 1 "test_array_cwise_modi.cpp (bound_subtraction)"
+// [VERIFICATION] Keep operand order observable when binding one operand of a difference.
+static void bound_subtraction() {
+    using Difference = internal::scalar_difference_op<double,double>;
+    const internal::bind1st_op<Difference> from_two(2.);
+    const internal::bind2nd_op<Difference> minus_two(2.);
+    const double x = -double(eigen_test::repeat);
+#line 420 "upstream/test/array_cwise.cpp"
+    VERIFY_IS_EQUAL(from_two(x), 2.-x);
+#line 421 "upstream/test/array_cwise.cpp"
+    VERIFY_IS_EQUAL(minus_two(x), x-2.);
+}
+
+#line 1 "test_array_cwise_modi.cpp (integer_sign_double_logistic)"
+// [VERIFICATION] Exercise the integer sign and double scalar logistic paths.
+static void integer_sign_double_logistic() {
+    Array<int,3,1> z;
+    const int magnitude = static_cast<int>(eigen_test::repeat);
+    z << -magnitude, 0, magnitude;
+    const Array<int,3,1> signs = z.sign();
+#line 384 "upstream/test/array_cwise.cpp"
+    VERIFY(signs(0)==-1 && signs(1)==0 && signs(2)==1);
+    const internal::scalar_logistic_op<double> sigmoid;
+    const double x = eigen_test::repeat / 4.;
+#line 368 "upstream/test/array_cwise.cpp"
+    VERIFY_IS_APPROX(sigmoid(x), 1./(1.+std::exp(-x)));
+#line 406 "upstream/test/array_cwise.cpp"
+    VERIFY(sigmoid(0.) == 0.5 && std::abs(sigmoid(-x) - 1./(1.+std::exp(x))) < 1.e-12);
+}
+
 #line 1 "test_array_cwise_modi.cpp (driver)"
 // [VERIFICATION] Record each selected upstream call separately.
 int main() {
@@ -901,6 +966,12 @@ int main() {
         }
         for (eigen_test::repeat = 1; eigen_test::repeat <= EIGEN_FUNCTIONAL_TEST_REPEATS; ++eigen_test::repeat) {
             eigen_test::run("comparison_boundaries", [] { comparison_boundaries(); });
+        }
+        for (eigen_test::repeat = 1; eigen_test::repeat <= EIGEN_FUNCTIONAL_TEST_REPEATS; ++eigen_test::repeat) {
+            eigen_test::run("scalar_compare_orders", [] { scalar_compare_orders(); });
+            eigen_test::run("unordered_comparisons", [] { unordered_comparisons(); });
+            eigen_test::run("bound_subtraction", [] { bound_subtraction(); });
+            eigen_test::run("integer_sign_double_logistic", [] { integer_sign_double_logistic(); });
         }
     });
 }

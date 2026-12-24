@@ -9,6 +9,7 @@
 
 // [VERIFICATION] Use 7 x 8 and offset (2,3) within the original ranges for stable comparison counts. Compare every packet lane.
 #include "support/support.hpp"
+#include <algorithm>
 
 using namespace Eigen;
 
@@ -200,6 +201,33 @@ static void strided_packet_mapper() {
     VERIFY(preserved);
 }
 
+#line 1 "test_blasutil_modi.cpp (vector_mapper_offsets)"
+// [VERIFICATION] Compare scalar and packet offsets against the original linear buffer.
+static void vector_mapper_offsets() {
+    using P = internal::Packet4f;
+    using Mapper = internal::blas_data_mapper<float,int,ColMajor,Unaligned,1>;
+    alignas(16) float data[16], out[4];
+    for (int i=0; i<16; ++i) data[i] = float(i+eigen_test::repeat);
+    Mapper full(data,8), offset(data+1,8);
+    const auto v = full.getVectorMapper(0,1);
+#line 101 "upstream/test/blasutil.cpp"
+    VERIFY(v(0)==data[8] && v(5)==data[13]);
+#line 102 "upstream/test/blasutil.cpp"
+    VERIFY(v.aligned<P>(0) && !v.aligned<P>(1));
+    internal::pstore(out,v.load<P,Aligned>(0));
+#line 116 "upstream/test/blasutil.cpp"
+    VERIFY(std::equal(out,out+4,data+8));
+    internal::pstore(out,v.load<P,Unaligned>(1));
+#line 117 "upstream/test/blasutil.cpp"
+    VERIFY(std::equal(out,out+4,data+9));
+#line 105 "upstream/test/blasutil.cpp"
+    VERIFY(full.firstAligned(8)==0 && offset.firstAligned(8)==3);
+    internal::blas_data_mapper<float,int,ColMajor,Unaligned,2> every_other(data,8,2);
+    internal::pstore(out,every_other.load<P,Unaligned>(0,1));
+#line 119 "upstream/test/blasutil.cpp"
+    VERIFY(out[0]==data[8] && out[1]==data[10] && out[2]==data[12] && out[3]==data[14]);
+}
+
 #line 1 "test_blasutil_modi.cpp (driver)"
 // [VERIFICATION] Register the selected original cases with the shared logger.
 int main() {
@@ -209,5 +237,6 @@ int main() {
         eigen_test::run("double_RowMajor", [&] { run_bdmp_spec_1<double, RowMajor, 4>(); });
         eigen_test::run("double_ColMajor", [&] { run_bdmp_spec_1<double, ColMajor, 4>(); });
         eigen_test::run("strided_packet_mapper", [] { strided_packet_mapper(); });
+        eigen_test::run("vector_mapper_offsets", [] { vector_mapper_offsets(); });
     });
 }

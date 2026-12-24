@@ -912,6 +912,15 @@
           "281": "fixed_power_80"
         },
         "once": true
+      },
+      {
+        "name": "small_inner_products",
+        "upstream": "product_small.cpp",
+        "checks": {
+          "22": "scalar_inner_product",
+          "29": "accumulate_inner_product",
+          "30": "linear_lazy_product"
+        }
       }
     ],
     "targets": {
@@ -924,6 +933,39 @@
         "file": "Eigen/src/Core/GeneralProduct.h",
         "line": 428,
         "statement": "return Product<Derived,OtherDerived,LazyProduct>(derived(), other.derived());"
+      },
+      "dense_product_base::operator Scalar": {
+        "file": "Eigen/src/Core/Product.h",
+        "line": 137,
+        "statement": "return internal::evaluator<ProductXpr>(derived()).coeff(0,0);",
+        "continuation": {
+          "line": 135,
+          "statement": "EIGEN_DEVICE_FUNC EIGEN_STRONG_INLINE operator const Scalar() const"
+        },
+        "function_id": "EF02347",
+        "batch": 20
+      },
+      "ProductImpl::coeff(linear)": {
+        "file": "Eigen/src/Core/Product.h",
+        "line": 183,
+        "statement": "return internal::evaluator<Derived>(derived()).coeff(i);",
+        "continuation": {
+          "line": 178,
+          "statement": "EIGEN_DEVICE_FUNC EIGEN_STRONG_INLINE Scalar coeff(Index i) const"
+        },
+        "function_id": "EF02349",
+        "batch": 20
+      },
+      "generic_product_impl::addTo(inner product)": {
+        "file": "Eigen/src/Core/ProductEvaluators.h",
+        "line": 249,
+        "statement": "dst.coeffRef(0,0) += (lhs.transpose().cwiseProduct(rhs)).sum();",
+        "continuation": {
+          "line": 247,
+          "statement": "static EIGEN_DEVICE_FUNC EIGEN_STRONG_INLINE void addTo(Dst& dst, const Lhs& lhs, const Rhs& rhs)"
+        },
+        "function_id": "EF03688",
+        "batch": 20
       }
     }
   },
@@ -2576,6 +2618,14 @@
           "25": "same_row_length",
           "29": "same_column_length"
         }
+      },
+      {
+        "name": "fixed_axis_resize",
+        "upstream": "resize.cpp",
+        "checks": {
+          "27": "preserve_rows",
+          "28": "preserve_columns"
+        }
       }
     ],
     "targets": {
@@ -2618,6 +2668,28 @@
         "file": "Eigen/src/Core/DenseBase.h",
         "line": 251,
         "statement": "eigen_assert(rows == this->rows() && cols == this->cols()"
+      },
+      "PlainObjectBase::resize(NoChange,cols)": {
+        "file": "Eigen/src/Core/PlainObjectBase.h",
+        "line": 215,
+        "statement": "resize(rows(), cols);",
+        "continuation": {
+          "line": 213,
+          "statement": "inline void resize(NoChange_t, Index cols)"
+        },
+        "function_id": "EF02907",
+        "batch": 20
+      },
+      "PlainObjectBase::resize(rows,NoChange)": {
+        "file": "Eigen/src/Core/PlainObjectBase.h",
+        "line": 220,
+        "statement": "resize(rows, cols());",
+        "continuation": {
+          "line": 218,
+          "statement": "inline void resize(Index rows, NoChange_t)"
+        },
+        "function_id": "EF02908",
+        "batch": 20
       }
     }
   },
@@ -2827,6 +2899,13 @@
           "64": "diagonal_address",
           "66": "negative_first"
         }
+      },
+      {
+        "name": "diagonal_trace",
+        "upstream": "diagonal.cpp",
+        "checks": {
+          "25": "mixed_diagonal_sum"
+        }
       }
     ],
     "targets": {
@@ -2879,6 +2958,17 @@
         "file": "Eigen/src/Core/Diagonal.h",
         "line": 238,
         "statement": "return typename ConstDiagonalIndexReturnType<Index_>::Type(derived());"
+      },
+      "MatrixBase::trace": {
+        "file": "Eigen/src/Core/Redux.h",
+        "line": 490,
+        "statement": "return derived().diagonal().sum();",
+        "continuation": {
+          "line": 488,
+          "statement": "MatrixBase<Derived>::trace() const"
+        },
+        "function_id": "EF03319",
+        "batch": 20
       }
     }
   },
@@ -3114,6 +3204,14 @@
           "94": "dynamic_vector_size",
           "96": "dynamic_array_vector_size"
         }
+      },
+      {
+        "name": "constant_index_array",
+        "upstream": "constructor.cpp",
+        "checks": {
+          "33": "fixed_shape",
+          "35": "constant_elements"
+        }
       }
     ],
     "targets": {
@@ -3131,6 +3229,17 @@
         "file": "Eigen/src/Core/PlainObjectBase.h",
         "line": 199,
         "statement": "m_storage.resize(rows*cols, rows, cols);"
+      },
+      "PlainObjectBase::_init1(Index constant)": {
+        "file": "Eigen/src/Core/PlainObjectBase.h",
+        "line": 731,
+        "statement": "Base::setConstant(val0);",
+        "continuation": {
+          "line": 723,
+          "statement": "EIGEN_STRONG_INLINE void _init1(const Index& val0,"
+        },
+        "function_id": "EF02970",
+        "batch": 20
       }
     }
   },
@@ -3172,6 +3281,13 @@
           "32": "reordered",
           "49": "empty_first_column"
         }
+      },
+      {
+        "name": "resume_block_fill",
+        "upstream": "commainitializer.cpp",
+        "checks": {
+          "31": "copied_initializer"
+        }
       }
     ],
     "targets": {
@@ -3189,6 +3305,17 @@
         "file": "Eigen/src/Core/CommaInitializer.h",
         "line": 138,
         "statement": "return CommaInitializer<Derived>(*static_cast<Derived *>(this), other);"
+      },
+      "CommaInitializer copy": {
+        "file": "Eigen/src/Core/CommaInitializer.h",
+        "line": 52,
+        "statement": "const_cast<CommaInitializer&>(o).m_row = m_xpr.rows();",
+        "continuation": {
+          "line": 49,
+          "statement": "inline CommaInitializer(const CommaInitializer& o)"
+        },
+        "function_id": "EF03348",
+        "batch": 20
       }
     }
   },
@@ -3354,6 +3481,23 @@
           "168": "transpose_assignment_168",
           "169": "transpose_assignment_169"
         }
+      },
+      {
+        "name": "orthogonality_threshold",
+        "upstream": "adjoint.cpp",
+        "checks": {
+          "19": "perpendicular",
+          "20": "below_threshold",
+          "23": "above_threshold"
+        }
+      },
+      {
+        "name": "square_transpose_tiles",
+        "upstream": "adjoint.cpp",
+        "checks": {
+          "118": "complete_tiles",
+          "120": "partial_tiles"
+        }
       }
     ],
     "targets": {
@@ -3401,6 +3545,28 @@
         "file": "Eigen/src/Core/Transpose.h",
         "line": 65,
         "statement": "EIGEN_INHERIT_ASSIGNMENT_OPERATORS(Transpose)"
+      },
+      "MatrixBase::isOrthogonal": {
+        "file": "Eigen/src/Core/Dot.h",
+        "line": 279,
+        "statement": "return numext::abs2(nested.dot(otherNested)) <= prec * prec * nested.squaredNorm() * otherNested.squaredNorm();",
+        "continuation": {
+          "line": 274,
+          "statement": "bool MatrixBase<Derived>::isOrthogonal"
+        },
+        "function_id": "EF03105",
+        "batch": 20
+      },
+      "BlockedInPlaceTranspose": {
+        "file": "Eigen/src/Core/Transpose.h",
+        "line": 275,
+        "statement": "internal::ptranspose(A);",
+        "continuation": {
+          "line": 263,
+          "statement": "void BlockedInPlaceTranspose(MatrixType& m) {"
+        },
+        "function_id": "EF03232",
+        "batch": 20
       }
     }
   },
@@ -4101,6 +4267,14 @@
           "181": "reverse_dynamic",
           "187": "reverse_fixed"
         }
+      },
+      {
+        "name": "stride_accessors",
+        "upstream": "mapstride.cpp",
+        "checks": {
+          "28": "vector_inner_stride",
+          "81": "matrix_outer_stride"
+        }
       }
     ],
     "targets": {
@@ -4138,6 +4312,28 @@
         "file": "Eigen/src/Core/DenseCoeffsBase.h",
         "line": 89,
         "statement": "return coeff(rowIndexByOuterInner(outer, inner),"
+      },
+      "DenseCoeffsBase::stride(read only)": {
+        "file": "Eigen/src/Core/DenseCoeffsBase.h",
+        "line": 464,
+        "statement": "return Derived::IsVectorAtCompileTime ? innerStride() : outerStride();",
+        "continuation": {
+          "line": 462,
+          "statement": "EIGEN_CONSTEXPR inline Index stride() const"
+        },
+        "function_id": "EF02165",
+        "batch": 20
+      },
+      "DenseCoeffsBase::stride(writable)": {
+        "file": "Eigen/src/Core/DenseCoeffsBase.h",
+        "line": 539,
+        "statement": "return Derived::IsVectorAtCompileTime ? innerStride() : outerStride();",
+        "continuation": {
+          "line": 537,
+          "statement": "EIGEN_CONSTEXPR inline Index stride() const EIGEN_NOEXCEPT"
+        },
+        "function_id": "EF02170",
+        "batch": 20
       }
     }
   },
@@ -5174,6 +5370,14 @@
           "32": "upper_write",
           "33": "transposed_view"
         }
+      },
+      {
+        "name": "scaled_selfadjoint",
+        "upstream": "selfadjoint.cpp",
+        "checks": {
+          "32": "stored_coefficients",
+          "36": "scalar_times_upper"
+        }
       }
     ],
     "targets": {
@@ -5206,6 +5410,28 @@
           "statement": "inline TransposeReturnType transpose()"
         },
         "function_id": "EF03576"
+      },
+      "SelfAdjointView::coeff": {
+        "file": "Eigen/src/Core/SelfAdjointView.h",
+        "line": 90,
+        "statement": "return m_matrix.coeff(row, col);",
+        "continuation": {
+          "line": 87,
+          "statement": "inline Scalar coeff(Index row, Index col) const"
+        },
+        "function_id": "EF03564",
+        "batch": 20
+      },
+      "scalar * SelfAdjointView": {
+        "file": "Eigen/src/Core/SelfAdjointView.h",
+        "line": 125,
+        "statement": "return (s*mat.nestedExpression()).template selfadjointView<UpLo>();",
+        "continuation": {
+          "line": 123,
+          "statement": "operator*(const Scalar& s, const SelfAdjointView& mat)"
+        },
+        "function_id": "EF03571",
+        "batch": 20
       }
     }
   },
@@ -5298,6 +5524,14 @@
           "108": "swap_indices",
           "130": "mapped_swaps",
           "132": "inverse_swaps"
+        }
+      },
+      {
+        "name": "permutation_from_swaps",
+        "upstream": "permutationmatrices.cpp",
+        "checks": {
+          "39": "composed_indices",
+          "43": "composed_action"
         }
       }
     ],
@@ -5431,6 +5665,17 @@
         "file": "Eigen/src/Core/Transpositions.h",
         "line": 33,
         "statement": "indices() = other.indices();"
+      },
+      "PermutationMatrix(TranspositionsBase)": {
+        "file": "Eigen/src/Core/PermutationMatrix.h",
+        "line": 341,
+        "statement": "*this = tr;",
+        "continuation": {
+          "line": 338,
+          "statement": "explicit PermutationMatrix(const TranspositionsBase<Other>& tr)"
+        },
+        "function_id": "EF03414",
+        "batch": 20
       }
     }
   },
@@ -6585,6 +6830,14 @@
           "194": "boolean_zero",
           "282": "raw_array_copy"
         }
+      },
+      {
+        "name": "write_outer_inner",
+        "upstream": "basicstuff.cpp",
+        "checks": {
+          "41": "row_major_write",
+          "42": "column_major_write"
+        }
       }
     ],
     "targets": {
@@ -6702,6 +6955,17 @@
           "statement": "explicit Array(internal::constructor_without_unaligned_array_assert)"
         },
         "function_id": "EF03003"
+      },
+      "DenseCoeffsBase::coeffRefByOuterInner": {
+        "file": "Eigen/src/Core/DenseCoeffsBase.h",
+        "line": 307,
+        "statement": "return coeffRef(rowIndexByOuterInner(outer, inner),",
+        "continuation": {
+          "line": 305,
+          "statement": "coeffRefByOuterInner(Index outer, Index inner)"
+        },
+        "function_id": "EF02154",
+        "batch": 20
       }
     }
   },
@@ -7682,6 +7946,17 @@
             "occurrences": 180
           }
         }
+      },
+      {
+        "name": "overlapping_storage",
+        "upstream": "dense_storage.cpp",
+        "checks": {
+          "41": "copy_strings",
+          "59": "strings_move_right",
+          "40": "strings_move_left",
+          "58": "integers_move_right",
+          "39": "integers_move_left"
+        }
       }
     ],
     "targets": {
@@ -7699,6 +7974,50 @@
         "file": "Eigen/src/Core/DenseStorage.h",
         "line": 424,
         "statement": "numext::swap(m_data,other.m_data);"
+      },
+      "smart_copy_helper<nontrivial>::run": {
+        "file": "Eigen/src/Core/util/Memory.h",
+        "line": 519,
+        "statement": "{ std::copy(start, end, target); }",
+        "continuation": {
+          "line": 518,
+          "statement": "EIGEN_DEVICE_FUNC static inline void run(const T* start, const T* end, T* target)"
+        },
+        "function_id": "EF00078",
+        "batch": 20
+      },
+      "smart_memmove": {
+        "file": "Eigen/src/Core/util/Memory.h",
+        "line": 527,
+        "statement": "smart_memmove_helper<T,!NumTraits<T>::RequireInitialization>::run(start, end, target);",
+        "continuation": {
+          "line": 525,
+          "statement": "template<typename T> void smart_memmove(const T* start, const T* end, T* target)"
+        },
+        "function_id": "EF00079",
+        "batch": 20
+      },
+      "smart_memmove_helper<trivial>::run": {
+        "file": "Eigen/src/Core/util/Memory.h",
+        "line": 536,
+        "statement": "std::memmove(target, start, size);",
+        "continuation": {
+          "line": 531,
+          "statement": "static inline void run(const T* start, const T* end, T* target)"
+        },
+        "function_id": "EF00080",
+        "batch": 20
+      },
+      "smart_memmove_helper<nontrivial>::run": {
+        "file": "Eigen/src/Core/util/Memory.h",
+        "line": 550,
+        "statement": "std::copy_backward(start, end, target + count);",
+        "continuation": {
+          "line": 541,
+          "statement": "static inline void run(const T* start, const T* end, T* target)"
+        },
+        "function_id": "EF00081",
+        "batch": 20
       }
     }
   },
@@ -8692,6 +9011,41 @@
           "410": "floating_tolerance",
           "411": "integer_order",
           "412": "boolean_order"
+        }
+      },
+      {
+        "name": "scalar_compare_orders",
+        "upstream": "array_cwise.cpp",
+        "checks": {
+          "287": "array_le_scalar",
+          "323": "scalar_le_array",
+          "325": "scalar_ge_array"
+        }
+      },
+      {
+        "name": "unordered_comparisons",
+        "upstream": "array_cwise.cpp",
+        "checks": {
+          "287": "greater_than",
+          "323": "greater_or_equal",
+          "375": "unordered_nan"
+        }
+      },
+      {
+        "name": "bound_subtraction",
+        "upstream": "array_cwise.cpp",
+        "checks": {
+          "420": "bind_first",
+          "421": "bind_second"
+        }
+      },
+      {
+        "name": "integer_sign_double_logistic",
+        "upstream": "array_cwise.cpp",
+        "checks": {
+          "384": "integer_sign",
+          "368": "logistic_positive",
+          "406": "logistic_negative_zero"
         }
       }
     ],
@@ -9716,6 +10070,99 @@
         },
         "function_id": "EF00267",
         "batch": 19
+      },
+      "ArrayBase::operator<=(scalar)": {
+        "file": "Eigen/src/plugins/ArrayCwiseBinaryOps.h",
+        "line": 155,
+        "statement": "EIGEN_MAKE_CWISE_COMP_OP(operator<=, LE)",
+        "function_contains": "::operator<=(double const&) const",
+        "function_id": "EF02648",
+        "batch": 20
+      },
+      "operator<=(scalar, ArrayBase)": {
+        "file": "Eigen/src/plugins/ArrayCwiseBinaryOps.h",
+        "line": 155,
+        "statement": "EIGEN_MAKE_CWISE_COMP_OP(operator<=, LE)",
+        "function_contains": "::operator<=(double const&, Eigen::ArrayBase<",
+        "function_id": "EF02649",
+        "batch": 20
+      },
+      "operator>=(scalar, Array)": {
+        "file": "Eigen/src/plugins/ArrayCwiseBinaryOps.h",
+        "line": 173,
+        "statement": "EIGEN_MAKE_CWISE_COMP_R_OP(operator>=, operator<=, LE)",
+        "function_contains": "::operator>=(double const&, Eigen::Array<double,",
+        "function_id": "EF02655",
+        "batch": 20
+      },
+      "ArrayBase::binaryExpr": {
+        "file": "Eigen/src/plugins/CommonCwiseBinaryOps.h",
+        "line": 44,
+        "statement": "return CwiseBinaryOp<CustomBinaryOp, const Derived, const OtherDerived>(derived(), other.derived(), func);",
+        "continuation": {
+          "line": 42,
+          "statement": "binaryExpr(const EIGEN_CURRENT_STORAGE_BASE_CLASS<OtherDerived> &other, const CustomBinaryOp& func = CustomBinaryOp()) const"
+        },
+        "function_contains": "(Eigen::ArrayBase<",
+        "function_id": "EF02619",
+        "batch": 20
+      },
+      "scalar_cmp_op<GT>": {
+        "file": "Eigen/src/Core/functors/BinaryFunctors.h",
+        "line": 238,
+        "statement": "EIGEN_DEVICE_FUNC EIGEN_STRONG_INLINE bool operator()(const LhsScalar& a, const RhsScalar& b) const {return a>b;}",
+        "function_id": "EF01856",
+        "batch": 20
+      },
+      "scalar_cmp_op<GE>": {
+        "file": "Eigen/src/Core/functors/BinaryFunctors.h",
+        "line": 245,
+        "statement": "EIGEN_DEVICE_FUNC EIGEN_STRONG_INLINE bool operator()(const LhsScalar& a, const RhsScalar& b) const {return a>=b;}",
+        "function_id": "EF01859",
+        "batch": 20
+      },
+      "scalar_cmp_op<UNORD>": {
+        "file": "Eigen/src/Core/functors/BinaryFunctors.h",
+        "line": 252,
+        "statement": "EIGEN_DEVICE_FUNC EIGEN_STRONG_INLINE bool operator()(const LhsScalar& a, const RhsScalar& b) const {return !(a<=b || b<=a);}",
+        "function_id": "EF01862",
+        "batch": 20
+      },
+      "bind1st_op::operator()": {
+        "file": "Eigen/src/Core/functors/BinaryFunctors.h",
+        "line": 486,
+        "statement": "EIGEN_DEVICE_FUNC EIGEN_STRONG_INLINE const result_type operator() (const second_argument_type& b) const { return BinaryOp::operator()(m_value,b); }",
+        "function_id": "EF01898",
+        "batch": 20
+      },
+      "bind2nd_op::operator()": {
+        "file": "Eigen/src/Core/functors/BinaryFunctors.h",
+        "line": 505,
+        "statement": "EIGEN_DEVICE_FUNC EIGEN_STRONG_INLINE const result_type operator() (const first_argument_type& a) const { return BinaryOp::operator()(a,m_value); }",
+        "function_id": "EF01901",
+        "batch": 20
+      },
+      "scalar_sign_op<int>": {
+        "file": "Eigen/src/Core/functors/UnaryFunctors.h",
+        "line": 940,
+        "statement": "return Scalar( (a>Scalar(0)) - (a<Scalar(0)) );",
+        "continuation": {
+          "line": 938,
+          "statement": "EIGEN_DEVICE_FUNC inline const Scalar operator() (const Scalar& a) const"
+        },
+        "function_id": "EF02083",
+        "batch": 20
+      },
+      "scalar_logistic_op<double>": {
+        "file": "Eigen/src/Core/functors/UnaryFunctors.h",
+        "line": 988,
+        "statement": "return packetOp(x);",
+        "continuation": {
+          "line": 987,
+          "statement": "EIGEN_DEVICE_FUNC EIGEN_STRONG_INLINE T operator()(const T& x) const {"
+        },
+        "function_id": "EF02092",
+        "batch": 20
       }
     }
   },
@@ -9984,6 +10431,31 @@
             "occurrences": 999
           }
         }
+      },
+      {
+        "name": "resize_handmade_buffer",
+        "upstream": "dynalloc.cpp",
+        "checks": {
+          "26": "alignment_and_prefix"
+        }
+      },
+      {
+        "name": "conditional_storage",
+        "upstream": "dynalloc.cpp",
+        "checks": {
+          "49": "growth_preserves_values",
+          "53": "shrink_preserves_prefix",
+          "50": "aligned_address"
+        }
+      },
+      {
+        "name": "scoped_array_lifetime",
+        "upstream": "dynalloc.cpp",
+        "checks": {
+          "49": "swapped_contents",
+          "50": "live_elements",
+          "53": "released_elements"
+        }
       }
     ],
     "targets": {
@@ -9996,6 +10468,119 @@
         "file": "Eigen/src/Core/util/Memory.h",
         "line": 106,
         "statement": "free(*(reinterpret_cast<void**>(ptr) - 1));"
+      },
+      "handmade_aligned_realloc": {
+        "file": "Eigen/src/Core/util/Memory.h",
+        "line": 120,
+        "statement": "original = std::realloc(original,size+EIGEN_DEFAULT_ALIGN_BYTES);",
+        "continuation": {
+          "line": 115,
+          "statement": "inline void* handmade_aligned_realloc(void* ptr, std::size_t size, std::size_t = 0)"
+        },
+        "function_id": "EF00051",
+        "batch": 20
+      },
+      "conditional_aligned_new": {
+        "file": "Eigen/src/Core/util/Memory.h",
+        "line": 330,
+        "statement": "T *result = static_cast<T*>(conditional_aligned_malloc<Align>(sizeof(T)*size));",
+        "continuation": {
+          "line": 327,
+          "statement": "template<typename T, bool Align> EIGEN_DEVICE_FUNC inline T* conditional_aligned_new(std::size_t size)"
+        },
+        "function_id": "EF00066",
+        "batch": 20
+      },
+      "conditional_aligned_delete": {
+        "file": "Eigen/src/Core/util/Memory.h",
+        "line": 358,
+        "statement": "conditional_aligned_free<Align>(ptr);",
+        "continuation": {
+          "line": 355,
+          "statement": "template<typename T, bool Align> EIGEN_DEVICE_FUNC inline void conditional_aligned_delete(T *ptr, std::size_t size)"
+        },
+        "function_id": "EF00068",
+        "batch": 20
+      },
+      "conditional_aligned_realloc_new": {
+        "file": "Eigen/src/Core/util/Memory.h",
+        "line": 367,
+        "statement": "T *result = static_cast<T*>(conditional_aligned_realloc<Align>(static_cast<void*>(pts), sizeof(T)*new_size, sizeof(T)*old_size));",
+        "continuation": {
+          "line": 361,
+          "statement": "template<typename T, bool Align> EIGEN_DEVICE_FUNC inline T* conditional_aligned_realloc_new(T* pts, std::size_t new_size, std::size_t old_size)"
+        },
+        "function_id": "EF00069",
+        "batch": 20
+      },
+      "unaligned_malloc": {
+        "file": "Eigen/src/Core/util/Memory.h",
+        "line": 214,
+        "statement": "void *result = malloc(size);",
+        "continuation": {
+          "line": 209,
+          "statement": "template<bool Align> EIGEN_DEVICE_FUNC inline void* unaligned_malloc(std::size_t size)"
+        },
+        "function_id": "NEW-CORE-02",
+        "batch": 20
+      },
+      "unaligned_free": {
+        "file": "Eigen/src/Core/util/Memory.h",
+        "line": 235,
+        "statement": "free(ptr);",
+        "continuation": {
+          "line": 232,
+          "statement": "template<bool Align> EIGEN_DEVICE_FUNC inline void unaligned_free(void *ptr)"
+        },
+        "function_id": "NEW-CORE-03",
+        "batch": 20
+      },
+      "scoped_array::scoped_array": {
+        "file": "Eigen/src/Core/util/Memory.h",
+        "line": 671,
+        "statement": "m_ptr = new T[size];",
+        "continuation": {
+          "line": 669,
+          "statement": "explicit scoped_array(std::ptrdiff_t size)"
+        },
+        "function_id": "EF00088",
+        "batch": 20
+      },
+      "scoped_array::~scoped_array": {
+        "file": "Eigen/src/Core/util/Memory.h",
+        "line": 675,
+        "statement": "delete[] m_ptr;",
+        "continuation": {
+          "line": 673,
+          "statement": "~scoped_array()"
+        },
+        "function_id": "EF00089",
+        "batch": 20
+      },
+      "scoped_array::operator[] mutable": {
+        "file": "Eigen/src/Core/util/Memory.h",
+        "line": 677,
+        "statement": "T& operator[](std::ptrdiff_t i) { return m_ptr[i]; }",
+        "function_id": "EF00090",
+        "batch": 20
+      },
+      "scoped_array::operator[] const": {
+        "file": "Eigen/src/Core/util/Memory.h",
+        "line": 678,
+        "statement": "const T& operator[](std::ptrdiff_t i) const { return m_ptr[i]; }",
+        "function_id": "EF00091",
+        "batch": 20
+      },
+      "swap(scoped_array)": {
+        "file": "Eigen/src/Core/util/Memory.h",
+        "line": 686,
+        "statement": "std::swap(a.ptr(),b.ptr());",
+        "continuation": {
+          "line": 684,
+          "statement": "template<typename T> void swap(scoped_array<T> &a,scoped_array<T> &b)"
+        },
+        "function_id": "EF00095",
+        "batch": 20
       }
     }
   },
@@ -10795,6 +11380,18 @@
           "35": "strided_load",
           "90": "strided_store_and_gaps"
         }
+      },
+      {
+        "name": "vector_mapper_offsets",
+        "upstream": "blasutil.cpp",
+        "checks": {
+          "101": "mapped_scalar",
+          "102": "alignment_at_offset",
+          "116": "aligned_packet",
+          "117": "offset_packet",
+          "105": "first_aligned_index",
+          "119": "strided_load"
+        }
       }
     ],
     "targets": {
@@ -10857,6 +11454,79 @@
           "statement": "}"
         },
         "function_id": "EF02728"
+      },
+      "BlasVectorMapper::BlasVectorMapper": {
+        "file": "Eigen/src/Core/util/BlasUtil.h",
+        "line": 54,
+        "statement": "EIGEN_DEVICE_FUNC EIGEN_ALWAYS_INLINE explicit BlasVectorMapper(Scalar *data) : m_data(data) {}",
+        "function_id": "EF02683",
+        "batch": 20
+      },
+      "BlasVectorMapper::operator()": {
+        "file": "Eigen/src/Core/util/BlasUtil.h",
+        "line": 57,
+        "statement": "return m_data[i];",
+        "continuation": {
+          "line": 56,
+          "statement": "EIGEN_DEVICE_FUNC EIGEN_ALWAYS_INLINE Scalar operator()(Index i) const {"
+        },
+        "function_id": "EF02684",
+        "batch": 20
+      },
+      "BlasVectorMapper::load": {
+        "file": "Eigen/src/Core/util/BlasUtil.h",
+        "line": 61,
+        "statement": "return ploadt<Packet, AlignmentType>(m_data + i);",
+        "continuation": {
+          "line": 60,
+          "statement": "EIGEN_DEVICE_FUNC EIGEN_ALWAYS_INLINE Packet load(Index i) const {"
+        },
+        "function_id": "EF02685",
+        "batch": 20
+      },
+      "BlasVectorMapper::aligned": {
+        "file": "Eigen/src/Core/util/BlasUtil.h",
+        "line": 66,
+        "statement": "return (UIntPtr(m_data+i)%sizeof(Packet))==0;",
+        "continuation": {
+          "line": 65,
+          "statement": "EIGEN_DEVICE_FUNC bool aligned(Index i) const {"
+        },
+        "function_id": "EF02686",
+        "batch": 20
+      },
+      "blas_data_mapper::getVectorMapper": {
+        "file": "Eigen/src/Core/util/BlasUtil.h",
+        "line": 186,
+        "statement": "return VectorMapper(&operator()(i, j));",
+        "continuation": {
+          "line": 185,
+          "statement": "EIGEN_DEVICE_FUNC  EIGEN_ALWAYS_INLINE VectorMapper getVectorMapper(Index i, Index j) const {"
+        },
+        "function_id": "EF02699",
+        "batch": 20
+      },
+      "blas_data_mapper::firstAligned": {
+        "file": "Eigen/src/Core/util/BlasUtil.h",
+        "line": 221,
+        "statement": "return internal::first_default_aligned(m_data, size);",
+        "continuation": {
+          "line": 217,
+          "statement": "EIGEN_DEVICE_FUNC Index firstAligned(Index size) const {"
+        },
+        "function_id": "EF02707",
+        "batch": 20
+      },
+      "blas_data_mapper::load(stride 2)": {
+        "file": "Eigen/src/Core/util/BlasUtil.h",
+        "line": 294,
+        "statement": "return pgather<Scalar,PacketT>(&operator()(i, j),m_incr.value());",
+        "continuation": {
+          "line": 293,
+          "statement": "EIGEN_DEVICE_FUNC EIGEN_ALWAYS_INLINE PacketT load(Index i, Index j) const {"
+        },
+        "function_id": "EF02719",
+        "batch": 20
       }
     }
   },
@@ -11361,6 +12031,15 @@
         "checks": {
           "47": "preserved_values"
         }
+      },
+      {
+        "name": "fixed_row_array_move",
+        "upstream": "rvalue_types.cpp",
+        "checks": {
+          "101": "moved_shape",
+          "111": "moved_values",
+          "112": "reassigned_source"
+        }
       }
     ],
     "targets": {
@@ -11378,6 +12057,28 @@
         "file": "Eigen/src/Core/DenseStorage.h",
         "line": 557,
         "statement": "other.m_data = nullptr;"
+      },
+      "DenseStorage::operator=(move dynamic columns)": {
+        "file": "Eigen/src/Core/DenseStorage.h",
+        "line": 491,
+        "statement": "numext::swap(m_data, other.m_data);",
+        "continuation": {
+          "line": 489,
+          "statement": "DenseStorage& operator=(DenseStorage&& other) & EIGEN_NOEXCEPT"
+        },
+        "function_id": "EF02846",
+        "batch": 20
+      },
+      "Array::operator=(move)": {
+        "file": "Eigen/src/Core/Array.h",
+        "line": 127,
+        "statement": "Base::operator=(std::move(other));",
+        "continuation": {
+          "line": 125,
+          "statement": "Array& operator=(Array&& other) EIGEN_NOEXCEPT_IF(std::is_nothrow_move_assignable<Scalar>::value)"
+        },
+        "function_id": "EF03005",
+        "batch": 20
       }
     }
   },
@@ -11445,6 +12146,16 @@
           },
           "37": "reached_every_value"
         }
+      },
+      {
+        "name": "bounded_random_types",
+        "upstream": "rand.cpp",
+        "checks": {
+          "16": "default_half_range",
+          "17": "explicit_half_range",
+          "18": "complex_component_ranges",
+          "20": "boolean_endpoints"
+        }
       }
     ],
     "targets": {
@@ -11452,6 +12163,50 @@
         "file": "Eigen/src/Core/MathFunctions.h",
         "line": 769,
         "statement": "offset = (static_cast<unsigned>(std::rand()) * multiplier) / divisor;"
+      },
+      "random_default_impl<half>::run(bounds)": {
+        "file": "Eigen/src/Core/arch/Default/Half.h",
+        "line": 604,
+        "statement": "return x + (y-x) * half(static_cast<float>(std::rand()) / static_cast<float>(RAND_MAX));",
+        "continuation": {
+          "line": 602,
+          "statement": "static inline half run(const half& x, const half& y)"
+        },
+        "function_id": "EF00488",
+        "batch": 20
+      },
+      "random_default_impl<half>::run()": {
+        "file": "Eigen/src/Core/arch/Default/Half.h",
+        "line": 608,
+        "statement": "return run(half(-1.f), half(1.f));",
+        "continuation": {
+          "line": 606,
+          "statement": "static inline half run()"
+        },
+        "function_id": "EF00489",
+        "batch": 20
+      },
+      "random_default_impl<complex>::run(bounds)": {
+        "file": "Eigen/src/Core/MathFunctions.h",
+        "line": 793,
+        "statement": "return Scalar(random(x.real(), y.real()),",
+        "continuation": {
+          "line": 791,
+          "statement": "static inline Scalar run(const Scalar& x, const Scalar& y)"
+        },
+        "function_id": "EF00189",
+        "batch": 20
+      },
+      "random_impl<bool>::run(bounds)": {
+        "file": "Eigen/src/Core/MathFunctions.h",
+        "line": 1404,
+        "statement": "return (random<int>(a, b)==0) ? false : true;",
+        "continuation": {
+          "line": 1402,
+          "statement": "static inline bool run(const bool& a, const bool& b)"
+        },
+        "function_id": "EF00264",
+        "batch": 20
       }
     }
   },
@@ -12308,6 +13063,27 @@
         "checks": {
           "46": "default_raw_half_zero"
         }
+      },
+      {
+        "name": "half_compound",
+        "upstream": "half_float.cpp",
+        "checks": {
+          "166": "multiply_assign",
+          "167": "divide_assign",
+          "168": "index_divisor",
+          "189": "greater_equal",
+          "190": "scalar_maximum",
+          "156": "rounding_error"
+        }
+      },
+      {
+        "name": "half_scalar_cast",
+        "upstream": "half_float.cpp",
+        "checks": {
+          "44": "half_float_bits",
+          "67": "half_integer_bits",
+          "43": "float_roundtrip"
+        }
       }
     ],
     "targets": {
@@ -12565,6 +13341,101 @@
           "statement": "explicit EIGEN_DEVICE_FUNC half(std::complex<RealScalar> c)"
         },
         "function_id": "EF00427"
+      },
+      "numeric_limits<half>::round_error": {
+        "file": "Eigen/src/Core/arch/Default/Half.h",
+        "line": 199,
+        "statement": "static Eigen::half round_error() { return Eigen::half(0.5); }",
+        "function_id": "EF00433",
+        "batch": 20
+      },
+      "half::operator*=": {
+        "file": "Eigen/src/Core/arch/Default/Half.h",
+        "line": 275,
+        "statement": "a = half(static_cast<float>(a) * static_cast<float>(b));",
+        "continuation": {
+          "line": 274,
+          "statement": "EIGEN_STRONG_INLINE EIGEN_DEVICE_FUNC half& operator *= (half& a, const half& b) {"
+        },
+        "function_id": "EF00444",
+        "batch": 20
+      },
+      "half::operator/=": {
+        "file": "Eigen/src/Core/arch/Default/Half.h",
+        "line": 283,
+        "statement": "a = half(static_cast<float>(a) / static_cast<float>(b));",
+        "continuation": {
+          "line": 282,
+          "statement": "EIGEN_STRONG_INLINE EIGEN_DEVICE_FUNC half& operator /= (half& a, const half& b) {"
+        },
+        "function_id": "EF00446",
+        "batch": 20
+      },
+      "half operator>=": {
+        "file": "Eigen/src/Core/arch/Default/Half.h",
+        "line": 302,
+        "statement": "return static_cast<float>(a) >= static_cast<float>(b);",
+        "continuation": {
+          "line": 301,
+          "statement": "EIGEN_STRONG_INLINE EIGEN_DEVICE_FUNC bool operator >= (const half& a, const half& b) {"
+        },
+        "function_id": "EF00452",
+        "batch": 20
+      },
+      "half / Index": {
+        "file": "Eigen/src/Core/arch/Default/Half.h",
+        "line": 313,
+        "statement": "return half(static_cast<float>(a) / static_cast<float>(b));",
+        "continuation": {
+          "line": 312,
+          "statement": "EIGEN_STRONG_INLINE EIGEN_DEVICE_FUNC half operator / (const half& a, Index b) {"
+        },
+        "function_id": "EF00453",
+        "batch": 20
+      },
+      "half_impl::max": {
+        "file": "Eigen/src/Core/arch/Default/Half.h",
+        "line": 582,
+        "statement": "return (f1 < f2) ? b : a;",
+        "continuation": {
+          "line": 576,
+          "statement": "EIGEN_STRONG_INLINE EIGEN_DEVICE_FUNC half (max)(const half& a, const half& b) {"
+        },
+        "function_id": "EF00486",
+        "batch": 20
+      },
+      "scalar_cast_op<float,half>": {
+        "file": "Eigen/src/Core/arch/Default/TypeCasting.h",
+        "line": 26,
+        "statement": "return Eigen::half(a);",
+        "continuation": {
+          "line": 22,
+          "statement": "EIGEN_DEVICE_FUNC EIGEN_STRONG_INLINE Eigen::half operator() (const float& a) const {"
+        },
+        "function_id": "EF00597",
+        "batch": 20
+      },
+      "scalar_cast_op<int,half>": {
+        "file": "Eigen/src/Core/arch/Default/TypeCasting.h",
+        "line": 44,
+        "statement": "return Eigen::half(static_cast<float>(a));",
+        "continuation": {
+          "line": 40,
+          "statement": "EIGEN_DEVICE_FUNC EIGEN_STRONG_INLINE Eigen::half operator() (const int& a) const {"
+        },
+        "function_id": "EF00600",
+        "batch": 20
+      },
+      "scalar_cast_op<half,float>": {
+        "file": "Eigen/src/Core/arch/Default/TypeCasting.h",
+        "line": 62,
+        "statement": "return static_cast<float>(a);",
+        "continuation": {
+          "line": 58,
+          "statement": "EIGEN_DEVICE_FUNC EIGEN_STRONG_INLINE float operator() (const Eigen::half& a) const {"
+        },
+        "function_id": "EF00603",
+        "batch": 20
       }
     }
   },
@@ -12784,6 +13655,58 @@
         "checks": {
           "273": "positive_remainder",
           "275": "negative_remainder"
+        }
+      },
+      {
+        "name": "mixed_bfloat_arithmetic",
+        "upstream": "bfloat16_float.cpp",
+        "checks": {
+          "212": "bfloat_plus_integer",
+          "213": "integer_plus_bfloat",
+          "215": "multiply_assign",
+          "214": "subtract_assign",
+          "216": "divide_assign",
+          "217": "index_divisor"
+        }
+      },
+      {
+        "name": "bfloat_increment",
+        "upstream": "bfloat16_float.cpp",
+        "checks": {
+          "175": {
+            "name": "prefix_increment",
+            "upstream": "half_float.cpp"
+          },
+          "181": {
+            "name": "postfix_increment",
+            "upstream": "half_float.cpp"
+          },
+          "178": {
+            "name": "prefix_decrement",
+            "upstream": "half_float.cpp"
+          },
+          "184": {
+            "name": "postfix_decrement",
+            "upstream": "half_float.cpp"
+          }
+        }
+      },
+      {
+        "name": "bfloat_minmax",
+        "upstream": "bfloat16_float.cpp",
+        "checks": {
+          "223": "finite_minimum",
+          "224": "finite_maximum",
+          "205": "minimum_with_nan",
+          "206": "maximum_with_nan"
+        }
+      },
+      {
+        "name": "bfloat_cut_and_cast",
+        "upstream": "bfloat16_float.cpp",
+        "checks": {
+          "54": "truncated_bits",
+          "84": "cast_integer"
         }
       }
     ],
@@ -13034,6 +13957,160 @@
           "statement": "EIGEN_STRONG_INLINE EIGEN_DEVICE_FUNC bfloat16 fmod(const bfloat16& a, const bfloat16& b) {"
         },
         "function_id": "EF00575"
+      },
+      "bfloat16 + int": {
+        "file": "Eigen/src/Core/arch/Default/BFloat16.h",
+        "line": 160,
+        "statement": "return bfloat16(static_cast<float>(a) + static_cast<float>(b));",
+        "continuation": {
+          "line": 159,
+          "statement": "EIGEN_STRONG_INLINE EIGEN_DEVICE_FUNC bfloat16 operator + (const bfloat16& a, const int& b) {"
+        },
+        "function_id": "EF00520",
+        "batch": 20
+      },
+      "int + bfloat16": {
+        "file": "Eigen/src/Core/arch/Default/BFloat16.h",
+        "line": 163,
+        "statement": "return bfloat16(static_cast<float>(a) + static_cast<float>(b));",
+        "continuation": {
+          "line": 162,
+          "statement": "EIGEN_STRONG_INLINE EIGEN_DEVICE_FUNC bfloat16 operator + (const int& a, const bfloat16& b) {"
+        },
+        "function_id": "EF00521",
+        "batch": 20
+      },
+      "bfloat16::operator*=": {
+        "file": "Eigen/src/Core/arch/Default/BFloat16.h",
+        "line": 184,
+        "statement": "a = bfloat16(static_cast<float>(a) * static_cast<float>(b));",
+        "continuation": {
+          "line": 183,
+          "statement": "EIGEN_STRONG_INLINE EIGEN_DEVICE_FUNC bfloat16& operator *= (bfloat16& a, const bfloat16& b) {"
+        },
+        "function_id": "EF00527",
+        "batch": 20
+      },
+      "bfloat16::operator-=": {
+        "file": "Eigen/src/Core/arch/Default/BFloat16.h",
+        "line": 188,
+        "statement": "a = bfloat16(static_cast<float>(a) - static_cast<float>(b));",
+        "continuation": {
+          "line": 187,
+          "statement": "EIGEN_STRONG_INLINE EIGEN_DEVICE_FUNC bfloat16& operator -= (bfloat16& a, const bfloat16& b) {"
+        },
+        "function_id": "EF00528",
+        "batch": 20
+      },
+      "bfloat16::operator/=": {
+        "file": "Eigen/src/Core/arch/Default/BFloat16.h",
+        "line": 192,
+        "statement": "a = bfloat16(static_cast<float>(a) / static_cast<float>(b));",
+        "continuation": {
+          "line": 191,
+          "statement": "EIGEN_STRONG_INLINE EIGEN_DEVICE_FUNC bfloat16& operator /= (bfloat16& a, const bfloat16& b) {"
+        },
+        "function_id": "EF00529",
+        "batch": 20
+      },
+      "bfloat16 / Index": {
+        "file": "Eigen/src/Core/arch/Default/BFloat16.h",
+        "line": 240,
+        "statement": "return bfloat16(static_cast<float>(a) / static_cast<float>(b));",
+        "continuation": {
+          "line": 239,
+          "statement": "EIGEN_STRONG_INLINE EIGEN_DEVICE_FUNC bfloat16 operator / (const bfloat16& a, Index b) {"
+        },
+        "function_id": "EF00540",
+        "batch": 20
+      },
+      "bfloat16 prefix ++": {
+        "file": "Eigen/src/Core/arch/Default/BFloat16.h",
+        "line": 196,
+        "statement": "a += bfloat16(1);",
+        "continuation": {
+          "line": 195,
+          "statement": "EIGEN_STRONG_INLINE EIGEN_DEVICE_FUNC bfloat16 operator++(bfloat16& a) {"
+        },
+        "function_id": "EF00530",
+        "batch": 20
+      },
+      "bfloat16 prefix --": {
+        "file": "Eigen/src/Core/arch/Default/BFloat16.h",
+        "line": 200,
+        "statement": "a -= bfloat16(1);",
+        "continuation": {
+          "line": 199,
+          "statement": "EIGEN_STRONG_INLINE EIGEN_DEVICE_FUNC bfloat16 operator--(bfloat16& a) {"
+        },
+        "function_id": "EF00531",
+        "batch": 20
+      },
+      "bfloat16 postfix ++": {
+        "file": "Eigen/src/Core/arch/Default/BFloat16.h",
+        "line": 204,
+        "statement": "bfloat16 original_value = a;",
+        "continuation": {
+          "line": 203,
+          "statement": "EIGEN_STRONG_INLINE EIGEN_DEVICE_FUNC bfloat16 operator++(bfloat16& a, int) {"
+        },
+        "function_id": "EF00532",
+        "batch": 20
+      },
+      "bfloat16 postfix --": {
+        "file": "Eigen/src/Core/arch/Default/BFloat16.h",
+        "line": 209,
+        "statement": "bfloat16 original_value = a;",
+        "continuation": {
+          "line": 208,
+          "statement": "EIGEN_STRONG_INLINE EIGEN_DEVICE_FUNC bfloat16 operator--(bfloat16& a, int) {"
+        },
+        "function_id": "EF00533",
+        "batch": 20
+      },
+      "bfloat16_impl::fmin": {
+        "file": "Eigen/src/Core/arch/Default/BFloat16.h",
+        "line": 567,
+        "statement": "return bfloat16(::fminf(f1, f2));",
+        "continuation": {
+          "line": 564,
+          "statement": "EIGEN_STRONG_INLINE EIGEN_DEVICE_FUNC bfloat16 fmin(const bfloat16& a, const bfloat16& b) {"
+        },
+        "function_id": "EF00578",
+        "batch": 20
+      },
+      "bfloat16_impl::fmax": {
+        "file": "Eigen/src/Core/arch/Default/BFloat16.h",
+        "line": 572,
+        "statement": "return bfloat16(::fmaxf(f1, f2));",
+        "continuation": {
+          "line": 569,
+          "statement": "EIGEN_STRONG_INLINE EIGEN_DEVICE_FUNC bfloat16 fmax(const bfloat16& a, const bfloat16& b) {"
+        },
+        "function_id": "EF00579",
+        "batch": 20
+      },
+      "bfloat16_impl::truncate_to_bfloat16": {
+        "file": "Eigen/src/Core/arch/Default/BFloat16.h",
+        "line": 252,
+        "statement": "output.value = p[1];",
+        "continuation": {
+          "line": 243,
+          "statement": "EIGEN_STRONG_INLINE EIGEN_DEVICE_FUNC __bfloat16_raw truncate_to_bfloat16(const float v) {"
+        },
+        "function_id": "EF00541",
+        "batch": 20
+      },
+      "scalar_cast_op<int,bfloat16>": {
+        "file": "Eigen/src/Core/arch/Default/TypeCasting.h",
+        "line": 91,
+        "statement": "return Eigen::bfloat16(static_cast<float>(a));",
+        "continuation": {
+          "line": 90,
+          "statement": "EIGEN_DEVICE_FUNC EIGEN_STRONG_INLINE Eigen::bfloat16 operator() (const int& a) const {"
+        },
+        "function_id": "EF00609",
+        "batch": 20
       }
     }
   },
@@ -23517,6 +24594,31 @@
           "473": "broadcast_store",
           "607": "xor_sign"
         }
+      },
+      {
+        "name": "neon_swizzle",
+        "upstream": "packetmath.cpp",
+        "checks": {
+          "541": "reverse_lanes"
+        }
+      },
+      {
+        "name": "neon_minimum_nan",
+        "upstream": "packetmath.cpp",
+        "checks": {
+          "1076": "minimum_4f",
+          "1088": "minimum_2f",
+          "1094": "minimum_2d",
+          "1089": "minimum_4bf"
+        }
+      },
+      {
+        "name": "real_to_complex_packets",
+        "upstream": "packetmath.cpp",
+        "checks": {
+          "170": "single_real_to_complex",
+          "168": "pair_real_to_complex"
+        }
       }
     ],
     "targets": {
@@ -24042,6 +25144,82 @@
         },
         "function_id": "EF00308",
         "batch": 19
+      },
+      "shuffle1": {
+        "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
+        "line": 61,
+        "statement": "Packet4f res = {*(a + (mask & 3)), *(a + ((mask >> 2) & 3)), *(a + ((mask >> 4) & 3 )), *(a + ((mask >> 6) & 3))};",
+        "continuation": {
+          "line": 59,
+          "statement": "EIGEN_STRONG_INLINE Packet4f shuffle1(const Packet4f& m, int mask){"
+        },
+        "function_id": "EF00613",
+        "batch": 20
+      },
+      "vec4f_swizzle1": {
+        "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
+        "line": 91,
+        "statement": "return shuffle1(a, eigen_neon_shuffle_mask(p, q, r, s));",
+        "continuation": {
+          "line": 89,
+          "statement": "EIGEN_STRONG_INLINE Packet4f vec4f_swizzle1(const Packet4f& a, int p, int q, int r, int s)"
+        },
+        "function_id": "EF00617",
+        "batch": 20
+      },
+      "pmin<PropagateNaN, Packet4f>": {
+        "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
+        "line": 1103,
+        "statement": "template<> EIGEN_STRONG_INLINE Packet4f pmin<PropagateNaN, Packet4f>(const Packet4f& a, const Packet4f& b) { return pmin<Packet4f>(a, b); }",
+        "function_id": "EF00799",
+        "batch": 20
+      },
+      "pmin<PropagateNaN, Packet2f>": {
+        "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
+        "line": 1105,
+        "statement": "template<> EIGEN_STRONG_INLINE Packet2f pmin<PropagateNaN, Packet2f>(const Packet2f& a, const Packet2f& b) { return pmin<Packet2f>(a, b); }",
+        "function_id": "EF00800",
+        "batch": 20
+      },
+      "pmin<PropagateNaN, Packet4bf>": {
+        "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
+        "line": 3251,
+        "statement": "return F32ToBf16(pmin<PropagateNaN, Packet4f>(Bf16ToF32(a), Bf16ToF32(b)));",
+        "continuation": {
+          "line": 3248,
+          "statement": "template <> EIGEN_STRONG_INLINE Packet4bf pmin<PropagateNaN, Packet4bf>(const Packet4bf &a,"
+        },
+        "function_id": "EF01388",
+        "batch": 20
+      },
+      "pmin<PropagateNaN, Packet2d>": {
+        "file": "Eigen/src/Core/arch/NEON/PacketMath.h",
+        "line": 3561,
+        "statement": "template<> EIGEN_STRONG_INLINE Packet2d pmin<PropagateNaN, Packet2d>(const Packet2d& a, const Packet2d& b) { return pmin<Packet2d>(a, b); }",
+        "function_id": "EF01440",
+        "batch": 20
+      },
+      "pcast<float,Packet1cf>": {
+        "file": "Eigen/src/Core/arch/NEON/Complex.h",
+        "line": 103,
+        "statement": "{ return Packet1cf(vset_lane_f32(a, vdup_n_f32(0.f), 0)); }",
+        "continuation": {
+          "line": 102,
+          "statement": "template<> EIGEN_STRONG_INLINE Packet1cf pcast<float,Packet1cf>(const float& a)"
+        },
+        "function_id": "EF01684",
+        "batch": 20
+      },
+      "pcast<Packet2f,Packet2cf>": {
+        "file": "Eigen/src/Core/arch/NEON/Complex.h",
+        "line": 105,
+        "statement": "{ return Packet2cf(vreinterpretq_f32_u64(vmovl_u32(vreinterpret_u32_f32(a)))); }",
+        "continuation": {
+          "line": 104,
+          "statement": "template<> EIGEN_STRONG_INLINE Packet2cf pcast<Packet2f,Packet2cf>(const Packet2f& a)"
+        },
+        "function_id": "EF01685",
+        "batch": 20
       }
     }
   },
@@ -24083,6 +25261,49 @@
         },
         "function_id": "EF04296",
         "batch": 19
+      }
+    }
+  },
+  "stable_norm": {
+    "source": "test_stable_norm_modi.cpp",
+    "log": "stable_norm_unit_test.json",
+    "repeats": 10,
+    "suites": [
+      {
+        "name": "stable_normalization",
+        "upstream": "stable_norm.cpp",
+        "checks": {
+          "184": "normalized_copy",
+          "187": "normalized_in_place",
+          "188": "unit_copy",
+          "189": "unit_in_place",
+          "190": "large_unit",
+          "191": "small_unit"
+        }
+      }
+    ],
+    "targets": {
+      "MatrixBase::stableNormalized": {
+        "file": "Eigen/src/Core/Dot.h",
+        "line": 168,
+        "statement": "RealScalar w = n.cwiseAbs().maxCoeff();",
+        "continuation": {
+          "line": 164,
+          "statement": "MatrixBase<Derived>::stableNormalized() const"
+        },
+        "function_id": "EF03098",
+        "batch": 20
+      },
+      "MatrixBase::stableNormalize": {
+        "file": "Eigen/src/Core/Dot.h",
+        "line": 190,
+        "statement": "RealScalar w = cwiseAbs().maxCoeff();",
+        "continuation": {
+          "line": 188,
+          "statement": "EIGEN_DEVICE_FUNC EIGEN_STRONG_INLINE void MatrixBase<Derived>::stableNormalize()"
+        },
+        "function_id": "EF03099",
+        "batch": 20
       }
     }
   }

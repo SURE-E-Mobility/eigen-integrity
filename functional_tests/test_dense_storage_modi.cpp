@@ -9,6 +9,8 @@
 
 // [VERIFICATION] Keep the selected upstream checks and their original line numbers.
 #include "support/support.hpp"
+#include <algorithm>
+#include <string>
 
 using namespace Eigen;
 
@@ -130,11 +132,39 @@ void dense_storage_tests() {
 #line 182 "upstream/test/dense_storage.cpp"
 }
 
+#line 1 "test_dense_storage_modi.cpp (overlapping_storage)"
+// [VERIFICATION] Compare complete buffers after left and right moves of initialized and trivial elements.
+static void overlapping_storage() {
+    const std::string original[] = {"left","a","b","c","d","right"};
+    std::string values[6];
+    internal::smart_copy(original,original+6,values);
+#line 41 "upstream/test/dense_storage.cpp"
+    VERIFY(std::equal(values,values+6,original));
+    internal::smart_memmove(values+1,values+4,values+2);
+    const std::string right[] = {"left","a","a","b","c","right"};
+#line 59 "upstream/test/dense_storage.cpp"
+    VERIFY(std::equal(values,values+6,right));
+    internal::smart_memmove(values+2,values+5,values+1);
+    const std::string left[] = {"left","a","b","c","c","right"};
+#line 40 "upstream/test/dense_storage.cpp"
+    VERIFY(std::equal(values,values+6,left));
+    int raw[] = {-1,1,2,3,4,-2};
+    internal::smart_memmove(raw+1,raw+4,raw+2);
+    const int moved[] = {-1,1,1,2,3,-2};
+#line 58 "upstream/test/dense_storage.cpp"
+    VERIFY(std::equal(raw,raw+6,moved));
+    internal::smart_memmove(raw+2,raw+5,raw+1);
+    const int restored[] = {-1,1,2,3,3,-2};
+#line 39 "upstream/test/dense_storage.cpp"
+    VERIFY(std::equal(raw,raw+6,restored));
+}
+
 #line 1 "test_dense_storage_modi.cpp (driver)"
 // [VERIFICATION] Record each selected upstream call separately.
 int main() {
     return eigen_test::run_repeated([] {
         eigen_test::run("int_storage", [] { dense_storage_tests<int>(); });
         eigen_test::run("float_storage", [] { dense_storage_tests<float>(); });
+        eigen_test::run("overlapping_storage", [] { overlapping_storage(); });
     });
 }

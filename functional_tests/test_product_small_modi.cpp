@@ -145,6 +145,29 @@ void product_small_regressions()
   }
 }
 
+#line 1 "test_product_small_modi.cpp (small_inner_products)"
+// [VERIFICATION] Check scalar conversion, accumulation into a 1x1 matrix and linear lazy access.
+static void small_inner_products() {
+    RowVector3d left;
+    Vector3d right;
+    left << 2., -1., 3.;
+    right << 4., 5., double(eigen_test::repeat);
+    const double dot = 3.+3.*right(2);
+    const double scalar = left * right;
+#line 22 "upstream/test/product_small.cpp"
+    VERIFY_IS_EQUAL(scalar,dot);
+    Matrix<double,1,1> sum;
+    sum(0,0) = 7.;
+    sum.noalias() += left * right;
+#line 29 "upstream/test/product_small.cpp"
+    VERIFY_IS_EQUAL(sum(0,0),7.+dot);
+    Matrix<double,2,3> m;
+    m << 2., -1., 3., 1., 2., 0.;
+    const auto lazy = m.lazyProduct(right);
+#line 30 "upstream/test/product_small.cpp"
+    VERIFY(lazy.coeff(0)==dot && lazy.coeff(1)==14.);
+}
+
 #line 1 "test_product_small_modi.cpp (driver)"
 int main() {
     // [VERIFICATION] Keep the upstream regression outside the random input loop.
@@ -160,5 +183,8 @@ int main() {
         }
         eigen_test::repeat = 1;
         eigen_test::run("small_regressions", [] { product_small_regressions<0>(); });
+        for (eigen_test::repeat = 1; eigen_test::repeat <= EIGEN_FUNCTIONAL_TEST_REPEATS; ++eigen_test::repeat) {
+            eigen_test::run("small_inner_products", [] { small_inner_products(); });
+        }
     });
 }

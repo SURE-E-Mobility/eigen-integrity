@@ -57,6 +57,18 @@ static void resize_view_dimensions() {
     VERIFY(col.rows() == 2 && col.cols() == 1);
 }
 
+#line 1 "test_resize_modi.cpp (fixed_axis_resize)"
+// [VERIFICATION] Extend dimension checks to both NoChange overloads. Old contents are unspecified.
+static void fixed_axis_resize() {
+    MatrixXd m(2,3);
+    m.resize(NoChange,5);
+#line 27 "upstream/test/resize.cpp"
+    VERIFY(m.rows()==2 && m.cols()==5);
+    m.resize(1,NoChange);
+#line 28 "upstream/test/resize.cpp"
+    VERIFY(m.rows()==1 && m.cols()==5);
+}
+
 #line 1 "test_resize_modi.cpp (driver)"
 // [VERIFICATION] Register the original calls and record their checks.
 int main() {
@@ -65,5 +77,6 @@ int main() {
         eigen_test::run("float_10x20", [] { resizeLikeTest1020(); });
         eigen_test::run("float_3x1", [] { resizeLikeTest31(); });
         eigen_test::run("resize_view_dimensions", [] { resize_view_dimensions(); });
+        eigen_test::run("fixed_axis_resize", [] { fixed_axis_resize(); });
     });
 }

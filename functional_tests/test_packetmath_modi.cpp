@@ -141,6 +141,59 @@ static void packet_memory_and_xor() {
     VERIFY(internal::pxor(x, -0.0f) == -x);
 }
 
+#line 1 "test_packetmath_modi.cpp (neon_swizzle)"
+// [VERIFICATION] Extend the packet permutation check with an explicit reverse-lane mask.
+static void neon_swizzle() {
+    alignas(16) float src[] = {float(eigen_test::repeat),-3.f,7.f,0.f};
+    alignas(16) float out[4];
+    const auto a = internal::pload<internal::Packet4f>(src);
+    internal::pstore(out,internal::vec4f_swizzle1(a,3,2,1,0));
+#line 541 "upstream/test/packetmath.cpp"
+    VERIFY(out[0]==src[3] && out[1]==src[2] && out[2]==src[1] && out[3]==src[0]);
+}
+
+#line 1 "test_packetmath_modi.cpp (neon_minimum_nan)"
+// [VERIFICATION] Apply the upstream NaN propagation check lane by lane for each retained packet width.
+static void neon_minimum_nan() {
+    auto check = [](auto packet, auto scalar) {
+        using P = decltype(packet);
+        using T = decltype(scalar);
+        constexpr int lanes = internal::unpacket_traits<P>::size;
+        alignas(16) T a[lanes], b[lanes], result[lanes];
+        for (int i=0; i<lanes; ++i) {
+            a[i] = T(i%2 ? -3 : 4);
+            b[i] = T(i%2 ? -1 : 2);
+        }
+        internal::pstore(result,internal::pmin<PropagateNaN>(internal::pload<P>(a),internal::pload<P>(b)));
+        bool ok = true;
+        for (int i=0; i<lanes; ++i) ok &= result[i] == T(i%2 ? -3 : 2);
+        a[0] = b[1] = NumTraits<T>::quiet_NaN();
+        internal::pstore(result,internal::pmin<PropagateNaN>(internal::pload<P>(a),internal::pload<P>(b)));
+        return ok && (numext::isnan)(result[0]) && (numext::isnan)(result[1]);
+    };
+#line 1076 "upstream/test/packetmath.cpp"
+    VERIFY(check(internal::Packet4f{},float{}));
+#line 1088 "upstream/test/packetmath.cpp"
+    VERIFY(check(internal::Packet2f{},float{}));
+#line 1094 "upstream/test/packetmath.cpp"
+    VERIFY(check(internal::Packet2d{},double{}));
+#line 1089 "upstream/test/packetmath.cpp"
+    VERIFY(check(internal::Packet4bf{},bfloat16(0)));
+}
+
+#line 1 "test_packetmath_modi.cpp (real_to_complex_packets)"
+// [VERIFICATION] Check both real-to-complex packet widths against scalar construction.
+static void real_to_complex_packets() {
+    alignas(16) float in[] = {-float(eigen_test::repeat),2.5f};
+    alignas(16) std::complex<float> out[2];
+    internal::pstore(out,internal::pcast<float,internal::Packet1cf>(in[0]));
+#line 170 "upstream/test/packetmath.cpp"
+    VERIFY(out[0] == std::complex<float>(in[0],0.f));
+    internal::pstore(out,internal::pcast<internal::Packet2f,internal::Packet2cf>(internal::pload<internal::Packet2f>(in)));
+#line 168 "upstream/test/packetmath.cpp"
+    VERIFY(out[0] == std::complex<float>(in[0],0.f) && out[1] == std::complex<float>(in[1],0.f));
+}
+
 #line 1 "test_packetmath_modi.cpp (NEON extension)"
 int main() {
     return eigen_test::run_repeated([] {
@@ -188,6 +241,9 @@ int main() {
         eigen_test::run("scalar_cast_widths", [] { scalar_cast_widths(); });
         eigen_test::run("mixed_conjugation", [] { mixed_conjugation(); });
         eigen_test::run("packet_memory_and_xor", [] { packet_memory_and_xor(); });
+        eigen_test::run("neon_swizzle", [] { neon_swizzle(); });
+        eigen_test::run("neon_minimum_nan", [] { neon_minimum_nan(); });
+        eigen_test::run("real_to_complex_packets", [] { real_to_complex_packets(); });
     });
 }
 #else

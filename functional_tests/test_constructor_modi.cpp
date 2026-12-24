@@ -69,10 +69,22 @@ void constructor_values()
   }
 }
 
+#line 1 "test_constructor_modi.cpp (constant_index_array)"
+// [VERIFICATION] Supply an Index to the fixed-size Array scalar constructor.
+static void constant_index_array() {
+    const Index value = 3;
+    const Array<float,2,2> a(value);
+#line 33 "upstream/test/constructor.cpp"
+    VERIFY(a.rows()==2 && a.cols()==2);
+#line 35 "upstream/test/constructor.cpp"
+    VERIFY(a(0,0)==3.f && a(1,0)==3.f && a(0,1)==3.f && a(1,1)==3.f);
+}
+
 #line 1 "test_constructor_modi.cpp (driver)"
 // [VERIFICATION] Register the original calls and record their checks.
 int main() {
     return eigen_test::run_repeated([] {
         eigen_test::run("scalar_and_dimensions", [] { constructor_values(); });
+        eigen_test::run("constant_index_array", [] { constant_index_array(); });
     });
 }

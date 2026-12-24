@@ -359,6 +359,77 @@ static void bfloat_remainder() {
     VERIFY(float(Eigen::bfloat16_impl::fmod(bfloat16(-5.5f), bfloat16(-2.f))) == -1.5f);
 }
 
+#line 1 "test_bfloat16_float_modi.cpp (mixed_bfloat_arithmetic)"
+// [VERIFICATION] Extend the original arithmetic checks with both integer operand orders and compound results.
+static void mixed_bfloat_arithmetic() {
+    const int i = eigen_test::repeat;
+    const bfloat16 two(2);
+#line 212 "upstream/test/bfloat16_float.cpp"
+    VERIFY_IS_EQUAL(float(two + i), 2.f + i);
+#line 213 "upstream/test/bfloat16_float.cpp"
+    VERIFY_IS_EQUAL(float(-i + two), 2.f - i);
+    bfloat16 value(i);
+    bfloat16& product = (value *= two);
+#line 215 "upstream/test/bfloat16_float.cpp"
+    VERIFY(&product == &value && float(value) == 2.f*i);
+    bfloat16& difference = (value -= two);
+#line 214 "upstream/test/bfloat16_float.cpp"
+    VERIFY(&difference == &value && float(value) == 2.f*i-2.f);
+    bfloat16& quotient = (value /= two);
+#line 216 "upstream/test/bfloat16_float.cpp"
+    VERIFY(&quotient == &value && float(value) == i-1.f);
+#line 217 "upstream/test/bfloat16_float.cpp"
+    VERIFY_IS_EQUAL(float(value / Eigen::Index(2)), (i-1.f)*0.5f);
+}
+
+#line 1 "test_bfloat16_float_modi.cpp (bfloat_increment)"
+// [VERIFICATION] Apply the half increment checks to bfloat16, observing both returned and stored values.
+static void bfloat_increment() {
+    const float x = float(eigen_test::repeat);
+    bfloat16 v(x);
+    const bfloat16 a = ++v;
+#line 175 "upstream/test/half_float.cpp"
+    VERIFY(float(a)==x+1 && float(v)==x+1);
+    const bfloat16 b = v++;
+#line 181 "upstream/test/half_float.cpp"
+    VERIFY(float(b)==x+1 && float(v)==x+2);
+    const bfloat16 c = --v;
+#line 178 "upstream/test/half_float.cpp"
+    VERIFY(float(c)==x+1 && float(v)==x+1);
+    const bfloat16 d = v--;
+#line 184 "upstream/test/half_float.cpp"
+    VERIFY(float(d)==x+1 && float(v)==x);
+}
+
+#line 1 "test_bfloat16_float_modi.cpp (bfloat_minmax)"
+// [VERIFICATION] Extend scalar comparisons to a single NaN in either operand.
+static void bfloat_minmax() {
+    const bfloat16 lo(-static_cast<int>(eigen_test::repeat)), hi(3), nan = std::numeric_limits<bfloat16>::quiet_NaN();
+    using Eigen::bfloat16_impl::fmin;
+    using Eigen::bfloat16_impl::fmax;
+#line 223 "upstream/test/bfloat16_float.cpp"
+    VERIFY(fmin(lo,hi)==lo && fmin(hi,lo)==lo);
+#line 224 "upstream/test/bfloat16_float.cpp"
+    VERIFY(fmax(lo,hi)==hi && fmax(hi,lo)==hi);
+#line 205 "upstream/test/bfloat16_float.cpp"
+    VERIFY(fmin(lo,nan)==lo && fmin(nan,hi)==hi);
+#line 206 "upstream/test/bfloat16_float.cpp"
+    VERIFY(fmax(hi,nan)==hi && fmax(nan,lo)==lo);
+}
+
+#line 1 "test_bfloat16_float_modi.cpp (bfloat_cut_and_cast)"
+// [VERIFICATION] Discard more than half an ulp and check truncation separately from rounding.
+static void bfloat_cut_and_cast() {
+    const float x = 1.f + 3.f/512.f;
+    const auto cut = Eigen::bfloat16_impl::truncate_to_bfloat16(x);
+#line 54 "upstream/test/bfloat16_float.cpp"
+    VERIFY(cut.value == 0x3f80 && float(bfloat16(x)) == 1.f + 1.f/128.f);
+    const int i = -static_cast<int>(eigen_test::repeat);
+    const bfloat16 y = Eigen::internal::scalar_cast_op<int,bfloat16>()(i);
+#line 84 "upstream/test/bfloat16_float.cpp"
+    VERIFY_IS_EQUAL(float(y), float(i));
+}
+
 #line 1 "test_bfloat16_float_modi.cpp (driver)"
 // [VERIFICATION] Use the original repeat count through the existing report runner.
 int main() {
@@ -373,5 +444,9 @@ int main() {
         eigen_test::run("conversion_bits", [] { conversion_bits(); });
         eigen_test::run("complex_and_finite_bfloat", [] { complex_and_finite_bfloat(); });
         eigen_test::run("bfloat_remainder", [] { bfloat_remainder(); });
+        eigen_test::run("mixed_bfloat_arithmetic", [] { mixed_bfloat_arithmetic(); });
+        eigen_test::run("bfloat_increment", [] { bfloat_increment(); });
+        eigen_test::run("bfloat_minmax", [] { bfloat_minmax(); });
+        eigen_test::run("bfloat_cut_and_cast", [] { bfloat_cut_and_cast(); });
     });
 }

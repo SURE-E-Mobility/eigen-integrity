@@ -276,8 +276,18 @@ measured="$(for archive in "${archives[@]}"; do
         .value as $t
         | [$files[] | select(.file == ($root + "/" + $t.file))] as $matches
         | if ($matches|length) > 1 then error("Ambiguous product header: " + $t.file) else . end
+        # Several overloads share a macro line. Restrict line counts to the
+        # matching gcov symbols when the manifest specifies a signature.
+        | (if $t.function_contains then
+              [($matches[0].functions // [])[]
+               | select(.start_line <= $t.line and .end_line >= $t.line)
+               | select((.demangled_name // "") | contains($t.function_contains))
+               | .name] else null end) as $symbols
         | .value = [($t.line, $t.continuation.line // empty) as $line
-            | [($matches[0].lines // [])[] | select(.line_number == $line) | .count] as $counts
+            | [($matches[0].lines // [])[] | select(.line_number == $line)
+               | .function_name as $symbol
+               | select($symbols == null or ($symbols | index($symbol)) != null)
+               | .count] as $counts
             | {file:$t.file, line:$line, hits:($counts | add)}])
     ' || exit 1
 done | jq -sce '
